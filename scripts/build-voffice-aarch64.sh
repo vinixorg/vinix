@@ -36,10 +36,10 @@ done
 
 if [ -n "${VINIX_UI2_SOURCE:-}" ]; then
     UI2_SOURCE="$VINIX_UI2_SOURCE"
-elif [ -f "$SCRIPT_DIR/../ui2/v.mod" ]; then
-    UI2_SOURCE="$SCRIPT_DIR/../ui2"
+elif [ -f "$SCRIPT_DIR/../ui/v.mod" ]; then
+    UI2_SOURCE="$SCRIPT_DIR/../ui"
 else
-    UI2_SOURCE="$SCRIPT_DIR/third_party/ui2"
+    UI2_SOURCE="$SCRIPT_DIR/third_party/ui"
 fi
 if [ -n "${VINIX_OFFICE_SOURCE:-}" ]; then
     OFFICE_SOURCE="$VINIX_OFFICE_SOURCE"
@@ -70,7 +70,7 @@ if [ ! -f "$OFFICE_SOURCE/v.mod" ] || [ ! -f "$OFFICE_SOURCE/cmd/excel/main.v" ]
     exit 1
 fi
 if [ ! -f "$UI2_SOURCE/v.mod" ]; then
-    echo "ERROR: ui2 not found at $UI2_SOURCE." >&2
+    echo "ERROR: ui not found at $UI2_SOURCE." >&2
     exit 1
 fi
 if [ ! -f "$SYSROOT/usr/lib/libc.a" ] || [ ! -d "$SYSROOT/usr/include" ]; then

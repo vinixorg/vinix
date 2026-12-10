@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import desktop.packagecore
 import tools.packages.pkgprotocol
 
@@ -126,7 +126,7 @@ fn check_software_data() ! {
 	assert app.data_pending == 'removed-app' && app.data_selected == 1 && app.worker == unsafe { nil } && app.data_mode
 	app.handle(packagecore.request_prefix + '{"id":"installed-app"}')!
 	assert app.launch_request == '' && app.worker == unsafe { nil }
-	tree := app.build(ui2.rect(0, 0, 640, 610))!
+	tree := app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.text == 'removed-app')
 	assert tree.children.any(it.id == 'software.data.confirm' && it.text == 'Delete permanently')
 	assert !tree.children.any(it.id == 'software.data.back' || it.id == 'software.row.0')
@@ -164,7 +164,7 @@ fn check_software_data() ! {
 	root.handle('software.report.read')!
 	assert root.worker == unsafe { nil }
 	assert !root.report_reader_mode && root.details_pages.len == 0
-	root_tree := root.build(ui2.rect(0, 0, 640, 610))!
+	root_tree := root.build(ui.rect(0, 0, 640, 610))!
 	assert !root_tree.children.any(it.id == 'software.data.delete' || it.id == 'software.data.reload')
 	free_window_tree(root_tree); root.close_app()
 	mut paged := SoftwareApp{ administration_required: true, data_mode: true, data_ready: true, page_rows: 2,

@@ -4,7 +4,7 @@ module main
 import desktop.activitygroupio
 import desktop.activityproc
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -21,7 +21,7 @@ fn test_activity_browsing_releases_repeated_snapshot_and_frame_allocations() {
 	mut header := ActivityTable{sample_ns: 1_000_000_000, total: 1, total_memory: 256_000_000, free_memory: 128_000_000}
 	app.monitor.apply_snapshot(&header, &record, 1)
 	begin_frame_elements()
-	warm := app.build(ui2.rect(0, 0, 900, 540))!
+	warm := app.build(ui.rect(0, 0, 900, 540))!
 	free_tree(warm)
 	C.vinix_heap_begin()
 	for iteration in 0 .. 100 {
@@ -31,7 +31,7 @@ fn test_activity_browsing_releases_repeated_snapshot_and_frame_allocations() {
 		record.gpu_time_ns += 1_000_000
 		app.monitor.apply_snapshot(&header, &record, 1)
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 900, 540))!
+		tree := app.build(ui.rect(0, 0, 900, 540))!
 		free_tree(tree)
 	}
 	app.close_app()
@@ -157,11 +157,11 @@ fn test_activity_short_process_view_with_all_columns_keeps_pool_buffer_owned() {
 	for columns in [activity_default_columns, activity_all_columns]! {
 		app.monitor.columns = columns
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 900, 400))!)
+		free_tree(app.build(ui.rect(0, 0, 900, 400))!)
 		C.vinix_heap_begin()
 		for _ in 0 .. 12 {
 			begin_frame_elements()
-			free_tree(app.build(ui2.rect(0, 0, 900, 400))!)
+			free_tree(app.build(ui.rect(0, 0, 900, 400))!)
 		}
 		live := C.vinix_heap_end()
 		assert live == 0, 'short process view with columns ${columns} retained ${live} bytes'

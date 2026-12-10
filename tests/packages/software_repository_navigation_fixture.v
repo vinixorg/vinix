@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn check_repository_report_content(app &SoftwareApp) {
@@ -185,7 +185,7 @@ fn wait_for_repository_output(mut app SoftwareApp, progress bool) {
 fn check_repository_writer_protected(mut app SoftwareApp) ! {
 	pid := app.worker.pid
 	assert !app.repository_read_running() && !app.prepare_close()
-	for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+	for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 		tree := app.build(size)!
 		assert tree.children.any(it.id == 'software.progress') && tree.children.any(it.text == app.status)
 		assert !tree.children.any(it.id in ['software.repository.stop', 'software.repository.cancel', 'software.repository.back', 'software.repository.confirm'])
@@ -219,7 +219,7 @@ fn check_software_repository_navigation() ! {
 				pid := app.worker.pid
 				wait_for_repository_output(mut app, false)
 				assert app.repository_read_running() && app.prepare_close() && !app.repository_review_ready && !app.admin_prompt
-				for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+				for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 					tree := app.build(size)!
 					assert tree.children.any(it.id == 'software.repository.stop') && tree.children.any(it.text == app.status)
 					assert !tree.children.any(it.id in ['software.repository.confirm', 'software.repository.back', 'software.repository.cancel'])
@@ -246,7 +246,7 @@ fn check_software_repository_navigation() ! {
 					assert app.repository_review_ready && app.repository_review.operation == kind
 					for input in ['\x1b', '\n', '\t', '\x01', '\x7f']! { app.paste_input(input) }
 					assert app.repository_review_ready && app.worker == unsafe { nil } && app.repository_operation == kind
-					compact := app.build(ui2.rect(0, 0, 320, 240))!
+					compact := app.build(ui.rect(0, 0, 320, 240))!
 					assert compact.children.any(it.id == 'software.repository.cancel') && !compact.children.any(it.id == 'software.repository.confirm')
 					free_window_tree(compact)
 					check_repository_report_content(&app); check_software_report_reader(mut app)!
@@ -256,7 +256,7 @@ fn check_software_repository_navigation() ! {
 						assert !unseen.children.any(it.id == 'software.repository.confirm'); free_window_tree(unseen)
 						app.handle('software.repository.confirm')!; assert app.worker == unsafe { nil }
 						for app.repository_url_page + 1 < app.repository_url_pages.len { app.handle('software.repository.url-next')! }
-						full := app.build(ui2.rect(0, 0, 640, 610))!
+						full := app.build(ui.rect(0, 0, 640, 610))!
 						assert full.children.any(it.id == 'software.repository.confirm'); free_window_tree(full)
 					}
 					app.key_input('\x1b'); assert app.repository_operation == '' && !app.repository_review_ready
@@ -305,7 +305,7 @@ fn check_software_repository_navigation() ! {
 			if mode != 'write-complete' {
 				assert app.failure_pages.len > 0 && app.status.contains('publisher unreachable')
 				if mode == 'write-refresh-failed' { assert app.status.contains('trust was saved') && os.exists(receipt) }
-				compact := app.build(ui2.rect(0, 0, 320, 240))!
+				compact := app.build(ui.rect(0, 0, 320, 240))!
 				assert compact.children.any(it.id == 'software.failure') && compact.children.any(it.id == 'software.repository.back')
 				free_window_tree(compact)
 				app.handle('software.failure')!; assert app.failure_mode
@@ -347,19 +347,19 @@ fn check_software_repository_navigation_memory() ! {
 				assert editor_bytes_text(app.repository_url) == url && app.select_all && app.worker == unsafe { nil }
 				app.output.clear(); for byte in configuration { app.output << byte }; app.load_repositories()
 				software_repository_text(mut app.repository_id, 'fixture'); software_repository_text(mut app.repository_url, url); software_repository_text(mut app.repository_key, key)
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				for index, text in texts {
 					app.repository_operation = if index == 0 { 'enroll'.clone() } else { 'revoke'.clone() }
 					app.repository_pending = pkgprotocol.Repository{ id: 'fixture'.clone(), url: url.clone(), public_key: key.clone() }
 					app.output.clear(); for byte in text { app.output << byte }; app.load_repository_review(); assert app.repository_review_ready
 					for app.repository_url_page + 1 < app.repository_url_pages.len { app.handle_repositories('software.repository.url-next') }
-					free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 					page := app.repository_url_page; seen := app.repository_url_seen
 					report_reader_cycle(mut app)!
 					assert app.repository_url_page == page && app.repository_url_seen == seen && app.repository_review_ready
 					app.repository_key_input('\x1b'); assert !app.repository_review_ready
 				}
-				app.capture_failure(arguments, 23); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!); app.clear_failure()
+				app.capture_failure(arguments, 23); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!); app.clear_failure()
 			}
 		}
 		// The last successfully decoded list is live state until explicitly

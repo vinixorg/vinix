@@ -18,7 +18,7 @@ Each SDK contains `include/vinix_window.h`, `lib/libvinix-window.so` and
 bindings and running the ABI tests; on macOS that shared library is a `.dylib`.
 `V`, `LLVM_BIN`, `VINIX_AARCH64_SYSROOT` and `VINIX_AMD64_SYSROOT` can override the
 compiler/toolchain locations. `CC` and `AR` select host tools. The library has
-no ui2 dependency. Only the public `vinix_window_*` symbols are exported by the
+no ui dependency. Only the public `vinix_window_*` symbols are exported by the
 shared library.
 
 A C client can draw a first frame and wait for input like this:

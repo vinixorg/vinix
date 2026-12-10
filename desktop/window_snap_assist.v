@@ -4,7 +4,7 @@
 // current frames until the user explicitly chooses one.
 module main
 
-import ui2
+import ui
 
 const window_snap_assist_panel = 'snap-assist.panel'
 const window_snap_assist_dismiss = 'snap-assist.dismiss'
@@ -377,14 +377,14 @@ fn (mut d Desktop) take_window_snap_assist_keys(keys string) string {
 	return ''
 }
 
-fn (mut d Desktop) window_snap_assist_element() ?ui2.Element {
+fn (mut d Desktop) window_snap_assist_element() ?ui.Element {
 	d.reconcile_window_snap_assist()
 	if !d.snap_assist.active { return none }
 	layout := window_snap_assist_layout(d.snap_assist.target, d.canvas.width, d.canvas.height, d.taskbar_height())
 	mut children := frame_elements(layout.capacity() + 4)
-	children << ui2.label('', tr('window.snap_assist.title'),
-		ui2.rect(f64(layout.padding), f64(layout.padding), f64(layout.width - 2 * layout.padding), f64(layout.header)),
-		ui2.TextStyle{ color: taskbar_preview_text, size: if layout.width < 180 { 12 } else { 16 }, bold: true, lines: 1 })
+	children << ui.label('', tr('window.snap_assist.title'),
+		ui.rect(f64(layout.padding), f64(layout.padding), f64(layout.width - 2 * layout.padding), f64(layout.header)),
+		ui.TextStyle{ color: taskbar_preview_text, size: if layout.width < 180 { 12 } else { 16 }, bold: true, lines: 1 })
 	start := d.snap_assist.page * layout.capacity()
 	mut slot := 0
 	mut ordinal := 0
@@ -400,9 +400,9 @@ fn (mut d Desktop) window_snap_assist_element() ?ui2.Element {
 		selected := d.windows[index].id == d.snap_assist.selected_id
 		// The overview card lends title, thumbnail selector and icon. Spread
 		// transfers its pooled child array without V cloning borrowed fields.
-		children << ui2.Element{
+		children << ui.Element{
 			...d.window_overview_card(index, x, y, layout.card_width, layout.card_height)
-			box: ui2.BoxStyle{
+			box: ui.BoxStyle{
 				bg:            if selected {
 					app_accent
 				} else if d.hover == d.windows[index].id_preview {
@@ -422,9 +422,9 @@ fn (mut d Desktop) window_snap_assist_element() ?ui2.Element {
 	}
 	footer_y := layout.height - layout.padding - layout.footer
 	if layout.footer >= 44 {
-		children << ui2.label('', tr('window.snap_assist.hint'),
-			ui2.rect(f64(layout.padding), f64(footer_y), f64(layout.width - 2 * layout.padding), 18),
-			ui2.TextStyle{ color: taskbar_preview_text, size: 11, lines: 1 })
+		children << ui.label('', tr('window.snap_assist.hint'),
+			ui.rect(f64(layout.padding), f64(footer_y), f64(layout.width - 2 * layout.padding), 18),
+			ui.TextStyle{ color: taskbar_preview_text, size: 11, lines: 1 })
 	}
 	if d.window_snap_assist_count() > layout.capacity() {
 		inner_width := layout.width - 2 * layout.padding
@@ -438,16 +438,16 @@ fn (mut d Desktop) window_snap_assist_element() ?ui2.Element {
 		button_height := if layout.footer >= 24 { 24 } else { layout.footer }
 		button_y := layout.height - layout.padding - button_height
 		button_gap := if inner_width >= 8 { 6 } else { 0 }
-		children << ui2.button_with_image(window_snap_assist_previous, '', 'builtin:arrow_left',
-			ui2.rect(f64(layout.padding), f64(button_y), f64(button_width), f64(button_height)),
-			ui2.BoxStyle{ bg: taskbar_preview_box, radius: 4 }, ui2.TextStyle{ color: taskbar_preview_text })
-		children << ui2.button_with_image(window_snap_assist_next, '', 'builtin:arrow_right',
-			ui2.rect(f64(layout.padding + button_width + button_gap), f64(button_y), f64(button_width), f64(button_height)),
-			ui2.BoxStyle{ bg: taskbar_preview_box, radius: 4 }, ui2.TextStyle{ color: taskbar_preview_text })
+		children << ui.button_with_image(window_snap_assist_previous, '', 'builtin:arrow_left',
+			ui.rect(f64(layout.padding), f64(button_y), f64(button_width), f64(button_height)),
+			ui.BoxStyle{ bg: taskbar_preview_box, radius: 4 }, ui.TextStyle{ color: taskbar_preview_text })
+		children << ui.button_with_image(window_snap_assist_next, '', 'builtin:arrow_right',
+			ui.rect(f64(layout.padding + button_width + button_gap), f64(button_y), f64(button_width), f64(button_height)),
+			ui.BoxStyle{ bg: taskbar_preview_box, radius: 4 }, ui.TextStyle{ color: taskbar_preview_text })
 	}
-	return ui2.clickable_view(window_snap_assist_dismiss,
-		ui2.rect(0, 0, f64(d.canvas.width), f64(d.canvas.height)), ui2.BoxStyle{ transparent: true },
-		frame_child(ui2.clickable_view(window_snap_assist_panel,
-			ui2.rect(f64(layout.x), f64(layout.y), f64(layout.width), f64(layout.height)),
-			ui2.BoxStyle{ bg: taskbar_preview_bg, radius: 12 }, children)))
+	return ui.clickable_view(window_snap_assist_dismiss,
+		ui.rect(0, 0, f64(d.canvas.width), f64(d.canvas.height)), ui.BoxStyle{ transparent: true },
+		frame_child(ui.clickable_view(window_snap_assist_panel,
+			ui.rect(f64(layout.x), f64(layout.y), f64(layout.width), f64(layout.height)),
+			ui.BoxStyle{ bg: taskbar_preview_bg, radius: 12 }, children)))
 }

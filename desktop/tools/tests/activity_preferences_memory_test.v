@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -66,7 +66,7 @@ fn test_activity_resource_history_checkpoints_release_owned_buffers() ! {
 fn activity_preferences_memory_frames(mut app ActivityApp) {
 	for action in ['activity.view.processes', 'activity.view.resources', 'activity.resources.memory']! {
 		app.handle(action) or { panic(err) }
-		for size in [ui2.rect(0, 0, 900, 540), ui2.rect(0, 0, 360, 260)]! {
+		for size in [ui.rect(0, 0, 900, 540), ui.rect(0, 0, 360, 260)]! {
 			begin_frame_elements()
 			free_tree(app.build(size) or { panic(err) })
 		}

@@ -39,7 +39,7 @@ through nine candidates, alignment/minimum/stub bounds and profile guards.
 The native SDK model covers keyword binding, base-method fallback, external
 selection, resize arguments, original SDK calls, completion recording and saved
 exception/interrupt/exit ownership. Shutdown and sleep are replaced by V test
-recorders. Existing ui2 and smoke ownership tests also run under ARM, Rosetta
+recorders. Existing ui and smoke ownership tests also run under ARM, Rosetta
 x86 and ARM ASan/UBSan. Both slices of the actual pinned framework are checked
 for all 40 required exports as data. The shared API smoke controller is rebuilt
 and requalified separately, including both real guest ELF builds per profile.

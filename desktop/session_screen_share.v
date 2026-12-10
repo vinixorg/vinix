@@ -5,7 +5,7 @@ module main
 import desktop.diagnosticlog
 import desktop.remoteshare
 import desktop.sessioncore
-import ui2
+import ui
 
 const action_screen_share = 'tray.share.panel'
 const action_screen_share_open = 'tray.share.open'
@@ -466,20 +466,20 @@ fn screen_share_duration(seconds int) string {
 }
 
 fn (d &Desktop) screen_share_countdown_line(label string, timed_label string, pad int, y int,
-	width int, muted bool) ui2.Element {
+	width int, muted bool) ui.Element {
 	if d.screen_share_seconds <= 0 {
 		return tray_flyout_line(tr(label), pad, y, width, muted)
 	}
 	duration := screen_share_duration(d.screen_share_seconds)
 	text := tr_fill(timed_label, duration)
 	unsafe { duration.free() }
-	return ui2.Element{
+	return ui.Element{
 		...tray_flyout_line(text, pad, y, width, muted)
 		id: frame_owned_text_id
 	}
 }
 
-fn (d &Desktop) screen_share_badge(x int, y int, height int) ui2.Element {
+fn (d &Desktop) screen_share_badge(x int, y int, height int) ui.Element {
 	sharing := d.screen_share.phase() == .sharing
 	controlling := d.screen_share.controlling()
 	mut title := if controlling { tr('tray.share.control_short') }
@@ -491,16 +491,16 @@ fn (d &Desktop) screen_share_badge(x int, y int, height int) ui2.Element {
 		title = '${title} ${duration}'
 		unsafe { duration.free() }
 	}
-	return ui2.Element{
-		...ui2.button(action_screen_share, title,
-			ui2.rect(f64(x + 1), f64(y + 2), f64(screen_share_badge_width - 2), f64(height - 4)),
-			ui2.BoxStyle{ bg: if sharing { u32(0xa62636) } else { u32(0x254978) }, radius: 4 },
-			ui2.TextStyle{ color: 0xffffff, size: 11, bold: true, align: .center })
+	return ui.Element{
+		...ui.button(action_screen_share, title,
+			ui.rect(f64(x + 1), f64(y + 2), f64(screen_share_badge_width - 2), f64(height - 4)),
+			ui.BoxStyle{ bg: if sharing { u32(0xa62636) } else { u32(0x254978) }, radius: 4 },
+			ui.TextStyle{ color: 0xffffff, size: 11, bold: true, align: .center })
 		key: if timed { workflow_owned_text_key } else { '' }
 	}
 }
 
-fn (d &Desktop) screen_share_controls(mut children []ui2.Element, pad int, width int) int {
+fn (d &Desktop) screen_share_controls(mut children []ui.Element, pad int, width int) int {
 	children << tray_flyout_heading(tr('tray.share.title'), pad, 12, width)
 	match d.screen_share.phase() {
 		.off {
@@ -588,7 +588,7 @@ fn (d &Desktop) screen_share_controls(mut children []ui2.Element, pad int, width
 	}
 }
 
-fn (d &Desktop) screen_share_clipboard_controls(mut children []ui2.Element, pad int, width int, y int) int {
+fn (d &Desktop) screen_share_clipboard_controls(mut children []ui.Element, pad int, width int, y int) int {
 	if d.screen_share.clipboard_send_pending() {
 		children << d.tray_flyout_button(action_screen_share_cancel_send, tr(action_screen_share_cancel_send),
 			pad, y, width)
@@ -617,7 +617,7 @@ fn (d &Desktop) screen_share_clipboard_controls(mut children []ui2.Element, pad 
 	return y + 136
 }
 
-fn (d &Desktop) screen_share_file_controls(mut children []ui2.Element, pad int, width int, y int) int {
+fn (d &Desktop) screen_share_file_controls(mut children []ui.Element, pad int, width int, y int) int {
 	phase := d.screen_share.file_phase()
 	if phase in cancellable_file_phases {
 		children << d.tray_flyout_button(action_screen_share_cancel_file, tr('tray.share.file.cancel'), pad, y, width)
@@ -636,7 +636,7 @@ fn (d &Desktop) screen_share_file_controls(mut children []ui2.Element, pad int, 
 	return y + 66
 }
 
-fn (d &Desktop) screen_share_upload_controls(mut children []ui2.Element, pad int, width int, y int) int {
+fn (d &Desktop) screen_share_upload_controls(mut children []ui.Element, pad int, width int, y int) int {
 	phase := d.screen_share.upload_phase()
 	if phase == .ready {
 		children << d.tray_flyout_button(action_screen_share_save_upload, tr('tray.share.upload.save'), pad, y, width)
@@ -660,7 +660,7 @@ fn (d &Desktop) screen_share_upload_controls(mut children []ui2.Element, pad int
 	return next + 30
 }
 
-fn (d &Desktop) screen_share_audio_controls(mut children []ui2.Element, pad int, width int, y int) int {
+fn (d &Desktop) screen_share_audio_controls(mut children []ui.Element, pad int, width int, y int) int {
 	phase := d.screen_share.audio_phase()
 	if phase in cancellable_audio_phases {
 		children << d.tray_flyout_button(action_screen_share_cancel_audio,

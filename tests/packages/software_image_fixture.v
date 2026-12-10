@@ -9,11 +9,11 @@ import crypto.sha256
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 struct Desktop { tz_offset_seconds i64 }
-interface NativeApp { mut: build(ui2.Rect) !ui2.Element handle(string) ! }
+interface NativeApp { mut: build(ui.Rect) !ui.Element handle(string) ! }
 const console_filter_limit = 256
 const body_text = u32(0x111111)
 const body_panel = u32(0xeeeeee)
@@ -38,12 +38,12 @@ fn console_paste_field(mut bytes []u8, text string, limit int, selected bool) {
 	if selected { bytes.clear() }
 	for byte in text { if bytes.len < limit && byte >= 32 { bytes << byte } }
 }
-fn console_field(id string, text string, x int, y int, width int, _ bool) ui2.Element {
-	return ui2.button(id, text, ui2.rect(f64(x), f64(y), f64(width), 28), ui2.BoxStyle{}, ui2.TextStyle{})
+fn console_field(id string, text string, x int, y int, width int, _ bool) ui.Element {
+	return ui.button(id, text, ui.rect(f64(x), f64(y), f64(width), 28), ui.BoxStyle{}, ui.TextStyle{})
 }
-fn frame_elements(capacity int) []ui2.Element { return []ui2.Element{cap: capacity} }
+fn frame_elements(capacity int) []ui.Element { return []ui.Element{cap: capacity} }
 
-fn image_free_tree(tree ui2.Element) {
+fn image_free_tree(tree ui.Element) {
 	for child in tree.children { image_free_tree(child) }
 	unsafe {
 		if tree.key in [workflow_owned_text_key, workflow_owned_id_text_key]! { tree.text.free() }
@@ -51,15 +51,15 @@ fn image_free_tree(tree ui2.Element) {
 		(&array(&tree.children)).free()
 	}
 }
-fn image_tree_has(tree ui2.Element, id string) bool {
+fn image_tree_has(tree ui.Element, id string) bool {
 	if tree.id == id { return true }
 	for child in tree.children { if image_tree_has(child, id) { return true } }
 	return false
 }
 fn image_control(mut app SoftwareApp, id string) ! {
-	image_control_at(mut app, id, ui2.rect(0, 0, 960, 720))!
+	image_control_at(mut app, id, ui.rect(0, 0, 960, 720))!
 }
-fn image_control_at(mut app SoftwareApp, id string, size ui2.Rect) ! {
+fn image_control_at(mut app SoftwareApp, id string, size ui.Rect) ! {
 	eprintln('SOFTWARE CONTROL ' + id)
 	tree := app.build(size)!
 	defer { image_free_tree(tree) }
@@ -67,7 +67,7 @@ fn image_control_at(mut app SoftwareApp, id string, size ui2.Rect) ! {
 	app.handle(id)!
 }
 fn image_compact_deployment_action(mut app SoftwareApp, id string) ! {
-	size := ui2.rect(0, 0, 320, 240)
+	size := ui.rect(0, 0, 320, 240)
 	image_free_tree(app.build(size)!)
 	for _ in 0 .. software_deployment_form_actions.len { app.key_input('\x1b[5~') }
 	for _ in 0 .. software_deployment_form_actions.len {
@@ -100,9 +100,9 @@ fn image_frame(mut app SoftwareApp, sequence u64) ! {
 	return error('Software window timeout: ' + app.status)
 }
 fn image_submit_password(mut app SoftwareApp, password string) ! {
-	image_submit_password_at(mut app, password, ui2.rect(0, 0, 960, 720))!
+	image_submit_password_at(mut app, password, ui.rect(0, 0, 960, 720))!
 }
-fn image_submit_password_at(mut app SoftwareApp, password string, size ui2.Rect) ! {
+fn image_submit_password_at(mut app SoftwareApp, password string, size ui.Rect) ! {
 	assert app.admin_prompt
 	image_control_at(mut app, 'software.admin.password', size)!
 	app.paste_input(password)
@@ -162,7 +162,7 @@ fn image_select(mut app SoftwareApp, id string) ! {
 }
 fn image_apply(mut app SoftwareApp, action string, password string) ! {
 	if app.catalog_browser_mode {
-		image_control_at(mut app, action, ui2.rect(0, 0, 320, 240))!
+		image_control_at(mut app, action, ui.rect(0, 0, 320, 240))!
 		assert !app.catalog_browser_mode && app.worker_review && !app.admin_prompt
 	} else {
 		image_control(mut app, action)!
@@ -312,7 +312,7 @@ fn image_add_release(mut app SoftwareApp, password string) ! {
 
 	app.release_deployment_path = release.clone()
 	before := image_release_observation()!
-	compact := ui2.rect(0, 0, 320, 240)
+	compact := ui.rect(0, 0, 320, 240)
 	image_control_at(mut app, 'software.deployment', compact)!
 	for approve in [false, true]! {
 		image_compact_deployment_action(mut app, 'software.deployment.release-add')!
@@ -357,7 +357,7 @@ fn image_run() ! {
 	manual_refresh := os.exists('/usr/share/package-fixtures/manual-release-refresh')
 	if bundled_https && phase !in ['install', 'targeted-refresh', 'enrollment-refresh']! {
 		assert !app.offline && !app.offline_requested
-		compact := ui2.rect(0, 0, 320, 240)
+		compact := ui.rect(0, 0, 320, 240)
 		image_control_at(mut app, 'software.offline', compact)!
 		assert app.offline_requested && app.worker == unsafe { nil }
 	}
@@ -366,7 +366,7 @@ fn image_run() ! {
 	} else if phase == 'release-additions' {
 		image_add_release(mut app, password)!
 	} else if phase == 'install' {
-		compact := ui2.rect(0, 0, 320, 240)
+		compact := ui.rect(0, 0, 320, 240)
 		image_control_at(mut app, 'software.mirror', compact)!
 		assert app.mirror_mode && app.worker == unsafe { nil } && !app.admin_prompt
 		export_form := app.build(compact)!
@@ -390,7 +390,7 @@ fn image_run() ! {
 			app.handle(software_first_run_release_action)!
 			assert app.release_catalog_mode && !app.admin_prompt && app.worker == unsafe { nil }
 		}
-		image_control_at(mut app, refresh, if bundled_https { ui2.rect(0, 0, 320, 240) } else { ui2.rect(0, 0, 960, 720) })!
+		image_control_at(mut app, refresh, if bundled_https { ui.rect(0, 0, 320, 240) } else { ui.rect(0, 0, 960, 720) })!
 		image_control(mut app, 'software.admin.cancel')!
 		assert app.worker == unsafe { nil } && app.status.contains('cancelled')
 		image_control(mut app, refresh)!
@@ -436,7 +436,7 @@ fn image_run() ! {
 	} else if phase == 'enrollment-refresh' {
 		image_enroll_and_refresh(mut app, password)!
 	} else if phase == 'targeted-refresh' {
-		compact := ui2.rect(0, 0, 320, 240)
+		compact := ui.rect(0, 0, 320, 240)
 		image_control_at(mut app, 'software.repositories', compact)!
 		image_wait(mut app)!
 		assert app.repository_status.repositories.len == 2
@@ -467,7 +467,7 @@ fn image_run() ! {
 		assert image_approve(mut app, password)!
 		image_control(mut app, 'software.updates')!
 		assert app.matching.len == 3 && app.rows.all(it.updatable)
-		image_control_at(mut app, 'software.catalog.browse', ui2.rect(0, 0, 320, 240))!
+		image_control_at(mut app, 'software.catalog.browse', ui.rect(0, 0, 320, 240))!
 		image_apply(mut app, 'software.catalog.review-upgrade', password)!
 		assert app.rows.all(it.installed_version == '1.1.0')
 		image_apply(mut app, 'software.rollback', password)!
@@ -477,12 +477,12 @@ fn image_run() ! {
 	} else {
 		assert phase == 'reinstall'
 		image_select(mut app, 'org.vinix.memo')!
-		image_control_at(mut app, 'software.catalog.browse', ui2.rect(0, 0, 320, 240))!
+		image_control_at(mut app, 'software.catalog.browse', ui.rect(0, 0, 320, 240))!
 		image_apply(mut app, 'software.catalog.review-remove', password)!
 		image_select(mut app, 'org.vinix.memo')!
 		assert app.rows[app.selected].installed_version == ''
 		assert !os.exists('/var/lib/vinix-packages/current/share/applications/vinix-org.vinix.memo.desktop')
-		image_control_at(mut app, 'software.catalog.browse', ui2.rect(0, 0, 320, 240))!
+		image_control_at(mut app, 'software.catalog.browse', ui.rect(0, 0, 320, 240))!
 		image_apply(mut app, 'software.catalog.review-install', password)!
 		image_memo(mut app, false)!
 		println('SOFTWARE IMAGE updates rollback uninstall registration cached-reinstall retained-memo PASS')

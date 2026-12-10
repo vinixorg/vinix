@@ -5,7 +5,7 @@ module main
 import desktop.sessioncore
 import net.urllib
 import os
-import ui2
+import ui
 
 const session_hub_tabs = ['Workspaces', 'Notifications', 'Clipboard', 'Services', 'Help']!
 const session_hub_tab_ids = ['session.tab.0', 'session.tab.1', 'session.tab.2', 'session.tab.3',
@@ -874,7 +874,7 @@ fn (mut d Desktop) handle_session_hub_action(action string) bool {
 	return false
 }
 
-fn (d &Desktop) session_hub_contents(width int, height int) []ui2.Element {
+fn (d &Desktop) session_hub_contents(width int, height int) []ui.Element {
 	mut out := frame_elements(32)
 	inner := width - 32
 	for i, title in session_hub_tabs {
@@ -1040,7 +1040,7 @@ fn (d &Desktop) session_hub_contents(width int, height int) []ui2.Element {
 	return out
 }
 
-fn (d &Desktop) session_banner() ?ui2.Element {
+fn (d &Desktop) session_banner() ?ui.Element {
 	if d.hub.banner_until == 0 { return none }
 	for i in 0 .. d.hub.notifications.count {
 		n := d.hub.notifications.items[i]
@@ -1049,7 +1049,7 @@ fn (d &Desktop) session_banner() ?ui2.Element {
 		mut children := frame_elements(2)
 		children << body_line(n.title.str(), 12, 10, width - 24)
 		children << muted_line(n.body.str(), 12, 32, width - 24)
-		return ui2.clickable_view('session.center', ui2.rect(f64(d.canvas.width - width - 12), 12, f64(width), 66), ui2.BoxStyle{ bg: app_surface, radius: 8 }, children)
+		return ui.clickable_view('session.center', ui.rect(f64(d.canvas.width - width - 12), 12, f64(width), 66), ui.BoxStyle{ bg: app_surface, radius: 8 }, children)
 	}
 	return none
 }

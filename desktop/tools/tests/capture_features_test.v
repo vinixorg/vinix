@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import os
 
-fn capture_feature_has_action(tree ui2.Element, action string) bool {
+fn capture_feature_has_action(tree ui.Element, action string) bool {
 	if tree.id == action || tree.action_id == action { return true }
 	for child in tree.children {
 		if capture_feature_has_action(child, action) { return true }
@@ -17,7 +17,7 @@ fn test_capture_video_timer_and_keyboard_commands() {
 	mut desktop := Desktop{}
 	mut app := CaptureApp{ desktop: &desktop, page: .video }
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 560, 396))!
+	tree := app.build(ui.rect(0, 0, 560, 396))!
 	assert capture_feature_has_action(tree, capture_action_delay_0)
 	assert capture_feature_has_action(tree, capture_action_delay_3)
 	assert capture_feature_has_action(tree, capture_action_delay_5)
@@ -59,7 +59,7 @@ fn test_capture_cursor_choice_preserves_default_and_freezes_active_request() {
 	app.request(.screenshot)
 	assert !desktop.capture.request.hide_cursor
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 560, 396))!
+	tree := app.build(ui.rect(0, 0, 560, 396))!
 	assert !capture_feature_has_action(tree, capture_action_cursor)
 	free_tree(tree)
 }

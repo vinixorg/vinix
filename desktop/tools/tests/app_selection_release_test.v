@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn release_choice_test_home(name string) string {
 	path := os.join_path(os.temp_dir(), 'vinix-release-choice-${os.getpid()}-${name}')
@@ -85,7 +85,7 @@ fn test_release_choice_skip_is_durable_and_save_failure_keeps_choice_open() {
 	assert os.read_file(marker)! == 'skip\n'
 }
 
-fn release_choice_test_action(root ui2.Element, action string) ?ui2.Element {
+fn release_choice_test_action(root ui.Element, action string) ?ui.Element {
 	if root.action_id == action || root.id == action { return root }
 	for child in root.children {
 		if found := release_choice_test_action(child, action) { return found }

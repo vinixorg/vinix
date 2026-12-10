@@ -1,7 +1,7 @@
 # Framebuffer demo
 
 A standalone Vinix GUI application using only `desktop.windowfb`, mmap, and a
-waitable Unix socket. It does not import ui2. Move the pointer to move the white
+waitable Unix socket. It does not import ui. Move the pointer to move the white
 square; press `q` or Escape to exit, or close its normal desktop window.
 
 Build with the repository on V's module path:

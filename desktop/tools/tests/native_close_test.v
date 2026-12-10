@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import os
 
 struct NativeCloseTestReceiver {
@@ -11,7 +11,7 @@ mut:
 	calls   int
 }
 
-fn (mut _ NativeCloseTestReceiver) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut _ NativeCloseTestReceiver) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 
 fn (mut _ NativeCloseTestReceiver) handle(_ string) ! {}
 
@@ -22,7 +22,7 @@ fn (mut a NativeCloseTestReceiver) prepare_close() bool {
 
 struct NativeCloseDefaultTestReceiver {}
 
-fn (mut _ NativeCloseDefaultTestReceiver) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut _ NativeCloseDefaultTestReceiver) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 
 fn (mut _ NativeCloseDefaultTestReceiver) handle(_ string) ! {}
 

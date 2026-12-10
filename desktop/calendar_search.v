@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 // Search borrows title/location text and stores only inline indices. Tokens
 // may match different fields; accents and Latin/Cyrillic case use the same
@@ -227,25 +227,25 @@ fn (a &CalendarApp) next_poll_ms() u64 {
 	return if a.search_escape_len > 0 { u64(100) } else { u64(2000) }
 }
 
-fn (a &CalendarApp) append_search_field(mut children []ui2.Element, width int) {
+fn (a &CalendarApp) append_search_field(mut children []ui.Element, width int) {
 	text := a.search_text()
 	mut characters := 0
 	for byte in text { if byte & 0xc0 != 0x80 { characters++ } }
-	children << ui2.label('calendar.search.label', tr('calendar.search.label'), ui2.rect(18, 52, 72, 28), ui2.TextStyle{color: body_muted, size: 12})
-	children << ui2.Element{
-		...ui2.text_field('calendar.search', '', text, ui2.rect(98, 52, f64(width - 236), 28),
-			ui2.BoxStyle{bg: calendar_button, radius: 5}, ui2.TextStyle{color: body_text, size: 12}, 0)
+	children << ui.label('calendar.search.label', tr('calendar.search.label'), ui.rect(18, 52, 72, 28), ui.TextStyle{color: body_muted, size: 12})
+	children << ui.Element{
+		...ui.text_field('calendar.search', '', text, ui.rect(98, 52, f64(width - 236), 28),
+			ui.BoxStyle{bg: calendar_button, radius: 5}, ui.TextStyle{color: body_text, size: 12}, 0)
 		focused: a.search_focus
-		text_selection: ui2.TextSelection{anchor: if a.search_focus && a.search_selected { 0 } else { characters }, caret: characters}
+		text_selection: ui.TextSelection{anchor: if a.search_focus && a.search_selected { 0 } else { characters }, caret: characters}
 		tooltip: tr('calendar.search.hint')
 	}
 	children << calendar_event_button('calendar.search.clear', tr('calendar.search.clear'), width - 130, 52, 112, false)
 }
 
-fn (a &CalendarApp) build_small_calendar(width int, height int) ui2.Element {
+fn (a &CalendarApp) build_small_calendar(width int, height int) ui.Element {
 	mut children := frame_elements(20)
-	children << ui2.label('', if a.search_active { tr('calendar.search.title') } else { a.month_title },
-		ui2.rect(18, 8, f64(width - 36), 24), ui2.TextStyle{color: body_heading, size: 13, bold: true})
+	children << ui.label('', if a.search_active { tr('calendar.search.title') } else { a.month_title },
+		ui.rect(18, 8, f64(width - 36), 24), ui.TextStyle{color: body_heading, size: 13, bold: true})
 	if a.search_active {
 		children << calendar_event_button('calendar.search.back', tr('calendar.search.back'), 18, 42, width - 36, false)
 	} else {
@@ -256,23 +256,23 @@ fn (a &CalendarApp) build_small_calendar(width int, height int) ui2.Element {
 	if height >= 122 {
 		calendar_ics_explanation(mut children, 'calendar.search.enlarge', tr('calendar.search.enlarge'), width - 36, 82, 13, (height - 90) / 13)
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
-fn (mut a CalendarApp) build_search(width int, height int) ui2.Element {
+fn (mut a CalendarApp) build_search(width int, height int) ui.Element {
 	// The full store can change through editing, deletion or ICS import. Rebuild
 	// the inline index before every results frame so no deleted row is retained.
 	a.search_visible = if height >= 210 { (height - 150) / 60 } else { 1 }
 	a.refilter_search(false)
 	mut children := frame_elements(8 + a.search_visible * 5)
-	children << ui2.label('', tr('calendar.search.title'), ui2.rect(18, 12, f64(width - 166), 28), ui2.TextStyle{color: body_heading, size: 18, bold: true})
+	children << ui.label('', tr('calendar.search.title'), ui.rect(18, 12, f64(width - 166), 28), ui.TextStyle{color: body_heading, size: 18, bold: true})
 	children << calendar_event_button('calendar.search.back', tr('calendar.search.back'), width - 130, 12, 112, false)
 	a.append_search_field(mut children, width)
 	count := tr_count('calendar.search.count', i64(a.search_count))
-	children << ui2.label(frame_owned_text_id, count, ui2.rect(18, 90, f64(width - 36), 24), ui2.TextStyle{color: body_muted, size: 12})
+	children << ui.label(frame_owned_text_id, count, ui.rect(18, 90, f64(width - 36), 24), ui.TextStyle{color: body_muted, size: 12})
 	if a.search_count == 0 {
-		children << ui2.label('', tr(if a.events.read_failed { 'calendar.event.read_failed' } else { 'calendar.search.empty' }),
-			ui2.rect(18, 128, f64(width - 36), 40), ui2.TextStyle{color: body_muted, size: 12})
+		children << ui.label('', tr(if a.events.read_failed { 'calendar.event.read_failed' } else { 'calendar.search.empty' }),
+			ui.rect(18, 128, f64(width - 36), 40), ui.TextStyle{color: body_muted, size: 12})
 	}
 	for row := 0; row < a.search_visible && row + a.search_scroll < a.search_count; row++ {
 		index := a.search_indices[row + a.search_scroll]
@@ -280,10 +280,10 @@ fn (mut a CalendarApp) build_search(width int, height int) ui2.Element {
 		y := 120 + row * 60
 		date := calendar_search_date(event)
 		time := calendar_event_time(event.minutes)
-		children << ui2.label(frame_owned_text_id, date, ui2.rect(18, f64(y), 154, 22), ui2.TextStyle{color: body_muted, size: 11})
-		children << ui2.label(frame_owned_text_id, time, ui2.rect(180, f64(y), f64(width - 198), 22), ui2.TextStyle{color: body_muted, size: 11})
-		children << ui2.button(a.events.actions[index], event.title, ui2.rect(18, f64(y + 22), f64(width - 36), 22), ui2.BoxStyle{transparent: true}, ui2.TextStyle{color: body_text, size: 12})
-		children << ui2.label('', event.location, ui2.rect(18, f64(y + 42), f64(width - 36), 16), ui2.TextStyle{color: body_muted, size: 10})
+		children << ui.label(frame_owned_text_id, date, ui.rect(18, f64(y), 154, 22), ui.TextStyle{color: body_muted, size: 11})
+		children << ui.label(frame_owned_text_id, time, ui.rect(180, f64(y), f64(width - 198), 22), ui.TextStyle{color: body_muted, size: 11})
+		children << ui.button(a.events.actions[index], event.title, ui.rect(18, f64(y + 22), f64(width - 36), 22), ui.BoxStyle{transparent: true}, ui.TextStyle{color: body_text, size: 12})
+		children << ui.label('', event.location, ui.rect(18, f64(y + 42), f64(width - 36), 16), ui.TextStyle{color: body_muted, size: 10})
 	}
 	if a.search_count > a.search_visible {
 		page := (a.search_scroll / a.search_visible + 1).str()
@@ -293,7 +293,7 @@ fn (mut a CalendarApp) build_search(width int, height int) ui2.Element {
 		footer := height - if height < 216 { 28 } else { 36 }
 		children << calendar_event_button('calendar.search.previous', '<', 18, footer, 32, false)
 		children << calendar_event_button('calendar.search.next', '>', 58, footer, 32, false)
-		children << ui2.label(frame_owned_text_id, label, ui2.rect(102, f64(footer), f64(width - 120), 28), ui2.TextStyle{color: body_muted, size: 11})
+		children << ui.label(frame_owned_text_id, label, ui.rect(102, f64(footer), f64(width - 120), 28), ui.TextStyle{color: body_muted, size: 11})
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

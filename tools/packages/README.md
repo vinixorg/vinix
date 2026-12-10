@@ -138,7 +138,7 @@ reboot. Host checks cover saved Skip and choice-publication failures.
 drift from that exact image lock without administrator approval or state changes.
 See [installed-release checks](../../tests/packages/release-audit-check.md).
 
-Desktop checks need generated examples under `build/app-src` and a headless ui2
+Desktop checks need generated examples under `build/app-src` and a headless ui
 overlay under `build/vmodules`; `VINIX_PACKAGE_TEST_UI2` selects another overlay
 parent. Package implementation, publishing, staging and qualification use V.
 The driver also accepts `--direct-tests` to compile/run each existing assertion

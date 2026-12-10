@@ -3,7 +3,7 @@
 // A bounded, read-only log viewer with literal filtering and safe export.
 module main
 
-import ui2
+import ui
 
 const console_poll_ms = u64(1000)
 const console_default_path = '/var/log/Xorg.startx.log'
@@ -413,19 +413,19 @@ fn console_paste_field(mut bytes []u8, text string, maximum int, select_all bool
 
 // console_button is the shared push button (controls.v) that Console and the
 // utilities built after it use; an active one is a choice in force.
-fn console_button(id string, key string, x int, y int, width int, active bool) ui2.Element {
-	return control_button(id, tr(key), ui2.rect(f64(x), f64(y), f64(width), control_height),
+fn console_button(id string, key string, x int, y int, width int, active bool) ui.Element {
+	return control_button(id, tr(key), ui.rect(f64(x), f64(y), f64(width), control_height),
 		if active { .chosen } else { .normal }, true)
 }
 
-fn console_field(id string, value string, x int, y int, width int, focused bool) ui2.Element {
+fn console_field(id string, value string, x int, y int, width int, focused bool) ui.Element {
 	mut children := frame_elements(1)
 	// Append the temporary directly: inserting a named Element parameter
 	// deep-clones its strings in V3, defeating the frame's borrowed text.
-	children << ui2.text_field('', '', value, ui2.rect(8, 0, f64(width - 16), 30),
-		ui2.BoxStyle{ transparent: true }, ui2.TextStyle{ color: body_text, size: 12 }, 0)
-	return ui2.clickable_view(id, ui2.rect(f64(x), f64(y), f64(width), 30),
-		ui2.BoxStyle{
+	children << ui.text_field('', '', value, ui.rect(8, 0, f64(width - 16), 30),
+		ui.BoxStyle{ transparent: true }, ui.TextStyle{ color: body_text, size: 12 }, 0)
+	return ui.clickable_view(id, ui.rect(f64(x), f64(y), f64(width), 30),
+		ui.BoxStyle{
 			bg:            body_panel
 			radius:        5
 			border_color:  if focused { app_accent } else { body_rule }
@@ -453,16 +453,16 @@ fn console_line_window(text string, line ConsoleLine, column int, width int) str
 	return console_borrow(text, start, at)
 }
 
-fn (mut a ConsoleApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a ConsoleApp) build(size ui.Rect) !ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	if width < 380 || height < 360 {
 		mut small := frame_elements(1)
-		small << ui2.label('console.resize', tr('console.resize'),
-			ui2.rect(8, 8, f64(if width > 16 { width - 16 } else { 1 }),
+		small << ui.label('console.resize', tr('console.resize'),
+			ui.rect(8, 8, f64(if width > 16 { width - 16 } else { 1 }),
 				f64(if height > 16 { height - 16 } else { 1 })),
-			ui2.TextStyle{ color: body_muted, size: 12, lines: 3 })
-		return ui2.screen(app_surface, small)
+			ui.TextStyle{ color: body_muted, size: 12, lines: 3 })
+		return ui.screen(app_surface, small)
 	}
 	footer := height - 92
 	log_top := a.severity_log_top(width)
@@ -477,9 +477,9 @@ fn (mut a ConsoleApp) build(size ui2.Rect) !ui2.Element {
 	children << console_button('console.load', 'console.load', width - 82, 47, 68, false)
 	children << console_button('console.refresh', 'console.refresh', 14, 84, 100, false)
 	children << console_button('console.follow', 'console.follow', 122, 84, 112, a.follow)
-	children << ui2.label('', tr('console.matches'), ui2.rect(250, 84, 106, 28), ui2.TextStyle{ color: body_muted, size: 12 })
-	children << ui2.label('', a.count_text, ui2.rect(362, 84, f64(width - 376), 28), ui2.TextStyle{ color: body_text, size: 12 })
-	children << ui2.label('', tr('console.filter'), ui2.rect(14, 125, 98, 28), ui2.TextStyle{ color: body_muted, size: 12 })
+	children << ui.label('', tr('console.matches'), ui.rect(250, 84, 106, 28), ui.TextStyle{ color: body_muted, size: 12 })
+	children << ui.label('', a.count_text, ui.rect(362, 84, f64(width - 376), 28), ui.TextStyle{ color: body_text, size: 12 })
+	children << ui.label('', tr('console.filter'), ui.rect(14, 125, 98, 28), ui.TextStyle{ color: body_muted, size: 12 })
 	children << console_field('console.filter', editor_bytes_text(a.filter_input), 114, 122, width - 128, a.focus == 1)
 	a.build_severity_controls(mut children, width)
 	if a.status_key.len > 0 || a.matching.len == 0 {
@@ -491,17 +491,17 @@ fn (mut a ConsoleApp) build(size ui2.Rect) !ui2.Element {
 			'console.no_matches'
 		}
 		message_height := if footer - log_top > 64 { 60 } else { footer - log_top - 4 }
-		children << ui2.label('', tr(key), ui2.rect(18, f64(log_top), f64(width - 36), f64(message_height)),
-			ui2.TextStyle{ color: body_muted, size: 13, lines: 3 })
+		children << ui.label('', tr(key), ui.rect(18, f64(log_top), f64(width - 36), f64(message_height)),
+			ui.TextStyle{ color: body_muted, size: 13, lines: 3 })
 	} else {
 		columns := if width > 40 { (width - 40) / 8 } else { 1 }
 		for row in 0 .. a.page_rows {
 			index := a.scroll + row
 			if index >= a.matching.len { break }
 			line := a.lines[a.matching[index]]
-			children << ui2.label('', console_line_window(a.text, line, a.horizontal, columns),
-				ui2.rect(18, f64(log_top + row * 20), f64(width - 36), 20),
-				ui2.TextStyle{ color: body_text, font_family: 'mono', size: 12 })
+			children << ui.label('', console_line_window(a.text, line, a.horizontal, columns),
+				ui.rect(18, f64(log_top + row * 20), f64(width - 36), 20),
+				ui.TextStyle{ color: body_text, font_family: 'mono', size: 12 })
 		}
 	}
 	children << console_button('console.up', 'console.up', 14, footer, 76, false)
@@ -509,18 +509,18 @@ fn (mut a ConsoleApp) build(size ui2.Rect) !ui2.Element {
 	children << console_button('console.left', 'console.left', 182, footer, 64, false)
 	children << console_button('console.right', 'console.right', 254, footer, 64, false)
 	if a.limited {
-		children << ui2.label('', tr('console.limited'), ui2.rect(330, f64(footer), f64(width - 344), 28),
-			ui2.TextStyle{ color: body_muted, size: 11 })
+		children << ui.label('', tr('console.limited'), ui.rect(330, f64(footer), f64(width - 344), 28),
+			ui.TextStyle{ color: body_muted, size: 11 })
 	}
 	children << console_field('console.export_path', editor_bytes_text(a.export_input), 14, footer + 36, width - 142, a.focus == 2)
 	children << console_button('console.export', 'console.export', width - 120, footer + 37, 106, false)
-	children << ui2.label('', if a.export_status.len > 0 {
+	children << ui.label('', if a.export_status.len > 0 {
 		tr(a.export_status)
 	} else {
 		tr('console.hint')
 	},
-		ui2.rect(14, f64(footer + 70), f64(width - 28), 20), ui2.TextStyle{ color: body_muted, size: 11 })
-	return ui2.screen(app_surface, children)
+		ui.rect(14, f64(footer + 70), f64(width - 28), 20), ui.TextStyle{ color: body_muted, size: 11 })
+	return ui.screen(app_surface, children)
 }
 
 fn (mut a ConsoleApp) close_app() {

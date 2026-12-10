@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn system_information_search_test_seed(mut app SystemInformationApp) {
 	app.initialized = true
@@ -17,7 +17,7 @@ fn system_information_search_test_seed(mut app SystemInformationApp) {
 	app.refilter_search(false)
 }
 
-fn system_information_search_test_find(tree ui2.Element, id string) ?ui2.Element {
+fn system_information_search_test_find(tree ui.Element, id string) ?ui.Element {
 	if tree.id == id { return tree }
 	for child in tree.children {
 		if found := system_information_search_test_find(child, id) { return found }
@@ -121,7 +121,7 @@ fn test_system_information_search_utf8_keyboard_paste_bounds_focus_and_language_
 	assert app.search_text() == 'memory' && app.filtered_count(0) == 1
 	set_desktop_language(.ru)
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 780, 540))!)
+	free_tree(app.build(ui.rect(0, 0, 780, 540))!)
 	assert app.filtered_count(0) == 0
 	app.key_input('\x06')
 	app.paste_input('памяти')
@@ -159,7 +159,7 @@ fn test_system_information_search_paging_empty_ui_snapshot_refresh_and_small_win
 	app.paste_input('wanted')
 	assert app.tab == 3 && app.filtered_count(3) == 40
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 780, 540))!)
+	free_tree(app.build(ui.rect(0, 0, 780, 540))!)
 	app.key_input('\x1b[F')
 	assert app.scroll[3] == 40 - app.visible_rows
 	app.handle('system_information.previous')!
@@ -173,7 +173,7 @@ fn test_system_information_search_paging_empty_ui_snapshot_refresh_and_small_win
 	app.key_input('\x06')
 	app.paste_input('no such value')
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 400, 250))!
+	tree := app.build(ui.rect(0, 0, 400, 250))!
 	assert system_information_test_tree_has_text(tree, tr('system_information.search.empty'))
 	assert system_information_test_tree_has_text(tree, 'no such value')
 	assert app.visible_rows == 1
@@ -230,7 +230,7 @@ fn system_information_test_has(section SystemInformationSection, key string, tex
 	return false
 }
 
-fn system_information_test_tree_has_text(tree ui2.Element, text string) bool {
+fn system_information_test_tree_has_text(tree ui.Element, text string) bool {
 	if tree.text == text { return true }
 	for child in tree.children { if system_information_test_tree_has_text(child, text) { return true } }
 	return false
@@ -265,7 +265,7 @@ fn test_system_information_factory_preserves_destination_through_native_interfac
 	assert pasted
 	app.handle('system_information.export')!
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 780, 516))!
+	tree := app.build(ui.rect(0, 0, 780, 516))!
 	assert system_information_test_tree_has_text(tree, path)
 	assert system_information_test_tree_has_text(tree, 'Report saved')
 	free_tree(tree)
@@ -386,7 +386,7 @@ fn test_system_information_bounds_package_snapshots_and_supports_scroll_and_safe
 	app.key_input('\x1b[F')
 	assert app.scroll[3] == app.sections[3].rows.len - app.visible_rows
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 780, 540))!)
+	free_tree(app.build(ui.rect(0, 0, 780, 540))!)
 	app.key_input('\x0c')
 	app.paste_input('/tmp/Ж\n\r\x1b\t')
 	assert disk_usage_buffer_text(app.report_path) == '/tmp/Ж'

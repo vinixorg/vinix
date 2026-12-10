@@ -20,10 +20,10 @@ SCRIPT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 if [ -n "${VINIX_UI2_SOURCE:-}" ]; then
     UI2_SOURCE="$VINIX_UI2_SOURCE"
-elif [ -f "$SCRIPT_DIR/../ui2/v.mod" ]; then
-    UI2_SOURCE="$SCRIPT_DIR/../ui2"
+elif [ -f "$SCRIPT_DIR/../ui/v.mod" ]; then
+    UI2_SOURCE="$SCRIPT_DIR/../ui"
 else
-    UI2_SOURCE="$SCRIPT_DIR/third_party/ui2"
+    UI2_SOURCE="$SCRIPT_DIR/third_party/ui"
 fi
 
 BUILD_DIR="$SCRIPT_DIR/build"
@@ -581,18 +581,18 @@ fi
 # The desktop is built on ui2's declarative element tree. It is not vendored;
 # check it out beside the sources and point V's module path at it.
 if [ ! -f "$UI2_SOURCE/v.mod" ]; then
-    echo "ERROR: ui2 not found at $UI2_SOURCE. Clone it at third_party/ui2:"
-    echo "    git clone https://github.com/vlang/ui2 third_party/ui2"
+    echo "ERROR: ui not found at $UI2_SOURCE. Clone it at third_party/ui:"
+    echo "    git clone https://github.com/vlang/ui third_party/ui"
     exit 1
 fi
 
 # Calculator uses the v3 compiler's direct `$vml` lowering. Check the renamed
 # API explicitly so an old QML checkout fails before the compiler does.
-if [ ! -f "$UI2_SOURCE/ui/vml_compiled.v" ] || \
+if [ ! -f "$UI2_SOURCE/core/vml_compiled.v" ] || \
    [ ! -f "$UI2_SOURCE/examples/calculator/calculator.vml" ]; then
-    echo "ERROR: this ui2 checkout has no compile-time VML support."
+    echo "ERROR: this ui checkout has no compile-time VML support."
     echo "Update the checkout:"
-    echo "    git -C third_party/ui2 pull"
+    echo "    git -C third_party/ui pull"
     exit 1
 fi
 
@@ -603,12 +603,12 @@ fi
 
 mkdir -p "$BUILD_DIR"
 
-# `$vml` starts from ui2.bounds(), while a Linux-headless module deliberately
+# `$vml` starts from ui.bounds(), while a Linux-headless module deliberately
 # has no platform window. Build against a disposable module overlay that adds
 # Vinix's bounds bridge without modifying the upstream checkout.
 UI2_MODULES="$BUILD_DIR/vmodules"
 "$SCRIPT_DIR/desktop/tools/stage_ui2" \
-    "$UI2_MODULES/ui2" "$UI2_SOURCE" \
+    "$UI2_MODULES/ui" "$UI2_SOURCE" \
     "$SCRIPT_DIR/desktop/tools/ui2_headless_bounds.v"
 
 # ── Stage the sources ──
@@ -649,7 +649,7 @@ LLD_FOR_CACHE="$(command -v "${LD_LLD:-ld.lld}" || true)"
 DESKTOP_CACHE_ARGS=(
     --staging "$DESKTOP_CACHE_DIR"
     --value desktop-aarch64-command-v3
-    --source "$APP_SRC" --source "$UI2_MODULES/ui2"
+    --source "$APP_SRC" --source "$UI2_MODULES/ui"
     --source "$V_REAL" --vlib "$(dirname "$V_REAL")/vlib"
     --source "$CC_SHIM"
     --source "$SCRIPT_DIR/desktop/execinfocore" --source "$SCRIPT_DIR/desktop/gpucore"
@@ -699,7 +699,7 @@ if "$SCRIPT_DIR/build-support/staging-cache" check "${DESKTOP_CACHE_ARGS[@]}"; t
 fi
 
 # ── V -> C ──
-# -gc none because Vinix has no Boehm GC, and -d ui2_headless so importing ui2
+# -gc none because Vinix has no Boehm GC, and -d ui_headless so importing ui2
 # brings in its declarative core without its gg/Sokol backend.
 if [ "$DESKTOP_CACHE_HIT" -eq 0 ]; then
     echo "==> Translating V to C..."
@@ -708,7 +708,7 @@ if [ "$DESKTOP_CACHE_HIT" -eq 0 ]; then
     # host-side release build, so let the machine's own memory limit govern it.
     "$V" -no-memory-limit -os linux -arch arm64 -gc none -manualfree -enable-globals -prod \
         -d glibc \
-        -d ui2_headless \
+        -d ui_headless \
         -d "vinix_build_epoch=${DESKTOP_BUILD_EPOCH:-$(date +%s)}" \
         -path "@vlib|$UI2_MODULES|@vmodules|$SCRIPT_DIR|$SCRIPT_DIR/third_party|$SCRIPT_DIR/tools/accounts" \
         -o "$BUILD_DIR/desktop.c" "$APP_SRC"
@@ -749,7 +749,7 @@ if [ "$MESA_DESKTOP" -eq 1 ]; then
         echo "==> Building the desktop with Mesa..."
         "$V" -no-memory-limit -os linux -arch arm64 -gc none -manualfree -enable-globals -prod \
             -d glibc \
-            -d ui2_headless -d gfx_mesa \
+            -d ui_headless -d gfx_mesa \
             -d "vinix_build_epoch=${DESKTOP_BUILD_EPOCH:-$(date +%s)}" \
             -path "@vlib|$UI2_MODULES|@vmodules|$SCRIPT_DIR|$SCRIPT_DIR/third_party|$SCRIPT_DIR/tools/accounts" \
             -o "$BUILD_DIR/desktop-mesa.c" "$APP_SRC"
@@ -2022,12 +2022,12 @@ if [ "$WITH_V" -eq 1 ]; then
         "$BUILD_DIR/execinfo.c" "$BUILD_DIR/gpu-present-soft.c" \
         "$SCRIPT_DIR/desktop/README.md" "$DESKTOP_DEV_ROOT/desktop/"
     cp -a "$SCRIPT_DIR/desktop/execinfocore" "$SCRIPT_DIR/desktop/gpucore" "$DESKTOP_DEV_ROOT/desktop/"
-    mkdir -p "$DESKTOP_DEV_ROOT/vmodules/ui2"
-    cp -aL "$UI2_MODULES/ui2/." "$DESKTOP_DEV_ROOT/vmodules/ui2/"
+    mkdir -p "$DESKTOP_DEV_ROOT/vmodules/ui"
+    cp -aL "$UI2_MODULES/ui/." "$DESKTOP_DEV_ROOT/vmodules/ui/"
     VFLAGS="${VFLAGS:-} -nocache" "$SCRIPT_DIR/build-support/run-v-tool.sh" "$SCRIPT_DIR/desktop/tools/build-services.v" \
         --client-modules-only --staging="$STAGING"
     if [ ! -f "$DESKTOP_DEV_ROOT/desktop/main.v" ] || \
-       [ ! -f "$DESKTOP_DEV_ROOT/vmodules/ui2/v.mod" ]; then
+       [ ! -f "$DESKTOP_DEV_ROOT/vmodules/ui/v.mod" ]; then
         echo "ERROR: system desktop development tree is incomplete" >&2
         exit 1
     fi

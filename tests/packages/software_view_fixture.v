@@ -4,7 +4,7 @@ module main
 
 import json2
 import os
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn software_view_fixture() SoftwareView {
@@ -163,7 +163,7 @@ fn check_software_installed_name_search() ! {
 				}
 				selected := if expected.len > 0 { expected[0] } else { -1 }
 				app.selected = -1; app.handle('software.catalog.browse')!
-				for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+				for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 					free_window_tree(app.build(size)!)
 					if !app.catalog_browser_mode || app.selected != selected || app.filter != filter
 						|| app.matching != expected || editor_bytes_text(app.query) != query {
@@ -200,7 +200,7 @@ fn check_software_view_memory() ! {
 				app.filter_rows(); assert app.matching.len == 32
 				app.selected = 31
 				catalog_browser_cycle(mut app)!
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 				app.open_details(); free_window_tree(app.build_details(640, 610)); app.clear_details()
 				for invalid in [bad, partial]! {
 					metadata_fixture_output(mut app, invalid); app.load_view()
@@ -223,24 +223,24 @@ fn check_software_view_memory() ! {
 
 fn catalog_browser_cycle(mut app SoftwareApp) ! {
 	app.handle('software.catalog.browse')!; assert app.catalog_browser_mode && app.selected == 31
-	free_window_tree(app.build(ui2.rect(0, 0, 180, 220))!)
+	free_window_tree(app.build(ui.rect(0, 0, 180, 220))!)
 	app.key_input('\x1b[D'); assert app.selected == 30
 	app.handle('software.catalog.next')!; assert app.selected == 31
 	for _ in 0 .. 3 { app.handle('software.catalog.filter')! }
 	app.handle('software.search')!; app.key_input('\x01'); app.paste_input('APP-31')
 	assert app.matching.len == 1 && app.matching[0] == 31 && app.selected == 31
 	app.paste_input('\x1b'); assert app.catalog_browser_notice && app.catalog_browser_mode
-	preview := app.build(ui2.rect(0, 0, 320, 240))!
+	preview := app.build(ui.rect(0, 0, 320, 240))!
 	assert preview.children.any(it.id == 'software.status'); free_window_tree(preview)
 	status_reader_cycle(mut app)!
 	app.key_input('\x01'); app.paste_input('ÉKI'); assert app.matching.len == 32 && !app.catalog_browser_notice
 	app.key_input('\r'); app.key_input('\r'); assert app.details_mode && app.catalog_browser_mode
-	free_window_tree(app.build(ui2.rect(0, 0, 180, 220))!)
+	free_window_tree(app.build(ui.rect(0, 0, 180, 220))!)
 	app.key_input('\x1b'); assert !app.details_mode && app.catalog_browser_mode && app.details_pages.len == 0
 	for action in ['software.install', 'software.remove', 'software.upgrade', 'software.reload', 'software.refresh',
 		'software.confirm', 'software.run', 'software.run-options', 'software.repositories', 'software.deployment']! { app.handle(action)! }
 	assert app.worker == unsafe { nil } && !app.admin_prompt && !app.launch_mode && app.review == '' && app.launch_request == ''
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	app.key_input('\x1b'); assert !app.catalog_browser_mode && app.selected == 31 && app.filter == 0
 }
 
@@ -253,11 +253,11 @@ fn check_software_catalog_browser() ! {
 		mut app := SoftwareApp{ query: []u8{cap: 256}, output: []u8{cap: 8192}, administration_required: true }
 		defer { app.close_app(); view.close(); unsafe { (&array(&mapped)).free(); text.free() } }
 		metadata_fixture_output(mut app, text); app.load_view(); app.selected = 31
-		free_window_tree(app.build(ui2.rect(0, 0, 900, 900))!); assert app.page_rows == 16
-		compact := app.build(ui2.rect(0, 0, 180, 220))!
+		free_window_tree(app.build(ui.rect(0, 0, 900, 900))!); assert app.page_rows == 16
+		compact := app.build(ui.rect(0, 0, 180, 220))!
 		assert compact.children.any(it.id == 'software.catalog.browse'); free_window_tree(compact)
 		app.handle('software.catalog.browse')!; assert app.catalog_browser_mode && app.selected == 31
-		for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+		for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 			tree := app.build(size)!
 			for id in ['software.catalog.back', 'software.catalog.filter', 'software.search', 'software.catalog.previous', 'software.catalog.next', 'software.details']! {
 				button := tree.children.filter(it.id == id)[0]
@@ -274,13 +274,13 @@ fn check_software_catalog_browser() ! {
 		app.key_input('\x1b[D'); assert app.selected == 0
 		app.handle('software.search')!; app.paste_input('APP-31'); assert app.selected == 31 && app.matching == [31]
 		app.key_input('\x01'); app.paste_input('missing'); assert app.selected == -1 && app.matching.len == 0
-		empty := app.build(ui2.rect(0, 0, 180, 220))!
+		empty := app.build(ui.rect(0, 0, 180, 220))!
 		assert empty.children.any(it.text == 'No matches') && !empty.children.any(it.id == 'software.details'); free_window_tree(empty)
 		app.handle('software.details')!; assert !app.details_mode
 		app.key_input('\x01'); app.paste_input('APPLICATION É🚀'); assert app.selected == 0 && app.matching.len == 32
 		app.key_input('\x01'); app.paste_input('\xff')
 		assert app.catalog_browser_notice && app.select_all && app.query.bytestr() == 'APPLICATION É🚀'
-		error_tree := app.build(ui2.rect(0, 0, 180, 220))!
+		error_tree := app.build(ui.rect(0, 0, 180, 220))!
 		assert error_tree.children.any(it.text == software_search_input_error); free_window_tree(error_tree)
 		app.paste_input('ÉKI'); app.key_input('\r'); assert !app.focus
 		for _ in 0 .. 31 { app.key_input('\x1b[C') }; assert app.selected == 31
@@ -288,13 +288,13 @@ fn check_software_catalog_browser() ! {
 		app.handle('software.details')!; assert app.details_mode && app.catalog_browser_mode
 		assert ('Architecture: ' + architecture) in details_fixture_values(&app, 0)
 		app.key_input('\x1b'); assert app.catalog_browser_mode && app.details_pages.len == 0
-		free_window_tree(app.build(ui2.rect(0, 0, 160, 180))!)
+		free_window_tree(app.build(ui.rect(0, 0, 160, 180))!)
 		app.key_input('\x1b'); assert !app.catalog_browser_mode
-		returned := app.build(ui2.rect(0, 0, 640, 610))!
+		returned := app.build(ui.rect(0, 0, 640, 610))!
 		assert app.matching.index(app.selected) >= app.scroll && app.matching.index(app.selected) < app.scroll + app.page_rows
 		assert returned.children.any(it.id.starts_with('software.row.') && it.box.bg == settings_choice_bg); free_window_tree(returned)
 		app.handle('software.up')!; scroll := app.scroll
-		free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); assert app.scroll == scroll
+		free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); assert app.scroll == scroll
 		app.filter = 0; catalog_browser_cycle(mut app)!
 	}
 	// All supported kinds and the maximum catalog remain reachable through filters.
@@ -334,7 +334,7 @@ fn check_software_catalog_browser() ! {
 	app.rows << SoftwareRow{ id: 'invalid', name: 'Invalid metadata', description: '\xff'.clone() }
 	app.filter = 0; app.filter_rows(); app.open_catalog_browser(); app.handle('software.details')!
 	assert app.catalog_browser_mode && !app.details_mode && app.catalog_browser_notice && app.status.contains('invalid UTF-8')
-	invalid := app.build(ui2.rect(0, 0, 180, 220))!; assert invalid.children.any(it.text == app.status); free_window_tree(invalid)
+	invalid := app.build(ui.rect(0, 0, 180, 220))!; assert invalid.children.any(it.text == app.status); free_window_tree(invalid)
 	app.key_input('\x1b')
 	println('Software compact catalog: both architectures, all six kinds, 4096 packages, search/filter/empty states, complete Details, native controls, resize selection, read-only actions and Back passed')
 }
@@ -353,7 +353,7 @@ fn check_software_compact_launch_entry() ! {
 						installed_window_protocol: protocol, installed_permissions: ['files'] }] }
 					defer { app.close_app() }
 					eligible := installed && protocol == 0 && kind !in ['runtime', 'data']
-					tree := app.build(ui2.rect(0, 0, 320, 240))!
+					tree := app.build(ui.rect(0, 0, 320, 240))!
 					compact_launch_require(tree.children.any(it.id == 'software.run-options') == eligible,
 						'compact entry disagrees with installed eligibility')
 					free_window_tree(tree)
@@ -373,7 +373,7 @@ fn check_software_compact_launch_entry() ! {
 	defer { os.unsetenv('VINIX_SOFTWARE_VIEW_FIXTURE'); app.close_app() }
 	for selected in [-1, app.rows.len]! {
 		app.selected = selected
-		tree := app.build(ui2.rect(0, 0, 320, 240))!
+		tree := app.build(ui.rect(0, 0, 320, 240))!
 		compact_launch_require(!tree.children.any(it.id == 'software.run-options'), 'invalid selection exposed entry')
 		free_window_tree(tree)
 		app.handle('software.run-options')!
@@ -388,14 +388,14 @@ fn check_software_compact_launch_entry() ! {
 	app.handle('software.launch.back')!
 	app.rows[0] = SoftwareRow{ ...app.rows[0], installed_kind: 'linux' }
 	app.review = 'install'.clone()
-	review := app.build(ui2.rect(0, 0, 320, 240))!
+	review := app.build(ui.rect(0, 0, 320, 240))!
 	compact_launch_require(!review.children.any(it.id == 'software.run-options'), 'pending review exposed entry')
 	free_window_tree(review); app.clear_review()
 	app.set_status('Choose an installed application, then open Launch options.')
 	arguments := ['run-args']
 	defer { unsafe { (&array(&arguments)).free() } }
 	app.capture_failure(arguments, 17); app.progress_seen = true
-	for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 639, 609)]! {
+	for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240), ui.rect(0, 0, 639, 609)]! {
 		compact_launch_tree(mut app, int(size.width), int(size.height), 'software.run-options')!
 		compact_launch_tree(mut app, int(size.width), int(size.height), 'software.failure')!
 	}
@@ -406,7 +406,7 @@ fn check_software_compact_launch_entry() ! {
 	compact_launch_require(app.catalog_browser_mode && !app.launch_mode && app.worker == unsafe { nil },
 		'browser started Launch options instead of staying read-only')
 	app.handle('software.catalog.back')!
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 		free_window_tree(app.build(size)!)
 		compact_launch_require(app.selected == 1 && app.query.bytestr() == 'kept query' && app.filter == 2
 			&& app.matching == [1, 0] && app.scroll == 0, 'entry resize lost catalog state')
@@ -429,7 +429,7 @@ fn check_software_compact_launch_entry() ! {
 	wait_for_package_navigation_output(mut app, false)
 	compact_launch_require(app.worker != unsafe { nil } && app.worker.pid == pid && app.output.len > 0,
 		'held catalog worker did not reach its barrier')
-	busy := app.build(ui2.rect(0, 0, 320, 240))!
+	busy := app.build(ui.rect(0, 0, 320, 240))!
 	compact_launch_require(!busy.children.any(it.id == 'software.run-options'), 'busy catalog exposed entry')
 	free_window_tree(busy)
 	app.handle('software.run-options')!

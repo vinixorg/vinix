@@ -12,7 +12,7 @@ import encoding.binary
 import json2
 import os
 import time
-import ui2
+import ui
 
 fn screen_share_test_root() string {
 	return os.getenv_opt('VINIX_SCREEN_SHARE_TEST_ROOT') or { os.temp_dir() }
@@ -215,7 +215,7 @@ fn test_incoming_clipboard_cancellation_requires_local_action_and_reports_once()
 	desktop.record_session_copy('local-original', C.getpid(), false)
 	desktop.handle_tray_action(action_screen_share_receive_text)
 	assert desktop.screen_share.clipboard_phase() == .waiting
-	mut controls := []ui2.Element{}
+	mut controls := []ui.Element{}
 	_ = desktop.screen_share_clipboard_controls(mut controls, 12, 240, 66)
 	assert controls.any(it.id == action_screen_share_discard_text
 		&& it.text == tr('tray.share.text.cancel_receive'))
@@ -303,7 +303,7 @@ fn test_screen_share_extended_text_uses_local_sensitive_paste() ! {
 	assert announced == [u8(3), 0, 0, 0, 0xff, 0xff, 0xff, 0xfc, 0x08, 0, 0, 1]!
 	assert desktop.screen_share.clipboard_send_pending()
 	require_screen_share_records(desktop.home, .screen_share_clipboard_send_completed, 0, [])!
-	mut controls := []ui2.Element{}
+	mut controls := []ui.Element{}
 	_ = desktop.screen_share_clipboard_controls(mut controls, 12, 240, 66)
 	assert controls.any(it.id == action_screen_share_cancel_send)
 	assert !controls.any(it.id == action_screen_share_send_text)
@@ -535,8 +535,8 @@ fn test_screen_share_file_picker_stays_private_until_a_complete_redraw() ! {
 		}
 		os.rmdir_all(base) or { panic(err) }
 	}
-	private_scene := ui2.screen(0xabcdef, []ui2.Element{})
-	clean_scene := ui2.screen(0x123456, []ui2.Element{})
+	private_scene := ui.screen(0xabcdef, []ui.Element{})
+	clean_scene := ui.screen(0x123456, []ui.Element{})
 	defer { free_tree(private_scene) free_tree(clean_scene) }
 	desktop.render_desktop_frame(clean_scene, desktop.canvas_damage())
 	assert desktop.windows[0].thumbnail.len > 0
@@ -626,8 +626,8 @@ fn test_application_file_pickers_withhold_video_across_replacement_and_partial_r
 		os.rmdir_all(base) or { panic(err) }
 	}
 	assert desktop.screen_share.controlling()
-	private_scene := ui2.screen(0xabcdef, []ui2.Element{})
-	public_scene := ui2.screen(0x123456, []ui2.Element{})
+	private_scene := ui.screen(0xabcdef, []ui.Element{})
+	public_scene := ui.screen(0x123456, []ui.Element{})
 	defer { free_tree(private_scene) free_tree(public_scene) }
 	request := [u8(3), 0, 0, 0, 0, 0, 0, 1, 0, 1]!
 	mut portal := SessionMessage{pid: C.getpid(), count: 7}
@@ -788,7 +788,7 @@ fn test_screen_share_cancels_all_transfers_once_from_the_local_panel() ! {
 	mut offered := frame_elements(20)
 	_ = desktop.screen_share_controls(mut offered, 14, 236)
 	assert offered.any(it.id == action_screen_share_cancel_transfers)
-	free_tree(ui2.screen(0, offered))
+	free_tree(ui.screen(0, offered))
 
 	fd := desktop.screen_share.input_fd()
 	desktop.handle_tray_action(action_screen_share_cancel_transfers)
@@ -799,7 +799,7 @@ fn test_screen_share_cancels_all_transfers_once_from_the_local_panel() ! {
 	mut cancelled := frame_elements(20)
 	_ = desktop.screen_share_controls(mut cancelled, 14, 236)
 	assert cancelled.all(it.id != action_screen_share_cancel_transfers)
-	free_tree(ui2.screen(0, cancelled))
+	free_tree(ui.screen(0, cancelled))
 	mut reply := [20]u8{}
 	update := [u8(3), 0, 0, 0, 0, 0, 0, 1, 0, 1]!
 	assert desktop_write_all(viewer.fd, &update[0], u64(update.len))
@@ -966,7 +966,7 @@ fn test_incoming_file_labels_are_translated_and_renderable() {
 				action_screen_share_limit_view, action_screen_share_shorten_view, 'tray.share.timed_active']! {
 				for scale in [1, 2]! {
 					desktop := Desktop{fonts: fonts, canvas: Canvas{scale: scale}}
-					width := desktop.face_for(ui2.TextStyle{size: 12}).text_width(text)
+					width := desktop.face_for(ui.TextStyle{size: 12}).text_width(text)
 					assert width <= tray_flyout_width - 28, '${language.code()} ${key} does not fit the panel'
 				}
 			}
@@ -988,17 +988,17 @@ fn test_incoming_file_labels_are_translated_and_renderable() {
 			timed := tr_substitute(text, ['15:00', '2:00', '0:30', '15:00']![index], '', '')
 			for scale in [1, 2]! {
 				desktop := Desktop{fonts: fonts, canvas: Canvas{scale: scale}}
-				assert desktop.face_for(ui2.TextStyle{size: 12}).text_width(timed) <= tray_flyout_width - 28, '${language.code()} ${key} does not fit the panel'
+				assert desktop.face_for(ui.TextStyle{size: 12}).text_width(timed) <= tray_flyout_width - 28, '${language.code()} ${key} does not fit the panel'
 			}
 			unsafe { timed.free() }
 		}
 		badge := '${desktop_translation(language, 'tray.share.control_short')} 5:00'
 		for scale in [1, 2]! {
 			desktop := Desktop{fonts: fonts, canvas: Canvas{scale: scale}}
-			assert desktop.face_for(ui2.TextStyle{size: 11, bold: true}).text_width(badge) <= screen_share_badge_width - 8, '${language.code()} countdown does not fit the badge'
-			assert desktop.face_for(ui2.TextStyle{size: 11, bold: true}).text_width(desktop_translation(language, 'tray.share.video.paused')) <= screen_share_badge_width - 8, '${language.code()} paused status does not fit the badge'
+			assert desktop.face_for(ui.TextStyle{size: 11, bold: true}).text_width(badge) <= screen_share_badge_width - 8, '${language.code()} countdown does not fit the badge'
+			assert desktop.face_for(ui.TextStyle{size: 11, bold: true}).text_width(desktop_translation(language, 'tray.share.video.paused')) <= screen_share_badge_width - 8, '${language.code()} paused status does not fit the badge'
 			for key in [action_screen_share_pause_video, action_screen_share_resume_video, action_screen_share_stop]! {
-				assert desktop.face_for(ui2.TextStyle{size: 12}).text_width(desktop_translation(language, key)) <= (tray_flyout_width - 36) / 2, '${language.code()} ${key} does not fit its sharing button'
+				assert desktop.face_for(ui.TextStyle{size: 12}).text_width(desktop_translation(language, key)) <= (tray_flyout_width - 36) / 2, '${language.code()} ${key} does not fit its sharing button'
 			}
 		}
 		unsafe { badge.free() }

@@ -77,7 +77,7 @@ fn qualify(manifest_tool string, staging string, state string) ! {
 		assembly := command(xorriso, ['-as', 'mkisofs', '-o', iso, root])!
 		os.write_file(os.join_path(state, name + '-assembly.log'), assembly)!
 		args := ['record', iso, 'aarch64', 'iso-preview-2026-12-02', 'preview',
-			'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui2',
+			'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui',
 			compiler_path]
 		content := command(manifest_tool, args)!
 		if content != command(manifest_tool, args)! {

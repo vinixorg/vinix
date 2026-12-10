@@ -3,7 +3,7 @@
 // A visible alternative to dragging into edges or memorizing tiling chords.
 module main
 
-import ui2
+import ui
 
 const key_super_z = '\x1b[122;9u'
 const action_window_layout_prefix = 'layout.'
@@ -271,16 +271,16 @@ fn (d &Desktop) window_layout_bounds() DamageRect {
 	return DamageRect{ x: x, y: y, w: width, h: height, valid: width > 0 && height > 0 }
 }
 
-fn window_layout_symbol(choice int, x int, y int, width int, height int) ui2.Element {
+fn window_layout_symbol(choice int, x int, y int, width int, height int) ui.Element {
 	mut marks := frame_elements(1)
 	frame := if choice == 3 {
 		DamageRect{ x: width / 4, y: height / 4, w: width / 2, h: height / 2, valid: true }
 	} else {
 		window_placement_frame(window_layout_placement(choice), width, height + taskbar_height, taskbar_height)
 	}
-	marks << ui2.view('', ui2.rect(f64(frame.x + 2), f64(frame.y + 2),
-		f64(frame.w - 4), f64(frame.h - 4)), ui2.BoxStyle{ bg: app_accent, radius: 2 }, [])
-	return ui2.view('', ui2.rect(f64(x), f64(y), f64(width), f64(height)), ui2.BoxStyle{
+	marks << ui.view('', ui.rect(f64(frame.x + 2), f64(frame.y + 2),
+		f64(frame.w - 4), f64(frame.h - 4)), ui.BoxStyle{ bg: app_accent, radius: 2 }, [])
+	return ui.view('', ui.rect(f64(x), f64(y), f64(width), f64(height)), ui.BoxStyle{
 		bg:            app_surface
 		radius:        3
 		border_color:  body_muted
@@ -291,7 +291,7 @@ fn window_layout_symbol(choice int, x int, y int, width int, height int) ui2.Ele
 	}, marks)
 }
 
-fn (mut d Desktop) window_layout_element() ?ui2.Element {
+fn (mut d Desktop) window_layout_element() ?ui.Element {
 	if !d.window_layout.active {
 		return none
 	}
@@ -302,19 +302,19 @@ fn (mut d Desktop) window_layout_element() ?ui2.Element {
 	frame := d.window_layout_bounds()
 	if !frame.valid { return none }
 	mut children := frame_elements(10)
-	children << ui2.label('', tr('window.layout.title'), ui2.rect(12, 10, f64(frame.w - 24), 24),
-		ui2.TextStyle{ color: body_heading, size: 15, bold: true })
+	children << ui.label('', tr('window.layout.title'), ui.rect(12, 10, f64(frame.w - 24), 24),
+		ui.TextStyle{ color: body_heading, size: 15, bold: true })
 	compact := frame.h < 200
 	if !compact {
-		children << ui2.label('', tr('window.layout.hint'), ui2.rect(12, 34, f64(frame.w - 24), 18),
-			ui2.TextStyle{ color: body_muted, size: 11 })
+		children << ui.label('', tr('window.layout.hint'), ui.rect(12, 34, f64(frame.w - 24), 18),
+			ui.TextStyle{ color: body_muted, size: 11 })
 	}
 	top := if compact { 40 } else { 64 }
 	tile_width := (frame.w - 2 * window_layout_padding - 3 * window_layout_gap) / window_layout_columns
 	tile_height := (frame.h - top - window_layout_padding - window_layout_gap) / 2
 	if tile_width < 16 || tile_height < 24 {
-		return ui2.clickable_view(window_layout_panel_id, ui2.rect(f64(frame.x), f64(frame.y),
-			f64(frame.w), f64(frame.h)), ui2.BoxStyle{ bg: body_panel, radius: 8 }, children)
+		return ui.clickable_view(window_layout_panel_id, ui.rect(f64(frame.x), f64(frame.y),
+			f64(frame.w), f64(frame.h)), ui.BoxStyle{ bg: body_panel, radius: 8 }, children)
 	}
 	show_symbols := tile_width >= 64 && tile_height >= 68
 	for choice, action in window_layout_actions {
@@ -325,12 +325,12 @@ fn (mut d Desktop) window_layout_element() ?ui2.Element {
 			content << window_layout_symbol(choice, (tile_width - 56) / 2, 8, 56, 36)
 		}
 		label_y := if show_symbols { tile_height - 27 } else { (tile_height - 22) / 2 }
-		content << ui2.label('', tr(window_layout_labels[choice]),
-			ui2.rect(2, f64(label_y), f64(tile_width - 4), 22),
-			ui2.TextStyle{ color: body_text, size: if tile_width < 80 { 10 } else { 11 }, align: .center })
+		content << ui.label('', tr(window_layout_labels[choice]),
+			ui.rect(2, f64(label_y), f64(tile_width - 4), 22),
+			ui.TextStyle{ color: body_text, size: if tile_width < 80 { 10 } else { 11 }, align: .center })
 		selected := choice == d.window_layout.selected
-		children << ui2.clickable_view(action, ui2.rect(f64(x), f64(y), f64(tile_width),
-			f64(tile_height)), ui2.BoxStyle{
+		children << ui.clickable_view(action, ui.rect(f64(x), f64(y), f64(tile_width),
+			f64(tile_height)), ui.BoxStyle{
 			bg:            if selected || d.hover == action {
 				quick_launch_hover
 			} else {
@@ -344,6 +344,6 @@ fn (mut d Desktop) window_layout_element() ?ui2.Element {
 			border_bottom: 1
 		}, content)
 	}
-	return ui2.clickable_view(window_layout_panel_id, ui2.rect(f64(frame.x), f64(frame.y),
-		f64(frame.w), f64(frame.h)), ui2.BoxStyle{ bg: body_panel, radius: 8 }, children)
+	return ui.clickable_view(window_layout_panel_id, ui.rect(f64(frame.x), f64(frame.y),
+		f64(frame.w), f64(frame.h)), ui.BoxStyle{ bg: body_panel, radius: 8 }, children)
 }

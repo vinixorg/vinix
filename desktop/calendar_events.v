@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 const calendar_events_filename = '.vinix-calendar-events'
 const calendar_events_limit = 128
@@ -260,20 +260,20 @@ fn calendar_parse_time(text string) ?int {
 	return hour * 60 + minute
 }
 
-fn calendar_event_button(action string, text string, x int, y int, width int, active bool) ui2.Element {
+fn calendar_event_button(action string, text string, x int, y int, width int, active bool) ui.Element {
 	// The month and result pagers show chevrons rather than < and >.
 	if text in ['<', '>'] {
 		return control_icon_button(action, tr(if text == '<' { 'dictionary.previous' } else { 'dictionary.next' }),
 			if text == '<' { 'builtin:toolbar_back' } else { 'builtin:toolbar_forward' }, text,
-			ui2.rect(f64(x), f64(y), f64(width), control_height), true)
+			ui.rect(f64(x), f64(y), f64(width), control_height), true)
 	}
-	return control_button(action, text, ui2.rect(f64(x), f64(y), f64(width), control_height),
+	return control_button(action, text, ui.rect(f64(x), f64(y), f64(width), control_height),
 		if active { .chosen } else { .normal }, true)
 }
 
-fn (mut a CalendarApp) append_agenda(mut children []ui2.Element, width int, top int) {
-	children << ui2.view('', ui2.rect(18, f64(top), f64(width - 36), 1), ui2.BoxStyle{ bg: body_rule }, [])
-	children << ui2.label('', tr('calendar.events'), ui2.rect(18, f64(top + 8), f64(width - 308), 24), ui2.TextStyle{ color: body_heading, size: 13, bold: true })
+fn (mut a CalendarApp) append_agenda(mut children []ui.Element, width int, top int) {
+	children << ui.view('', ui.rect(18, f64(top), f64(width - 36), 1), ui.BoxStyle{ bg: body_rule }, [])
+	children << ui.label('', tr('calendar.events'), ui.rect(18, f64(top + 8), f64(width - 308), 24), ui.TextStyle{ color: body_heading, size: 13, bold: true })
 	children << calendar_event_button('calendar.ics.open', tr('calendar.ics.open'), width - 276, top + 6, 144, false)
 	children << calendar_event_button('calendar.event.new', tr('calendar.event.new'), width - 124, top + 6, 106, false)
 	mut indices := [calendar_events_limit]int{}
@@ -294,26 +294,26 @@ fn (mut a CalendarApp) append_agenda(mut children []ui2.Element, width int, top 
 	maximum := if count > 3 { count - 3 } else { 0 }
 	if a.agenda_scroll > maximum { a.agenda_scroll = maximum }
 	if count == 0 {
-		children << ui2.label('', tr(if a.events.read_failed {
+		children << ui.label('', tr(if a.events.read_failed {
 			'calendar.event.read_failed'
 		} else {
 			'calendar.events.empty'
-		}), ui2.rect(18, f64(top + 44), f64(width - 36), 30), ui2.TextStyle{ color: body_muted, size: 12 })
+		}), ui.rect(18, f64(top + 44), f64(width - 36), 30), ui.TextStyle{ color: body_muted, size: 12 })
 	}
 	for row := 0; row < 3 && row + a.agenda_scroll < count; row++ {
 		index := indices[row + a.agenda_scroll]
 		event := a.events.items[index]
 		y := top + 40 + row * 30
 		time := calendar_event_time(event.minutes)
-		children << ui2.label(frame_owned_text_id, time, ui2.rect(18, f64(y), 74, 26), ui2.TextStyle{ color: body_muted, size: 11 })
-		children << ui2.button(a.events.actions[index], event.title, ui2.rect(96, f64(y), f64(width - 170), 26), ui2.BoxStyle{ transparent: true }, ui2.TextStyle{ color: body_text, size: 12 })
+		children << ui.label(frame_owned_text_id, time, ui.rect(18, f64(y), 74, 26), ui.TextStyle{ color: body_muted, size: 11 })
+		children << ui.button(a.events.actions[index], event.title, ui.rect(96, f64(y), f64(width - 170), 26), ui.BoxStyle{ transparent: true }, ui.TextStyle{ color: body_text, size: 12 })
 	}
 	if count > 3 {
 		children << calendar_event_button('calendar.agenda.previous', '<', width - 66, top + 48, 22, false)
 		children << calendar_event_button('calendar.agenda.next', '>', width - 42, top + 48, 22, false)
 	}
 	if a.status_key.len > 0 {
-		children << ui2.label('', tr(a.status_key), ui2.rect(18, f64(top + 128), f64(width - 36), 20), ui2.TextStyle{ color: body_text, size: 11 })
+		children << ui.label('', tr(a.status_key), ui.rect(18, f64(top + 128), f64(width - 36), 20), ui.TextStyle{ color: body_text, size: 11 })
 	}
 }
 
@@ -582,23 +582,23 @@ fn (mut a CalendarApp) type_event_character() {
 	a.edit_select_all = false
 }
 
-fn (mut a CalendarApp) build_event_editor(width int, height int) ui2.Element {
+fn (mut a CalendarApp) build_event_editor(width int, height int) ui.Element {
 	mut children := frame_elements(20)
-	children << ui2.label('', a.selection, ui2.rect(18, 12, f64(width - 36), 32), ui2.TextStyle{ color: body_heading, size: 16, bold: true })
+	children << ui.label('', a.selection, ui.rect(18, 12, f64(width - 36), 32), ui.TextStyle{ color: body_heading, size: 16, bold: true })
 	labels := [tr('calendar.event.title'), tr('calendar.event.time'), tr('calendar.event.location')]!
 	actions := ['calendar.event.title', 'calendar.event.time', 'calendar.event.location']!
 	values := [editor_bytes_text(a.edit_title), editor_bytes_text(a.edit_time),
 		editor_bytes_text(a.edit_location)]!
 	for field in 0 .. 3 {
 		y := 60 + field * 76
-		children << ui2.label('', labels[field], ui2.rect(18, f64(y), f64(width - 36), 20), ui2.TextStyle{ color: body_muted, size: 12 })
+		children << ui.label('', labels[field], ui.rect(18, f64(y), f64(width - 36), 20), ui.TextStyle{ color: body_muted, size: 12 })
 		if field == 1 {
 			children << calendar_event_button('calendar.event.all_day', tr('calendar.event.all_day'), 18, y + 24, 106, a.edit_all_day)
 			if a.edit_all_day { continue }
 		}
 		x := if field == 1 { 138 } else { 18 }
 		field_width := if field == 1 { 100 } else { width - 36 }
-		children << ui2.clickable_view(actions[field], ui2.rect(f64(x), f64(y + 24), f64(field_width), 32), ui2.BoxStyle{
+		children << ui.clickable_view(actions[field], ui.rect(f64(x), f64(y + 24), f64(field_width), 32), ui.BoxStyle{
 			bg:            calendar_button
 			radius:        5
 			border_color:  if a.edit_focus == field { app_accent } else { body_rule }
@@ -606,10 +606,10 @@ fn (mut a CalendarApp) build_event_editor(width int, height int) ui2.Element {
 			border_right:  1
 			border_top:    1
 			border_bottom: 1
-		}, frame_child(ui2.text_field('', '', values[field], ui2.rect(8, 0, f64(field_width - 16), 32), ui2.BoxStyle{ transparent: true }, ui2.TextStyle{ color: body_text, size: 13 }, 0)))
+		}, frame_child(ui.text_field('', '', values[field], ui.rect(8, 0, f64(field_width - 16), 32), ui.BoxStyle{ transparent: true }, ui.TextStyle{ color: body_text, size: 13 }, 0)))
 	}
 	if a.status_key.len > 0 {
-		children << ui2.label('', tr(a.status_key), ui2.rect(18, 295, f64(width - 36), 36), ui2.TextStyle{ color: body_text, size: 12 })
+		children << ui.label('', tr(a.status_key), ui.rect(18, 295, f64(width - 36), 36), ui.TextStyle{ color: body_text, size: 12 })
 	}
 	y := if height > 370 { height - 48 } else { 334 }
 	children << calendar_event_button('calendar.event.save', tr('calendar.event.save'), width - 206, y, 90, true)
@@ -617,7 +617,7 @@ fn (mut a CalendarApp) build_event_editor(width int, height int) ui2.Element {
 	if a.edit_index >= 0 {
 		children << calendar_event_button('calendar.event.delete', tr('calendar.event.delete'), 18, y, 90, false)
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn (mut a CalendarApp) close_app() {

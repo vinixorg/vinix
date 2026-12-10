@@ -7,7 +7,7 @@
 module main
 
 import sync.stdatomic
-import ui2
+import ui
 
 const settings_wifi_toggle = 'settings.wifi.toggle'
 const settings_wifi_scan = 'settings.wifi.scan'
@@ -263,7 +263,7 @@ fn (a &SettingsApp) wifi_can_join() bool {
 	return a.wifi_can_toggle() && a.wifi_state.can_join()
 }
 
-fn (a &SettingsApp) wifi_pane(width int, height int) []ui2.Element {
+fn (a &SettingsApp) wifi_pane(width int, height int) []ui.Element {
 	x := settings_padding
 	inner := width - 2 * settings_padding
 	if inner < 300 || height < 266 {
@@ -277,7 +277,7 @@ fn (a &SettingsApp) wifi_pane(width int, height int) []ui2.Element {
 	}
 	a.follow_wifi_language()
 	mut out := frame_elements(12 + a.wifi_state.count * 4)
-	out << ui2.label('', tr('settings.category.wifi'), ui2.rect(f64(x), 16, f64(inner), 28), ui2.TextStyle{
+	out << ui.label('', tr('settings.category.wifi'), ui.rect(f64(x), 16, f64(inner), 28), ui.TextStyle{
 		color: body_heading
 		size: 20
 		bold: true
@@ -289,7 +289,7 @@ fn (a &SettingsApp) wifi_pane(width int, height int) []ui2.Element {
 		.bcm4378 { tr('settings.wifi.subtitle') }
 	}
 	out << settings_label(adapter, x, 46, inner, body_muted)
-	out << ui2.view('', ui2.rect(f64(x), 76, f64(inner), 1), ui2.BoxStyle{
+	out << ui.view('', ui.rect(f64(x), 76, f64(inner), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
 	if a.wifi_target_name.len > 0 {
@@ -301,23 +301,23 @@ fn (a &SettingsApp) wifi_pane(width int, height int) []ui2.Element {
 		tr('settings.wifi.turn_off')
 	} else {
 		tr('settings.wifi.turn_on')
-	}, ui2.rect(f64(x + inner - 86), 86, 86, 30), a.wifi_can_toggle())
+	}, ui.rect(f64(x + inner - 86), 86, 86, 30), a.wifi_can_toggle())
 	status := a.wifi_status_text()
 	status_color := if a.wifi_read_result != .ok || a.wifi_action_result != .ok
 		|| a.wifi_state.station_failed || a.wifi_state.scan_error != 0 { files_error } else { body_muted }
-	out << ui2.label('', status, ui2.rect(f64(x), 121, f64(inner), 35), ui2.TextStyle{
+	out << ui.label('', status, ui.rect(f64(x), 121, f64(inner), 35), ui.TextStyle{
 		color: status_color
 		size: 13
 		lines: 2
 	})
 	out << settings_label(tr('settings.wifi.available'), x, 164, inner - 180, body_heading)
 	out << settings_button(settings_wifi_refresh, tr('settings.wifi.refresh_button'),
-		ui2.rect(f64(x + inner - 158), 158, 72, 30), a.wifi_job == unsafe { nil })
+		ui.rect(f64(x + inner - 158), 158, 72, 30), a.wifi_job == unsafe { nil })
 	out << settings_button(settings_wifi_scan, if a.wifi_state.scanning {
 		tr('settings.wifi.scanning_button')
 	} else {
 		tr('settings.wifi.scan_button')
-	}, ui2.rect(f64(x + inner - 80), 158, 80, 30), a.wifi_can_scan())
+	}, ui.rect(f64(x + inner - 80), 158, 80, 30), a.wifi_can_scan())
 	if a.wifi_read_result != .ok || a.wifi_state.count == 0 {
 		message := if a.wifi_read_result != .ok {
 			tr('settings.wifi.list.no_device')
@@ -363,35 +363,35 @@ fn (a &SettingsApp) wifi_pane(width int, height int) []ui2.Element {
 		y := 202 + i * 28
 		index := offset + i
 		network := &a.wifi_state.networks[index]
-		out << ui2.view('', ui2.rect(f64(x), f64(y), f64(inner), 1), ui2.BoxStyle{ bg: body_rule }, [])
-		out << ui2.Element{
-			...ui2.label('settings.wifi.network.${index}', a.wifi_names[index],
-				ui2.rect(f64(x), f64(y + 1), f64(inner - 106), 14),
-				ui2.TextStyle{ color: body_text, size: 13 })
+		out << ui.view('', ui.rect(f64(x), f64(y), f64(inner), 1), ui.BoxStyle{ bg: body_rule }, [])
+		out << ui.Element{
+			...ui.label('settings.wifi.network.${index}', a.wifi_names[index],
+				ui.rect(f64(x), f64(y + 1), f64(inner - 106), 14),
+				ui.TextStyle{ color: body_text, size: 13 })
 			key: workflow_owned_id_key
 		}
-		out << ui2.Element{
-			...ui2.label('settings.wifi.detail.${index}', a.wifi_details[index],
-				ui2.rect(f64(x), f64(y + 15), f64(inner - 106), 13),
-				ui2.TextStyle{ color: body_muted, size: 11 })
+		out << ui.Element{
+			...ui.label('settings.wifi.detail.${index}', a.wifi_details[index],
+				ui.rect(f64(x), f64(y + 15), f64(inner - 106), 13),
+				ui.TextStyle{ color: body_muted, size: 11 })
 			key: workflow_owned_id_key
 		}
 		if network.ssid_len > 0 {
-			button_frame := ui2.rect(f64(x + inner - 100), f64(y + 2), 100, 25)
+			button_frame := ui.rect(f64(x + inner - 100), f64(y + 2), 100, 25)
 			if (network.secure && a.wifi_state.adapter != .iwm7260) || a.wifi_state.adapter == .qca9377 {
 				out << settings_button(a.wifi_join_actions[index], tr('settings.wifi.join.button'),
 					button_frame, a.wifi_can_join())
 			} else {
-				out << ui2.label('', tr('settings.wifi.join.unsupported_short'), button_frame,
-					ui2.TextStyle{ color: body_muted, size: 11, align: .center })
+				out << ui.label('', tr('settings.wifi.join.unsupported_short'), button_frame,
+					ui.TextStyle{ color: body_muted, size: 11, align: .center })
 			}
 		}
 	}
 	if paged {
 		footer_y := height - 30
-		out << settings_button(settings_wifi_previous, tr('settings.wifi.previous_button'), ui2.rect(f64(x), f64(footer_y), 80, 28), offset > 0)
+		out << settings_button(settings_wifi_previous, tr('settings.wifi.previous_button'), ui.rect(f64(x), f64(footer_y), 80, 28), offset > 0)
 		out << settings_label(settings_fill_numbers(tr('settings.wifi.page'), offset + 1, offset + shown, a.wifi_state.count), x + 88, footer_y + 3, inner - 176, body_muted)
-		out << settings_button(settings_wifi_next, tr('settings.wifi.next_button'), ui2.rect(f64(x + inner - 80), f64(footer_y), 80, 28), offset < max_offset)
+		out << settings_button(settings_wifi_next, tr('settings.wifi.next_button'), ui.rect(f64(x + inner - 80), f64(footer_y), 80, 28), offset < max_offset)
 	}
 	return out
 }
@@ -586,9 +586,9 @@ fn (mut a SettingsApp) wifi_password_input(input string) {
 	a.wifi_password_len = start + input.len
 }
 
-fn (a &SettingsApp) wifi_password_pane(mut out []ui2.Element, x int, inner int) {
-	out << ui2.label('', a.wifi_target_name, ui2.rect(f64(x), 91, f64(inner), 24),
-		ui2.TextStyle{ color: body_heading, size: 16, bold: true })
+fn (a &SettingsApp) wifi_password_pane(mut out []ui.Element, x int, inner int) {
+	out << ui.label('', a.wifi_target_name, ui.rect(f64(x), 91, f64(inner), 24),
+		ui.TextStyle{ color: body_heading, size: 16, bold: true })
 	prompt := tr('settings.wifi.join.password')
 	mask_len := if a.wifi_password_len < settings_wifi_password_mask.len {
 		a.wifi_password_len
@@ -596,8 +596,8 @@ fn (a &SettingsApp) wifi_password_pane(mut out []ui2.Element, x int, inner int) 
 		settings_wifi_password_mask.len
 	}
 	mask := unsafe { tos(settings_wifi_password_mask.str, mask_len) }
-	field := ui2.text_field(settings_wifi_password, prompt, if mask_len > 0 { mask } else { prompt },
-		ui2.rect(f64(x), 122, f64(inner), 36), ui2.BoxStyle{
+	field := ui.text_field(settings_wifi_password, prompt, if mask_len > 0 { mask } else { prompt },
+		ui.rect(f64(x), 122, f64(inner), 36), ui.BoxStyle{
 			bg: body_panel
 			radius: 5
 			border_color: app_accent
@@ -605,12 +605,12 @@ fn (a &SettingsApp) wifi_password_pane(mut out []ui2.Element, x int, inner int) 
 			border_bottom: 1
 			border_left: 1
 			border_right: 1
-		}, ui2.TextStyle{ color: if mask_len > 0 { body_text } else { body_muted }, size: 13 },
-		ui2.keyboard_default)
-	out << ui2.Element{ ...field, focused: true, accessibility_label: prompt }
-	out << ui2.label('', if a.wifi_can_join() { tr('settings.wifi.join.password_hint') }
-		else { tr('settings.wifi.join.unavailable') }, ui2.rect(f64(x), 163, f64(inner), 40),
-		ui2.TextStyle{ color: body_muted, size: 13, lines: 2 })
-	out << settings_button(settings_wifi_cancel, tr('settings.wifi.join.cancel'), ui2.rect(f64(x), 208, 100, 30), true)
-	out << control_button(settings_wifi_submit, tr('settings.wifi.join.button'), ui2.rect(f64(x + inner - 100), 208, 100, 30), .primary, a.wifi_can_join() && a.wifi_password_len >= 8)
+		}, ui.TextStyle{ color: if mask_len > 0 { body_text } else { body_muted }, size: 13 },
+		ui.keyboard_default)
+	out << ui.Element{ ...field, focused: true, accessibility_label: prompt }
+	out << ui.label('', if a.wifi_can_join() { tr('settings.wifi.join.password_hint') }
+		else { tr('settings.wifi.join.unavailable') }, ui.rect(f64(x), 163, f64(inner), 40),
+		ui.TextStyle{ color: body_muted, size: 13, lines: 2 })
+	out << settings_button(settings_wifi_cancel, tr('settings.wifi.join.cancel'), ui.rect(f64(x), 208, 100, 30), true)
+	out << control_button(settings_wifi_submit, tr('settings.wifi.join.button'), ui.rect(f64(x + inner - 100), 208, 100, 30), .primary, a.wifi_can_join() && a.wifi_password_len >= 8)
 }

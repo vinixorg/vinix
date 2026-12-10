@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn calendar_search_test_home(suffix string) string {
 	path := os.join_path(os.temp_dir(), 'vinix-calendar-search-${os.getpid()}-${suffix}')
@@ -24,7 +24,7 @@ fn calendar_search_test_add(mut app CalendarApp, year int, month int, day int, m
 	app.events.count++
 }
 
-fn calendar_search_test_element(root ui2.Element, id string) ?ui2.Element {
+fn calendar_search_test_element(root ui.Element, id string) ?ui.Element {
 	if root.id == id { return root }
 	for child in root.children {
 		found := calendar_search_test_element(child, id) or { continue }
@@ -78,7 +78,7 @@ fn test_calendar_search_pages_full_store_and_clamps_after_resize_and_deletion() 
 		calendar_search_test_add(mut app, 2026, 10, 5, index, 'Event', '')
 	}
 	app.key_input('\x06event')
-	root := app.build(ui2.rect(0, 0, 400, 476))!
+	root := app.build(ui.rect(0, 0, 400, 476))!
 	assert app.search_visible == 5 && app.search_count == calendar_events_limit
 	free_tree(root)
 	app.key_input('\x1b[F')
@@ -87,7 +87,7 @@ fn test_calendar_search_pages_full_store_and_clamps_after_resize_and_deletion() 
 	assert app.search_scroll == 125
 	app.handle('calendar.search.previous')!
 	assert app.search_scroll == 120
-	resized := app.build(ui2.rect(0, 0, 640, 640))!
+	resized := app.build(ui.rect(0, 0, 640, 640))!
 	assert app.search_visible == 8 && app.search_scroll == 120
 	free_tree(resized)
 	for index in 3 .. app.events.count {
@@ -95,7 +95,7 @@ fn test_calendar_search_pages_full_store_and_clamps_after_resize_and_deletion() 
 		app.events.items[index] = CalendarEvent{}
 	}
 	app.events.count = 3
-	refreshed := app.build(ui2.rect(0, 0, 640, 466))!
+	refreshed := app.build(ui.rect(0, 0, 640, 466))!
 	assert app.search_scroll == 0 && app.search_count == 3
 	free_tree(refreshed)
 }
@@ -116,7 +116,7 @@ fn test_calendar_search_result_opens_actual_date_and_saves_without_moving_event(
 	app.key_input('\x01Revised event')
 	app.save_event()
 	assert !app.editing && app.events.items[0].year == 2024 && app.events.items[0].month == 2 && app.events.items[0].day == 29
-	root := app.build(ui2.rect(0, 0, 400, 476))!
+	root := app.build(ui.rect(0, 0, 400, 476))!
 	assert app.search_active && app.search_text() == 'remote' && app.search_count == 0
 	free_tree(root)
 	app.handle('calendar.search.back')!
@@ -202,7 +202,7 @@ fn test_calendar_search_fragmented_navigation_cannot_modify_query() {
 	defer { app.close_app() }
 	for index in 0 .. 12 { calendar_search_test_add(mut app, 2026, 10, 5, index, 'Event', '') }
 	app.key_input('\x06event')
-	root := app.build(ui2.rect(0, 0, 400, 476))!
+	root := app.build(ui.rect(0, 0, 400, 476))!
 	free_tree(root)
 	app.key_input('\x1b')
 	app.key_input('[')
@@ -247,12 +247,12 @@ fn test_calendar_search_ui_has_visible_labels_dated_rows_and_compact_controls() 
 	defer { desktop_language = saved_language }
 	for language in [DesktopLanguage.en, .es, .ru]! {
 		desktop_language = language
-		month := app.build(ui2.rect(0, 0, 400, 476))!
+		month := app.build(ui.rect(0, 0, 400, 476))!
 		assert calendar_search_test_element(month, 'calendar.search.label') != none
 		assert calendar_search_test_element(month, 'calendar.day.1') != none
 		free_tree(month)
 		app.key_input('\x06event')
-		for size in [ui2.rect(0, 0, 400, 476), ui2.rect(0, 0, 640, 466), ui2.rect(0, 0, 360, 300), ui2.rect(0, 0, 400, 210)]! {
+		for size in [ui.rect(0, 0, 400, 476), ui.rect(0, 0, 640, 466), ui.rect(0, 0, 360, 300), ui.rect(0, 0, 400, 210)]! {
 			root := app.build(size)!
 			field := calendar_search_test_element(root, 'calendar.search') or { panic('Search field missing') }
 			clear := calendar_search_test_element(root, 'calendar.search.clear') or { panic('Clear missing') }
@@ -279,17 +279,17 @@ fn test_calendar_search_import_delete_and_empty_states_refresh_full_store() {
 	app.key_input('\x06future')
 	app.import_ics(input)
 	assert app.ics_status == 'calendar.ics.imported'
-	root := app.build(ui2.rect(0, 0, 400, 476))!
+	root := app.build(ui.rect(0, 0, 400, 476))!
 	assert app.search_count == 1
 	free_tree(root)
 	app.handle(app.events.actions[0])!
 	app.delete_event()
-	empty := app.build(ui2.rect(0, 0, 400, 476))!
+	empty := app.build(ui.rect(0, 0, 400, 476))!
 	assert app.search_count == 0 && app.search_scroll == 0
 	assert calendar_search_test_element(empty, 'calendar.event.row.0') == none
 	free_tree(empty)
 	app.events.read_failed = true
-	failed := app.build(ui2.rect(0, 0, 400, 476))!
+	failed := app.build(ui.rect(0, 0, 400, 476))!
 	assert app.search_count == 0
 	free_tree(failed)
 }
@@ -299,7 +299,7 @@ fn test_calendar_search_tiny_windows_keep_month_navigation_and_back_reachable() 
 	defer { os.rmdir_all(home) or {} unsafe { home.free() } }
 	mut app := calendar_search_test_app(home)
 	defer { app.close_app() }
-	for size in [ui2.rect(0, 0, 180, 96), ui2.rect(0, 0, 360, 300)]! {
+	for size in [ui.rect(0, 0, 180, 96), ui.rect(0, 0, 360, 300)]! {
 		month := app.build(size)!
 		assert calendar_search_test_element(month, 'calendar.previous') != none
 		assert calendar_search_test_element(month, 'calendar.next') != none
@@ -310,7 +310,7 @@ fn test_calendar_search_tiny_windows_keep_month_navigation_and_back_reachable() 
 		}
 		free_tree(month)
 		app.key_input('\x06query')
-		small := app.build(ui2.rect(0, 0, 180, 96))!
+		small := app.build(ui.rect(0, 0, 180, 96))!
 		assert calendar_search_test_element(small, 'calendar.search.back') != none
 		for child in small.children {
 			assert child.frame.x >= 0 && child.frame.y >= 0 && child.frame.width > 0 && child.frame.height > 0

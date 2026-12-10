@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn (mut a SoftwareApp) clear_deployment_audit_report() {
@@ -204,7 +204,7 @@ fn (mut a SoftwareApp) handle_deployment_audit(event_id string) {
 	}
 }
 
-fn (mut a SoftwareApp) build_deployment_audit_compact(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_deployment_audit_compact(width int, height int) ui.Element {
 	mut children := frame_elements(9)
 	idle := a.worker == unsafe { nil }
 	failed := idle && a.failure_pages.len > 0
@@ -215,7 +215,7 @@ fn (mut a SoftwareApp) build_deployment_audit_compact(width int, height int) ui2
 			if idle { 'Back' } else { 'Stop check' }, 14, 46, button_width)
 		if failed { children << software_button('software.failure', 'Failure', (width + 14) / 2, 46, button_width) }
 		if height > 112 { children << software_label(a.status, 14, 84, width - 28, height - 92, false) }
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	children << software_label(if a.audit_additions { 'Release coverage' } else { 'Installed deployment check' }, 14, 8, width - 28, 28, false)
 	children << software_button(if a.worker == unsafe { nil } { 'software.audit.back' } else { 'software.audit.stop' },
@@ -230,10 +230,10 @@ fn (mut a SoftwareApp) build_deployment_audit_compact(width int, height int) ui2
 	if reading { children << software_button('software.report.read', 'Read report', if failed { 26 + button_width } else { width - 154 }, 156, button_width) }
 	if failed { children << software_button('software.failure', if reading { 'Failure' } else { 'Failure details' }, width - 14 - button_width, 156, button_width) }
 	children << software_label('Enlarge to search or filter packages.', 14, 194, width - 28, height - 202, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
-fn (mut a SoftwareApp) build_deployment_audit(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_deployment_audit(width int, height int) ui.Element {
 	previous_size := a.page_rows
 	a.page_rows = (height - 334) / 30
 	if a.page_rows > software_row_actions.len { a.page_rows = software_row_actions.len }
@@ -246,9 +246,9 @@ fn (mut a SoftwareApp) build_deployment_audit(width int, height int) ui2.Element
 	if a.audit_ready {
 		children << software_label('Search', 14, 90, 56, 28, false)
 		children << console_field('software.audit.search', if a.audit_query.len == 0 { '' } else { editor_bytes_text(a.audit_query) }, 76, 90, width - 252, a.audit_focus)
-		children << ui2.button('software.audit.differences', 'Differences only', ui2.rect(f64(width - 164), 90, 150, 28),
-			ui2.BoxStyle{ bg: if a.audit_differences_only { settings_choice_bg } else { body_panel }, radius: 3 },
-			ui2.TextStyle{ color: body_text, size: 12, align: .center })
+		children << ui.button('software.audit.differences', 'Differences only', ui.rect(f64(width - 164), 90, 150, 28),
+			ui.BoxStyle{ bg: if a.audit_differences_only { settings_choice_bg } else { body_panel }, radius: 3 },
+			ui.TextStyle{ color: body_text, size: 12, align: .center })
 		children << software_label(a.audit_results, 14, height - 206, 236, 28, false)
 		if a.audit_matching.len == 0 {
 			children << software_label(if a.audit_snapshot.rows.len == 0 { 'No package metadata in either set.' }
@@ -259,10 +259,10 @@ fn (mut a SoftwareApp) build_deployment_audit(width int, height int) ui2.Element
 			if index >= a.audit_matching.len { break }
 			row_index := a.audit_matching[index]
 			row := a.audit_snapshot.rows[row_index]
-			children << ui2.Element{
-				...ui2.button(software_row_actions[slot], row.status + ': ' + row.id, ui2.rect(14, f64(128 + slot * 30), 236, 28),
-					ui2.BoxStyle{ bg: if row_index == a.audit_selected { settings_choice_bg } else { body_panel }, radius: 3 },
-					ui2.TextStyle{ color: body_text, size: 12, align: .left })
+			children << ui.Element{
+				...ui.button(software_row_actions[slot], row.status + ': ' + row.id, ui.rect(14, f64(128 + slot * 30), 236, 28),
+					ui.BoxStyle{ bg: if row_index == a.audit_selected { settings_choice_bg } else { body_panel }, radius: 3 },
+					ui.TextStyle{ color: body_text, size: 12, align: .left })
 				key: workflow_owned_text_key
 			}
 		}
@@ -279,5 +279,5 @@ fn (mut a SoftwareApp) build_deployment_audit(width int, height int) ui2.Element
 	}
 	if a.worker == unsafe { nil } { children << software_button('software.audit.reload', 'Reload check', 14, height - 130, 160) }
 	a.add_status_footer(mut children, width, height, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

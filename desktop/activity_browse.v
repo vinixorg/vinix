@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
 fn C.getuid() u32
 
@@ -311,9 +311,9 @@ fn activity_interval_text(interval i64) string {
 	}
 }
 
-fn activity_toolbar_button(action string, label string, x int, y int, width int, selected bool) ui2.Element {
-	return ui2.Element{
-		...control_button(action, label, ui2.rect(f64(x), f64(y), f64(width), 26), if selected {
+fn activity_toolbar_button(action string, label string, x int, y int, width int, selected bool) ui.Element {
+	return ui.Element{
+		...control_button(action, label, ui.rect(f64(x), f64(y), f64(width), 26), if selected {
 			.chosen
 		} else {
 			.normal
@@ -326,14 +326,14 @@ fn activity_toolbar_button(action string, label string, x int, y int, width int,
 // activity_toolbar_icon is a borderless icon button (controls.v), tinted
 // with the accent while what it shows is on. `image` names the glyph an
 // older compositor draws; the shared controls' line icon replaces it.
-fn activity_toolbar_icon(action string, label string, image string, x int, y int, width int, selected bool) ui2.Element {
-	frame := ui2.rect(f64(x), f64(y), f64(width), 26)
+fn activity_toolbar_icon(action string, label string, image string, x int, y int, width int, selected bool) ui.Element {
+	frame := ui.rect(f64(x), f64(y), f64(width), 26)
 	if !controls_modern() {
-		return ui2.Element{
-			...ui2.button_with_image(action, '', image, frame, ui2.BoxStyle{
+		return ui.Element{
+			...ui.button_with_image(action, '', image, frame, ui.BoxStyle{
 				bg:     if selected { files_sidebar_selected } else { app_surface }
 				radius: 4
-			}, ui2.TextStyle{ color: body_text })
+			}, ui.TextStyle{ color: body_text })
 			tooltip:             label
 			accessibility_label: label
 		}
@@ -349,13 +349,13 @@ fn activity_toolbar_icon(action string, label string, image string, x int, y int
 	if !selected {
 		return button
 	}
-	return ui2.Element{
+	return ui.Element{
 		...button
-		box:          ui2.BoxStyle{
+		box:          ui.BoxStyle{
 			bg:     control_chosen_face
 			radius: 6
 		}
-		text_style:   ui2.TextStyle{
+		text_style:   ui.TextStyle{
 			color: control_chosen_ink
 		}
 		native_style: false
@@ -363,11 +363,11 @@ fn activity_toolbar_icon(action string, label string, image string, x int, y int
 }
 
 // activity_icon_enabled greys out an icon button with nothing to act on.
-fn activity_icon_enabled(button ui2.Element, enabled bool) ui2.Element {
-	return ui2.Element{
+fn activity_icon_enabled(button ui.Element, enabled bool) ui.Element {
+	return ui.Element{
 		...button
 		enabled:    enabled
-		text_style: ui2.TextStyle{
+		text_style: ui.TextStyle{
 			...button.text_style
 			color: if enabled {
 				button.text_style.color
@@ -386,35 +386,35 @@ fn activity_clear_icon() string {
 	return if controls_modern() { 'builtin:toolbar_trash' } else { 'builtin:close' }
 }
 
-fn (a &ActivityApp) build_search_field(mut children []ui2.Element, x int, y int, width int) {
-	children << ui2.Element{
-		...ui2.text_field(activity_action_search, tr('activity.search'), rename_buffer_text(a.monitor.query),
-			ui2.rect(f64(x), f64(y), f64(width), 26), ui2.BoxStyle{ bg: app_surface, radius: 4 },
-			ui2.TextStyle{ color: body_text }, 0)
+fn (a &ActivityApp) build_search_field(mut children []ui.Element, x int, y int, width int) {
+	children << ui.Element{
+		...ui.text_field(activity_action_search, tr('activity.search'), rename_buffer_text(a.monitor.query),
+			ui.rect(f64(x), f64(y), f64(width), 26), ui.BoxStyle{ bg: app_surface, radius: 4 },
+			ui.TextStyle{ color: body_text }, 0)
 		image_path: 'builtin:finder_search'
 		focused: a.search_focused
-		text_selection: ui2.TextSelection{ anchor: files_rune_count(a.monitor.query), caret: files_rune_count(a.monitor.query) }
+		text_selection: ui.TextSelection{ anchor: files_rune_count(a.monitor.query), caret: files_rune_count(a.monitor.query) }
 		accessibility_label: tr('activity.search')
 	}
 }
 
 // Top row reserves x=10..38 for force-kill; x=44..164 is intentionally
 // available for additional icon controls. Search follows the right edge.
-fn (a &ActivityApp) build_browse_toolbar(mut children []ui2.Element, width int) {
+fn (a &ActivityApp) build_browse_toolbar(mut children []ui.Element, width int) {
 	inspect := if controls_modern() {
 		activity_toolbar_icon(activity_action_inspect, tr('activity.inspect'), 'builtin:toolbar_info',
 			44, 4, 28, a.inspector_open)
 	} else {
 		activity_toolbar_button(activity_action_inspect, 'i', 44, 4, 28, a.inspector_open)
 	}
-	children << ui2.Element{
+	children << ui.Element{
 		...activity_icon_enabled(inspect, a.monitor.selected_pid > 0)
 		tooltip:             tr('activity.inspect')
 		accessibility_label: tr('activity.inspect')
 	}
 	if width < 480 {
 		pause_label := if a.monitor.paused { tr('activity.resume_refresh') } else { tr('activity.pause_refresh') }
-		children << ui2.Element{
+		children << ui.Element{
 			...if controls_modern() {
 				activity_toolbar_icon(activity_action_pause, pause_label, if a.monitor.paused {
 					'builtin:toolbar_play'
@@ -440,7 +440,7 @@ fn (a &ActivityApp) build_browse_toolbar(mut children []ui2.Element, width int) 
 			children << activity_toolbar_icon(activity_action_search_done, tr('activity.search.done'), 'builtin:close', width - 34, 36, 24, false)
 		} else {
 			children << activity_toolbar_icon(activity_action_filter, activity_filter_text(a.monitor.filter), 'builtin:finder_list', 10, 36, 28, a.monitor.filter != .all)
-			children << ui2.Element{
+			children << ui.Element{
 				...activity_toolbar_button(activity_action_tree, '↳', 44, 36, 28, a.monitor.hierarchy)
 				tooltip: tr('activity.tree')
 				accessibility_label: tr('activity.tree')
@@ -528,9 +528,9 @@ fn activity_column_layout(width int, columns u32) (int, int) {
 	return 120, if available > 120 { (available - 120) / count } else { 1 }
 }
 
-fn activity_browse_header(mut children []ui2.Element, width int, monitor &ActivityMonitor) {
-	children << ui2.view('', ui2.rect(0, f64(activity_toolbar_height), f64(width), f64(activity_header_height)),
-		ui2.BoxStyle{ bg: body_panel }, [])
+fn activity_browse_header(mut children []ui.Element, width int, monitor &ActivityMonitor) {
+	children << ui.view('', ui.rect(0, f64(activity_toolbar_height), f64(width), f64(activity_header_height)),
+		ui.BoxStyle{ bg: body_panel }, [])
 	name_width, compressed := activity_column_layout(width, monitor.columns)
 	mut x := activity_padding
 	for column in activity_columns_order {
@@ -570,7 +570,7 @@ fn activity_column_value(row &ActivityRow, column ActivitySort) string {
 	}
 }
 
-fn activity_browse_row_cells(row &ActivityRow, width int, columns u32, depth int, context bool) []ui2.Element {
+fn activity_browse_row_cells(row &ActivityRow, width int, columns u32, depth int, context bool) []ui.Element {
 	name_width, compressed := activity_column_layout(width, columns)
 	mut cells := frame_elements(activity_columns_order.len + 1)
 	mut x := activity_padding
@@ -592,11 +592,11 @@ fn activity_browse_row_cells(row &ActivityRow, width int, columns u32, depth int
 			0
 		}
 		if column == .name && depth > 0 {
-			cells << ui2.label('', '↳', ui2.rect(f64(x + indent - 12), 0, 12, f64(activity_row_height)),
-				ui2.TextStyle{ color: body_muted, size: 11 })
+			cells << ui.label('', '↳', ui.rect(f64(x + indent - 12), 0, 12, f64(activity_row_height)),
+				ui.TextStyle{ color: body_muted, size: 11 })
 		}
-		cells << ui2.label('', activity_column_value(row, column),
-			ui2.rect(f64(x + indent), 0, f64(column_width - indent), f64(activity_row_height)), ui2.TextStyle{
+		cells << ui.label('', activity_column_value(row, column),
+			ui.rect(f64(x + indent), 0, f64(column_width - indent), f64(activity_row_height)), ui.TextStyle{
 				color: if context {
 					body_muted
 				} else if column == .cpu && busy {
@@ -608,7 +608,7 @@ fn activity_browse_row_cells(row &ActivityRow, width int, columns u32, depth int
 				}
 				size:  11
 				bold:  busy && column in [.name, .cpu]
-				align: if column in [.name, .state] { ui2.Align.left } else { ui2.Align.right }
+				align: if column in [.name, .state] { ui.Align.left } else { ui.Align.right }
 			})
 		x += column_width
 	}
@@ -629,7 +629,7 @@ fn (mut a ActivityApp) clamp_columns_scroll() {
 	if a.columns_scroll < 0 { a.columns_scroll = 0 }
 }
 
-fn (mut a ActivityApp) build_columns_menu(mut children []ui2.Element, width int, height int) {
+fn (mut a ActivityApp) build_columns_menu(mut children []ui.Element, width int, height int) {
 	left, menu_width, menu_height, visible := activity_columns_geometry(width, height)
 	a.columns_visible = visible
 	a.clamp_columns_scroll()
@@ -639,28 +639,28 @@ fn (mut a ActivityApp) build_columns_menu(mut children []ui2.Element, width int,
 		column := activity_columns_order[index + 1]
 		selected := a.monitor.columns & activity_column_bit(column) != 0
 		mut item := frame_elements(2)
-		item << ui2.label('', if selected { '✓' } else { '' }, ui2.rect(8, 0, 20, 25), ui2.TextStyle{ color: body_text, size: 12 })
-		item << ui2.label('', activity_column_title(column), ui2.rect(30, 0, f64(menu_width - 60), 25), ui2.TextStyle{ color: body_text, size: 12 })
-		menu << ui2.clickable_view(activity_column_toggle(column), ui2.rect(0, f64(y), f64(menu_width - 24), 25),
-			ui2.BoxStyle{ transparent: true }, item)
+		item << ui.label('', if selected { '✓' } else { '' }, ui.rect(8, 0, 20, 25), ui.TextStyle{ color: body_text, size: 12 })
+		item << ui.label('', activity_column_title(column), ui.rect(30, 0, f64(menu_width - 60), 25), ui.TextStyle{ color: body_text, size: 12 })
+		menu << ui.clickable_view(activity_column_toggle(column), ui.rect(0, f64(y), f64(menu_width - 24), 25),
+			ui.BoxStyle{ transparent: true }, item)
 		y += 25
 	}
 	if visible < activity_toggle_count {
 		arrow_height := if menu_height >= 46 { 20 } else { (menu_height - 6) / 2 }
 		for index in 0 .. 2 {
 			label := if index == 0 { tr('activity.scroll_up') } else { tr('activity.scroll_down') }
-			menu << ui2.Element{
-				...ui2.button_with_image(if index == 0 { 'activity.columns.up' } else { 'activity.columns.down' }, '',
+			menu << ui.Element{
+				...ui.button_with_image(if index == 0 { 'activity.columns.up' } else { 'activity.columns.down' }, '',
 					if index == 0 { 'builtin:arrow_up' } else { 'builtin:arrow_down' },
-					ui2.rect(f64(menu_width - 21), f64(if index == 0 { 3 } else { menu_height - 3 - arrow_height }), 18, f64(arrow_height)),
-					ui2.BoxStyle{ bg: app_surface, radius: 3 }, ui2.TextStyle{ color: body_text })
+					ui.rect(f64(menu_width - 21), f64(if index == 0 { 3 } else { menu_height - 3 - arrow_height }), 18, f64(arrow_height)),
+					ui.BoxStyle{ bg: app_surface, radius: 3 }, ui.TextStyle{ color: body_text })
 				enabled: if index == 0 { a.columns_scroll > 0 } else { a.columns_scroll < activity_toggle_count - visible }
 				tooltip: label
 				accessibility_label: label
 			}
 		}
 	}
-	children << ui2.view('activity.columns.menu', ui2.rect(f64(left), 64, f64(menu_width), f64(menu_height)), ui2.BoxStyle{
+	children << ui.view('activity.columns.menu', ui.rect(f64(left), 64, f64(menu_width), f64(menu_height)), ui.BoxStyle{
 		bg:            body_panel
 		border_color:  body_rule
 		border_left:   1
@@ -700,12 +700,12 @@ fn activity_scroll_thumb(height int, visible int, total int, scroll int) (int, i
 	return (height - thumb) * scroll / (total - visible), thumb
 }
 
-fn activity_vertical_scrollbar(x int, y int, height int, monitor &ActivityMonitor) ui2.Element {
+fn activity_vertical_scrollbar(x int, y int, height int, monitor &ActivityMonitor) ui.Element {
 	position, thumb := activity_scroll_thumb(height, monitor.visible_rows, monitor.visible.len, monitor.scroll)
 	mut children := frame_elements(1)
-	children << ui2.view('', ui2.rect(1, f64(position), 6, f64(thumb)), ui2.BoxStyle{ bg: body_muted, radius: 3 }, [])
-	return ui2.clickable_view(activity_action_scrollbar, ui2.rect(f64(x), f64(y), 8, f64(height)),
-		ui2.BoxStyle{ bg: body_rule, radius: 4 }, children)
+	children << ui.view('', ui.rect(1, f64(position), 6, f64(thumb)), ui.BoxStyle{ bg: body_muted, radius: 3 }, [])
+	return ui.clickable_view(activity_action_scrollbar, ui.rect(f64(x), f64(y), 8, f64(height)),
+		ui.BoxStyle{ bg: body_rule, radius: 4 }, children)
 }
 
 fn (mut a ActivityApp) handle_browse(action string) bool {

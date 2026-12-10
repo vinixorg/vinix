@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn (mut a SoftwareApp) clear_health_report() {
@@ -294,7 +294,7 @@ fn (mut a SoftwareApp) handle_health(event_id string) {
 	}
 }
 
-fn (mut a SoftwareApp) build_health_compact(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_health_compact(width int, height int) ui.Element {
 	mut children := frame_elements(9)
 	content_width := if width > 28 { width - 28 } else { 1 }
 	button_width := if width >= 320 { 140 } else if content_width >= 174 { 174 } else { content_width }
@@ -327,10 +327,10 @@ fn (mut a SoftwareApp) build_health_compact(width int, height int) ui2.Element {
 	if progress { children << a.progress_bar(width, height) }
 	y := if height - 98 > next_y { height - if progress { 88 } else { 98 } } else { next_y }
 	children << software_label(a.status, 14, y, content_width, if height > y + 8 { height - y - 8 } else { 1 }, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
-fn (mut a SoftwareApp) build_health(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_health(width int, height int) ui.Element {
 	mut children := frame_elements(56)
 	children << software_label('Installed software health', 14, 8, width - 202, 28, false)
 	children << software_button(if a.worker == unsafe { nil } { 'software.health.back' } else { 'software.health.stop' },
@@ -339,9 +339,9 @@ fn (mut a SoftwareApp) build_health(width int, height int) ui2.Element {
 	if a.health_ready {
 		children << software_label('Search', 14, 90, 56, 28, false)
 		children << console_field('software.health.search', if a.health_query.len == 0 { '' } else { editor_bytes_text(a.health_query) }, 76, 90, width - 224, a.health_focus)
-		children << ui2.button('software.health.issues', 'Issues only', ui2.rect(f64(width - 138), 90, 124, 28),
-			ui2.BoxStyle{ bg: if a.health_issues_only { settings_choice_bg } else { body_panel }, radius: 3 },
-			ui2.TextStyle{ color: body_text, size: 12, align: .center })
+		children << ui.button('software.health.issues', 'Issues only', ui.rect(f64(width - 138), 90, 124, 28),
+			ui.BoxStyle{ bg: if a.health_issues_only { settings_choice_bg } else { body_panel }, radius: 3 },
+			ui.TextStyle{ color: body_text, size: 12, align: .center })
 		children << software_label(a.health_results, 14, height - 214, 236, 28, false)
 		if a.health_matching.len == 0 {
 			children << software_label(if a.health_snapshot.rows.len == 0 { 'No packages are installed.' } else { 'No packages match this search and filter.' }, 14, 128, 236, 72, false)
@@ -351,10 +351,10 @@ fn (mut a SoftwareApp) build_health(width int, height int) ui2.Element {
 			if index >= a.health_matching.len { break }
 			row_index := a.health_matching[index]
 			row := a.health_snapshot.rows[row_index]
-			children << ui2.Element{
-				...ui2.button(software_row_actions[slot], software_health_issue_label(row.issue) + ': ' + row.id, ui2.rect(14, f64(128 + slot * 30), 236, 28),
-				ui2.BoxStyle{ bg: if row_index == a.health_selected { settings_choice_bg } else { body_panel }, radius: 3 },
-				ui2.TextStyle{ color: body_text, size: 12, align: .left })
+			children << ui.Element{
+				...ui.button(software_row_actions[slot], software_health_issue_label(row.issue) + ': ' + row.id, ui.rect(14, f64(128 + slot * 30), 236, 28),
+				ui.BoxStyle{ bg: if row_index == a.health_selected { settings_choice_bg } else { body_panel }, radius: 3 },
+				ui.TextStyle{ color: body_text, size: 12, align: .left })
 				key: workflow_owned_text_key
 			}
 		}
@@ -373,5 +373,5 @@ fn (mut a SoftwareApp) build_health(width int, height int) ui2.Element {
 	progress := a.worker != unsafe { nil } && a.progress_seen
 	if progress { children << a.progress_bar(width, height) }
 	a.add_status_footer(mut children, width, height, progress)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

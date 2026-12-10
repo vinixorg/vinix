@@ -13,8 +13,8 @@ const layer_names = {
 fn build(root string, label string) ! {
 	bt.record(root, bt.Event{ builder: label, base_only: os.getenv('VINIX_ALPINE_BASE_ONLY'), args: os.args[1..] })!
 	if label == 'git' {
-		assert os.args[1..os.args.len - 1] == ['clone', '--depth', '1', 'https://github.com/vlang/ui2']
-		for name in ['v.mod', 'ui/vml_compiled.v', 'examples/calculator/calculator.vml'] {
+		assert os.args[1..os.args.len - 1] == ['clone', '--depth', '1', 'https://github.com/vlang/ui']
+		for name in ['v.mod', 'core/vml_compiled.v', 'examples/calculator/calculator.vml'] {
 			bt.write(os.args.last() + '/' + name, 'fixture\n', false)!
 		}
 		return
@@ -108,8 +108,8 @@ fn check(name string) ! {
 		os.mkdir_all(root + '/custom-ui2')!
 		env['VINIX_UI2_SOURCE'] = root + '/custom-ui2'
 		result := run(root, env)!
-		assert result.code != 0 && result.stderr.contains('ui2')
-		assert bt.events(root)!.len == 0 && !os.exists(root + '/third_party/ui2')
+		assert result.code != 0 && result.stderr.contains('ui checkout')
+		assert bt.events(root)!.len == 0 && !os.exists(root + '/third_party/ui')
 		return
 	}
 	if name == 'broken-layer' {

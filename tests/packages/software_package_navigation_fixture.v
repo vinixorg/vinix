@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgadmin
 import tools.packages.pkgprotocol
 import desktop.packagecore
@@ -30,7 +30,7 @@ fn package_plan_cycle(mut app SoftwareApp, exhaustive bool) ! {
 	status := app.status; focused := app.focus; selection := app.select_all
 	fingerprint := app.review_snapshot.fingerprint; rows := app.review_snapshot.rows.data
 	names := app.review_snapshot.names.data; intent := app.review_names.data; path := app.deployment_pending
-	for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+	for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 		tree := app.build(size)!; assert tree.children.any(it.id == 'software.report.read'); free_window_tree(tree)
 	}
 	app.handle('software.report.read')!; assert app.report_reader_mode && !app.details_mode
@@ -46,7 +46,7 @@ fn package_plan_cycle(mut app SoftwareApp, exhaustive bool) ! {
 		}
 		for index, short in app.details_compact_pages {
 			app.details_compact_page = index; app.details_page = short.source_page
-			for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240)]! {
+			for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240)]! {
 				tree := app.build(size)!
 				details_fixture_rendered_lines(&tree, short.text, 14, 118, int(size.width) - 28, 18, 12)
 				assert tree.children.any(it.id == 'software.report.back') && tree.children.any(it.text == short.label)
@@ -63,9 +63,9 @@ fn package_plan_cycle(mut app SoftwareApp, exhaustive bool) ! {
 		for app.details_compact_page > 0 { app.key_input('\x1b[D') }
 		app.key_input('\x1b[D'); assert app.details_compact_page == 0
 	}
-	free_window_tree(app.build(ui2.rect(0, 0, 180, 220))!); app.key_input('\x1b[6~')
+	free_window_tree(app.build(ui.rect(0, 0, 180, 220))!); app.key_input('\x1b[6~')
 	anchor := app.details_compact_page; canonical := app.details_page
-	for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 160, 96), ui2.rect(0, 0, 180, 220)]! {
+	for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 160, 96), ui.rect(0, 0, 180, 220)]! {
 		tree := app.build(size)!; assert tree.children.any(it.id == 'software.report.back')
 		if size.width >= 640 { details_fixture_rendered_lines(&tree, app.details_pages[canonical].text, 14, 94, 612, 20, 52) }
 		free_window_tree(tree); assert app.details_page == canonical && app.details_compact_page == anchor
@@ -281,7 +281,7 @@ fn check_package_navigation_writer(mut app SoftwareApp) ! {
 	pid := app.worker.pid
 	check_package_navigation_paste_guard(mut app)
 	assert !app.package_review_running() && !app.prepare_close()
-	compact := app.build(ui2.rect(0, 0, 320, 240))!
+	compact := app.build(ui.rect(0, 0, 320, 240))!
 	assert compact.children.any(it.id == 'software.progress') && compact.children.any(it.text == app.status)
 	assert !compact.children.any(it.id in ['software.review.stop', 'software.cancel', 'software.reload', 'software.confirm', 'software.report.read'])
 	free_window_tree(compact)
@@ -316,7 +316,7 @@ fn check_software_offline_navigation(receipt string) ! {
 	mut app := SoftwareApp{ service_path: os.executable(), administration_required: true,
 		release_deployment_path: path.clone(), output: []u8{cap: 8192} }
 	defer { app.close_app() }
-	for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 180, 220)]! {
+	for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240), ui.rect(0, 0, 180, 220)]! {
 		tree := app.build(size)!
 		assert tree.children.any(it.id == 'software.refresh')
 		assert tree.children.any(it.id == 'software.offline' && it.text == 'Go offline')
@@ -324,7 +324,7 @@ fn check_software_offline_navigation(receipt string) ! {
 	}
 	app.handle('software.offline')!
 	assert app.offline_requested && app.worker == unsafe { nil }
-	compact := app.build(ui2.rect(0, 0, 180, 220))!
+	compact := app.build(ui.rect(0, 0, 180, 220))!
 	assert compact.children.any(it.id == 'software.offline' && it.text == 'Use policy')
 	free_window_tree(compact)
 	app.handle('software.refresh')!
@@ -374,7 +374,7 @@ fn check_catalog_browser_reviews(mut app SoftwareApp) ! {
 		}
 		control := ['software.catalog.review-install', 'software.catalog.review-upgrade', 'software.catalog.review-remove']![index]
 		app.handle('software.catalog.browse')!
-		for size in [ui2.rect(0, 0, 319, 240), ui2.rect(0, 0, 320, 239), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 319, 240), ui.rect(0, 0, 320, 239), ui.rect(0, 0, 320, 240)]! {
 			tree := app.build(size)!
 			available := size.width >= 320 && size.height >= 240
 			assert tree.children.any(it.id == control) == available
@@ -390,7 +390,7 @@ fn check_catalog_browser_reviews(mut app SoftwareApp) ! {
 		}
 		if operation == 'remove' {
 			app.rows[0] = SoftwareRow{ ...app.rows[0], requested: false }
-			blocked := app.build(ui2.rect(0, 0, 320, 240))!
+			blocked := app.build(ui.rect(0, 0, 320, 240))!
 			assert !blocked.children.any(it.id == control)
 			free_window_tree(blocked)
 			app.handle(control)!
@@ -403,16 +403,16 @@ fn check_catalog_browser_reviews(mut app SoftwareApp) ! {
 		names := if operation == 'upgrade' { []string{} } else { ['editor'] }
 		assert app.worker.args == ['review', operation, ...names]
 		wait_for_package_navigation_output(mut app, false)
-		working := app.build(ui2.rect(0, 0, 320, 240))!
+		working := app.build(ui.rect(0, 0, 320, 240))!
 		assert working.children.any(it.id == 'software.review.stop') && !working.children.any(it.id == 'software.confirm')
 		free_window_tree(working)
 		release := u8(`!`); assert C.write(app.worker.stdio_fd[0], &release, 1) == 1
 		wait_for_software(mut app)
 		assert app.review_ready && app.review_snapshot.operation == operation && app.review_snapshot.names == names
-		compact := app.build(ui2.rect(0, 0, 320, 240))!
+		compact := app.build(ui.rect(0, 0, 320, 240))!
 		assert compact.children.any(it.id == 'software.report.read') && !compact.children.any(it.id == 'software.confirm')
 		free_window_tree(compact)
-		full := app.build(ui2.rect(0, 0, 640, 610))!
+		full := app.build(ui.rect(0, 0, 640, 610))!
 		assert full.children.any(it.id == 'software.confirm')
 		free_window_tree(full)
 		app.handle('software.cancel')!
@@ -440,7 +440,7 @@ fn check_software_package_navigation() ! {
 				assert app.package_review_running() && app.prepare_close() && !app.review_ready && !app.admin_prompt
 				check_package_navigation_paste_guard(mut app)
 				assert app.worker.args == ['review', operation, ...if operation in ['install', 'remove']! { ['editor'] } else { []string{} }]
-				for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+				for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 					tree := app.build(size)!
 					assert tree.children.any(it.id == 'software.review.stop') && tree.children.any(it.text == app.status)
 					assert !tree.children.any(it.id in ['software.confirm', 'software.cancel', 'software.report.read'])
@@ -462,15 +462,15 @@ fn check_software_package_navigation() ! {
 				check_package_navigation_paste_guard(mut app)
 				app.handle('software.row.1')!; assert app.review_selected == 1 && app.selected == 0
 				package_plan_cycle(mut app, false)!
-				compact := app.build(ui2.rect(0, 0, 320, 240))!
+				compact := app.build(ui.rect(0, 0, 320, 240))!
 				assert compact.children.any(it.id == 'software.cancel') && !compact.children.any(it.id == 'software.confirm')
 				free_window_tree(compact)
 				app.handle('software.details')!; assert app.details_mode
-				details := app.build(ui2.rect(0, 0, 320, 240))!
+				details := app.build(ui.rect(0, 0, 320, 240))!
 				assert details.children.any(it.id == 'software.details.back') && !details.children.any(it.id == 'software.cancel')
 				free_window_tree(details)
 				app.key_input('\x1b'); assert !app.details_mode && app.review_ready && app.review_selected == 1
-				full := app.build(ui2.rect(0, 0, 640, 610))!
+				full := app.build(ui.rect(0, 0, 640, 610))!
 				assert full.children.any(it.id == 'software.confirm'); free_window_tree(full)
 				app.key_input('\x1b'); assert !app.review_ready && app.review == '' && app.selected == 0
 			}
@@ -489,7 +489,7 @@ fn check_software_package_navigation() ! {
 			assert !app.review_ready && app.review == '' && app.prepare_close()
 			if mode == 'apply-failed' {
 				assert app.status.contains('disk space changed') && !os.exists(receipt)
-				compact := app.build(ui2.rect(0, 0, 320, 240))!
+				compact := app.build(ui.rect(0, 0, 320, 240))!
 				assert compact.children.any(it.id == 'software.failure') && compact.children.any(it.id == 'software.reload')
 				free_window_tree(compact)
 				app.handle('software.failure')!; assert app.failure_mode
@@ -512,10 +512,10 @@ fn check_software_package_navigation() ! {
 	wait_for_software(mut app); os.unsetenv('VINIX_SOFTWARE_PACKAGE_NAVIGATION')
 	seed_package_navigation_catalog(mut app)
 	app.handle('software.details')!; assert app.details_mode
-	details := app.build(ui2.rect(0, 0, 320, 240))!
+	details := app.build(ui.rect(0, 0, 320, 240))!
 	assert details.children.any(it.id == 'software.details.back'); free_window_tree(details)
 	app.handle('software.details.back')!; assert !app.details_mode && app.selected == 0
-	compact := app.build(ui2.rect(0, 0, 320, 240))!
+	compact := app.build(ui.rect(0, 0, 320, 240))!
 	assert compact.children.any(it.id == 'software.reload') && compact.children.any(it.text == app.status)
 	free_window_tree(compact)
 	app.handle('software.reload')!; wait_for_software(mut app)
@@ -546,7 +546,7 @@ fn check_software_package_navigation_memory() ! {
 			if warmup == 1 { C.vinix_heap_begin() }
 			for _ in 0 .. 1000 {
 				app.handle('software.offline')!
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.handle('software.offline')!
 				for index, text in texts {
 					operation := package_navigation_operations[index]
@@ -554,13 +554,13 @@ fn check_software_package_navigation_memory() ! {
 					if operation in ['install', 'remove']! { app.review_names << 'editor'.clone() }
 					app.output.clear(); for byte in text { app.output << byte }; app.load_review(); assert app.review_ready
 					package_plan_cycle(mut app, false)!
-					free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 					app.open_details(); assert app.details_mode
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!); app.key_input('\x1b')
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!); app.key_input('\x1b')
 					app.key_input('\x1b'); assert !app.review_ready
 				}
-				app.open_details(); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!); app.handle_details('software.details.back')
-				app.capture_failure(arguments, 23); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!); app.clear_failure()
+				app.open_details(); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!); app.handle_details('software.details.back')
+				app.capture_failure(arguments, 23); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!); app.clear_failure()
 			}
 		}
 		app.set_status('')

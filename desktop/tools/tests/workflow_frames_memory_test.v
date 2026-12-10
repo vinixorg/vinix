@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (c) 2026 Alexander Medvednikov
 module main
-import ui2
+import ui
 import desktop.workflowcore
 
 #include "@VMODROOT/heap_tracker.h"
@@ -13,7 +13,7 @@ fn test_workflow_panels_release_their_formatted_actions_and_text_each_frame() {
 	app.index_search.index.roots = [workflowcore.SearchRoot{path: '/home/test', enabled: true, contents: true}]
 	app.index_search.results = ['/home/test/document.txt']
 	app.operation.label = 'Copy complete'
-	size := ui2.rect(0, 0, 800, 600)
+	size := ui.rect(0, 0, 800, 600)
 	for _ in 0 .. 2 {
 		begin_frame_elements()
 		free_tree(app.index_panel(size))

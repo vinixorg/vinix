@@ -117,7 +117,7 @@ fn verify_iso(manifest_tool string, arch string, stage string, directory string,
 	commit := invoke([git, '-C', root, 'rev-parse', 'HEAD'], env, directory + '/revision.log', 0)!.trim_space()
 	compiler := os.find_abs_path_of_executable(os.getenv_opt('V') or { 'v' })!
 	args := [manifest_tool, 'record', iso, arch, 'iso-preview-2026-12-03', 'preview',
-		'https://github.com/vinixorg/vinix', root, commit, root + '/third_party/ui2', compiler]
+		'https://github.com/vinixorg/vinix', root, commit, root + '/third_party/ui', compiler]
 	if mode == 'changed-notice' {
 		output := invoke(args, env, directory + '/rejected.log', 1)!
 		if !output.contains('Oh My Zsh license differs from its source receipt') {

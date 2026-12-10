@@ -12,7 +12,7 @@ module main
 import desktop.windowfb
 import gfx
 import os
-import ui2
+import ui
 
 __global (
 	renderer_test_status string
@@ -24,7 +24,7 @@ fn renderer_test_read() RendererStatus {
 
 const renderer_pane_action = '${settings_action_category}${settings_categories.index(SettingsCategory.graphics)}'
 
-fn renderer_test_find(elements []ui2.Element, id string) ?ui2.Element {
+fn renderer_test_find(elements []ui.Element, id string) ?ui.Element {
 	for element in elements {
 		if element.id == id {
 			return element
@@ -36,7 +36,7 @@ fn renderer_test_find(elements []ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn renderer_test_text(elements []ui2.Element, text string) bool {
+fn renderer_test_text(elements []ui.Element, text string) bool {
 	for element in elements {
 		if element.text == text || renderer_test_text(element.children, text) {
 			return true
@@ -55,9 +55,9 @@ fn renderer_test_app(mut desktop Desktop) &SettingsApp {
 	return app
 }
 
-fn renderer_test_build(mut app SettingsApp) ui2.Element {
+fn renderer_test_build(mut app SettingsApp) ui.Element {
 	app.graphics_initialized = false
-	return app.build(ui2.rect(0, 0, 696, 410)) or { panic(err) }
+	return app.build(ui.rect(0, 0, 696, 410)) or { panic(err) }
 }
 
 fn test_renderer_codes_round_trip() {

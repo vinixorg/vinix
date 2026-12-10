@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 fn C.vinix_heap_begin()
@@ -38,8 +38,8 @@ fn test_color_meter_frames_mode_edit_resize_and_complete_lifetimes_retain_zero_b
 	defer { unsafe { free(desktop.canvas.pixels) desktop.native_asset_icons.free() } }
 	desktop.canvas.clear(0xabcdef)
 	mut warm := &ColorMeterApp{}
-	for size in [ui2.rect(0, 0, 620, 516), ui2.rect(0, 0, 584, 506),
-		ui2.rect(0, 0, 400, 300), ui2.rect(0, 0, 180, 96)]! {
+	for size in [ui.rect(0, 0, 620, 516), ui.rect(0, 0, 584, 506),
+		ui.rect(0, 0, 400, 300), ui.rect(0, 0, 180, 96)]! {
 		begin_frame_elements()
 		tree := warm.build(size)!
 		free_tree(tree)
@@ -59,8 +59,8 @@ fn test_color_meter_frames_mode_edit_resize_and_complete_lifetimes_retain_zero_b
 		unsafe { payload.free() }
 		app.handle('color_meter.lock_x')!
 		app.handle('color_meter.lock_y')!
-		for size in [ui2.rect(0, 0, 620, 516), ui2.rect(0, 0, 584, 506),
-			ui2.rect(0, 0, 400, 300), ui2.rect(0, 0, 180, 96)]! {
+		for size in [ui.rect(0, 0, 620, 516), ui.rect(0, 0, 584, 506),
+			ui.rect(0, 0, 400, 300), ui.rect(0, 0, 180, 96)]! {
 			begin_frame_elements()
 			tree := app.build(size)!
 			free_tree(tree)

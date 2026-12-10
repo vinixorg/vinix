@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import desktop.packagecore
 
 fn report_fixture_selected(a &SoftwareApp) int {
@@ -18,17 +18,17 @@ fn check_report_return_selection(mut app SoftwareApp) ! {
 	selected := report_fixture_selected(&app); page := app.details_page; short_page := app.details_compact_page
 	health_scroll := app.health_scroll; audit_scroll := app.audit_scroll; page_rows := app.page_rows
 	data_scroll := app.data_scroll
-	free_window_tree(app.build(ui2.rect(0, 0, 900, 900))!)
+	free_window_tree(app.build(ui.rect(0, 0, 900, 900))!)
 	assert app.page_rows == 16
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	app.handle('software.report.read')!
 	indices := report_fixture_indices(&app)
 	defer { unsafe { (&array(&indices)).free() } }
 	for report_fixture_selected(&app) != indices[indices.len - 1] { app.key_input('\x1b[B') }
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	assert app.page_rows == 16
 	app.key_input('\x1b')
-	tree := app.build(ui2.rect(0, 0, 640, 610))!
+	tree := app.build(ui.rect(0, 0, 640, 610))!
 	position := indices.index(report_fixture_selected(&app))
 	list_scroll := if app.data_mode { app.data_scroll } else if app.health_mode { app.health_scroll } else { app.audit_scroll }
 	assert position >= list_scroll && position < list_scroll + app.page_rows,
@@ -37,7 +37,7 @@ fn check_report_return_selection(mut app SoftwareApp) ! {
 	free_window_tree(tree)
 	app.handle(if app.data_mode { 'software.data.up' } else if app.health_mode { 'software.health.up' } else { 'software.audit.up' })!
 	away := if app.data_mode { app.data_scroll } else if app.health_mode { app.health_scroll } else { app.audit_scroll }
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	assert (if app.data_mode { app.data_scroll } else if app.health_mode { app.health_scroll } else { app.audit_scroll }) == away
 	app.health_scroll = health_scroll; app.audit_scroll = audit_scroll; app.page_rows = page_rows
 	app.data_scroll = data_scroll
@@ -80,14 +80,14 @@ fn check_software_report_reader(mut app SoftwareApp) ! {
 		assert editor_bytes_text(bytes) == expected
 		unsafe { bytes.free(); expected.free() }
 	}
-	home := app.build(ui2.rect(0, 0, 320, 240))!
+	home := app.build(ui.rect(0, 0, 320, 240))!
 	assert home.children.any(it.id == 'software.report.read'); free_window_tree(home)
 	app.handle('software.report.read')!; assert app.report_reader_mode
 	for app.details_page > 0 { app.handle('software.report.previous')! }
 	// Entering from a later canonical page anchors its first compact fragment.
 	app.details_compact_page = 0
 	for index, short in app.details_compact_pages {
-		for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240)]! {
 			tree := app.build(size)!
 			assert app.details_compact_mode && app.details_compact_page == index && app.details_page == short.source_page
 			details_fixture_rendered_lines(&tree, short.text, 14, 118, int(size.width) - 28, 18, 12)
@@ -115,8 +115,8 @@ fn check_software_report_reader(mut app SoftwareApp) ! {
 	app.key_input('\x1b[D'); assert app.details_compact_page == 0
 	app.key_input('\x1b[C'); app.key_input('\x1b[C')
 	anchor := app.details_compact_page; canonical := app.details_page
-	for size in [ui2.rect(0, 0, 900, 660), ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 180, 96),
-		ui2.rect(0, 0, 160, 240), ui2.rect(0, 0, 320, 240)]! {
+	for size in [ui.rect(0, 0, 900, 660), ui.rect(0, 0, 180, 220), ui.rect(0, 0, 180, 96),
+		ui.rect(0, 0, 160, 240), ui.rect(0, 0, 320, 240)]! {
 		tree := app.build(size)!
 		assert app.details_compact_page == anchor && app.details_page == canonical
 		assert tree.children.any(it.id == 'software.report.back')
@@ -131,8 +131,8 @@ fn check_software_report_reader(mut app SoftwareApp) ! {
 		}
 		free_window_tree(tree)
 	}
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
-	app.key_input('\x1b[6~'); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
+	app.key_input('\x1b[6~'); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	assert app.details_compact_pages[app.details_compact_page].source_page == app.details_page
 	if app.details_page != canonical {
 		assert app.details_compact_page == 0 || app.details_compact_pages[app.details_compact_page - 1].source_page != app.details_page
@@ -173,7 +173,7 @@ fn check_software_report_reader(mut app SoftwareApp) ! {
 		app.handle('software.report.package.previous')!; assert report_fixture_selected(&app) == indices[0]
 		for position, row in indices {
 			assert report_fixture_selected(&app) == row && app.report_reader_mode
-			free_window_tree(app.build(ui2.rect(0, 0, 180, 220))!)
+			free_window_tree(app.build(ui.rect(0, 0, 180, 220))!)
 			if position % 3 == 0 { app.key_input('\x1b[B') }
 			else if position % 3 == 1 { app.key_input('\t') }
 			else { app.handle('software.report.package.next')! }
@@ -206,10 +206,10 @@ fn report_reader_cycle(mut app SoftwareApp) ! {
 	health_scroll := app.health_scroll; audit_scroll := app.audit_scroll
 	data_scroll := app.data_scroll; data_pending := app.data_pending
 	app.handle('software.report.read')!; assert app.report_reader_mode
-	free_window_tree(app.build(ui2.rect(0, 0, 180, 220))!)
+	free_window_tree(app.build(ui.rect(0, 0, 180, 220))!)
 	app.key_input('\x1b[C'); app.key_input('\t')
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	app.handle('software.snapshot.export')!; app.handle('software.audit.review')!; app.handle('software.health.repair')!
 	app.handle('software.cleanup.confirm')!; app.handle('software.cleanup.reload')!; app.handle('software.cleanup.back')!
 	app.handle('software.repository.confirm')!; app.handle('software.repository.cancel')!; app.handle('software.repository.url-next')!

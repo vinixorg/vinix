@@ -2,13 +2,13 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn layout_test_fixture() Desktop {
 	return Desktop{ canvas: Canvas{ width: 801, height: 601 } }
 }
 
-fn layout_test_element(element ui2.Element, id string) ?ui2.Element {
+fn layout_test_element(element ui.Element, id string) ?ui.Element {
 	if element.id == id { return element }
 	for child in element.children {
 		found := layout_test_element(child, id) or { continue }

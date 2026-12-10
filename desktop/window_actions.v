@@ -4,7 +4,7 @@
 // geometry and a bounded protocol prefix; labels and selectors are literals.
 module main
 
-import ui2
+import ui
 
 const key_window_actions = '\x1b[32;3u'
 const key_window_actions_legacy = '\x1b '
@@ -499,7 +499,7 @@ fn (d &Desktop) window_action_label(choice int) string {
 	return tr(window_actions_ids[choice])
 }
 
-fn (mut d Desktop) window_actions_element() ?ui2.Element {
+fn (mut d Desktop) window_actions_element() ?ui.Element {
 	if !d.window_actions.active { return none }
 	if !d.window_actions_anchor_valid() {
 		d.close_window_actions()
@@ -510,55 +510,55 @@ fn (mut d Desktop) window_actions_element() ?ui2.Element {
 		if width <= 0 { return none }
 		mut children := frame_elements(2)
 		moving := d.window_actions.mode == .move
-		children << ui2.label('', tr(if moving {
+		children << ui.label('', tr(if moving {
 			'window.actions.moving'
 		} else {
 			'window.actions.resizing'
 		}),
-			ui2.rect(12, 9, f64(width - 24), 22), ui2.TextStyle{ color: body_heading, size: 15, bold: true })
-		children << ui2.label('', tr(if moving {
+			ui.rect(12, 9, f64(width - 24), 22), ui.TextStyle{ color: body_heading, size: 15, bold: true })
+		children << ui.label('', tr(if moving {
 			'window.actions.move_hint'
 		} else {
 			'window.actions.resize_hint'
 		}),
-			ui2.rect(12, 34, f64(width - 24), 40), ui2.TextStyle{ color: body_muted, size: 11, lines: 2 })
-		ui2.clickable_view(window_actions_panel,
-			ui2.rect(f64((d.canvas.width - width) / 2), 8, f64(width), 80),
-			ui2.BoxStyle{ bg: body_panel, radius: 8 }, children)
+			ui.rect(12, 34, f64(width - 24), 40), ui.TextStyle{ color: body_muted, size: 11, lines: 2 })
+		ui.clickable_view(window_actions_panel,
+			ui.rect(f64((d.canvas.width - width) / 2), 8, f64(width), 80),
+			ui.BoxStyle{ bg: body_panel, radius: 8 }, children)
 	} else {
 		bounds := d.window_actions_bounds()
 		if !bounds.valid { return none }
 		d.window_actions.page = d.window_actions.selected / bounds.rows
 		mut children := frame_elements(bounds.rows + 3)
-		children << ui2.label('', tr('window.actions.title'),
-			ui2.rect(12, 8, f64(bounds.width - 24), 24),
-			ui2.TextStyle{ color: body_heading, size: 15, bold: true })
+		children << ui.label('', tr('window.actions.title'),
+			ui.rect(12, 8, f64(bounds.width - 24), 24),
+			ui.TextStyle{ color: body_heading, size: 15, bold: true })
 		start := d.window_actions.page * bounds.rows
 		for choice in start .. start + bounds.rows {
 			if choice >= window_actions_ids.len { break }
 			action := window_actions_ids[choice]
 			selected := choice == d.window_actions.selected || d.hover == action
-			children << ui2.button(action, d.window_action_label(choice),
-				ui2.rect(window_actions_padding, f64(window_actions_header_height + window_actions_padding +
+			children << ui.button(action, d.window_action_label(choice),
+				ui.rect(window_actions_padding, f64(window_actions_header_height + window_actions_padding +
 					(choice - start) * window_actions_row_height), f64(bounds.width - 2 * window_actions_padding),
 					window_actions_row_height - 2),
-				ui2.BoxStyle{ bg: if selected { quick_launch_hover } else { body_panel }, radius: 4 },
-				ui2.TextStyle{ color: body_text, size: 12 })
+				ui.BoxStyle{ bg: if selected { quick_launch_hover } else { body_panel }, radius: 4 },
+				ui.TextStyle{ color: body_text, size: 12 })
 		}
 		if bounds.rows < window_actions_ids.len {
 			footer_y := bounds.height - window_actions_footer_height
-			children << ui2.button(window_actions_previous, tr('desktop.overview.previous'),
-				ui2.rect(window_actions_padding, f64(footer_y), 94, 22),
-				ui2.BoxStyle{ bg: quick_launch_hover, radius: 4 }, ui2.TextStyle{ color: body_text, size: 11 })
-			children << ui2.button(window_actions_next, tr('desktop.overview.next'),
-				ui2.rect(window_actions_padding + 100, f64(footer_y), 94, 22),
-				ui2.BoxStyle{ bg: quick_launch_hover, radius: 4 }, ui2.TextStyle{ color: body_text, size: 11 })
+			children << ui.button(window_actions_previous, tr('desktop.overview.previous'),
+				ui.rect(window_actions_padding, f64(footer_y), 94, 22),
+				ui.BoxStyle{ bg: quick_launch_hover, radius: 4 }, ui.TextStyle{ color: body_text, size: 11 })
+			children << ui.button(window_actions_next, tr('desktop.overview.next'),
+				ui.rect(window_actions_padding + 100, f64(footer_y), 94, 22),
+				ui.BoxStyle{ bg: quick_launch_hover, radius: 4 }, ui.TextStyle{ color: body_text, size: 11 })
 		}
-		ui2.clickable_view(window_actions_panel,
-			ui2.rect(f64(bounds.x), f64(bounds.y), f64(bounds.width), f64(bounds.height)),
-			ui2.BoxStyle{ bg: body_panel, radius: 8 }, children)
+		ui.clickable_view(window_actions_panel,
+			ui.rect(f64(bounds.x), f64(bounds.y), f64(bounds.width), f64(bounds.height)),
+			ui.BoxStyle{ bg: body_panel, radius: 8 }, children)
 	}
-	return ui2.clickable_view(window_actions_dismiss,
-		ui2.rect(0, 0, f64(d.canvas.width), f64(d.canvas.height)),
-		ui2.BoxStyle{ transparent: true }, frame_child(panel))
+	return ui.clickable_view(window_actions_dismiss,
+		ui.rect(0, 0, f64(d.canvas.width), f64(d.canvas.height)),
+		ui.BoxStyle{ transparent: true }, frame_child(panel))
 }

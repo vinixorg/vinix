@@ -14,14 +14,14 @@
 // compiled by the build's staging step.
 module main
 
-import ui2
+import ui
 
 // NativeApp is the client process' local application contract. A VML-backed
 // adapter satisfies it, so a declarative document with a V model can be served
 // to the compositor without the window manager knowing what it does.
 interface NativeApp {
 mut:
-	build(size ui2.Rect) !ui2.Element
+	build(size ui.Rect) !ui.Element
 	handle(event_id string) !
 }
 

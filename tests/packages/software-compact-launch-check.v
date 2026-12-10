@@ -165,8 +165,8 @@ fn project_sources(root string) ![]string {
 }
 
 fn ui_sources(modules string) []string {
-	mut paths := ['ui2/v.mod']
-	for path in os.walk_ext(modules + '/ui2/ui', '.v') {
+	mut paths := ['ui/v.mod']
+	for path in os.walk_ext(modules + '/ui/core', '.v') {
 		if !path.ends_with('_test.v') { paths << path[modules.len + 1..] }
 	}
 	paths.sort()
@@ -199,7 +199,7 @@ fn qualify(root string, output string, bootstrap string, mut receipt map[string]
 	embedded := sha256.sum($embed_file('software-compact-launch-check.v').to_bytes()).hex()
 	require(digest(@FILE)! == embedded, 'driver source differs from executable')!
 	v := os.real_path(os.args[1]); cc := os.real_path(os.args[2]); modules := os.real_path(os.args[3])
-	require(os.is_file(v) && os.is_file(cc) && os.is_file(modules + '/ui2/v.mod'), 'provide V, Clang and UI modules')!
+	require(os.is_file(v) && os.is_file(cc) && os.is_file(modules + '/ui/v.mod'), 'provide V, Clang and UI modules')!
 	for key in ['V', 'VEXE', 'V_MACOS_V3_CALLER_VEXE'] { os.setenv(key, v, true) }
 	os.setenv('V_MACOS_V3_CALLER_VEXE_PRESENT', '1', true)
 	os.setenv('V_MACOS_V3_CALLER_VCHILD_PRESENT', '0', true)
@@ -260,10 +260,10 @@ fn qualify(root string, output string, bootstrap string, mut receipt map[string]
 	verify(source, paths, hashes)!; verify(pristine_ui, ui_paths, ui_hashes)!; verify(ui, ui_paths, ui_hashes)!
 	// Match launcher-check.v: headless omits the platform backend and must
 	// omit its native mounted-control helpers. Keep pristine and overlay pins.
-	control := ui + '/ui2/ui/control_state.c.v'
+	control := ui + '/ui/core/control_state.c.v'
 	if os.is_file(control) {
-		os.write_file(control, os.read_file(control)!.replace('$else $if macos {', '$else $if macos && !ui2_headless ? {')
-			.replace('$else $if windows {', '$else $if windows && !ui2_headless ? {'))!
+		os.write_file(control, os.read_file(control)!.replace('$else $if macos {', '$else $if macos && !ui_headless ? {')
+			.replace('$else $if windows {', '$else $if windows && !ui_headless ? {'))!
 	}
 	staged_ui := inventory(ui, ui_paths)!
 	os.write_file(output + '/staged-ui-sources.json', json2.encode(staged_ui) + '\n')!
@@ -282,7 +282,7 @@ fn qualify(root string, output string, bootstrap string, mut receipt map[string]
 	verify(root, paths, hashes)!; verify(modules, ui_paths, ui_hashes)!
 	for mode in ['normal', 'prod', 'sanitized']! {
 		mut argv := [v, '-backend', 'c', '-keepc', '-nocache', '-no-skip-unused', '-cc', cc,
-			'-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui2_headless',
+			'-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui_headless',
 			'-cflags', '-O1 -Wno-error=incompatible-pointer-types -I' + source + '/desktop',
 			'-path', '@vlib|' + source + '|' + source + '/tools/accounts|' + ui + '|@vmodules']
 		if mode == 'prod' { argv << '-prod' }

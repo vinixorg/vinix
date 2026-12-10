@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn test_activity_exports_visible_rows_with_lossless_csv_fields() {
 	mut monitor := ActivityMonitor{
@@ -176,7 +176,7 @@ fn test_about_parser_uses_whole_fields_and_handles_missing_proc_data() {
 	assert settings_about_value('model namesake: wrong\nmodel name: correct\n', 'model name') == 'correct'
 	mut app := SettingsApp{category: .about, about: SettingsAbout{initialized: true}}
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 620, 410))!
+	tree := app.build(ui.rect(0, 0, 620, 410))!
 	free_tree(tree)
 	assert app.category == .about
 }

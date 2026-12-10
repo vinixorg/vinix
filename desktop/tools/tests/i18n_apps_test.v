@@ -8,16 +8,16 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn i18n_apps_has_text(root ui2.Element, text string) bool {
+fn i18n_apps_has_text(root ui.Element, text string) bool {
 	if root.text == text || root.placeholder == text {
 		return true
 	}
 	return root.children.any(i18n_apps_has_text(it, text))
 }
 
-fn i18n_apps_element(root ui2.Element, name string) ?ui2.Element {
+fn i18n_apps_element(root ui.Element, name string) ?ui.Element {
 	if root.id == name || root.action_id == name {
 		return root
 	}
@@ -46,7 +46,7 @@ fn test_capture_speaks_the_desktop_language() {
 	mut app := CaptureApp{}
 	set_desktop_language(.ru)
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 560, 396))!
+	tree := app.build(ui.rect(0, 0, 560, 396))!
 	assert i18n_apps_has_text(tree, 'ЗАХВАТ ЭКРАНА')
 	assert i18n_apps_has_text(tree, 'Снимок экрана')
 	assert i18n_apps_has_text(tree, '3 секунды')
@@ -58,7 +58,7 @@ fn test_capture_speaks_the_desktop_language() {
 	set_desktop_language(.es)
 	app.page = .video
 	begin_frame_elements()
-	video := app.build(ui2.rect(0, 0, 560, 396))!
+	video := app.build(ui.rect(0, 0, 560, 396))!
 	assert i18n_apps_has_text(video, 'Grabar el escritorio')
 	assert i18n_apps_has_text(video, 'Fluido  10 fps')
 	assert i18n_apps_has_text(video, 'Vídeo AVI  |  hasta 640 x 480  |  con puntero  |  sin audio')
@@ -68,13 +68,13 @@ fn test_capture_speaks_the_desktop_language() {
 	// The lists keep their English separators and words exactly.
 	set_desktop_language(.en)
 	begin_frame_elements()
-	english := app.build(ui2.rect(0, 0, 560, 396))!
+	english := app.build(ui.rect(0, 0, 560, 396))!
 	assert i18n_apps_has_text(english, 'AVI video  |  up to 640 x 480  |  pointer included  |  no audio')
 	assert i18n_apps_has_text(english, 'Start recording')
 	free_tree(english)
 	app.page = .screenshot
 	begin_frame_elements()
-	screenshot := app.build(ui2.rect(0, 0, 560, 396))!
+	screenshot := app.build(ui.rect(0, 0, 560, 396))!
 	assert i18n_apps_has_text(screenshot, 'PNG  |  full desktop  |  includes the pointer')
 	free_tree(screenshot)
 }
@@ -149,23 +149,23 @@ fn test_hosted_windows_follow_the_language() {
 
 	set_desktop_language(.ru)
 	begin_frame_elements()
-	tree := chromium.build(ui2.rect(0, 0, 640, 480))!
+	tree := chromium.build(ui.rect(0, 0, 640, 480))!
 	assert i18n_apps_has_text(tree, 'Chromium не установлен. Выполните pkg install chromium в Терминале.')
 	free_tree(tree)
 	begin_frame_elements()
-	starting := blender.build(ui2.rect(0, 0, 640, 480))!
+	starting := blender.build(ui.rect(0, 0, 640, 480))!
 	assert i18n_apps_has_text(starting, 'Запуск нативного Blender…')
 	free_tree(starting)
 
 	set_desktop_language(.es)
 	begin_frame_elements()
-	spanish := chromium.build(ui2.rect(0, 0, 640, 480))!
+	spanish := chromium.build(ui.rect(0, 0, 640, 480))!
 	assert i18n_apps_has_text(spanish, 'Chromium no está instalado. Ejecuta pkg install chromium en Terminal.')
 	free_tree(spanish)
 
 	set_desktop_language(.en)
 	begin_frame_elements()
-	english := chromium.build(ui2.rect(0, 0, 640, 480))!
+	english := chromium.build(ui.rect(0, 0, 640, 480))!
 	assert i18n_apps_has_text(english, 'Chromium is not installed. Run pkg install chromium in Terminal.')
 	free_tree(english)
 	assert HostedText.windows_exited.text() == 'The Windows application exited.'

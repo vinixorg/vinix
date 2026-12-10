@@ -2,8 +2,8 @@
 
 `desktop/tools/stage_app` and `stage_ui2` compile and run native V entrypoints.
 The V modules select and normalize sources, remove example entry points and unused
-embedded views, render translation and canonical icon data, filter ui2 module
-declarations and apply the existing ui2 compatibility substitutions.
+embedded views, render translation and canonical icon data, filter ui module
+declarations and apply the existing ui compatibility substitutions.
 
 `native.v` supplies filesystem operations and matchers for the policies' fixed
 patterns. It reuses strict UTF-8 reads, universal newline conversion and the

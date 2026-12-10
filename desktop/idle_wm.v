@@ -14,7 +14,7 @@
 // is turned off like anything else.
 module main
 
-import ui2
+import ui
 
 // How long the notice of a refused sleep stays up.
 const idle_notice_ms = i64(4000)
@@ -266,14 +266,14 @@ fn (mut d Desktop) drop_wake_input(mut pointer PointerDevice, mut keyboard Keybo
 
 // idle_notice_element says that the machine would not sleep, for a moment, in
 // the middle of the screen.
-fn (d &Desktop) idle_notice_element() ?ui2.Element {
+fn (d &Desktop) idle_notice_element() ?ui.Element {
 	if d.idle.notice_until == 0 {
 		return none
 	}
-	return ui2.view('power.notice', ui2.rect(f64((d.canvas.width - idle_notice_width) / 2), f64((d.canvas.height - idle_notice_height) / 2), f64(idle_notice_width), f64(idle_notice_height)), ui2.BoxStyle{
+	return ui.view('power.notice', ui.rect(f64((d.canvas.width - idle_notice_width) / 2), f64((d.canvas.height - idle_notice_height) / 2), f64(idle_notice_width), f64(idle_notice_height)), ui.BoxStyle{
 		bg:     switcher_bg
 		radius: switcher_radius
-	}, frame_child(ui2.label('power.notice.text', tr(d.idle.notice_key), ui2.rect(12, 0, f64(idle_notice_width - 24), f64(idle_notice_height)), ui2.TextStyle{
+	}, frame_child(ui.label('power.notice.text', tr(d.idle.notice_key), ui.rect(12, 0, f64(idle_notice_width - 24), f64(idle_notice_height)), ui.TextStyle{
 		color: switcher_text
 		size:  14
 		bold:  true

@@ -4,9 +4,9 @@
 // compositor without the icons is sent.
 module main
 
-import ui2
+import ui
 
-fn sidebar_test_find(root &ui2.Element, id string) ?ui2.Element {
+fn sidebar_test_find(root &ui.Element, id string) ?ui.Element {
 	if root.id == id {
 		return *root
 	}
@@ -18,7 +18,7 @@ fn sidebar_test_find(root &ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn sidebar_test_images(root &ui2.Element) int {
+fn sidebar_test_images(root &ui.Element) int {
 	mut count := if root.kind == .image && root.image_path.starts_with('asset:settings_') { 1 } else { 0 }
 	for i in 0 .. root.children.len {
 		count += sidebar_test_images(unsafe { &root.children[i] })
@@ -26,9 +26,9 @@ fn sidebar_test_images(root &ui2.Element) int {
 	return count
 }
 
-fn sidebar_test_build(mut app SettingsApp, width int, height int) !ui2.Element {
+fn sidebar_test_build(mut app SettingsApp, width int, height int) !ui.Element {
 	begin_frame_elements()
-	return app.build(ui2.rect(0, 0, f64(width), f64(height)))!
+	return app.build(ui.rect(0, 0, f64(width), f64(height)))!
 }
 
 fn test_every_category_has_an_icon_of_its_own_in_category_order() {
@@ -214,7 +214,7 @@ fn test_category_names_fit_beside_their_icons_in_every_language() {
 		set_desktop_language(language)
 		for category in settings_categories {
 			for bold in [false, true] {
-				face := d.face_for(ui2.TextStyle{ size: 13, bold: bold })
+				face := d.face_for(ui.TextStyle{ size: 13, bold: bold })
 				width := face.text_width(category.title())
 				assert width <= room, '${category.title()} is ${width} wide'
 			}

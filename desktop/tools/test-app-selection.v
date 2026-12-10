@@ -36,19 +36,19 @@ fn main() {
 	for directory in ['assets', 'translations'] {
 		os.cp_all('${root}/desktop/${directory}', '${work}/source/desktop/${directory}', true)!
 	}
-	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { if os.is_file('${root}/../ui2/v.mod') {
-		'${root}/../ui2'
+	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { if os.is_file('${root}/../ui/v.mod') {
+		'${root}/../ui'
 	} else {
-		'${root}/third_party/ui2'
+		'${root}/third_party/ui'
 	} }
 	app := '${work}/app'
 	println('Setup check artifacts: ${work}')
 	workflowbuild.stage('${work}/source', ui, app, false)!
 	// Some ui2 revisions leave native control-state branches active in headless
 	// macOS builds. Guard only the staged dependency, leaving the checkout intact.
-	controls := '${app}/modules/ui2/ui/control_state.c.v'
+	controls := '${app}/modules/ui/core/control_state.c.v'
 	if os.is_file(controls) {
-		os.write_file(controls, os.read_file(controls)!.replace('$else $if macos {', '$else $if macos && !ui2_headless ? {'))!
+		os.write_file(controls, os.read_file(controls)!.replace('$else $if macos {', '$else $if macos && !ui_headless ? {'))!
 	}
 	os.rm('${app}/main.v')!
 	mut tests := os.args[1..].clone()
@@ -72,7 +72,7 @@ fn main() {
 		os.cp('${root}/desktop/tools/tests/${name}_test.v', '${work}/source/desktop/tools/tests/${name}_test.v')!
 		os.cp('${root}/desktop/tools/tests/${name}_test.v', '${app}/${name}_test.v')!
 		mut args := ['-nocache', '-cc', 'clang', '-gc', 'none', '-manualfree',
-			'-enable-globals', '-d', 'ui2_headless', '-d', 'no_segfault_handler', '-path',
+			'-enable-globals', '-d', 'ui_headless', '-d', 'no_segfault_handler', '-path',
 			'@vlib|${app}/modules|@vmodules|${work}/source|${root}|${root}/tools/accounts|${root}/third_party', '${app}/${name}_test.v']
 		if os.getenv('VINIX_SETUP_PRODUCTION') == '1' { args.insert(0, '-prod') }
 		setup_test(v, args, app, name)!

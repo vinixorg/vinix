@@ -144,7 +144,7 @@ calendar date and abbreviated weekday, so it can show `Thu 1 Jan`, `1 Jan`,
 `Thu`, or nothing. These settings affect the taskbar clock only; the standalone
 Clock application keeps its own full clock presentation.
 
-All four choices take effect immediately. The Settings pane is built with ui2
+All four choices take effect immediately. The Settings pane is built with ui
 labels and buttons, and the Settings process returns the changed preference
 state over the desktop application protocol. The compositor invalidates its
 cached taskbar clock text and the next frame uses the new format. The choices
@@ -482,8 +482,8 @@ beside each its icon, drawn by `tools/genicons.v` and carried by the compositor.
 A Settings published to an older running desktop sees that it lacks them
 (`app_extended_settings_icons`) and lists text alone. A new category needs an
 icon there, in `assets/` and in `app_icon_test.v`.
-`settings_app.v` implements `NativeApp`; its categories and controls are ui2
-elements (`ui2.view`, `ui2.label`, `ui2.button` and friends). `app.v` registers
+`settings_app.v` implements `NativeApp`; its categories and controls are ui
+elements (`ui.view`, `ui.label`, `ui.button` and friends). `app.v` registers
 the launcher, and `settings_model.v` holds the shared preference data while
 `settings.v` holds the themes. `preferences.v` owns the complete file schema and
 `preferences.c.v` its vlib file I/O, durability bridge and legacy migration.
@@ -521,11 +521,11 @@ windows display and update the same requested value.
 ```sh
 V=/path/to/v sh tools/apple-backlight/test.sh
 V=/path/to/v sh desktop/tools/test-settings.sh
-# Without ui2, explicitly select only the client and POSIX tests:
+# Without ui, explicitly select only the client and POSIX tests:
 CLIENTS_ONLY=1 V=/path/to/v sh desktop/tools/test-settings.sh
 ```
 
-The runner requires V and, for UI tests, `third_party/ui2`; it does not silently
+The runner requires V and, for UI tests, `third_party/ui`; it does not silently
 skip missing dependencies. `VFLAGS` can select the compiler/backend or
 sanitizers. Settings regression cases cover both scale choices, stale scale hit
 targets, MacBook/low-density defaults, odd-size logical extents, taskbar clock

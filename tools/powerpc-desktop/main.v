@@ -36,7 +36,7 @@ fn build(output string) ! {
 	root := os.real_path(@VMODROOT + '/../..')
 	ui := os.real_path(os.getenv('VINIX_UI2_SOURCE'))
 	if !os.is_file(ui + '/examples/calculator/calculator.vml') {
-		return error('VINIX_UI2_SOURCE must name a ui2 checkout with compiled VML support')
+		return error('VINIX_UI2_SOURCE must name a ui checkout with compiled VML support')
 	}
 	host := executable('VINIX_V_COMPILER', 'v')!
 	v := executable('VINIX_PPC_DESKTOP_V', 'v')!
@@ -47,7 +47,7 @@ fn build(output string) ! {
 	// The host entrypoints are V programs. An explicit -o prevents V from
 	// overwriting the same-named checked-in stage_app/stage_ui2 launchers.
 	run([host, '-o', output + '/stage-ui2', 'run', root + '/desktop/tools/stage_ui2.v',
-		output + '/vmodules/ui2', ui, root + '/desktop/tools/ui2_headless_bounds.v'], output, 'stage-ui2')!
+		output + '/vmodules/ui', ui, root + '/desktop/tools/ui2_headless_bounds.v'], output, 'stage-ui2')!
 	run([host, '-o', output + '/stage-app', 'run', root + '/desktop/tools/stage_app.v', app,
 		root + '/desktop', ui + '/examples/calculator'], output, 'stage-app')!
 	os.setenv('V', v, true)
@@ -64,7 +64,7 @@ fn build(output string) ! {
 	run([v, '-gc', 'none', '-o', output + '/stage-runtime', 'run',
 		root + '/build-support/stage-v-runtime.v', output + '/v-runtime'], output, 'stage-runtime')!
 	run([v, '-no-memory-limit', '-os', 'linux', '-arch', 'ppc', '-gc', 'none',
-		'-manualfree', '-enable-globals', '-prod', '-d', 'glibc', '-d', 'ui2_headless', '-path',
+		'-manualfree', '-enable-globals', '-prod', '-d', 'glibc', '-d', 'ui_headless', '-path',
 		'@vlib|' + output + '/vmodules|@vmodules|' + root + '|' + root + '/third_party|' + root + '/tools/accounts',
 		'-o', output + '/desktop.c', app], output, 'generate-desktop')!
 	run([zig, 'cc', '-target', 'powerpc-linux-musleabihf', '-mcpu=7450', '-static', '-O2',

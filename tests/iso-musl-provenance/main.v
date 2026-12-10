@@ -96,7 +96,7 @@ fn qualify(tool string, architecture string, staging string, state string, commi
 		os.write_file(os.join_path(state, variant + '-assembly.log'),
 			checked(xorriso, ['-as', 'mkisofs', '-o', iso, root])!)!
 		args := ['record', iso, architecture, 'iso-preview-musl-qualification', 'preview',
-			'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui2', v_compiler]
+			'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui', v_compiler]
 		if variant.starts_with('changed-') {
 			result := command(tool, args)
 			os.write_file(os.join_path(state, variant + '-refused.log'), result.output)!

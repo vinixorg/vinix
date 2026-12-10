@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -76,7 +76,7 @@ fn test_calendar_ics_complete_init_panel_keyboard_resize_and_close_free_all_owne
 	defer { desktop_language = saved_language }
 	mut warm := calendar_ics_memory_app(alias)
 	warm.open_interchange()
-	for size in [ui2.rect(0, 0, 400, 476), ui2.rect(0, 0, 640, 476), ui2.rect(0, 0, 360, 300), ui2.rect(0, 0, 820, 560)]! {
+	for size in [ui.rect(0, 0, 400, 476), ui.rect(0, 0, 640, 476), ui.rect(0, 0, 360, 300), ui.rect(0, 0, 820, 560)]! {
 		begin_frame_elements()
 		free_tree(warm.build(size)!)
 	}
@@ -92,7 +92,7 @@ fn test_calendar_ics_complete_init_panel_keyboard_resize_and_close_free_all_owne
 		app.paste_input('/tmp/Привет\r\n\t')
 		for language in [DesktopLanguage.en, .es, .ru]! {
 			desktop_language = language
-			for size in [ui2.rect(0, 0, 400, 476), ui2.rect(0, 0, 640, 476), ui2.rect(0, 0, 360, 300), ui2.rect(0, 0, 820, 560)]! {
+			for size in [ui.rect(0, 0, 400, 476), ui.rect(0, 0, 640, 476), ui.rect(0, 0, 360, 300), ui.rect(0, 0, 820, 560)]! {
 				begin_frame_elements()
 				free_tree(app.build(size)!)
 			}

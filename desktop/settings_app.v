@@ -13,7 +13,7 @@
 // immediately and everywhere without sharing an address space.
 module main
 
-import ui2
+import ui
 import desktop.sessioncore
 
 enum SettingsCategory {
@@ -230,7 +230,7 @@ fn (mut d Desktop) open_settings() !NativeApp {
 	}
 }
 
-fn (mut a SettingsApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a SettingsApp) build(size ui.Rect) !ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	if a.category.service_name().len > 0 && !a.searching() { a.refresh_session_settings(false) }
@@ -240,10 +240,10 @@ fn (mut a SettingsApp) build(size ui2.Rect) !ui2.Element {
 
 	// The sidebar, and a hairline between it and the pane.
 	span := settings_sidebar_span(width)
-	children << ui2.view('', ui2.rect(0, 0, f64(span), f64(height)), ui2.BoxStyle{
+	children << ui.view('', ui.rect(0, 0, f64(span), f64(height)), ui.BoxStyle{
 		bg: settings_sidebar_bg
 	}, a.category_rows(span, height))
-	children << ui2.view('', ui2.rect(f64(span), 0, 1, f64(height)), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(span), 0, 1, f64(height)), ui.BoxStyle{
 		bg: body_rule
 	}, [])
 
@@ -282,20 +282,20 @@ fn (mut a SettingsApp) build(size ui2.Rect) !ui2.Element {
 	if !a.searching() && a.category == .wallpaper { a.prepare_wallpaper_previews() }
 	content := if a.searching() { a.search_pane(pane_width, height) } else { a.pane(pane_width, height) }
 
-	children << ui2.view('', ui2.rect(f64(pane_x), 0, f64(pane_width), f64(height)), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(pane_x), 0, f64(pane_width), f64(height)), ui.BoxStyle{
 		bg: app_surface
 	}, content)
 
 	// The screen's own background never shows; the two panes cover it. It is
 	// the application surface so that a window resized oddly still looks whole.
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 // Display and Battery report a device and change nothing here, so they draw
 // without a desktop behind them, and Power shows the kernel's side of itself
 // the same way. The remaining panes are desktop preferences and have nothing
 // to show without one.
-fn (a &SettingsApp) pane(width int, height int) []ui2.Element {
+fn (a &SettingsApp) pane(width int, height int) []ui.Element {
 	if a.category.service_name().len > 0 { return a.session_settings_pane(width,height) }
 	match a.category {
 		.about { return a.about.pane(width) }
@@ -314,7 +314,7 @@ fn (a &SettingsApp) pane(width int, height int) []ui2.Element {
 		else {}
 	}
 	if a.desktop == unsafe { nil } {
-		return []ui2.Element{}
+		return []ui.Element{}
 	}
 	return match a.category {
 		.appearance { a.appearance_pane(width) }
@@ -326,22 +326,22 @@ fn (a &SettingsApp) pane(width int, height int) []ui2.Element {
 		.keyboard { a.keyboard_pane(width) }
 		.pointer { a.pointer_pane(width) }
 		.graphics { a.graphics_pane(width) }
-		else { []ui2.Element{} }
+		else { []ui.Element{} }
 	}
 }
 
 // heading_row and option_row give every pane the same shape: a heading, a
 // sentence saying what the choice means, then the choices themselves.
-fn settings_heading(text string, y int, width int) ui2.Element {
-	return ui2.label('', text, ui2.rect(f64(settings_padding), f64(y), f64(width - 2 * settings_padding), 20), ui2.TextStyle{
+fn settings_heading(text string, y int, width int) ui.Element {
+	return ui.label('', text, ui.rect(f64(settings_padding), f64(y), f64(width - 2 * settings_padding), 20), ui.TextStyle{
 		color: body_heading
 		size: 13
 		bold: true
 	})
 }
 
-fn settings_note(text string, y int, width int) ui2.Element {
-	return ui2.label('', text, ui2.rect(f64(settings_padding), f64(y), f64(width - 2 * settings_padding), 16), ui2.TextStyle{
+fn settings_note(text string, y int, width int) ui.Element {
+	return ui.label('', text, ui.rect(f64(settings_padding), f64(y), f64(width - 2 * settings_padding), 16), ui.TextStyle{
 		color: body_muted
 		size: 11
 	})
@@ -350,9 +350,9 @@ fn settings_note(text string, y int, width int) ui2.Element {
 // settings_choice is one option of a setting: the shared push button
 // (controls.v), tinted with the accent while it is the one in force. It
 // carries radio state, which the macOS theme draws as a Catalina bezel.
-fn settings_choice(id string, label string, x int, y int, width int, selected bool) ui2.Element {
-	return ui2.Element{
-		...control_button(id, label, ui2.rect(f64(x), f64(y), f64(width), control_height), if selected {
+fn settings_choice(id string, label string, x int, y int, width int, selected bool) ui.Element {
+	return ui.Element{
+		...control_button(id, label, ui.rect(f64(x), f64(y), f64(width), control_height), if selected {
 			.chosen
 		} else {
 			.normal
@@ -364,7 +364,7 @@ fn settings_choice(id string, label string, x int, y int, width int, selected bo
 	}
 }
 
-fn (a &SettingsApp) appearance_pane(width int) []ui2.Element {
+fn (a &SettingsApp) appearance_pane(width int) []ui.Element {
 	settings := a.desktop.settings
 	inner := width - 2 * settings_padding
 	half := (inner - settings_row_gap) / 2
@@ -381,7 +381,7 @@ fn (a &SettingsApp) appearance_pane(width int) []ui2.Element {
 	return out
 }
 
-fn (a &SettingsApp) taskbar_pane(width int) []ui2.Element {
+fn (a &SettingsApp) taskbar_pane(width int) []ui.Element {
 	settings := a.desktop.settings
 	inner := width - 2 * settings_padding
 	half := (inner - settings_row_gap) / 2
@@ -417,7 +417,7 @@ fn settings_taskbar_visibility_offered() bool {
 	return app_compositor_extended & app_extended_taskbar_visibility != 0
 }
 
-fn (a &SettingsApp) date_time_pane(width int) []ui2.Element {
+fn (a &SettingsApp) date_time_pane(width int) []ui.Element {
 	settings := a.desktop.settings
 	inner := width - 2 * settings_padding
 	half := (inner - settings_row_gap) / 2
@@ -465,7 +465,7 @@ fn settings_luna_offered() bool {
 	return app_compositor_extended & app_extended_luna != 0
 }
 
-fn (a &SettingsApp) theme_pane(width int) []ui2.Element {
+fn (a &SettingsApp) theme_pane(width int) []ui.Element {
 	settings := a.desktop.settings
 	inner := width - 2 * settings_padding
 	mut out := frame_elements(2 + settings_theme_options.len + glass_colors.len)
@@ -483,14 +483,14 @@ fn (a &SettingsApp) theme_pane(width int) []ui2.Element {
 		column := index % settings_glass_columns
 		row := index / settings_glass_columns
 		selected := settings.glass_color == index
-		out << ui2.clickable_view(settings_glass_actions[index], ui2.rect(f64(settings_padding +
+		out << ui.clickable_view(settings_glass_actions[index], ui.rect(f64(settings_padding +
 			column * (swatch + settings_row_gap)), f64(y + row * (swatch + settings_row_gap)), f64(swatch),
-			f64(swatch)), ui2.BoxStyle{
+			f64(swatch)), ui.BoxStyle{
 			bg:     if selected { app_accent } else { settings_choice_bg }
 			radius: 6
 		}, frame_child(
 		// The swatch proper, inset so the selected ring shows around it.
-		ui2.view('', ui2.rect(3, 3, f64(swatch - 6), f64(swatch - 6)), ui2.BoxStyle{
+		ui.view('', ui.rect(3, 3, f64(swatch - 6), f64(swatch - 6)), ui.BoxStyle{
 			bg:     color.color
 			radius: 4
 		}, [])))
@@ -500,7 +500,7 @@ fn (a &SettingsApp) theme_pane(width int) []ui2.Element {
 }
 
 // Each language is offered in its own name, three to a row.
-fn (a &SettingsApp) language_pane(width int) []ui2.Element {
+fn (a &SettingsApp) language_pane(width int) []ui.Element {
 	settings := a.desktop.settings
 	inner := width - 2 * settings_padding
 	columns := 3
@@ -543,26 +543,26 @@ fn wallpaper_color_offered(index int) WallpaperColor {
 
 // wallpaper_swatch is a backdrop in miniature: its gradient in strips, between
 // rounded ends. Its first shade alone would not tell the dark ones apart.
-fn wallpaper_swatch(color WallpaperColor, side int) []ui2.Element {
+fn wallpaper_swatch(color WallpaperColor, side int) []ui.Element {
 	mut out := frame_elements(settings_wallpaper_strips + 2)
 	inner := side - 6
 	// A window too narrow for a gradient has its first shade alone.
 	if inner < settings_wallpaper_strips + 8 {
-		out << ui2.view('', ui2.rect(3, 3, f64(if inner > 0 { inner } else { 0 }), f64(if inner > 0 {
+		out << ui.view('', ui.rect(3, 3, f64(if inner > 0 { inner } else { 0 }), f64(if inner > 0 {
 			inner
 		} else {
 			0
-		})), ui2.BoxStyle{
+		})), ui.BoxStyle{
 			bg:     color.top
 			radius: 4
 		}, [])
 		return out
 	}
-	out << ui2.view('', ui2.rect(3, 3, f64(inner), f64(inner)), ui2.BoxStyle{
+	out << ui.view('', ui.rect(3, 3, f64(inner), f64(inner)), ui.BoxStyle{
 		bg:     color.bottom
 		radius: 4
 	}, [])
-	out << ui2.view('', ui2.rect(3, 3, f64(inner), 8), ui2.BoxStyle{
+	out << ui.view('', ui.rect(3, 3, f64(inner), 8), ui.BoxStyle{
 		bg:     color.top
 		radius: 4
 	}, [])
@@ -571,14 +571,14 @@ fn wallpaper_swatch(color WallpaperColor, side int) []ui2.Element {
 	for strip in 0 .. settings_wallpaper_strips {
 		from := height * strip / settings_wallpaper_strips
 		to := height * (strip + 1) / settings_wallpaper_strips
-		out << ui2.view('', ui2.rect(3, f64(7 + from), f64(inner), f64(to - from)), ui2.BoxStyle{
+		out << ui.view('', ui.rect(3, f64(7 + from), f64(inner), f64(to - from)), ui.BoxStyle{
 			bg: mix(color.top, color.bottom, u32(strip * 255 / (settings_wallpaper_strips - 1)))
 		}, [])
 	}
 	return out
 }
 
-fn (a &SettingsApp) wallpaper_pane(width int) []ui2.Element {
+fn (a &SettingsApp) wallpaper_pane(width int) []ui.Element {
 	settings := a.desktop.settings
 	inner := width - 2 * settings_padding
 
@@ -596,7 +596,7 @@ fn (a &SettingsApp) wallpaper_pane(width int) []ui2.Element {
 		column := index % columns
 		row := index / columns
 		selected := settings.wallpaper_image < 0 && settings.wallpaper_color == index
-		out << ui2.clickable_view('${settings_action_color}${index}', ui2.rect(f64(settings_padding + column * (swatch + settings_row_gap)), f64(y + row * (swatch + settings_row_gap)), f64(swatch), f64(swatch)), ui2.BoxStyle{
+		out << ui.clickable_view('${settings_action_color}${index}', ui.rect(f64(settings_padding + column * (swatch + settings_row_gap)), f64(y + row * (swatch + settings_row_gap)), f64(swatch), f64(swatch)), ui.BoxStyle{
 			bg: if selected { app_accent } else { settings_choice_bg }
 			radius: 6
 		}, // Inset, so the selected ring shows around it.
@@ -626,20 +626,20 @@ fn (a &SettingsApp) wallpaper_pane(width int) []ui2.Element {
 		column := index % columns
 		row := index / columns
 		selected := settings.wallpaper_image == index
-		preview := ui2.rect(inset, inset, preview_width, preview_height)
+		preview := ui.rect(inset, inset, preview_width, preview_height)
 		content := if index < a.wallpaper_previews.len && a.wallpaper_previews[index].len > 0 {
-			ui2.image('', a.wallpaper_previews[index], preview)
+			ui.image('', a.wallpaper_previews[index], preview)
 		} else {
-			ui2.label('', image.name, preview, ui2.TextStyle{
+			ui.label('', image.name, preview, ui.TextStyle{
 				color: if selected { app_on_accent } else { body_text }
 				size: 12
 				align: .center
 			})
 		}
-		tile := ui2.rect(settings_padding + column * (swatch + settings_row_gap),
+		tile := ui.rect(settings_padding + column * (swatch + settings_row_gap),
 			y + row * (tile_height + settings_row_gap), swatch, tile_height)
-		out << ui2.Element{
-			...ui2.clickable_view('${settings_action_image}${index}', tile, ui2.BoxStyle{
+		out << ui.Element{
+			...ui.clickable_view('${settings_action_image}${index}', tile, ui.BoxStyle{
 				bg: if selected { app_accent } else { settings_choice_bg }
 				radius: 6
 			}, frame_child(content))

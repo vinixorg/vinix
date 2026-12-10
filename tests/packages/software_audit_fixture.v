@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 const software_audit_fixture_path = '/private/tmp/部署 with spaces; $literal.json'
@@ -55,7 +55,7 @@ fn check_software_audit() ! {
 	defer { app.close_app() }
 	app.query << 'kept search'.bytes()
 	app.handle('software.deployment')!
-	form := app.build(ui2.rect(0, 0, 640, 610))!
+	form := app.build(ui.rect(0, 0, 640, 610))!
 	assert form.children.any(it.id == 'software.deployment.audit')
 	app.handle('software.deployment.audit')!
 	assert !app.audit_mode && app.worker == unsafe { nil } && app.status.contains('absolute')
@@ -77,7 +77,7 @@ fn check_software_audit() ! {
 	mut facts := app.details_pages.map(it.text).join('\n').replace('\n  ', '')
 	assert facts.contains('Changed field: public_key') && facts.contains('below the lock minimum') && facts.contains('SHA-256')
 	unsafe { facts.free() }
-	wide := app.build(ui2.rect(0, 0, 900, 660))!
+	wide := app.build(ui.rect(0, 0, 900, 660))!
 	assert wide.children.any(it.id == 'software.audit.review') && wide.children.any(it.text.contains('changed: app-10000'))
 	app.handle('software.audit.next')!; assert app.details_page == 1
 	app.handle('software.audit.previous')!; assert app.details_page == 0
@@ -111,7 +111,7 @@ fn check_software_audit() ! {
 			app.handle('software.failure')!; assert app.failure_mode
 			app.key_input('\x1b'); assert !app.failure_mode && app.audit_mode
 		}
-		compact := app.build(ui2.rect(0, 0, 480, 340))!
+		compact := app.build(ui.rect(0, 0, 480, 340))!
 		assert compact.children.any(it.id == 'software.audit.back')
 		app.handle('software.audit.back')!
 		assert !app.audit_mode && app.deployment_mode && app.audit_path == ''
@@ -121,7 +121,7 @@ fn check_software_audit() ! {
 	for _ in 0 .. 100 { app.poll(); if app.output.len > 0 { break }; time.sleep(time.millisecond) }
 	assert app.worker != unsafe { nil } && !app.audit_ready
 	app.handle('software.report.read')!; assert !app.report_reader_mode
-	compact := app.build(ui2.rect(0, 0, 480, 340))!
+	compact := app.build(ui.rect(0, 0, 480, 340))!
 	assert compact.children.any(it.id == 'software.audit.stop')
 	app.handle('software.audit.review')!; assert app.worker_audit && app.review == ''
 	app.handle('software.audit.stop')!
@@ -143,7 +143,7 @@ fn check_software_audit_memory() ! {
 				app.output.clear(); for byte in text { app.output << byte }
 				assert app.load_deployment_audit(3)
 				report_reader_cycle(mut app)!
-				tree := app.build(ui2.rect(0, 0, 900, 660))!
+				tree := app.build(ui.rect(0, 0, 900, 660))!
 				free_window_tree(tree)
 				app.handle_deployment_audit('software.audit.next')
 				app.handle_deployment_audit('software.row.1')

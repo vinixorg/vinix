@@ -4,7 +4,7 @@ module main
 
 import encoding.utf8
 import tools.packages.pkgadmin
-import ui2
+import ui
 
 fn (mut a SoftwareApp) clear_admin_prompt() {
 	for index in 0 .. a.admin_password.len { a.admin_password[index] = 0 }
@@ -106,13 +106,13 @@ fn (mut a SoftwareApp) admin_paste_input(input string) {
 	a.admin_select_all = false
 }
 
-fn (mut a SoftwareApp) build_admin(size ui2.Rect) ui2.Element {
+fn (mut a SoftwareApp) build_admin(size ui.Rect) ui.Element {
 	width := int(size.width); height := int(size.height)
 	mut children := frame_elements(7)
 	if width < 180 || height < 220 {
 		children << software_label('Enlarge this window to enter your administrator password.', 14, 8, width - 28, 40, false)
 		children << software_button('software.admin.cancel', 'Cancel approval', 14, 54, if width > 28 { width - 28 } else { 1 })
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	compact := width < 320 || height < 280
 	field_y := if compact { 92 } else { 132 }
@@ -121,10 +121,10 @@ fn (mut a SoftwareApp) build_admin(size ui2.Rect) ui2.Element {
 		else { 'This package change needs an administrator. Enter your own password; the reviewed operation stays fixed.' },
 		14, if compact { 44 } else { 56 }, width - 28, if compact { 44 } else { 72 }, false)
 	mut field := frame_elements(1)
-	field << ui2.Element{ ...ui2.text_field('', '', editor_bytes_text(a.admin_mask).clone(), ui2.rect(8, 0, f64(width - 44), 30),
-		ui2.BoxStyle{ transparent: true }, ui2.TextStyle{ color: body_text, size: 12 }, 0), key: workflow_owned_text_key }
-	children << ui2.clickable_view('software.admin.password', ui2.rect(14, f64(field_y), f64(width - 28), 30),
-		ui2.BoxStyle{ bg: body_panel, border_color: if a.admin_focus { app_accent } else { body_rule },
+	field << ui.Element{ ...ui.text_field('', '', editor_bytes_text(a.admin_mask).clone(), ui.rect(8, 0, f64(width - 44), 30),
+		ui.BoxStyle{ transparent: true }, ui.TextStyle{ color: body_text, size: 12 }, 0), key: workflow_owned_text_key }
+	children << ui.clickable_view('software.admin.password', ui.rect(14, f64(field_y), f64(width - 28), 30),
+		ui.BoxStyle{ bg: body_panel, border_color: if a.admin_focus { app_accent } else { body_rule },
 			border_top: 1, border_bottom: 1, border_left: 1, border_right: 1 }, field)
 	button_y := if compact { 134 } else { 182 }
 	button_width := (width - 40) / 2
@@ -134,5 +134,5 @@ fn (mut a SoftwareApp) build_admin(size ui2.Rect) ui2.Element {
 		button_y, if compact { button_width } else { 110 })
 	status_y := if compact { 172 } else if height >= 316 { height - 98 } else { 218 }
 	children << software_label(a.status, 14, status_y, width - 28, height - status_y - 8, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

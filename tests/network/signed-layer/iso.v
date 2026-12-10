@@ -43,7 +43,7 @@ fn qualify_iso(args []string) ! {
 	commit := command(['git', 'rev-parse', '--verify', args[4] + '^{commit}'])!.trim_space()
 	compiler := os.find_abs_path_of_executable('v')!
 	record := [manifest_tool, 'record', iso, arch, 'iso-preview-2026-12-03', 'preview',
-		'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui2', compiler]
+		'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui', compiler]
 	content := command(record)!
 	if content != command(record)! {
 		return error('network image inventory changed on repeat capture')

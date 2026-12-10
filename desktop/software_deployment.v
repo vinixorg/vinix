@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import encoding.utf8
 
 const software_deployment_path_limit = 4096
@@ -187,7 +187,7 @@ fn (mut a SoftwareApp) deployment_paste_input(input string) {
 	a.select_all = false
 }
 
-fn (mut a SoftwareApp) build_deployment(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_deployment(width int, height int) ui.Element {
 	a.deployment_form_compact = false
 	a.initialize_deployment_field()
 	// Include the actions, progress and failure controls without growing
@@ -233,5 +233,5 @@ fn (mut a SoftwareApp) build_deployment(width int, height int) ui2.Element {
 	}
 	if a.progress_seen { children << a.progress_bar(width, height) }
 	a.add_status_footer(mut children, width, height, a.progress_seen)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

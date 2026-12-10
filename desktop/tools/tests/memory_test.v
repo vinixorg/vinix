@@ -5,7 +5,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -469,11 +469,11 @@ fn test_activity_device_layout_stays_fixed_across_compilers() {
 }
 
 fn test_remote_application_trees_release_copied_strings_and_arrays() {
-	root := ui2.screen(0x102030, [
-		ui2.clickable_view('panel', ui2.rect(0, 0, 320, 200), ui2.BoxStyle{
+	root := ui.screen(0x102030, [
+		ui.clickable_view('panel', ui.rect(0, 0, 320, 200), ui.BoxStyle{
 			bg: 0xffffff
 		}, [
-			ui2.label('title', 'Separate process', ui2.rect(8, 8, 200, 20), ui2.TextStyle{
+			ui.label('title', 'Separate process', ui.rect(8, 8, 200, 20), ui.TextStyle{
 				color: 0x111111
 				font_family: 'mono'
 			}),
@@ -509,12 +509,12 @@ fn test_remote_application_trees_release_copied_strings_and_arrays() {
 fn test_compiled_calculator_vml_releases_every_frame_allocation() {
 	mut calculator := new_calculator_app()
 	defer { calculator.close_app() }
-	warm := calculator.build(ui2.rect(0, 0, window_width, window_height))!
+	warm := calculator.build(ui.rect(0, 0, window_width, window_height))!
 	free_tree(warm)
 
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
-		frame := calculator.build(ui2.rect(0, 0, window_width, window_height))!
+		frame := calculator.build(ui.rect(0, 0, window_width, window_height))!
 		free_tree(frame)
 	}
 	live := C.vinix_heap_end()
@@ -524,7 +524,7 @@ fn test_compiled_calculator_vml_releases_every_frame_allocation() {
 	assert live == 0, 'compiled Calculator VML retained ${live} bytes'
 }
 
-fn element_exists(root ui2.Element, id string) bool {
+fn element_exists(root ui.Element, id string) bool {
 	if root.id == id {
 		return true
 	}
@@ -551,10 +551,10 @@ fn test_desktop_redraw_releases_default_stylesheets() {
 
 fn test_calculator_frames_borrow_cached_stylesheets() {
 	mut app := new_calculator_app()
-	free_tree(app.build(ui2.rect(0, 0, 320, 420))!)
+	free_tree(app.build(ui.rect(0, 0, 320, 420))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 40 {
-		free_tree(app.build(ui2.rect(0, 0, 320, 420))!)
+		free_tree(app.build(ui.rect(0, 0, 320, 420))!)
 		assert app.layout.children.len > 0
 	}
 	live := C.vinix_heap_end()
@@ -575,14 +575,14 @@ fn test_catalina_push_buttons_draw_without_allocating() {
 		canvas: new_canvas(160, 60)
 	}
 	desktop.settings.theme = .macos
-	button := ui2.Element{
-		...ui2.button('memory.push', '', ui2.rect(10, 10, 80, 24), ui2.BoxStyle{
+	button := ui.Element{
+		...ui.button('memory.push', '', ui.rect(10, 10, 80, 24), ui.BoxStyle{
 			bg:     0xffffff
 			radius: 5
-		}, ui2.TextStyle{})
+		}, ui.TextStyle{})
 		native_style: true
 	}
-	disabled := ui2.Element{
+	disabled := ui.Element{
 		...button
 		enabled: false
 	}

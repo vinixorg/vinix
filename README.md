@@ -268,15 +268,15 @@ verify the shell setup:
 ### Native desktop on amd64
 
 The framebuffer-native desktop has an amd64 build and QEMU launcher matching
-the aarch64 workflow. After checking out ui2, run:
+the aarch64 workflow. After checking out ui, run:
 
 ```sh
-git clone https://github.com/vlang/ui2 third_party/ui2
+git clone https://github.com/vlang/ui third_party/ui
 ./scripts/run-desktop-amd64.sh
 ```
 
-For local development, a sibling `../ui2` checkout (for example
-`~/code/ui2` beside `~/code/vinix`) is selected automatically. Set
+For local development, a sibling `../ui` checkout (for example
+`~/code/ui` beside `~/code/vinix`) is selected automatically. Set
 `VINIX_UI2_SOURCE` to choose another checkout explicitly.
 
 This stages Alpine's prebuilt musl development packages, compiles
@@ -293,7 +293,7 @@ To build and boot the native desktop from a fresh checkout:
 ./scripts/run-desktop-aarch64.sh
 ```
 
-The launcher fetches the pinned kernel and firmware dependencies and ui2,
+The launcher fetches the pinned kernel and firmware dependencies and ui,
 then builds the required Alpine userland, package tools and X11 layers before
 compiling the desktop. Firefox is not preinstalled: the first-run app page
 installs it with `pkg`. Subsequent runs reuse those layers.
@@ -358,7 +358,7 @@ and QEMU screenshot test.
 The full AArch64 desktop image, and a compact or amd64 one built with
 `--with-v`, contains the native V compiler and its matching
 `vlib`, TCC, the editable staged desktop sources in `/root/desktop`, and the
-headless ui2 module in `/root/vmodules`. QEMU also shares the checkout from
+headless ui module in `/root/vmodules`. QEMU also shares the checkout from
 which it was launched at `/mnt/host/vinix`. The share is a read-only mirror
 refreshed from macOS immediately before each build, so edits made after QEMU
 started are included without rebuilding the image or restarting the VM.
@@ -371,7 +371,7 @@ Terminal with:
 vinix-desktop-build
 ```
 
-`vinix-desktop-build` refreshes the host mirror, stages the desktop and ui2
+`vinix-desktop-build` refreshes the host mirror, stages the desktop and ui
 sources exactly as the image builder does, translates the desktop with V,
 links a static AArch64 binary with TCC, keeps a copy at
 `/root/vinix-desktop`, atomically replaces
@@ -582,7 +582,7 @@ select **Display 1**. The private display's screen 0 contains OBS's controls;
 screen 1 receives the final native compositor frame at 1280×900, including
 windows, pointer, and taskbar. Capture stays available independently of OBS.
 
-VOffice Writer and Calc are native ui2 clients of the desktop rather than X11
+VOffice Writer and Calc are native ui clients of the desktop rather than X11
 programs, and they are not part of the image either. Right after a new user is
 created, the first-run app picker offers them along with Firefox, Chromium and
 Minecraft and installs the chosen apps in a Terminal. From a shell:

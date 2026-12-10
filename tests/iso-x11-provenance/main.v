@@ -133,7 +133,7 @@ fn qualify(manifest_tool string, architecture string, staging string, state stri
 	assembly_log := command(xorriso, ['-as', 'mkisofs', '-o', iso, iso_root])!
 	os.write_file(os.join_path(state, 'assembly.log'), assembly_log)!
 	args := ['record', iso, architecture, 'iso-preview-2026-12-01', 'preview',
-		'https://github.com/vinixorg/vinix', root, commit, root + '/third_party/ui2', compiler]
+		'https://github.com/vinixorg/vinix', root, commit, root + '/third_party/ui', compiler]
 	text := command(manifest_tool, args)!
 	if text != command(manifest_tool, args)! {
 		return error('image manifest changed on repeat capture')

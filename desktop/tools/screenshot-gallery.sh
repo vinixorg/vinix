@@ -25,10 +25,10 @@ output=$(CDPATH= cd -- "$output" && pwd)
 # The ui2 the desktop is built with, chosen as build-desktop-aarch64.sh does.
 if [ -n "${VINIX_UI2_SOURCE:-}" ]; then
 	ui2=$VINIX_UI2_SOURCE
-elif [ -f "$root/../ui2/v.mod" ]; then
-	ui2=$root/../ui2
+elif [ -f "$root/../ui/v.mod" ]; then
+	ui2=$root/../ui
 else
-	ui2=$root/third_party/ui2
+	ui2=$root/third_party/ui
 fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM
@@ -36,7 +36,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 # headless bridge on a macOS host too, as test-window-experience.sh does.
 sed 's/(linux || vinix)/(linux || vinix || macos)/' \
 	"$root/desktop/tools/ui2_headless_bounds.v" > "$work/headless_bounds.v"
-"$root/desktop/tools/stage_ui2" "$work/modules/ui2" "$ui2" "$work/headless_bounds.v"
+"$root/desktop/tools/stage_ui2" "$work/modules/ui" "$ui2" "$work/headless_bounds.v"
 mkdir "$work/ui"
 "$root/desktop/tools/stage_app" "$work/ui" "$root/desktop" "$ui2/examples/calculator" >/dev/null
 "$root/build-support/run-v-tool.sh" "$root/desktop/tools/native-utility-source.v" materialize "$work/ui"
@@ -45,7 +45,7 @@ rm -f "$work/ui/main.v"
 cp "$root/desktop/tools/gallery/gallery.v" "$work/ui/gallery_main.v"
 printf "Module { name: 'gallery' }\n" > "$work/ui/v.mod"
 echo "==> Building the gallery"
-"$v" -nocache -gc none -manualfree -enable-globals -d ui2_headless -d vinix_gallery \
+"$v" -nocache -gc none -manualfree -enable-globals -d ui_headless -d vinix_gallery \
 	-path "@vlib|$work/modules|@vmodules|$root|$root/third_party|$root/tools/accounts" \
 	-o "$work/gallery" "$work/ui" >"$work/build.log" 2>&1 || {
 	grep -v 'notice:\|warning:' "$work/build.log" >&2

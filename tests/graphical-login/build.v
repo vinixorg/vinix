@@ -80,7 +80,7 @@ fn build() ! {
 	root := os.real_path(@DIR + '/../..')
 	work := os.abs_path(options['--out'] or { return error('--out is required') })
 	if os.exists(work) { return error('output directory must be new') }
-	ui := os.real_path(options['--ui'] or { root + '/../ui2' })
+	ui := os.real_path(options['--ui'] or { root + '/../ui' })
 	compiler := os.getenv_opt('V') or { os.find_abs_path_of_executable('v')! }
 	llvm := os.getenv_opt('LLVM_BIN') or { '/opt/homebrew/opt/llvm/bin' }
 	version := if arch == 'aarch64' { 'arm64' } else { 'amd64' }
@@ -106,7 +106,7 @@ fn build() ! {
 	app := work + '/app'
 	workflowbuild.stage(source, source + '/ui2', app, true)!
 	flags := ['-nocache', '-w', '-prod', '-os', 'linux', '-arch', version, '-gc',
-		'none', '-manualfree', '-enable-globals', '-d', 'no_segfault_handler', '-d', 'ui2_headless',
+		'none', '-manualfree', '-enable-globals', '-d', 'no_segfault_handler', '-d', 'ui_headless',
 		'-path',
 		'@vlib|' + app + '/modules|' + source + '|' + source + '/tools/accounts|@vmodules|' + root + '/third_party']
 	v_args := [...flags, '-o', app + '/desktop.c', app]

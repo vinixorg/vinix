@@ -3,7 +3,7 @@
 module main
 
 import json2
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn action_fixture_review(format int, action string, previous string, target string) pkgprotocol.Review {
@@ -24,7 +24,7 @@ fn action_fixture_refused(mut app SoftwareApp, text string) ! {
 	action_fixture_load(mut app, text)
 	assert !app.review_ready && app.review == '' && app.review_snapshot.rows.len == 0 && app.review_snapshot.fingerprint == ''
 	assert app.status.contains('invalid package review') && !app.admin_prompt && app.worker == unsafe { nil }
-	for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+	for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 		tree := app.build(size)!; assert !tree.children.any(it.id == 'software.confirm'); free_window_tree(tree)
 	}
 	app.handle('software.confirm')!

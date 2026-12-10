@@ -6,7 +6,7 @@
 // Settings' Graphics pane: what the desktop draws with (renderer.v).
 module main
 
-import ui2
+import ui
 
 const settings_action_renderer = 'settings.renderer.'
 // One per entry of renderers.
@@ -45,7 +45,7 @@ fn settings_graphics_name(renderer Renderer) string {
 	return ''
 }
 
-fn (a &SettingsApp) graphics_pane(width int) []ui2.Element {
+fn (a &SettingsApp) graphics_pane(width int) []ui.Element {
 	inner := width - 2 * settings_padding
 	offered := settings_graphics_offered()
 	label_width := 150
@@ -60,8 +60,8 @@ fn (a &SettingsApp) graphics_pane(width int) []ui2.Element {
 		available := offered && (renderer != .mesa || !a.graphics.known || a.graphics.installed)
 		out << settings_power_choice(settings_renderer_actions[index], tr(settings_renderer_label_keys[index]),
 			settings_padding, y, label_width, a.desktop.settings.renderer == renderer, available)
-		out << ui2.label('', tr(settings_renderer_note_keys[index]), ui2.rect(f64(settings_padding +
-			label_width + 12), f64(y + 6), f64(inner - label_width - 12), 16), ui2.TextStyle{
+		out << ui.label('', tr(settings_renderer_note_keys[index]), ui.rect(f64(settings_padding +
+			label_width + 12), f64(y + 6), f64(inner - label_width - 12), 16), ui.TextStyle{
 			color: body_muted
 			size:  11
 		})
@@ -90,13 +90,13 @@ fn (a &SettingsApp) graphics_pane(width int) []ui2.Element {
 	if a.graphics.waiting {
 		out << settings_note(tr('settings.graphics.mesa_restart'), y, width)
 		y += 22
-		out << settings_button(settings_renderer_restart, tr('settings.graphics.restart'), ui2.rect(f64(settings_padding),
+		out << settings_button(settings_renderer_restart, tr('settings.graphics.restart'), ui.rect(f64(settings_padding),
 			f64(y), 170, 28), true)
 	} else if a.graphics.problem != '' {
 		out << settings_note(tr('settings.graphics.problem'), y, width)
 		y += 18
-		out << ui2.label('settings.renderer.problem', a.graphics.problem, ui2.rect(f64(settings_padding),
-			f64(y), f64(inner), 16), ui2.TextStyle{
+		out << ui.label('settings.renderer.problem', a.graphics.problem, ui.rect(f64(settings_padding),
+			f64(y), f64(inner), 16), ui.TextStyle{
 			color: files_error
 			size:  11
 		})

@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 fn C.vinix_heap_begin()
@@ -29,7 +29,7 @@ fn test_dictionary_copy_complete_entry_ack_and_queued_close_release_owned_bytes(
 	defer { unsafe { bytes.free() } }
 	os.write_file(path, editor_bytes_text(bytes))!
 	mut warm := new_dictionary_app(path, '')
-	for size in [ui2.rect(0, 0, 860, 666), ui2.rect(0, 0, 640, 420)]! {
+	for size in [ui.rect(0, 0, 860, 666), ui.rect(0, 0, 640, 420)]! {
 		begin_frame_elements()
 		free_tree(warm.build(size)!)
 	}
@@ -45,7 +45,7 @@ fn test_dictionary_copy_complete_entry_ack_and_queued_close_release_owned_bytes(
 		native_app_receive_text_copy(mut native, editor_bytes_text(ack))
 		assert app.copy_client.status == .copied
 		unsafe { packet.free(); ack.free() }
-		for size in [ui2.rect(0, 0, 860, 666), ui2.rect(0, 0, 640, 420)]! {
+		for size in [ui.rect(0, 0, 860, 666), ui.rect(0, 0, 640, 420)]! {
 			begin_frame_elements()
 			free_tree(app.build(size)!)
 		}
@@ -70,7 +70,7 @@ fn test_dictionary_owned_source_reload_history_export_and_frames_keep_heap_flat(
 	os.write_file(path, editor_bytes_text(bytes))!
 	mut app := new_dictionary_app(path, export_path)
 	begin_frame_elements()
-	warm := app.build(ui2.rect(0, 0, 860, 666))!
+	warm := app.build(ui.rect(0, 0, 860, 666))!
 	free_tree(warm)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
@@ -86,7 +86,7 @@ fn test_dictionary_owned_source_reload_history_export_and_frames_keep_heap_flat(
 		assert !app.load_source()
 		app.path.clear(); editor_append(mut app.path, path)
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 860, 666))!
+		tree := app.build(ui.rect(0, 0, 860, 666))!
 		free_tree(tree)
 	}
 	app.close_app()
@@ -104,13 +104,13 @@ fn test_dictionary_complete_init_resize_close_and_invalid_source_release_every_o
 	os.write_file(path, editor_bytes_text(bytes))!
 	mut warm := new_dictionary_app(path, '')
 	begin_frame_elements()
-	tree := warm.build(ui2.rect(0, 0, 1100, 800))!
+	tree := warm.build(ui.rect(0, 0, 1100, 800))!
 	free_tree(tree)
 	warm.close_app()
 	C.vinix_heap_begin()
 	for _ in 0 .. 80 {
 		mut app := new_dictionary_app(path, '')
-		for bounds in [ui2.rect(0, 0, 860, 666), ui2.rect(0, 0, 700, 450), ui2.rect(0, 0, 1100, 800)]! {
+		for bounds in [ui.rect(0, 0, 860, 666), ui.rect(0, 0, 700, 450), ui.rect(0, 0, 1100, 800)]! {
 			begin_frame_elements()
 			next := app.build(bounds)!
 			free_tree(next)

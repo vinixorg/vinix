@@ -4,7 +4,7 @@ module main
 
 import json2
 import os
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn software_snapshot_export_review(path string, changed bool) pkgprotocol.DeploymentMirrorReview {
@@ -31,7 +31,7 @@ fn check_software_snapshot_export() ! {
 	assert app.snapshot_mode && app.worker_snapshot && !app.mirror_mode
 	wait_for_software(mut app)
 	assert app.snapshot_ready && !app.admin_prompt
-	assert app.build(ui2.rect(0, 0, 640, 610))!.children.any(it.id == 'software.snapshot.export')
+	assert app.build(ui.rect(0, 0, 640, 610))!.children.any(it.id == 'software.snapshot.export')
 	software_repository_text(mut app.deployment_path, '/wrong-form.json')
 	app.initialize_mirror_field()
 	software_repository_text(mut app.mirror_path, '/old-destination')
@@ -40,7 +40,7 @@ fn check_software_snapshot_export() ! {
 	assert app.mirror_source == software_snapshot_fixture_path && app.mirror_source_sha256 == 'd'.repeat(64)
 	assert app.snapshot_pending == '' && app.snapshot_saved.destination == '' && app.details_pages.len == 0
 	assert app.worker == unsafe { nil } && !app.review_ready && app.mirror_path.len == 0 && !os.exists(receipt)
-	form := app.build(ui2.rect(0, 0, 640, 610))!
+	form := app.build(ui.rect(0, 0, 640, 610))!
 	assert !form.children.any(it.id == 'software.mirror.lock' || it.id == 'software.mirror.scope')
 	app.handle('software.mirror.review')!
 	assert app.worker == unsafe { nil } && app.status.contains('absolute new directory')
@@ -63,7 +63,7 @@ fn check_software_snapshot_export() ! {
 		for app.mirror_seen + 1 < app.mirror_pages.len { app.handle('software.mirror.next')! }
 		app.handle('software.mirror.packages')!; assert !app.mirror_details
 		app.handle('software.row.1')!
-		tree := app.build(ui2.rect(0, 0, 900, 660))!
+		tree := app.build(ui.rect(0, 0, 900, 660))!
 		assert tree.children.any(it.text.contains('runtime-publisher'))
 		assert tree.children.any(it.text.contains('Vendor-EULA (proprietary)') && it.text.contains('firmware'))
 		assert tree.children.any(it.text.contains('Permissions: network, process'))
@@ -103,13 +103,13 @@ fn check_software_snapshot_export() ! {
 		app.handle('software.confirm')!; assert app.worker == unsafe { nil }
 		app.handle('software.mirror')!
 		assert app.mirror_source == '' && app.mirror_source_sha256 == ''
-		assert app.build(ui2.rect(0, 0, 640, 610))!.children.any(it.id == 'software.mirror.scope')
+		assert app.build(ui.rect(0, 0, 640, 610))!.children.any(it.id == 'software.mirror.scope')
 		app.handle('software.mirror.back')!
 	}
 	app.handle('software.deployment')!; app.handle('software.deployment.snapshot')!
 	app.paste_input('/empty-save.json'); app.handle('software.snapshot.save')!; wait_for_software(mut app)
 	assert app.snapshot_ready && app.snapshot_saved.packages == 0
-	assert !app.build(ui2.rect(0, 0, 640, 610))!.children.any(it.id == 'software.snapshot.export')
+	assert !app.build(ui.rect(0, 0, 640, 610))!.children.any(it.id == 'software.snapshot.export')
 	app.handle('software.snapshot.export')!; assert app.snapshot_mode && !app.mirror_mode
 	println('Software saved deployment export: frozen source/digest, explicit new destination, no catalog selection, full path/package/license review, administrator apply, progress, changed-source refusal, retry and retirement passed')
 	check_software_media_lock_export(receipt)!
@@ -127,7 +127,7 @@ fn check_software_media_lock_export(receipt string) ! {
 	assert app.snapshot_mode && app.worker_snapshot && !app.mirror_mode
 	wait_for_software(mut app)
 	assert app.snapshot_ready && app.snapshot_media_saved.sha256 == 'c'.repeat(64)
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 		tree := app.build(size)!
 		assert tree.children.any(it.id == 'software.snapshot.export' && it.text == 'Export offline…')
 		deployment_form_geometry(tree, size.width, size.height)
@@ -147,7 +147,7 @@ fn check_software_media_lock_export(receipt string) ! {
 		offline: true, offline_requested: true, output: []u8{cap: 8192} }
 	app.handle('software.deployment')!
 	app.handle('software.deployment.path')!; app.paste_input(software_import_fixture_lock)
-	wide := app.build(ui2.rect(0, 0, 640, 610))!
+	wide := app.build(ui.rect(0, 0, 640, 610))!
 	assert !wide.children.any(it.id == 'software.deployment.export')
 	free_window_tree(wide)
 	app.handle('software.deployment.export')!; assert !app.mirror_mode
@@ -212,13 +212,13 @@ fn check_software_snapshot_export_memory() ! {
 					assert app.review_ready != mismatched
 					if !mismatched {
 						mirror_reader_cycle(mut app, false)!
-						free_window_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+						free_window_tree(app.build(ui.rect(0, 0, 900, 660))!)
 						for app.mirror_seen + 1 < app.mirror_pages.len { app.handle_mirror('software.mirror.next') }
 						app.handle_mirror('software.mirror.packages')
-						free_window_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+						free_window_tree(app.build(ui.rect(0, 0, 900, 660))!)
 						app.clear_review()
 					}
-					free_window_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+					free_window_tree(app.build(ui.rect(0, 0, 900, 660))!)
 					app.handle_mirror('software.mirror.back')
 				}
 			}

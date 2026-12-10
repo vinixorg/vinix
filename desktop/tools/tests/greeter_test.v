@@ -6,7 +6,7 @@ import accountcore
 import authproto
 import loginchannel
 import os
-import ui2
+import ui
 
 fn test_greeter_keeps_bounded_password_out_of_display_and_erases_removed_bytes() {
 	mut state := new_greeter_state()
@@ -163,7 +163,7 @@ fn test_greeter_uses_neutral_progress_and_reserves_error_color_for_failures() {
 	free_tree(refusal)
 }
 
-fn assert_greeter_tree(tree ui2.Element, width f64, height f64) {
+fn assert_greeter_tree(tree ui.Element, width f64, height f64) {
 	assert !tree.text.contains('DO-NOT-RENDER')
 	assert tree.frame.x >= 0 && tree.frame.y >= 0
 	if tree.id == 'greeter.window' {

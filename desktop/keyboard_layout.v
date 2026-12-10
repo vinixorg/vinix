@@ -21,7 +21,7 @@
 // as the US key with Meta. Ctrl-Space moves to the next enabled input source.
 module main
 
-import ui2
+import ui
 
 // How long the input-source panel stays up after Ctrl-Space.
 const keyboard_hud_ms = i64(1200)
@@ -556,7 +556,7 @@ const keyboard_hud_badge = 40
 
 // keyboard_hud_element is the brief panel Ctrl-Space raises, naming the input
 // source typing has just moved to.
-fn (d &Desktop) keyboard_hud_element() ?ui2.Element {
+fn (d &Desktop) keyboard_hud_element() ?ui.Element {
 	if d.keyboard.hud_until == 0 {
 		return none
 	}
@@ -564,10 +564,10 @@ fn (d &Desktop) keyboard_hud_element() ?ui2.Element {
 	inset := (keyboard_hud_height - keyboard_hud_badge) / 2
 	badge := f64(keyboard_hud_badge)
 	mut children := frame_elements(2)
-	children << ui2.view('', ui2.rect(f64(inset), f64(inset), badge, badge), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(inset), f64(inset), badge, badge), ui.BoxStyle{
 		bg:     d.theme().accent
 		radius: 8
-	}, frame_child(ui2.label('', layout.badge(), ui2.rect(0, 0, badge, badge), ui2.TextStyle{
+	}, frame_child(ui.label('', layout.badge(), ui.rect(0, 0, badge, badge), ui.TextStyle{
 		color: switcher_text
 		size:  15
 		bold:  true
@@ -575,13 +575,13 @@ fn (d &Desktop) keyboard_hud_element() ?ui2.Element {
 		lines: 1
 	})))
 	text_x := inset * 2 + keyboard_hud_badge
-	children << ui2.label('', keyboard_layout_text(layout), ui2.rect(f64(text_x), 0, f64(keyboard_hud_width - text_x - inset), f64(keyboard_hud_height)), ui2.TextStyle{
+	children << ui.label('', keyboard_layout_text(layout), ui.rect(f64(text_x), 0, f64(keyboard_hud_width - text_x - inset), f64(keyboard_hud_height)), ui.TextStyle{
 		color: switcher_text
 		size:  15
 		bold:  true
 		lines: 1
 	})
-	return ui2.view('', ui2.rect(f64((d.canvas.width - keyboard_hud_width) / 2), f64((d.canvas.height - keyboard_hud_height) / 2), f64(keyboard_hud_width), f64(keyboard_hud_height)), ui2.BoxStyle{
+	return ui.view('', ui.rect(f64((d.canvas.width - keyboard_hud_width) / 2), f64((d.canvas.height - keyboard_hud_height) / 2), f64(keyboard_hud_width), f64(keyboard_hud_height)), ui.BoxStyle{
 		bg:     switcher_bg
 		radius: switcher_radius
 	}, children)
@@ -614,7 +614,7 @@ fn (d &Desktop) input_menu_shown() bool {
 fn (d &Desktop) clock_text_width() int {
 	if d.compact_taskbar() {
 		if d.fonts.len == 0 { return compact_clock_width }
-		width := d.face_for(ui2.TextStyle{ size: compact_clock_size }).text_width(d.taskbar_clock_time)
+		width := d.face_for(ui.TextStyle{ size: compact_clock_size }).text_width(d.taskbar_clock_time)
 		return if width < compact_clock_width { width } else { compact_clock_width }
 	}
 	if d.fonts.len == 0 {
@@ -624,11 +624,11 @@ fn (d &Desktop) clock_text_width() int {
 		// Windows XP's clock is set smaller, in a box that fits it.
 		return d.luna_clock_box()
 	}
-	time := d.face_for(ui2.TextStyle{
+	time := d.face_for(ui.TextStyle{
 		size: taskbar_clock_time_size
 		bold: true
 	}).text_width(d.taskbar_clock_time)
-	date := d.face_for(ui2.TextStyle{
+	date := d.face_for(ui.TextStyle{
 		size: taskbar_clock_date_size
 	}).text_width(d.taskbar_clock_date)
 	widest := if time > date { time } else { date }
@@ -646,13 +646,13 @@ fn (d &Desktop) input_menu_span() int {
 	return if need > 0 { need } else { 0 }
 }
 
-fn input_badge(text string, x int, y int, bg u32, color u32) ui2.Element {
-	return ui2.view('', ui2.rect(f64(x), f64(y), f64(tray_input_badge_width), f64(tray_input_badge_height)),
-		ui2.BoxStyle{
+fn input_badge(text string, x int, y int, bg u32, color u32) ui.Element {
+	return ui.view('', ui.rect(f64(x), f64(y), f64(tray_input_badge_width), f64(tray_input_badge_height)),
+		ui.BoxStyle{
 		bg:     bg
 		radius: 4
-	}, frame_child(ui2.label('', text, ui2.rect(0, 0, f64(tray_input_badge_width), f64(tray_input_badge_height)),
-		ui2.TextStyle{
+	}, frame_child(ui.label('', text, ui.rect(0, 0, f64(tray_input_badge_width), f64(tray_input_badge_height)),
+		ui.TextStyle{
 		color: color
 		size:  11
 		bold:  true
@@ -663,11 +663,11 @@ fn input_badge(text string, x int, y int, bg u32, color u32) ui2.Element {
 
 // input_menu_button is the badge on the taskbar, cut out of a solid tag the
 // way the Mac draws it, so it reads as a label and not as another status icon.
-fn (d &Desktop) input_menu_button(x int, y int, height int) ui2.Element {
+fn (d &Desktop) input_menu_button(x int, y int, height int) ui.Element {
 	theme := d.taskbar_theme()
 	open := d.tray.flyout == .input
-	return ui2.clickable_view(action_tray_input, ui2.rect(f64(x), f64(y), f64(tray_input_width),
-		f64(height)), ui2.BoxStyle{
+	return ui.clickable_view(action_tray_input, ui.rect(f64(x), f64(y), f64(tray_input_width),
+		f64(height)), ui.BoxStyle{
 		bg:          if open { theme.taskbar_item_active } else { theme.taskbar_item_hover }
 		radius:      4
 		transparent: d.hover != action_tray_input && !open
@@ -675,9 +675,9 @@ fn (d &Desktop) input_menu_button(x int, y int, height int) ui2.Element {
 		(height - tray_input_badge_height) / 2, theme.taskbar_text_active, theme.taskbar_bg)))
 }
 
-fn (d &Desktop) input_menu_row(id string, x int, y int, width int, children []ui2.Element) ui2.Element {
-	return ui2.clickable_view(id, ui2.rect(f64(x), f64(y), f64(width), f64(tray_input_row_height)),
-		ui2.BoxStyle{
+fn (d &Desktop) input_menu_row(id string, x int, y int, width int, children []ui.Element) ui.Element {
+	return ui.clickable_view(id, ui.rect(f64(x), f64(y), f64(width), f64(tray_input_row_height)),
+		ui.BoxStyle{
 		bg:          tray_flyout_button_hover
 		radius:      5
 		transparent: d.hover != id
@@ -686,7 +686,7 @@ fn (d &Desktop) input_menu_row(id string, x int, y int, width int, children []ui
 
 // input_menu_children lays out the menu: the enabled input sources with a
 // tick on the current one, then Keyboard settings. It answers the height.
-fn (d &Desktop) input_menu_children(mut children []ui2.Element) int {
+fn (d &Desktop) input_menu_children(mut children []ui.Element) int {
 	pad := 6
 	row_width := tray_input_menu_width - 2 * pad
 	badge_x := 30
@@ -698,18 +698,18 @@ fn (d &Desktop) input_menu_children(mut children []ui2.Element) int {
 		}
 		mut row := frame_elements(3)
 		if layout == d.settings.keyboard_layout {
-			check := ui2.image('', 'builtin:check', ui2.rect(8, 6, 16, 16))
-			row << ui2.Element{
+			check := ui.image('', 'builtin:check', ui.rect(8, 6, 16, 16))
+			row << ui.Element{
 				...check
-				text_style: ui2.TextStyle{
+				text_style: ui.TextStyle{
 					color: tray_flyout_text
 				}
 			}
 		}
 		row << input_badge(layout.badge(), badge_x, (tray_input_row_height - tray_input_badge_height) / 2,
 			tray_flyout_text, 0xffffff)
-		row << ui2.label('', keyboard_layout_text(layout), ui2.rect(f64(text_x), 0, f64(row_width - text_x - 8),
-			f64(tray_input_row_height)), ui2.TextStyle{
+		row << ui.label('', keyboard_layout_text(layout), ui.rect(f64(text_x), 0, f64(row_width - text_x - 8),
+			f64(tray_input_row_height)), ui.TextStyle{
 			color: tray_flyout_text
 			size:  13
 			lines: 1
@@ -718,20 +718,20 @@ fn (d &Desktop) input_menu_children(mut children []ui2.Element) int {
 		y += tray_input_row_height
 	}
 	y += 5
-	children << ui2.view('', ui2.rect(f64(pad + 8), f64(y), f64(row_width - 16), 1), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(pad + 8), f64(y), f64(row_width - 16), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
 	y += 6
-	children << d.input_menu_row(action_tray_keyboard_settings, pad, y, row_width, frame_child(ui2.label('',
-		tr('settings.keyboard.menu_settings'), ui2.rect(f64(badge_x), 0, f64(row_width - badge_x - 8), f64(tray_input_row_height)),
-		ui2.TextStyle{
+	children << d.input_menu_row(action_tray_keyboard_settings, pad, y, row_width, frame_child(ui.label('',
+		tr('settings.keyboard.menu_settings'), ui.rect(f64(badge_x), 0, f64(row_width - badge_x - 8), f64(tray_input_row_height)),
+		ui.TextStyle{
 		color: tray_flyout_text
 		size:  13
 		lines: 1
 	})))
 	y += tray_input_row_height
-	children << ui2.label('', tr('settings.keyboard.menu_hint'), ui2.rect(f64(pad + badge_x),
-		f64(y + 2), f64(row_width - badge_x - 8), 18), ui2.TextStyle{
+	children << ui.label('', tr('settings.keyboard.menu_hint'), ui.rect(f64(pad + badge_x),
+		f64(y + 2), f64(row_width - badge_x - 8), 18), ui.TextStyle{
 		color: tray_flyout_muted
 		size:  11
 		lines: 1

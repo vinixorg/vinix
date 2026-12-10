@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 const software_first_run_release_action = 'software.first-run-release'
 
@@ -69,7 +69,7 @@ fn (mut a SoftwareApp) handle_release_catalog(action string) {
 	}
 }
 
-fn (a &SoftwareApp) build_release_catalog(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_release_catalog(width int, height int) ui.Element {
 	mut children := frame_elements(8)
 	content := if width > 480 { 452 } else { width - 28 }
 	children << software_label('Release apps', 14, 8, content, 28, false)
@@ -90,7 +90,7 @@ fn (a &SoftwareApp) build_release_catalog(width int, height int) ui2.Element {
 	} else {
 		children << software_button('software.release.catalog.back', 'Back', 14, 42, content)
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn (mut a SoftwareApp) find_release_deployment() {

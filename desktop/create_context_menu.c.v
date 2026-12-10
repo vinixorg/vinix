@@ -6,7 +6,7 @@
 // Right-click file operations shared by the wallpaper and Files.
 module main
 
-import ui2
+import ui
 import desktop.workflowcore
 
 const create_context_new_folder = 'files.create.folder'
@@ -31,71 +31,71 @@ const create_context_padding = 4
 const create_context_row_height = 30
 
 const create_context_background_entries = [
-	ui2.MenuEntry{
+	ui.MenuEntry{
 		id:    create_context_new_folder
 		title: 'New Folder'
 	},
-	ui2.MenuEntry{
+	ui.MenuEntry{
 		id:    create_context_new_file
 		title: 'New File'
 	},
-	ui2.MenuEntry{
+	ui.MenuEntry{
 		id:    file_context_paste
 		title: 'Paste'
 	},
 ]
 
 const create_context_item_entries = [
-	ui2.MenuEntry{ id:'session.openwith.context',title:'Open With…' },
-	ui2.MenuEntry{
+	ui.MenuEntry{ id:'session.openwith.context',title:'Open With…' },
+	ui.MenuEntry{
 		id:    file_context_rename
 		title: 'Rename'
 	},
-	ui2.MenuEntry{
+	ui.MenuEntry{
 		id:    file_context_copy
 		title: 'Copy'
 	},
-	ui2.MenuEntry{
+	ui.MenuEntry{
 		id:    file_context_cut
 		title: 'Cut'
 	},
-	ui2.MenuEntry{
+	ui.MenuEntry{
 		id:    file_context_paste
 		title: 'Paste'
 	},
-	ui2.MenuEntry{
+	ui.MenuEntry{
 		id:    file_context_delete
 		title: 'Delete'
 	},
 ]
 
 const create_context_files_item_entries = [
-	ui2.MenuEntry{ id: 'files.document.open', title: 'Open' },
-	ui2.MenuEntry{ id: 'files.document.choose', title: 'Open With…' },
-	ui2.MenuEntry{ id: file_context_rename, title: 'Rename' },
-	ui2.MenuEntry{ id: file_context_copy, title: 'Copy' },
-	ui2.MenuEntry{ id: file_context_cut, title: 'Cut' },
-	ui2.MenuEntry{ id: file_context_paste, title: 'Paste' },
-	ui2.MenuEntry{ id: file_context_tags, title: 'Tags…' },
-	ui2.MenuEntry{ id: file_context_delete, title: 'Delete' },
-	ui2.MenuEntry{ id: 'files.selection.toggle', title: 'Select Multiple Items' },
-	ui2.MenuEntry{ id: 'files.selection.all', title: 'Select All' },
-	ui2.MenuEntry{ id: 'files.operation.undo', title: 'Undo' },
-	ui2.MenuEntry{ id: 'files.index.open', title: 'Search…' },
-	ui2.MenuEntry{ id: 'files.tab.new', title: 'New Tab' },
-	ui2.MenuEntry{ id: 'files.tab.close', title: 'Close Tab' },
+	ui.MenuEntry{ id: 'files.document.open', title: 'Open' },
+	ui.MenuEntry{ id: 'files.document.choose', title: 'Open With…' },
+	ui.MenuEntry{ id: file_context_rename, title: 'Rename' },
+	ui.MenuEntry{ id: file_context_copy, title: 'Copy' },
+	ui.MenuEntry{ id: file_context_cut, title: 'Cut' },
+	ui.MenuEntry{ id: file_context_paste, title: 'Paste' },
+	ui.MenuEntry{ id: file_context_tags, title: 'Tags…' },
+	ui.MenuEntry{ id: file_context_delete, title: 'Delete' },
+	ui.MenuEntry{ id: 'files.selection.toggle', title: 'Select Multiple Items' },
+	ui.MenuEntry{ id: 'files.selection.all', title: 'Select All' },
+	ui.MenuEntry{ id: 'files.operation.undo', title: 'Undo' },
+	ui.MenuEntry{ id: 'files.index.open', title: 'Search…' },
+	ui.MenuEntry{ id: 'files.tab.new', title: 'New Tab' },
+	ui.MenuEntry{ id: 'files.tab.close', title: 'Close Tab' },
 ]
 
 const create_context_files_background_entries = [
-	ui2.MenuEntry{ id: create_context_new_folder, title: 'New Folder' },
-	ui2.MenuEntry{ id: create_context_new_file, title: 'New File' },
-	ui2.MenuEntry{ id: file_context_paste, title: 'Paste' },
-	ui2.MenuEntry{ id: 'files.selection.toggle', title: 'Select Multiple Items' },
-	ui2.MenuEntry{ id: 'files.selection.all', title: 'Select All' },
-	ui2.MenuEntry{ id: 'files.operation.undo', title: 'Undo' },
-	ui2.MenuEntry{ id: 'files.index.open', title: 'Search…' },
-	ui2.MenuEntry{ id: 'files.tab.new', title: 'New Tab' },
-	ui2.MenuEntry{ id: 'files.tab.close', title: 'Close Tab' },
+	ui.MenuEntry{ id: create_context_new_folder, title: 'New Folder' },
+	ui.MenuEntry{ id: create_context_new_file, title: 'New File' },
+	ui.MenuEntry{ id: file_context_paste, title: 'Paste' },
+	ui.MenuEntry{ id: 'files.selection.toggle', title: 'Select Multiple Items' },
+	ui.MenuEntry{ id: 'files.selection.all', title: 'Select All' },
+	ui.MenuEntry{ id: 'files.operation.undo', title: 'Undo' },
+	ui.MenuEntry{ id: 'files.index.open', title: 'Search…' },
+	ui.MenuEntry{ id: 'files.tab.new', title: 'New Tab' },
+	ui.MenuEntry{ id: 'files.tab.close', title: 'Close Tab' },
 ]
 
 const start_context_open = 'start.context.open'
@@ -107,16 +107,16 @@ const start_context_forget = 'start.context.forget'
 const tray_context_hide = 'tray.context.hide'
 const tray_context_show = 'tray.context.show'
 const tray_context_hide_entries = [
-	ui2.MenuEntry{ id: tray_context_hide, title: 'Hide in overflow' },
+	ui.MenuEntry{ id: tray_context_hide, title: 'Hide in overflow' },
 ]
 const tray_context_show_entries = [
-	ui2.MenuEntry{ id: tray_context_show, title: 'Show on taskbar' },
+	ui.MenuEntry{ id: tray_context_show, title: 'Show on taskbar' },
 ]
 
 // context_entry_title is the text a menu row shows. The menus above are
 // constants, so their rows are worded in the desktop's language when drawn;
 // rows built elsewhere, such as a Start menu program's, carry their own.
-fn context_entry_title(entry ui2.MenuEntry) string {
+fn context_entry_title(entry ui.MenuEntry) string {
 	return match entry.id {
 		create_context_new_folder { tr('desktop_menu.new_folder') }
 		create_context_new_file { tr('desktop_menu.new_file') }
@@ -611,7 +611,7 @@ fn (mut a FilesContextApp) select_action(action string) {
 	a.clear_context_path()
 }
 
-fn (a &FilesContextApp) rename_overlay(size ui2.Rect) ?ui2.Element {
+fn (a &FilesContextApp) rename_overlay(size ui.Rect) ?ui.Element {
 	if a.rename_path.len == 0 {
 		return none
 	}
@@ -627,12 +627,12 @@ fn (a &FilesContextApp) rename_overlay(size ui2.Rect) ?ui2.Element {
 		if index < a.files.browser.scroll || index >= a.files.browser.scroll + visible {
 			return none
 		}
-		return ui2.text_field('', '', rename_buffer_text(a.rename_text), ui2.rect(f64(content_left + 36),
+		return ui.text_field('', '', rename_buffer_text(a.rename_text), ui.rect(f64(content_left + 36),
 			f64(files_header_height() + 27 + (index - a.files.browser.scroll) * files_row_height()),
-			f64(width - content_left - 62), f64(files_row_height() - 2)), ui2.BoxStyle{
+			f64(width - content_left - 62), f64(files_row_height() - 2)), ui.BoxStyle{
 			bg:     editor_path_focus
 			radius: 4
-		}, ui2.TextStyle{ color: body_text, size: 12 }, 0)
+		}, ui.TextStyle{ color: body_text, size: 12 }, 0)
 	}
 	if a.files.view_mode == .commander {
 		pane := a.files.active_pane
@@ -646,12 +646,12 @@ fn (a &FilesContextApp) rename_overlay(size ui2.Rect) ?ui2.Element {
 		}
 		pane_x := files_commander_pane_x(width, pane)
 		pane_width := files_commander_pane_width(width, pane)
-		return ui2.text_field('', '', rename_buffer_text(a.rename_text), ui2.rect(f64(pane_x + files_padding + 22),
+		return ui.text_field('', '', rename_buffer_text(a.rename_text), ui.rect(f64(pane_x + files_padding + 22),
 			f64(a.files.rows_top + (index - browser.scroll) * files_row_height() + 1),
-			f64(pane_width - 2 * files_padding - 28), f64(files_row_height() - 2)), ui2.BoxStyle{
+			f64(pane_width - 2 * files_padding - 28), f64(files_row_height() - 2)), ui.BoxStyle{
 			bg:     editor_path_focus
 			radius: 4
-		}, ui2.TextStyle{ color: body_text, size: 12 }, 0)
+		}, ui.TextStyle{ color: body_text, size: 12 }, 0)
 	}
 	if a.files.view_mode == .list {
 		if a.files.browser.path != parent {
@@ -667,11 +667,11 @@ fn (a &FilesContextApp) rename_overlay(size ui2.Rect) ?ui2.Element {
 		if field_width < 80 {
 			field_width = 80
 		}
-		return ui2.text_field('', '', rename_buffer_text(a.rename_text), ui2.rect(f64(x),
-			f64(y + 1), f64(field_width), f64(files_row_height() - 2)), ui2.BoxStyle{
+		return ui.text_field('', '', rename_buffer_text(a.rename_text), ui.rect(f64(x),
+			f64(y + 1), f64(field_width), f64(files_row_height() - 2)), ui.BoxStyle{
 			bg:     editor_path_focus
 			radius: 4
-		}, ui2.TextStyle{
+		}, ui.TextStyle{
 			color: body_text
 			size:  13
 		}, 0)
@@ -704,11 +704,11 @@ fn (a &FilesContextApp) rename_overlay(size ui2.Rect) ?ui2.Element {
 				if field_width < 40 {
 					return none
 				}
-				return ui2.text_field('', '', rename_buffer_text(a.rename_text), ui2.rect(f64(x),
-					f64(y + 1), f64(field_width), f64(files_row_height() - 2)), ui2.BoxStyle{
+				return ui.text_field('', '', rename_buffer_text(a.rename_text), ui.rect(f64(x),
+					f64(y + 1), f64(field_width), f64(files_row_height() - 2)), ui.BoxStyle{
 					bg:     editor_path_focus
 					radius: 4
-				}, ui2.TextStyle{
+				}, ui.TextStyle{
 					color: body_text
 					size:  12
 				}, 0)
@@ -718,7 +718,7 @@ fn (a &FilesContextApp) rename_overlay(size ui2.Rect) ?ui2.Element {
 	return none
 }
 
-fn (mut a FilesContextApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a FilesContextApp) build(size ui.Rect) !ui.Element {
 	a.follow_theme()
 	if a.settings_only {
 		return a.settings_window(size)
@@ -730,7 +730,7 @@ fn (mut a FilesContextApp) build(size ui2.Rect) !ui2.Element {
 	a.start_visible_thumbnails()
 	tabs_height := a.tabs_height()
 	browser_height := a.browser_height(int(size.height))
-	browser_root := a.files.build(ui2.rect(size.x, size.y, size.width, f64(browser_height)))!
+	browser_root := a.files.build(ui.rect(size.x, size.y, size.width, f64(browser_height)))!
 	mut browser_children := frame_elements(8)
 	mut content_children := frame_elements(browser_root.children.len)
 	// The compositor moves Finder's toolbar into the title bar only when it
@@ -739,24 +739,24 @@ fn (mut a FilesContextApp) build(size ui2.Rect) !ui2.Element {
 		if child.id == app_toolbar_id { browser_children << child }
 		else { content_children << child }
 	}
-	mut content := ui2.view('files.workflow.content', ui2.rect(0, f64(tabs_height), size.width, f64(browser_height)), ui2.BoxStyle{transparent: true}, content_children)
+	mut content := ui.view('files.workflow.content', ui.rect(0, f64(tabs_height), size.width, f64(browser_height)), ui.BoxStyle{transparent: true}, content_children)
 	a.highlight_selection(mut content)
 	browser_children << content
 	browser_children << a.tab_strip(size)
 	browser_children << a.trash_footer(size)
 	if a.operation_open { browser_children << a.operation_panel(size) }
-	root := ui2.Element{ ...browser_root, frame: size, children: browser_children }
+	root := ui.Element{ ...browser_root, frame: size, children: browser_children }
 	if a.tag_picker {
 		mut children := frame_elements(root.children.len + 1)
 		children << root.children
 		children << a.tag_picker_overlay(size)
-		return ui2.Element{ ...root, children: children }
+		return ui.Element{ ...root, children: children }
 	}
 	if a.preview.open {
 		mut children := frame_elements(root.children.len + 1)
 		children << root.children
 		children << a.preview.build(size)
-		return ui2.Element{
+		return ui.Element{
 			...root
 			children: children
 		}
@@ -764,8 +764,8 @@ fn (mut a FilesContextApp) build(size ui2.Rect) !ui2.Element {
 	if overlay := a.rename_overlay(size) {
 		mut children := frame_elements(root.children.len + 1)
 		children << root.children
-		children << ui2.Element{...overlay, frame: ui2.Rect{...overlay.frame, y: overlay.frame.y + tabs_height}}
-		return ui2.Element{
+		children << ui.Element{...overlay, frame: ui.Rect{...overlay.frame, y: overlay.frame.y + tabs_height}}
+		return ui.Element{
 			...root
 			children: children
 		}
@@ -1644,36 +1644,36 @@ fn (mut d Desktop) render_desktop_file_icons() {
 		renaming := rename_name != '' && entry.name == rename_name
 		icon_x := (shortcut_width - shortcut_icon) / 2
 		mut icon_children := frame_elements(2)
-		icon_children << ui2.button_with_image('', '', if entry.is_dir {
+		icon_children << ui.button_with_image('', '', if entry.is_dir {
 			'builtin:folder'
 		} else {
 			'builtin:file'
-		}, ui2.rect(f64(icon_x), 10, f64(shortcut_icon), f64(shortcut_icon)), ui2.BoxStyle{
+		}, ui.rect(f64(icon_x), 10, f64(shortcut_icon), f64(shortcut_icon)), ui.BoxStyle{
 			transparent: true
-		}, ui2.TextStyle{
+		}, ui.TextStyle{
 			color: if entry.is_dir { files_folder_icon } else { files_file_icon }
 		})
 		if renaming {
-			icon_children << ui2.text_field('', '', rename_buffer_text(desktop_directory_state.rename_text),
-				ui2.rect(2, f64(shortcut_icon + 13), f64(shortcut_width - 4), 22), ui2.BoxStyle{
+			icon_children << ui.text_field('', '', rename_buffer_text(desktop_directory_state.rename_text),
+				ui.rect(2, f64(shortcut_icon + 13), f64(shortcut_width - 4), 22), ui.BoxStyle{
 					bg:     editor_path_focus
 					radius: 4
-				}, ui2.TextStyle{
+				}, ui.TextStyle{
 					color: body_text
 					size:  12
 					align: .center
 				}, 0)
 		} else {
-			icon_children << ui2.label('', entry.name, ui2.rect(0, f64(shortcut_icon + 16),
-				f64(shortcut_width), 18), ui2.TextStyle{
+			icon_children << ui.label('', entry.name, ui.rect(0, f64(shortcut_icon + 16),
+				f64(shortcut_width), 18), ui.TextStyle{
 				color:  if hovered { theme.shortcut_hover } else { theme.shortcut_label }
 				shadow: true
 				size:   12
 				align:  .center
 			})
 		}
-		icon := ui2.clickable_view(entry.row_action, ui2.rect(f64(x), f64(y), f64(shortcut_width),
-			f64(shortcut_height)), ui2.BoxStyle{
+		icon := ui.clickable_view(entry.row_action, ui.rect(f64(x), f64(y), f64(shortcut_width),
+			f64(shortcut_height)), ui.BoxStyle{
 			bg:          theme.shortcut_panel
 			radius:      8
 			transparent: !hovered && !renaming
@@ -1683,24 +1683,24 @@ fn (mut d Desktop) render_desktop_file_icons() {
 	}
 }
 
-fn (mut d Desktop) render_context_entries(entries []ui2.MenuEntry) {
+fn (mut d Desktop) render_context_entries(entries []ui.MenuEntry) {
 	height := entries.len * create_context_row_height + 2 * create_context_padding
 	mut children := frame_elements(entries.len)
 	for index, entry in entries {
 		y := create_context_padding + index * create_context_row_height
-		children << ui2.button(entry.id, context_entry_title(entry), ui2.rect(f64(create_context_padding),
+		children << ui.button(entry.id, context_entry_title(entry), ui.rect(f64(create_context_padding),
 			f64(y), f64(create_context_width - 2 * create_context_padding), f64(create_context_row_height)),
-			ui2.BoxStyle{
+			ui.BoxStyle{
 				bg:     if d.hover == entry.id { files_row_hover } else { app_surface }
 				radius: 5
-			}, ui2.TextStyle{
+			}, ui.TextStyle{
 				color: body_text
 				size:  13
 				align: .left
 			})
 	}
-	panel := ui2.clickable_view(create_context_panel, ui2.rect(f64(create_context_menu.x),
-		f64(create_context_menu.y), f64(create_context_width), f64(height)), ui2.BoxStyle{
+	panel := ui.clickable_view(create_context_panel, ui.rect(f64(create_context_menu.x),
+		f64(create_context_menu.y), f64(create_context_width), f64(height)), ui.BoxStyle{
 		bg:            app_surface
 		radius:        7
 		border_color:  body_rule

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
 struct ActivityGpu {
 mut:
@@ -71,7 +71,7 @@ fn (mut gpu ActivityGpu) accept_sample(data string, now u64) {
 	gpu.initialized = gpu.available
 }
 
-fn (gpu &ActivityGpu) build(width int, height int) ui2.Element {
+fn (gpu &ActivityGpu) build(width int, height int) ui.Element {
 	mut children := frame_elements(12)
 	inner := width - 24
 	if gpu.available {
@@ -94,16 +94,16 @@ fn (gpu &ActivityGpu) build(width int, height int) ui2.Element {
 		graph_height := if graph_space > 160 { 160 } else if graph_space > 0 { graph_space } else { 1 }
 		children << activity_resource_graph(&gpu.history, 12, 106, inner, graph_height, 1, app_accent)
 	} else {
-		children << ui2.Element{
-			...ui2.label('', tr('activity.gpu.unavailable'), ui2.rect(12, 12, f64(inner), 42), ui2.TextStyle{ color: body_muted, size: 12 })
+		children << ui.Element{
+			...ui.label('', tr('activity.gpu.unavailable'), ui.rect(12, 12, f64(inner), 42), ui.TextStyle{ color: body_muted, size: 12 })
 			tooltip: tr('activity.gpu.unavailable')
 		}
 	}
-	children << ui2.Element{
-		...ui2.label('', tr('activity.gpu.sensors_unavailable'), ui2.rect(12, f64(height - 86), f64(inner), 60), ui2.TextStyle{ color: body_muted, size: 12 })
+	children << ui.Element{
+		...ui.label('', tr('activity.gpu.sensors_unavailable'), ui.rect(12, f64(height - 86), f64(inner), 60), ui.TextStyle{ color: body_muted, size: 12 })
 		tooltip: tr('activity.gpu.sensors_unavailable')
 	}
-	return ui2.view('activity.gpu.body', ui2.rect(0, 0, f64(width), f64(height)), ui2.BoxStyle{ bg: app_surface }, children)
+	return ui.view('activity.gpu.body', ui.rect(0, 0, f64(width), f64(height)), ui.BoxStyle{ bg: app_surface }, children)
 }
 
 fn (mut gpu ActivityGpu) free() {

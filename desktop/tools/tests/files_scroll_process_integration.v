@@ -4,9 +4,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn files_scroll_process_row(element ui2.Element, text string) ?ui2.Element {
+fn files_scroll_process_row(element ui.Element, text string) ?ui.Element {
 	if element.kind == .view && element.id.starts_with(files_action_column_row) {
 		for child in element.children {
 			if child.text == text { return element }
@@ -43,19 +43,19 @@ fn main() {
 		page: .app, app_index: 0
 	}
 	app.handle(files_action_view_columns) or { panic(err) }
-	before := app.build(ui2.rect(0, 0, 700, 400)) or { panic(err) }
+	before := app.build(ui.rect(0, 0, 700, 400)) or { panic(err) }
 	row := files_scroll_process_row(before, 'child') or { panic('child row missing') }
 	x := 100 + int(row.frame.x) + 5
 	y := 100 + desktop.theme().title_height + int(row.frame.y) + 5
 	free_tree(before)
 	desktop.on_app_pointer_horizontal_scroll(x, y, -1)
-	after := app.build(ui2.rect(0, 0, 700, 400)) or { panic(err) }
+	after := app.build(ui.rect(0, 0, 700, 400)) or { panic(err) }
 	moved := files_scroll_process_row(after, 'child') or { panic('panned row missing') }
 	assert moved.frame.x == row.frame.x + 48
 	assert moved.frame.y == row.frame.y
 	free_tree(after)
 	desktop.on_app_pointer_horizontal_scroll(x, y, 1)
-	restored := app.build(ui2.rect(0, 0, 700, 400)) or { panic(err) }
+	restored := app.build(ui.rect(0, 0, 700, 400)) or { panic(err) }
 	back := files_scroll_process_row(restored, 'child') or { panic('restored row missing') }
 	assert back.frame.x == row.frame.x
 	free_tree(restored)

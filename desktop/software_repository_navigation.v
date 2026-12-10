@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (a &SoftwareApp) repository_read_running() bool {
 	if !a.repository_mode || a.worker == unsafe { nil } { return false }
@@ -49,7 +49,7 @@ fn (mut a SoftwareApp) browse_repository(index int) {
 	a.report_reader_mode = true
 }
 
-fn (a &SoftwareApp) build_repositories_compact(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_repositories_compact(width int, height int) ui.Element {
 	mut children := frame_elements(8)
 	available := a.failure_pages.len > 0 && a.worker == unsafe { nil }
 	children << software_label(if a.repository_review_ready { 'Repository trust review' } else { 'Configured repositories' }, 14, 8, width - 28, 28, false)
@@ -86,5 +86,5 @@ fn (a &SoftwareApp) build_repositories_compact(width int, height int) ui2.Elemen
 	preferred_y := if height > 230 { height - if progress { 88 } else { 98 } } else { next_y }
 	y := if preferred_y > next_y { preferred_y } else { next_y }
 	children << software_label(a.status, 14, y, width - 28, if height > y + 8 { height - y - 8 } else { 1 }, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

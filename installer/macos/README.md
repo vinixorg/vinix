@@ -1,6 +1,6 @@
 # Vinix Installer for Apple M1
 
-This is a native macOS app written in V with ui2. It discovers the internal
+This is a native macOS app written in V with ui. It discovers the internal
 startup disk and m1n1-bootable external USB disks, asks for an allocation, and
 drives the supported Asahi installation machinery with a Vinix boot payload.
 
@@ -10,10 +10,10 @@ M2, M3, M4, M5, Intel, virtual disks, and unsupported external-disk topologies.
 
 ## Build
 
-Only V and ui2 are needed to build the small network installer:
+Only V and ui are needed to build the small network installer:
 
 ```sh
-git clone https://github.com/vlang/ui2 third_party/ui2
+git clone https://github.com/vlang/ui third_party/ui
 make macos-installer
 open "build/vinix-installer/Vinix Installer.app"
 ```

@@ -3,7 +3,7 @@
 module main
 
 import math
-import ui2
+import ui
 import desktop.packagecore
 
 const first_run_release_decision_name = '.vinix-first-run-release'
@@ -121,7 +121,7 @@ fn (mut s FirstRunReleaseState) key_input(input string, home string) {
 	}
 }
 
-fn (s &FirstRunReleaseState) element(d &Desktop) ui2.Element {
+fn (s &FirstRunReleaseState) element(d &Desktop) ui.Element {
 	width := math.max(1, math.min(680, d.canvas.width - 24))
 	height := math.max(1, math.min(330, d.canvas.height - 24))
 	compact := height < 300 || width < 600
@@ -132,7 +132,7 @@ fn (s &FirstRunReleaseState) element(d &Desktop) ui2.Element {
 	skip_y := height - padding - button_height - if compact { 0 } else { 14 }
 	review_y := skip_y - button_gap - button_height
 	mut children := frame_elements(24)
-	children << ui2.label('apps.release.title', tr('app_selection.release.heading'), ui2.rect(f64(padding), if compact { 8 } else { 24 }, f64(inner), 34), ui2.TextStyle{ color: body_heading, size: if compact { 18 } else { 24 }, bold: true })
+	children << ui.label('apps.release.title', tr('app_selection.release.heading'), ui.rect(f64(padding), if compact { 8 } else { 24 }, f64(inner), 34), ui.TextStyle{ color: body_heading, size: if compact { 18 } else { 24 }, bold: true })
 	mut body_y := if compact { 40 } else { 76 }
 	for index, text in [tr('app_selection.release.intro'), tr('app_selection.release.removals'), tr('app_selection.release.confirm')]! {
 		if compact {
@@ -140,31 +140,31 @@ fn (s &FirstRunReleaseState) element(d &Desktop) ui2.Element {
 			body_y = first_run_release_paragraph(mut children, d, message, padding, body_y, inner,
 				if index == 0 && s.save_failed { registration_error } else { body_text })
 		} else {
-			children << ui2.label('', text, ui2.rect(f64(padding), f64(76 + index * 26), f64(inner), 24), ui2.TextStyle{ color: body_text, size: 12 })
+			children << ui.label('', text, ui.rect(f64(padding), f64(76 + index * 26), f64(inner), 24), ui.TextStyle{ color: body_text, size: 12 })
 		}
 	}
 	if s.save_failed && !compact {
-		children << ui2.label('apps.release.error', tr('app_selection.release.save_failed'), ui2.rect(f64(padding), 158, f64(inner), 18), ui2.TextStyle{ color: registration_error, size: 11 })
+		children << ui.label('apps.release.error', tr('app_selection.release.save_failed'), ui.rect(f64(padding), 158, f64(inner), 18), ui.TextStyle{ color: registration_error, size: 11 })
 	}
 	for index, action in [action_first_run_release_review, action_first_run_release_skip]! {
-		children << ui2.button(action, if index == 0 { tr('app_selection.release.review') } else { tr('app_selection.release.skip') },
-			ui2.rect(f64(padding), f64(if index == 0 { review_y } else { skip_y }), f64(inner), f64(button_height)), ui2.BoxStyle{
+		children << ui.button(action, if index == 0 { tr('app_selection.release.review') } else { tr('app_selection.release.skip') },
+			ui.rect(f64(padding), f64(if index == 0 { review_y } else { skip_y }), f64(inner), f64(button_height)), ui.BoxStyle{
 				bg: if index == 0 { app_accent } else { registration_field_bg }
 				radius: 6
 				border_color: if s.focus == index { body_heading } else { body_rule }
 				border_left: 2, border_top: 2, border_right: 2, border_bottom: 2
-			}, ui2.TextStyle{ color: if index == 0 { app_on_accent } else { body_text }, size: 13, bold: true, align: .center })
+			}, ui.TextStyle{ color: if index == 0 { app_on_accent } else { body_text }, size: 13, bold: true, align: .center })
 	}
-	card := ui2.view('apps.release.window', ui2.rect(f64((d.canvas.width - width) / 2), f64((d.canvas.height - height) / 2), f64(width), f64(height)),
-		ui2.BoxStyle{ bg: registration_card, radius: 12 }, children)
-	return ui2.screen(registration_backdrop, frame_child(card))
+	card := ui.view('apps.release.window', ui.rect(f64((d.canvas.width - width) / 2), f64((d.canvas.height - height) / 2), f64(width), f64(height)),
+		ui.BoxStyle{ bg: registration_card, radius: 12 }, children)
+	return ui.screen(registration_backdrop, frame_child(card))
 }
 
 // Borrow complete UTF-8 runs from process-lifetime translations. The compact
 // card wraps explanatory text instead of silently truncating its warnings.
-fn first_run_release_paragraph(mut children []ui2.Element, d &Desktop, text string,
+fn first_run_release_paragraph(mut children []ui.Element, d &Desktop, text string,
 	x int, y int, width int, color u32) int {
-	style := ui2.TextStyle{ color: color, size: 11 }
+	style := ui.TextStyle{ color: color, size: 11 }
 	face := d.face_for(style)
 	mut at := 0
 	mut line_y := y
@@ -183,7 +183,7 @@ fn first_run_release_paragraph(mut children []ui2.Element, d &Desktop, text stri
 		}
 		if end < text.len && space > start { end = space }
 		line := unsafe { tos(text.str + start, end - start) }
-		children << ui2.label('', line, ui2.rect(f64(x), f64(line_y), f64(width), f64(face.line_height)), style)
+		children << ui.label('', line, ui.rect(f64(x), f64(line_y), f64(width), f64(face.line_height)), style)
 		at = end
 		for at < text.len && text[at] == ` ` { at++ }
 		line_y += face.line_height

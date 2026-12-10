@@ -16,7 +16,7 @@
 // remember what the previous frame saw.
 module main
 
-import ui2
+import ui
 
 // The node the kernel publishes. Absent on a kernel too old for it, which the
 // window says rather than showing an empty list.
@@ -897,7 +897,7 @@ fn (mut a ActivityApp) refresh_inspector() {
 	}
 }
 
-fn (mut a ActivityApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a ActivityApp) build(size ui.Rect) !ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	inner := width - 2 * activity_padding
@@ -921,7 +921,7 @@ fn (mut a ActivityApp) build(size ui2.Rect) !ui2.Element {
 	// Include the toolbar, all optional column headings, scrolling controls
 	// and popup. Borrowed pool arrays must not grow beyond their owner.
 	mut children := frame_elements(a.monitor.visible_rows + 56)
-	children << ui2.view('', ui2.rect(0, 0, f64(width), f64(activity_toolbar_height)), ui2.BoxStyle{
+	children << ui.view('', ui.rect(0, 0, f64(width), f64(activity_toolbar_height)), ui.BoxStyle{
 		bg: body_panel
 	}, [])
 	can_kill := a.view != .groups && a.monitor.can_kill_selected()
@@ -936,26 +936,26 @@ fn (mut a ActivityApp) build(size ui2.Rect) !ui2.Element {
 		warning_height := if a.view_preferences_warning().len > 0 { activity_footer_height } else { 0 }
 		a.build_view_body(mut children, width, height - warning_height)
 		a.build_preferences_warning(mut children, width, height)
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 
 	// Column headings, then the rule the list hangs from.
 	if show_table_details { activity_browse_header(mut children, width, a.monitor) }
-	children << ui2.view('', ui2.rect(0, f64(list_top - 1), f64(width), 1), ui2.BoxStyle{
+	children << ui.view('', ui.rect(0, f64(list_top - 1), f64(width), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
 
 	if a.monitor.error != '' {
-		children << ui2.label('', a.monitor.error, ui2.rect(f64(activity_padding), f64(list_top + 10), f64(inner), 40), ui2.TextStyle{
+		children << ui.label('', a.monitor.error, ui.rect(f64(activity_padding), f64(list_top + 10), f64(inner), 40), ui.TextStyle{
 			color: files_error
 			size:  12
 		})
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	short_kill_error := a.kill_failed && !show_table_details
 	if short_kill_error {
-		children << ui2.label('', tr('activity.error.kill'), ui2.rect(f64(activity_padding), f64(list_top), f64(inner), f64(list_height)),
-			ui2.TextStyle{ color: files_error, size: 11 })
+		children << ui.label('', tr('activity.error.kill'), ui.rect(f64(activity_padding), f64(list_top), f64(inner), f64(list_height)),
+			ui.TextStyle{ color: files_error, size: 11 })
 	}
 
 	mut row := 0
@@ -966,7 +966,7 @@ fn (mut a ActivityApp) build(size ui2.Rect) !ui2.Element {
 		// A quiet stripe every other row. With twenty-odd rows of four columns
 		// it is the difference between reading across a line and losing it.
 		selected := entry.pid == a.monitor.selected_pid
-		children << ui2.clickable_view(entry.select_action, ui2.rect(0, f64(y), f64(width), f64(activity_row_height)), ui2.BoxStyle{
+		children << ui.clickable_view(entry.select_action, ui.rect(0, f64(y), f64(width), f64(activity_row_height)), ui.BoxStyle{
 			bg:          if selected { files_sidebar_selected } else { activity_row_alt }
 			transparent: !selected && index % 2 == 0
 		}, activity_browse_row_cells(entry, width, a.monitor.columns, visible.depth, visible.context))
@@ -974,7 +974,7 @@ fn (mut a ActivityApp) build(size ui2.Rect) !ui2.Element {
 	}
 
 	if a.monitor.visible.len == 0 && !short_kill_error {
-		children << ui2.label('', tr('activity.no_matches'), ui2.rect(f64(activity_padding), f64(list_top + 12), f64(inner), 22), ui2.TextStyle{
+		children << ui.label('', tr('activity.no_matches'), ui.rect(f64(activity_padding), f64(list_top + 12), f64(inner), 22), ui.TextStyle{
 			color: body_muted
 			size:  12
 		})
@@ -987,7 +987,7 @@ fn (mut a ActivityApp) build(size ui2.Rect) !ui2.Element {
 	// page through a list longer than the window.
 	if show_table_details {
 		footer_y := height - activity_footer_height
-		children << ui2.view('', ui2.rect(0, f64(footer_y), f64(width), 1), ui2.BoxStyle{
+		children << ui.view('', ui.rect(0, f64(footer_y), f64(width), 1), ui.BoxStyle{
 			bg: body_rule
 		}, [])
 		mut summary_width := inner
@@ -996,14 +996,14 @@ fn (mut a ActivityApp) build(size ui2.Rect) !ui2.Element {
 			right := width - activity_padding - button_size
 			button_y := footer_y + (activity_footer_height - button_size) / 2
 			children << control_icon_button(activity_action_scroll_up, tr('dictionary.previous'),
-				'builtin:toolbar_chevron_up', '-', ui2.rect(f64(right - button_size - 4), f64(button_y),
+				'builtin:toolbar_chevron_up', '-', ui.rect(f64(right - button_size - 4), f64(button_y),
 				f64(button_size), f64(button_size)), true)
 			children << control_icon_button(activity_action_scroll_down, tr('dictionary.next'),
-				'builtin:toolbar_chevron_down', '+', ui2.rect(f64(right), f64(button_y), f64(button_size),
+				'builtin:toolbar_chevron_down', '+', ui.rect(f64(right), f64(button_y), f64(button_size),
 				f64(button_size)), true)
 			summary_width -= 2 * button_size + 12
 		}
-		children << ui2.label('', if a.kill_failed {
+		children << ui.label('', if a.kill_failed {
 			tr('activity.error.kill')
 		} else if a.view_preferences_warning().len > 0 {
 			a.view_preferences_warning()
@@ -1011,7 +1011,7 @@ fn (mut a ActivityApp) build(size ui2.Rect) !ui2.Element {
 			a.utility_status
 		} else {
 			a.monitor.summary
-		}, ui2.rect(f64(activity_padding), f64(footer_y + 5), f64(summary_width), 16), ui2.TextStyle{
+		}, ui.rect(f64(activity_padding), f64(footer_y + 5), f64(summary_width), 16), ui.TextStyle{
 			color: if a.kill_failed || a.view_preferences_warning().len > 0 { files_error } else { body_muted }
 			size:  11
 		})
@@ -1020,7 +1020,7 @@ fn (mut a ActivityApp) build(size ui2.Rect) !ui2.Element {
 	if a.columns_open {
 		a.build_columns_menu(mut children, width, height)
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 // The slot the sort arrow takes at the right of its heading, and the gap
@@ -1037,12 +1037,12 @@ const activity_rule_gap = 6
 // does: clicking a heading sorts the list by that column, the one in use is
 // darker and has an arrow for its direction, and a rule between headings
 // shows where one target ends and the next begins.
-fn activity_header(mut children []ui2.Element, width int, sort ActivitySort, descending bool) {
+fn activity_header(mut children []ui.Element, width int, sort ActivitySort, descending bool) {
 	name_width := width - activity_padding * 2 - activity_pid_column - activity_cpu_column - activity_mem_column
 	pid_x := activity_padding + name_width
 	cpu_x := pid_x + activity_pid_column
 	mem_x := cpu_x + activity_cpu_column
-	children << ui2.view('', ui2.rect(0, f64(activity_toolbar_height), f64(width), f64(activity_header_height)), ui2.BoxStyle{
+	children << ui.view('', ui.rect(0, f64(activity_toolbar_height), f64(width), f64(activity_header_height)), ui.BoxStyle{
 		bg: body_panel
 	}, [])
 	// Each target reaches to the next rule, and the outer two to the window's
@@ -1060,11 +1060,11 @@ fn activity_header(mut children []ui2.Element, width int, sort ActivitySort, des
 // takes the right of the span and pushes the text over rather than covering
 // it. The strings belong to the translation table, so building these each
 // frame allocates nothing.
-fn activity_heading(mut children []ui2.Element, column ActivitySort, x int, width int,
+fn activity_heading(mut children []ui.Element, column ActivitySort, x int, width int,
 	target_x int, target_end int, sort ActivitySort, descending bool) {
 	selected := column == sort
 	if column != .name {
-		children << ui2.view('', ui2.rect(f64(target_x), f64(activity_toolbar_height + 5), 1, f64(activity_header_height - 10)), ui2.BoxStyle{
+		children << ui.view('', ui.rect(f64(target_x), f64(activity_toolbar_height + 5), 1, f64(activity_header_height - 10)), ui.BoxStyle{
 			bg: body_rule
 		}, [])
 	}
@@ -1073,24 +1073,24 @@ fn activity_heading(mut children []ui2.Element, column ActivitySort, x int, widt
 	text_width := if label_width > 0 { label_width } else { 1 }
 	// Every heading is bold, the sorted one only darker: the atlas has no bold
 	// face this small, and a heading that grew when clicked would jog the row.
-	children << ui2.label('', activity_column_title(column), ui2.rect(f64(x), f64(activity_toolbar_height), f64(text_width), f64(activity_header_height)), ui2.TextStyle{
+	children << ui.label('', activity_column_title(column), ui.rect(f64(x), f64(activity_toolbar_height), f64(text_width), f64(activity_header_height)), ui.TextStyle{
 		color: if selected { body_heading } else { body_muted }
 		size:  11
 		bold:  true
-		align: if column == .name { ui2.Align.left } else { ui2.Align.right }
+		align: if column == .name { ui.Align.left } else { ui.Align.right }
 	})
 	if selected {
-		children << ui2.Element{
-			...ui2.image('', if descending { 'builtin:arrow_down' } else { 'builtin:arrow_up' },
-				ui2.rect(f64(arrow_x + (activity_sort_arrow - activity_sort_arrow_box) / 2), f64(activity_toolbar_height + (activity_header_height - activity_sort_arrow_box) / 2), f64(activity_sort_arrow_box), f64(activity_sort_arrow_box)))
-			text_style: ui2.TextStyle{
+		children << ui.Element{
+			...ui.image('', if descending { 'builtin:arrow_down' } else { 'builtin:arrow_up' },
+				ui.rect(f64(arrow_x + (activity_sort_arrow - activity_sort_arrow_box) / 2), f64(activity_toolbar_height + (activity_header_height - activity_sort_arrow_box) / 2), f64(activity_sort_arrow_box), f64(activity_sort_arrow_box)))
+			text_style: ui.TextStyle{
 				color: body_heading
 			}
 		}
 	}
 	label := activity_sort_label(column)
-	children << ui2.Element{
-		...ui2.clickable_view(activity_action_of(column), ui2.rect(f64(target_x), f64(activity_toolbar_height), f64(target_end - target_x), f64(activity_header_height)), ui2.BoxStyle{
+	children << ui.Element{
+		...ui.clickable_view(activity_action_of(column), ui.rect(f64(target_x), f64(activity_toolbar_height), f64(target_end - target_x), f64(activity_header_height)), ui.BoxStyle{
 			transparent: true
 		}, [])
 		tooltip:             label
@@ -1163,9 +1163,9 @@ fn activity_sort_starts_descending(sort ActivitySort) bool {
 
 // activity_row_cells lays one process across the same four columns the
 // headings above use.
-fn activity_row_cells(entry ActivityRow, width int) []ui2.Element {
+fn activity_row_cells(entry ActivityRow, width int) []ui.Element {
 	name_width := width - activity_padding * 2 - activity_pid_column - activity_cpu_column - activity_mem_column
-	number := ui2.TextStyle{
+	number := ui.TextStyle{
 		color: body_text
 		size:  11
 		align: .right
@@ -1174,23 +1174,23 @@ fn activity_row_cells(entry ActivityRow, width int) []ui2.Element {
 	// real share of a CPU is marked rather than left to be found by reading.
 	busy := entry.cpu_percent >= activity_busy_percent
 	mut cells := frame_elements(4)
-	cells << ui2.label('', activity_display_name(entry.name), ui2.rect(f64(activity_padding), 0, f64(name_width), f64(activity_row_height)), ui2.TextStyle{
+	cells << ui.label('', activity_display_name(entry.name), ui.rect(f64(activity_padding), 0, f64(name_width), f64(activity_row_height)), ui.TextStyle{
 		color: body_heading
 		size:  11
 		bold:  busy
 	})
-	cells << ui2.label('', entry.pid_text, ui2.rect(f64(activity_padding + name_width), 0, f64(activity_pid_column), f64(activity_row_height)), ui2.TextStyle{
+	cells << ui.label('', entry.pid_text, ui.rect(f64(activity_padding + name_width), 0, f64(activity_pid_column), f64(activity_row_height)), ui.TextStyle{
 		color: body_muted
 		size:  11
 		align: .right
 	})
-	cells << ui2.label('', entry.cpu_text, ui2.rect(f64(activity_padding + name_width + activity_pid_column), 0, f64(activity_cpu_column), f64(activity_row_height)), ui2.TextStyle{
+	cells << ui.label('', entry.cpu_text, ui.rect(f64(activity_padding + name_width + activity_pid_column), 0, f64(activity_cpu_column), f64(activity_row_height)), ui.TextStyle{
 		color: if busy { activity_busy } else { body_text }
 		size:  11
 		bold:  busy
 		align: .right
 	})
-	cells << ui2.label('', entry.mem_text, ui2.rect(f64(activity_padding + name_width + activity_pid_column + activity_cpu_column), 0, f64(activity_mem_column), f64(activity_row_height)), number)
+	cells << ui.label('', entry.mem_text, ui.rect(f64(activity_padding + name_width + activity_pid_column + activity_cpu_column), 0, f64(activity_mem_column), f64(activity_row_height)), number)
 	return cells
 }
 

@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn software_policy_navigation_service_fixture(args []string) !bool {
@@ -99,7 +99,7 @@ fn check_software_policy_navigation() ! {
 				pid := app.worker.pid
 				wait_for_policy_navigation_output(mut app, false)
 				assert app.policy_read_running() && app.prepare_close() && !app.policy_review_ready && !app.admin_prompt
-				for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+				for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 					tree := app.build(size)!
 					assert tree.children.any(it.id == 'software.policy.stop') && tree.children.any(it.text == app.status)
 					assert !tree.children.any(it.id in ['software.policy.confirm', 'software.policy.cancel', 'software.policy.back'])
@@ -124,10 +124,10 @@ fn check_software_policy_navigation() ! {
 					assert app.policy_review_ready
 					app.handle('software.policy.permissions')!; app.handle('software.policy.next')!
 					page := app.policy_page; section := app.policy_section
-					compact := app.build(ui2.rect(0, 0, 320, 240))!
+					compact := app.build(ui.rect(0, 0, 320, 240))!
 					assert compact.children.any(it.id == 'software.policy.cancel') && !compact.children.any(it.id == 'software.policy.confirm')
 					free_window_tree(compact)
-					full := app.build(ui2.rect(0, 0, 640, 610))!
+					full := app.build(ui.rect(0, 0, 640, 610))!
 					assert full.children.any(it.id == 'software.policy.confirm') && app.policy_page == page && app.policy_section == section
 					free_window_tree(full)
 					if action == 'software.policy.cancel' { app.handle(action)! } else { app.key_input('\x1b') }
@@ -139,7 +139,7 @@ fn check_software_policy_navigation() ! {
 	// Approval is still a separate cancellable stage before any save starts.
 	app.handle('software.policy.review')!; wait_for_software(mut app)
 	app.handle('software.policy.confirm')!; assert app.admin_prompt
-	approval := app.build(ui2.rect(0, 0, 320, 240))!
+	approval := app.build(ui.rect(0, 0, 320, 240))!
 	assert approval.children.any(it.id == 'software.admin.cancel'); free_window_tree(approval)
 	app.handle('software.admin.cancel')!
 	assert app.worker == unsafe { nil } && !app.policy_review_ready && !os.exists(receipt)
@@ -152,7 +152,7 @@ fn check_software_policy_navigation() ! {
 		app.key_input('fixture secret é'); app.handle('software.admin.approve')!
 		wait_for_policy_navigation_output(mut app, true); pid := app.worker.pid
 		assert !app.policy_read_running() && !app.prepare_close() && !app.admin_prompt
-		for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 			tree := app.build(size)!
 			assert tree.children.any(it.id == 'software.progress') && tree.children.any(it.text == app.status)
 			assert !tree.children.any(it.id in ['software.policy.stop', 'software.policy.cancel', 'software.policy.back', 'software.policy.confirm'])
@@ -184,7 +184,7 @@ fn check_software_policy_navigation() ! {
 			os.rm(receipt)!
 		} else {
 			assert !app.policy_ready && app.policy_pages.len == 0 && app.status.contains('stale') && app.failure_pages.len > 0
-			compact := app.build(ui2.rect(0, 0, 320, 240))!
+			compact := app.build(ui.rect(0, 0, 320, 240))!
 			assert compact.children.any(it.id == 'software.failure') && compact.children.any(it.id == 'software.policy.back')
 			free_window_tree(compact)
 			app.handle('software.failure')!; assert app.failure_mode
@@ -217,17 +217,17 @@ fn check_software_policy_navigation_memory() ! {
 				app.output.clear(); for byte in document_text { app.output << byte }; app.load_policy_document()
 				check_policy_empty_paste(mut app)
 				policy_reader_cycle(mut app)!
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.policy_pending = policy_fixture_path.clone()
 				app.output.clear(); for byte in review_text { app.output << byte }; app.load_policy_review(); assert app.policy_review_ready
 				policy_reader_cycle(mut app)!
 				for action in ['software.policy.source', 'software.policy.permissions', 'software.policy.impacts']! {
 					app.handle_policy(action); app.handle_policy('software.policy.next')
-					free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				}
 				app.policy_key_input('\x1b'); assert !app.policy_review_ready
 				app.capture_failure(arguments, 23)
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.clear_failure(); app.clear_policy()
 			}
 		}
@@ -240,11 +240,11 @@ fn check_software_policy_navigation_memory() ! {
 
 fn policy_reader_cycle(mut app SoftwareApp) ! {
 	app.handle('software.policy.read')!; assert app.policy_reader_mode
-	free_window_tree(app.build(ui2.rect(0, 0, 180, 220))!)
+	free_window_tree(app.build(ui.rect(0, 0, 180, 220))!)
 	app.key_input('\x1b[C'); app.key_input('\t')
 	anchor := app.policy_compact_page; canonical := app.policy_page
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	assert app.policy_compact_page == anchor && app.policy_page == canonical
 	app.handle('software.policy.confirm')!; assert app.worker == unsafe { nil } && !app.admin_prompt
 	app.key_input('\x1b'); assert !app.policy_reader_mode

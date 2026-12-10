@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
-fn calculator_display(element ui2.Element) ?string {
+fn calculator_display(element ui.Element) ?string {
 	if element.id == 'display' {
 		return element.text
 	}
@@ -25,13 +25,13 @@ fn main() {
 	mut desktop := Desktop{}
 	mut app := start_remote_app_at_with_timeout(arguments()[0], factory, mut desktop,
 		app_response_timeout_ms) or { panic(err) }
-	initial := app.build(ui2.rect(0, 0, 284, 364)) or { panic(err) }
+	initial := app.build(ui.rect(0, 0, 284, 364)) or { panic(err) }
 	assert calculator_display(initial) or { panic('display missing') } == '0'
 	free_tree(initial)
 	for key in ['7', '+', '8', '='] {
 		app.handle(key) or { panic(err) }
 	}
-	result := app.build(ui2.rect(0, 0, 284, 364)) or { panic(err) }
+	result := app.build(ui.rect(0, 0, 284, 364)) or { panic(err) }
 	assert calculator_display(result) or { panic('display missing') } == '15'
 	free_tree(result)
 	if mut app is RemoteApp {

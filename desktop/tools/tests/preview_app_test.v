@@ -4,7 +4,7 @@ module main
 
 import encoding.base64
 import os
-import ui2
+import ui
 
 const preview_test_png = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAD0lEQVR4nGP4z8DwHwgbABB5A359Y87XAAAAAElFTkSuQmCC'
 // Six distinct pixels in an asymmetric 2x3 JPEG (quality 100, no subsampling).
@@ -286,7 +286,7 @@ fn preview_test_write_image(path string, width int, height int, pixels []u8) {
 	assert desktop_close(fd) == 0
 }
 
-fn preview_test_has_action(element ui2.Element, action string) bool {
+fn preview_test_has_action(element ui.Element, action string) bool {
 	if element.id == action { return true }
 	for child in element.children {
 		if preview_test_has_action(child, action) { return true }
@@ -478,7 +478,7 @@ fn test_preview_fit_zoom_pan_surfaces_actions_and_idempotent_close() {
 	app.set_zoom(100)
 	assert app.publish_surface() && !os.exists(first)
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 760, 560))!
+	tree := app.build(ui.rect(0, 0, 760, 560))!
 	assert preview_test_has_action(tree, preview_action_open)
 	assert preview_test_has_action(tree, preview_action_export_copy)
 	free_tree(tree)
@@ -631,7 +631,7 @@ fn test_preview_decodes_iphone_png_as_straight_rgba_and_exports_correct_colors()
 
 fn preview_test_fail_crop_allocation(_ uint) &u8 { return unsafe { nil } }
 
-fn preview_test_control(element ui2.Element, action string) ?ui2.Element {
+fn preview_test_control(element ui.Element, action string) ?ui.Element {
 	if element.id == action { return element }
 	for child in element.children {
 		if found := preview_test_control(child, action) { return found }
@@ -808,7 +808,7 @@ fn test_preview_selection_keyboard_resets_pan_mode_and_visible_crop_controls() {
 	mut app := PreviewApp{}
 	defer { app.close_app() }
 	begin_frame_elements()
-	mut tree := app.build(ui2.rect(0, 0, 800, 540))!
+	mut tree := app.build(ui.rect(0, 0, 800, 540))!
 	for action in [preview_action_pan, preview_action_select, preview_action_crop,
 		preview_action_clear_selection, preview_action_undo_crop, preview_action_redo_crop]! {
 		control := preview_test_control(tree, action) or { panic('Missing Preview control') }
@@ -818,12 +818,12 @@ fn test_preview_selection_keyboard_resets_pan_mode_and_visible_crop_controls() {
 	preview_set_field(mut app.open_path, path)
 	assert app.open_image()
 	begin_frame_elements()
-	tree = app.build(ui2.rect(0, 0, 800, 540))!
+	tree = app.build(ui.rect(0, 0, 800, 540))!
 	free_tree(tree)
 	app.key_input('s\x01')
 	assert app.tool == .select && app.selection.active
 	begin_frame_elements()
-	tree = app.build(ui2.rect(0, 0, 800, 540))!
+	tree = app.build(ui.rect(0, 0, 800, 540))!
 	assert (preview_test_control(tree, preview_action_crop) or { panic('Missing Crop') }).enabled
 	assert (preview_test_control(tree, preview_action_clear_selection) or { panic('Missing Clear') }).enabled
 	assert (preview_test_control(tree, preview_action_select) or { panic('Missing Select') }).box.bg == control_chosen_face
@@ -833,7 +833,7 @@ fn test_preview_selection_keyboard_resets_pan_mode_and_visible_crop_controls() {
 	assert app.status_key == 'preview.status.cropped' && app.pixels_from_crop
 	for body_width in [666, 800]! {
 		begin_frame_elements()
-		tree = app.build(ui2.rect(0, 0, body_width, 320))!
+		tree = app.build(ui.rect(0, 0, body_width, 320))!
 		undo := preview_test_control(tree, preview_action_undo_crop) or { panic('Missing Undo') }
 		redo := preview_test_control(tree, preview_action_redo_crop) or { panic('Missing Redo') }
 		assert undo.enabled && !redo.enabled
@@ -849,7 +849,7 @@ fn test_preview_selection_keyboard_resets_pan_mode_and_visible_crop_controls() {
 	assert app.focus == .image && app.pending_len == 0 && app.can_redo_crop()
 	assert !app.pixels_from_crop && app.status_key == 'preview.status.crop_undone'
 	begin_frame_elements()
-	tree = app.build(ui2.rect(0, 0, 666, 320))!
+	tree = app.build(ui.rect(0, 0, 666, 320))!
 	assert !(preview_test_control(tree, preview_action_undo_crop) or { panic('Missing Undo') }).enabled
 	assert (preview_test_control(tree, preview_action_redo_crop) or { panic('Missing Redo') }).enabled
 	free_tree(tree)
@@ -1084,7 +1084,7 @@ fn test_preview_resize_controls_parse_bound_digits_lock_aspect_and_reject_invali
 	app.resize_height = PreviewDimension{bytes: [`1`, `x`, 0, 0, 0]!, len: 2}
 	assert !app.resize_valid()
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 760, 480))!
+	tree := app.build(ui.rect(0, 0, 760, 480))!
 	for action in [preview_action_resize_width, preview_action_resize_height,
 		preview_action_resize_lock, preview_action_resize]! {
 		control := preview_test_control(tree, action) or { panic('Missing resize control') }
@@ -1281,7 +1281,7 @@ fn test_preview_resize_fields_and_actions_stay_visible_at_supported_sizes_in_eve
 	assert app.open_image()
 	for language in desktop_languages {
 		set_desktop_language(language)
-		for size in [ui2.rect(0, 0, 800, 566), ui2.rect(0, 0, 666, 320)]! {
+		for size in [ui.rect(0, 0, 800, 566), ui.rect(0, 0, 666, 320)]! {
 			begin_frame_elements()
 			tree := app.build(size)!
 			for action in [preview_action_resize_width, preview_action_resize_height,

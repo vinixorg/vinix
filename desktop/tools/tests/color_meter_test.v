@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
-fn color_test_has_text(element ui2.Element, text string) bool {
+fn color_test_has_text(element ui.Element, text string) bool {
 	if element.text == text { return true }
 	for child in element.children { if color_test_has_text(child, text) { return true } }
 	return false
@@ -145,11 +145,11 @@ fn test_color_meter_report_sequences_ignore_stale_samples_and_small_windows_expl
 	unsafe { bytes.free() }
 	assert app.status == 'color_meter.ready'
 	begin_frame_elements()
-	small := app.build(ui2.rect(0, 0, 400, 300))!
+	small := app.build(ui.rect(0, 0, 400, 300))!
 	assert color_test_has_text(small, tr('color_meter.resize'))
 	free_tree(small)
 	begin_frame_elements()
-	full := app.build(ui2.rect(0, 0, 620, 516))!
+	full := app.build(ui.rect(0, 0, 620, 516))!
 	assert color_test_has_text(full, tr('color_meter.copy_rgb'))
 	assert color_test_has_text(full, '9 x 9')
 	free_tree(full)
@@ -327,8 +327,8 @@ fn test_color_meter_locked_bounds_and_unavailable_canvas_return_errors_without_c
 fn test_color_meter_lock_controls_fit_default_minimum_and_tiny_resize_layouts() {
 	mut app := &ColorMeterApp{}
 	defer { app.close_app() unsafe { free(app) } }
-	for size in [ui2.rect(0, 0, 620, 516), ui2.rect(0, 0, 584, 506),
-		ui2.rect(0, 0, 400, 300), ui2.rect(0, 0, 180, 96)]! {
+	for size in [ui.rect(0, 0, 620, 516), ui.rect(0, 0, 584, 506),
+		ui.rect(0, 0, 400, 300), ui.rect(0, 0, 180, 96)]! {
 		begin_frame_elements()
 		tree := app.build(size)!
 		assert color_test_has_text(tree, if size.width >= 584 && size.height >= 506 { tr('color_meter.lock_x') } else { tr('color_meter.resize') })
@@ -398,7 +398,7 @@ mut:
 	last string
 	calls int
 }
-fn (mut _ ColorPasteTestReceiver) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut _ ColorPasteTestReceiver) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 fn (mut _ ColorPasteTestReceiver) handle(_ string) ! {}
 fn (mut _ ColorPasteTestReceiver) key_input(_ string) {}
 fn (mut receiver ColorPasteTestReceiver) paste_input(text string) { receiver.last = text receiver.calls++ }

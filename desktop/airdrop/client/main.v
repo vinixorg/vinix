@@ -5,7 +5,7 @@ module main
 
 import desktop.airdrop
 import os
-import ui2
+import ui
 
 const title = 'Vinix AirDrop'
 const picker_id = 'choose_file'
@@ -21,7 +21,7 @@ mut:
 	screen      Screen
 	path        string
 	folder      string
-	picker      ui2.FilePicker
+	picker      ui.FilePicker
 	pick_folder bool
 	job         airdrop.Job
 	worker      thread
@@ -47,24 +47,24 @@ fn main() {
 				os.setenv('HOME', profile, true)
 			}
 		}
-		ui2.set_vinix_poll_handler(poll_updates)
+		ui.set_vinix_poll_handler(poll_updates)
 	} $else {
-		ui2.on_drop(drop_files)
+		ui.on_drop(drop_files)
 	}
 	app.folder = os.join_path(os.home_dir(), 'Downloads')
-	ui2.run_window(title, 600, 480, build, handle)
+	ui.run_window(title, 600, 480, build, handle)
 	if app.busy {
 		app.job.decisions.close()
 		app.worker.wait()
 	}
 }
 
-fn drop_files(event ui2.DropEvent) {
+fn drop_files(event ui.DropEvent) {
 	if app.busy || app.screen != .send || app.picker.visible || event.paths.len == 0 {
 		return
 	}
 	select_path(event.paths[0])
-	ui2.refresh()
+	ui.refresh()
 }
 
 fn select_path(path string) {
@@ -75,18 +75,18 @@ fn select_path(path string) {
 
 fn choose(folder bool) {
 	start := if folder && os.is_dir(app.folder) { app.folder } else { os.home_dir() }
-	config := ui2.FileDialogConfig{
+	config := ui.FileDialogConfig{
 		kind:      if folder { .folder } else { .open }
 		title:     if folder { 'Choose receive folder' } else { 'Choose a file to send' }
 		directory: start
 	}
 	$if macos {
-		paths := if folder { ui2.open_folder_dialog(config) } else { ui2.open_file_dialog(config) }
+		paths := if folder { ui.open_folder_dialog(config) } else { ui.open_file_dialog(config) }
 		if paths.len > 0 {
 			chosen(paths[0], folder)
 		}
 	} $else {
-		app.picker = ui2.new_file_picker(id: picker_id, dialog: config) or {
+		app.picker = ui.new_file_picker(id: picker_id, dialog: config) or {
 			app.status = err.msg()
 			app.failed = true
 			return
@@ -94,7 +94,7 @@ fn choose(folder bool) {
 		app.picker.visible = true
 		app.pick_folder = folder
 		// Forget a path edit from a previous visit to the picker.
-		ui2.set_text(app.picker.path_id(), app.picker.directory)
+		ui.set_text(app.picker.path_id(), app.picker.directory)
 	}
 }
 
@@ -121,7 +121,7 @@ fn begin() {
 
 fn watch() {
 	$if !vinix_airdrop ? {
-		ui2.after(0.12, timer_poll)
+		ui.after(0.12, timer_poll)
 	}
 }
 
@@ -251,11 +251,11 @@ fn poll_updates() bool {
 
 fn handle(action string) {
 	if app.picker.visible {
-		result := app.picker.handle(action, ui2.text(app.picker.path_id()))
+		result := app.picker.handle(action, ui.text(app.picker.path_id()))
 		if result.done && result.paths.len > 0 {
 			chosen(result.paths[0], app.pick_folder)
 		}
-		ui2.refresh()
+		ui.refresh()
 		return
 	}
 	if app.busy {
@@ -282,7 +282,7 @@ fn handle(action string) {
 			}
 			else {}
 		}
-		ui2.refresh()
+		ui.refresh()
 		return
 	}
 	match action {
@@ -300,7 +300,7 @@ fn handle(action string) {
 			}
 		}
 		'connect' {
-			ip := ui2.text('address').trim_space()
+			ip := ui.text('address').trim_space()
 			if app.path != '' && ip != '' {
 				start_send(ip)
 			}
@@ -314,5 +314,5 @@ fn handle(action string) {
 			}
 		}
 	}
-	ui2.refresh()
+	ui.refresh()
 }

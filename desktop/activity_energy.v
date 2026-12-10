@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
 const activity_energy_min_height = 236
 const activity_package_power_path = '/sys/class/powercap/intel-rapl:0/vinix_package_power_mw'
@@ -117,14 +117,14 @@ fn activity_energy_milli_text(value i64) string {
 	return result
 }
 
-fn activity_energy_stat_line(key string, value i64, available bool, x int, y int, width int) ui2.Element {
+fn activity_energy_stat_line(key string, value i64, available bool, x int, y int, width int) ui.Element {
 	text := if available { activity_energy_milli_text(value) } else { tr('activity.resources.unavailable').clone() }
 	line := tr_fill(key, text)
 	unsafe { text.free() }
 	return activity_resource_label(line, x, y, width)
 }
 
-fn activity_energy_package_line(value ?i64, x int, y int, width int) ui2.Element {
+fn activity_energy_package_line(value ?i64, x int, y int, width int) ui.Element {
 	text := if readings := value {
 		decimal := activity_energy_milli_text(readings)
 		watts := '${decimal} W'
@@ -136,10 +136,10 @@ fn activity_energy_package_line(value ?i64, x int, y int, width int) ui2.Element
 	return activity_resource_label(line, x, y, width)
 }
 
-fn activity_energy_power_graph(history &ActivityResourceHistory, x int, y int, width int, height int) ui2.Element {
+fn activity_energy_power_graph(history &ActivityResourceHistory, x int, y int, width int, height int) ui.Element {
 	mut marks := frame_elements(activity_resource_samples * 2 + 2)
 	center := height / 2
-	marks << ui2.view('', ui2.rect(0, f64(center), f64(width), 1), ui2.BoxStyle{bg: body_rule}, [])
+	marks << ui.view('', ui.rect(0, f64(center), f64(width), 1), ui.BoxStyle{bg: body_rule}, [])
 	mut scale := 1.0
 	for position in 0 .. history.count {
 		i := history.index(position)
@@ -158,19 +158,19 @@ fn activity_energy_power_graph(history &ActivityResourceHistory, x int, y int, w
 			px := if history.times[i] >= first { int((history.times[i] - first) * u64(width - 2) / span) } else { 0 }
 			py := center - int(history.values[i] * f64(center - 3) / scale)
 			if previous_x >= 0 {
-				marks << ui2.view('', ui2.rect(f64(previous_x), f64(previous_y), f64(px - previous_x + 2), 2), ui2.BoxStyle{bg: app_accent}, [])
+				marks << ui.view('', ui.rect(f64(previous_x), f64(previous_y), f64(px - previous_x + 2), 2), ui.BoxStyle{bg: app_accent}, [])
 				top := if py < previous_y { py } else { previous_y }
 				length := if py < previous_y { previous_y - py } else { py - previous_y }
-				marks << ui2.view('', ui2.rect(f64(px), f64(top), 2, f64(length + 2)), ui2.BoxStyle{bg: app_accent}, [])
-			} else { marks << ui2.view('', ui2.rect(f64(px), f64(py), 2, 2), ui2.BoxStyle{bg: app_accent}, []) }
+				marks << ui.view('', ui.rect(f64(px), f64(top), 2, f64(length + 2)), ui.BoxStyle{bg: app_accent}, [])
+			} else { marks << ui.view('', ui.rect(f64(px), f64(py), 2, 2), ui.BoxStyle{bg: app_accent}, []) }
 			previous_x = px
 			previous_y = py
 		}
 	}
-	return ui2.view('activity.energy.power_graph', ui2.rect(f64(x), f64(y), f64(width), f64(height)), ui2.BoxStyle{bg: body_panel}, marks)
+	return ui.view('activity.energy.power_graph', ui.rect(f64(x), f64(y), f64(width), f64(height)), ui.BoxStyle{bg: body_panel}, marks)
 }
 
-fn (mut energy ActivityEnergy) build(width int, height int) ui2.Element {
+fn (mut energy ActivityEnergy) build(width int, height int) ui.Element {
 	mut children := frame_elements(12)
 	pad := 12
 	inner := if width > 48 { width - 2 * pad } else { 24 }
@@ -181,19 +181,19 @@ fn (mut energy ActivityEnergy) build(width int, height int) ui2.Element {
 	children << activity_energy_stat_line('activity.energy.current', energy.stats.current_ma, energy.stats.has_current, pad + inner / 2, 8, inner / 2)
 	children << activity_energy_stat_line('activity.energy.power', energy.stats.power_mw, energy.stats.has_power, pad, 34, inner)
 	children << activity_energy_power_graph(&energy.power_history, pad, 62, inner, graph_height)
-	children << ui2.Element{
-		...ui2.label('', tr('activity.energy.sign_note'), ui2.rect(f64(pad), f64(66 + graph_height), f64(inner), 32), ui2.TextStyle{color: body_muted, size: 11})
+	children << ui.Element{
+		...ui.label('', tr('activity.energy.sign_note'), ui.rect(f64(pad), f64(66 + graph_height), f64(inner), 32), ui.TextStyle{color: body_muted, size: 11})
 		tooltip: tr('activity.energy.sign_note')
 	}
 	charge := battery_percentage_text(energy.battery_percent)
 	children << activity_resource_label(tr_fill('activity.energy.battery', charge), pad, 103 + graph_height, inner)
 	children << battery_graph(&energy.battery_history, pad, 129 + graph_height, inner, graph_height)
 	children << activity_energy_package_line(energy.package_mw, pad, 134 + 2 * graph_height, inner)
-	children << ui2.Element{
-		...ui2.label('', tr('activity.energy.application_note'), ui2.rect(f64(pad), f64(height - 36), f64(inner), 32), ui2.TextStyle{color: body_muted, size: 11})
+	children << ui.Element{
+		...ui.label('', tr('activity.energy.application_note'), ui.rect(f64(pad), f64(height - 36), f64(inner), 32), ui.TextStyle{color: body_muted, size: 11})
 		tooltip: tr('activity.energy.application_note')
 	}
-	return ui2.view('activity.energy', ui2.rect(0, 0, f64(width), f64(height)), ui2.BoxStyle{bg: body_panel}, children)
+	return ui.view('activity.energy', ui.rect(0, 0, f64(width), f64(height)), ui.BoxStyle{bg: body_panel}, children)
 }
 
 fn (mut energy ActivityEnergy) free() {}

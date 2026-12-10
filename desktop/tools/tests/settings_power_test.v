@@ -9,7 +9,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 __global (
 	power_pane_controls       PowerControls
@@ -82,7 +82,7 @@ fn power_pane_open(mut app SettingsApp) {
 	app.handle(power_pane_action) or { panic(err) }
 }
 
-fn power_pane_find(root ui2.Element, id string) ?ui2.Element {
+fn power_pane_find(root ui.Element, id string) ?ui.Element {
 	if root.id == id {
 		return root
 	}
@@ -94,11 +94,11 @@ fn power_pane_find(root ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn power_pane_build(mut app SettingsApp) ui2.Element {
-	return app.build(ui2.rect(0, 0, 696, 376)) or { panic(err) }
+fn power_pane_build(mut app SettingsApp) ui.Element {
+	return app.build(ui.rect(0, 0, 696, 376)) or { panic(err) }
 }
 
-fn power_pane_get(mut app SettingsApp, id string) ui2.Element {
+fn power_pane_get(mut app SettingsApp, id string) ui.Element {
 	root := power_pane_build(mut app)
 	return power_pane_find(root, id) or { panic('missing ${id}') }
 }
@@ -407,11 +407,11 @@ fn test_power_pane_reads_the_kernel_and_never_writes_by_itself() {
 	alone.handle('settings.power.lid.1')!
 	assert power_pane_lid_writes == [LidAction.ignore]
 	// Too narrow for its controls, it builds none of them.
-	narrow := alone.build(ui2.rect(0, 0, 320, 200)) or { panic(err) }
+	narrow := alone.build(ui.rect(0, 0, 320, 200)) or { panic(err) }
 	assert power_pane_find(narrow, 'settings.power.display.0') == none
 }
 
-fn power_pane_assert_fits(desktop &Desktop, el ui2.Element, context string) {
+fn power_pane_assert_fits(desktop &Desktop, el ui.Element, context string) {
 	if el.text.len > 0 && (el.kind == .label || el.kind == .button) {
 		width := desktop.face_for(el.text_style).text_width(el.text)
 		assert width <= int(el.frame.width), '${context}: «${el.text}» is ${width}px in ${int(el.frame.width)}px'

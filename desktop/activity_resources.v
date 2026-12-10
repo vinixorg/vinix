@@ -2,7 +2,7 @@
 module main
 
 import desktop.activityhistory
-import ui2
+import ui
 
 const activity_resource_samples = activityhistory.sample_limit
 const activity_resource_cpus = activityhistory.cpu_limit
@@ -214,9 +214,9 @@ fn activity_resource_value(history &ActivityResourceHistory, percent bool) strin
 }
 
 // Takes owned text; free_tree releases it after this frame is presented.
-fn activity_resource_label(text string, x int, y int, width int) ui2.Element {
-	return ui2.Element{
-		...ui2.label(frame_owned_text_id, text, ui2.rect(f64(x), f64(y), f64(width), 22), ui2.TextStyle{
+fn activity_resource_label(text string, x int, y int, width int) ui.Element {
+	return ui.Element{
+		...ui.label(frame_owned_text_id, text, ui.rect(f64(x), f64(y), f64(width), 22), ui.TextStyle{
 			color: body_text
 			size: 12
 		})
@@ -224,7 +224,7 @@ fn activity_resource_label(text string, x int, y int, width int) ui2.Element {
 	}
 }
 
-fn activity_resource_graph(history &ActivityResourceHistory, x int, y int, width int, height int, limit f64, color u32) ui2.Element {
+fn activity_resource_graph(history &ActivityResourceHistory, x int, y int, width int, height int, limit f64, color u32) ui.Element {
 	mut marks := frame_elements(activity_resource_samples * 2 + 4)
 	mut scale := limit
 	for position in 0 .. history.count {
@@ -233,7 +233,7 @@ fn activity_resource_graph(history &ActivityResourceHistory, x int, y int, width
 	}
 	if scale <= 0 { scale = 1 }
 	for quarter in 1 .. 4 {
-		marks << ui2.view('', ui2.rect(0, f64(quarter * height / 4), f64(width), 1), ui2.BoxStyle{bg: body_rule}, [])
+		marks << ui.view('', ui.rect(0, f64(quarter * height / 4), f64(width), 1), ui.BoxStyle{bg: body_rule}, [])
 	}
 	if history.count > 0 {
 		first := history.times[history.index(0)]
@@ -247,16 +247,16 @@ fn activity_resource_graph(history &ActivityResourceHistory, x int, y int, width
 			px := if history.times[i] >= first { int((history.times[i] - first) * u64(width - 2) / span) } else { 0 }
 			py := height - 2 - int(history.values[i] * f64(height - 4) / scale)
 			if previous_x >= 0 {
-				marks << ui2.view('', ui2.rect(f64(previous_x), f64(previous_y), f64(px - previous_x + 2), 2), ui2.BoxStyle{bg: color}, [])
+				marks << ui.view('', ui.rect(f64(previous_x), f64(previous_y), f64(px - previous_x + 2), 2), ui.BoxStyle{bg: color}, [])
 				top := if py < previous_y { py } else { previous_y }
 				length := if py < previous_y { previous_y - py } else { py - previous_y }
-				marks << ui2.view('', ui2.rect(f64(px), f64(top), 2, f64(length + 2)), ui2.BoxStyle{bg: color}, [])
-			} else { marks << ui2.view('', ui2.rect(f64(px), f64(py), 2, 2), ui2.BoxStyle{bg: color}, []) }
+				marks << ui.view('', ui.rect(f64(px), f64(top), 2, f64(length + 2)), ui.BoxStyle{bg: color}, [])
+			} else { marks << ui.view('', ui.rect(f64(px), f64(py), 2, 2), ui.BoxStyle{bg: color}, []) }
 			previous_x = px
 			previous_y = py
 		}
 	}
-	return ui2.view('activity.resources.graph', ui2.rect(f64(x), f64(y), f64(width), f64(height)), ui2.BoxStyle{
+	return ui.view('activity.resources.graph', ui.rect(f64(x), f64(y), f64(width), f64(height)), ui.BoxStyle{
 		bg: body_panel
 		border_color: body_rule
 		border_left: 1
@@ -266,14 +266,14 @@ fn activity_resource_graph(history &ActivityResourceHistory, x int, y int, width
 	}, marks)
 }
 
-fn activity_resource_size_line(key string, bytes u64, x int, y int, width int) ui2.Element {
+fn activity_resource_size_line(key string, bytes u64, x int, y int, width int) ui.Element {
 	value := human_size(bytes)
 	line := tr_fill(key, value)
 	unsafe { value.free() }
 	return activity_resource_label(line, x, y, width)
 }
 
-fn (mut r ActivityResources) build(width int, height int) ui2.Element {
+fn (mut r ActivityResources) build(width int, height int) ui.Element {
 	// Borrowed pool arrays must have room before appending; growing this copy
 	// would leave the pool owning the old buffer and leak its replacement.
 	mut children := frame_elements(if r.tab == .cpu { 14 + 2 * r.cpu_count } else { 30 })
@@ -282,18 +282,18 @@ fn (mut r ActivityResources) build(width int, height int) ui2.Element {
 	button_width := inner / 4
 	for i in 0 .. 4 {
 		action := match i { 0 { 'activity.resources.cpu' } 1 { 'activity.resources.memory' } 2 { 'activity.resources.disk' } else { 'activity.resources.network' } }
-		children << ui2.button(action, tr(action), ui2.rect(f64(pad + i * button_width), 8, f64(button_width), 25), ui2.BoxStyle{
+		children << ui.button(action, tr(action), ui.rect(f64(pad + i * button_width), 8, f64(button_width), 25), ui.BoxStyle{
 			bg: if int(r.tab) == i { app_accent } else { body_panel }
 			radius: 4
-		}, ui2.TextStyle{color: if int(r.tab) == i { app_on_accent } else { body_text }, size: 12})
+		}, ui.TextStyle{color: if int(r.tab) == i { app_on_accent } else { body_text }, size: 12})
 	}
 	history_label := tr(if r.storage.enabled { 'activity.history.stop' } else { activity_action_keep_history })
 	children << activity_toolbar_button(activity_action_keep_history, history_label, pad, 40, if inner < 180 { inner } else { 180 }, r.storage.enabled)
 	extra := if r.storage.failed { 20 } else { 0 }
 	if r.storage.failed {
 		warning := tr('activity.history.unavailable')
-		children << ui2.Element{
-			...ui2.label('', warning, ui2.rect(f64(pad), 69, f64(inner), 18), ui2.TextStyle{color: files_error, size: 11})
+		children << ui.Element{
+			...ui.label('', warning, ui.rect(f64(pad), 69, f64(inner), 18), ui.TextStyle{color: files_error, size: 11})
 			tooltip: warning
 		}
 	}
@@ -323,8 +323,8 @@ fn (mut r ActivityResources) build(width int, height int) ui2.Element {
 				children << activity_resource_graph(&r.core_history[core], cx, cy + 22, cw - 8, 35, 100, app_accent)
 			}
 			if pages > 1 {
-				children << ui2.button('activity.resources.previous', '<', ui2.rect(f64(width - 76), f64(height - 28), 28, 23), ui2.BoxStyle{bg: body_panel}, ui2.TextStyle{color: body_text, size: 12})
-				children << ui2.button('activity.resources.next', '>', ui2.rect(f64(width - 42), f64(height - 28), 28, 23), ui2.BoxStyle{bg: body_panel}, ui2.TextStyle{color: body_text, size: 12})
+				children << ui.button('activity.resources.previous', '<', ui.rect(f64(width - 76), f64(height - 28), 28, 23), ui.BoxStyle{bg: body_panel}, ui.TextStyle{color: body_text, size: 12})
+				children << ui.button('activity.resources.next', '>', ui.rect(f64(width - 42), f64(height - 28), 28, 23), ui.BoxStyle{bg: body_panel}, ui.TextStyle{color: body_text, size: 12})
 			}
 		}
 		.memory {
@@ -339,8 +339,8 @@ fn (mut r ActivityResources) build(width int, height int) ui2.Element {
 			children << activity_resource_size_line('activity.resources.free', r.memory.free, pad + inner / 2, base, inner / 2)
 			children << activity_resource_size_line('activity.resources.cached', r.memory.cached, pad, base + 24, inner / 2)
 			children << activity_resource_size_line('activity.resources.slab', r.memory.slab, pad + inner / 2, base + 24, inner / 2)
-			children << ui2.Element{
-				...ui2.label('', tr('activity.resources.memory.note'), ui2.rect(f64(pad), f64(base + 54), f64(inner), 35), ui2.TextStyle{color: body_muted, size: 11})
+			children << ui.Element{
+				...ui.label('', tr('activity.resources.memory.note'), ui.rect(f64(pad), f64(base + 54), f64(inner), 35), ui.TextStyle{color: body_muted, size: 11})
 				tooltip: tr('activity.resources.memory.note')
 			}
 		}
@@ -365,13 +365,13 @@ fn (mut r ActivityResources) build(width int, height int) ui2.Element {
 				unsafe { first_text.free(); second_text.free() }
 			}
 			key := if r.tab == .disk { 'activity.resources.disk.note' } else { 'activity.resources.network.note' }
-			children << ui2.Element{
-				...ui2.label('', tr(key), ui2.rect(f64(pad), f64(height - 36), f64(inner), 32), ui2.TextStyle{color: body_muted, size: 11})
+			children << ui.Element{
+				...ui.label('', tr(key), ui.rect(f64(pad), f64(height - 36), f64(inner), 32), ui.TextStyle{color: body_muted, size: 11})
 				tooltip: tr(key)
 			}
 		}
 	}
-	return ui2.view('activity.resources', ui2.rect(0, 0, f64(width), f64(height)), ui2.BoxStyle{bg: body_panel}, children)
+	return ui.view('activity.resources', ui.rect(0, 0, f64(width), f64(height)), ui.BoxStyle{bg: body_panel}, children)
 }
 
 fn (mut r ActivityResources) handle(event_id string) bool {

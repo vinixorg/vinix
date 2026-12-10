@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn dictionary_fixture_u32(mut bytes []u8, value u32) {
 	for shift in [0, 8, 16, 24]! { bytes << u8(value >> shift) }
@@ -42,13 +42,13 @@ fn dictionary_fixture_path(name string) string {
 	return os.join_path(base, 'vinix-dictionary-${name}-${os.getpid()}.vnd')
 }
 
-fn dictionary_copy_tree_has_id(tree ui2.Element, id string) bool {
+fn dictionary_copy_tree_has_id(tree ui.Element, id string) bool {
 	if tree.id == id { return true }
 	for child in tree.children { if dictionary_copy_tree_has_id(child, id) { return true } }
 	return false
 }
 
-fn dictionary_copy_tree_has_text(tree ui2.Element, text string) bool {
+fn dictionary_copy_tree_has_text(tree ui.Element, text string) bool {
 	if tree.text == text { return true }
 	for child in tree.children { if dictionary_copy_tree_has_text(child, text) { return true } }
 	return false
@@ -89,7 +89,7 @@ fn test_dictionary_copy_snapshots_complete_entry_without_editing_fields_or_histo
 	app.receive_clipboard_copy_reply(editor_bytes_text(ack))
 	assert app.copy_client.status_key() == 'clipboard.copy.copied'
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 860, 666))!
+	tree := app.build(ui.rect(0, 0, 860, 666))!
 	defer { free_tree(tree) }
 	assert dictionary_copy_tree_has_id(tree, 'dictionary.copy')
 	assert dictionary_copy_tree_has_text(tree, tr('clipboard.copy.copied'))
@@ -257,11 +257,11 @@ fn test_dictionary_prefix_pages_fragmented_navigation_and_word_wrapping() {
 		assert count <= 8
 	}
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 860, 666))!
+	tree := app.build(ui.rect(0, 0, 860, 666))!
 	free_tree(tree)
 	assert app.list_rows == 16
 	begin_frame_elements()
-	small := app.build(ui2.rect(0, 0, 700, 450))!
+	small := app.build(ui.rect(0, 0, 700, 450))!
 	free_tree(small)
 	assert app.list_rows == 7
 	assert app.page == 0

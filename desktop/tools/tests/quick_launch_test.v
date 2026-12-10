@@ -5,9 +5,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
-fn quick_launch_tree_has_text(element ui2.Element, text string) bool {
+fn quick_launch_tree_has_text(element ui.Element, text string) bool {
 	if element.text == text {
 		return true
 	}
@@ -19,7 +19,7 @@ fn quick_launch_tree_has_text(element ui2.Element, text string) bool {
 	return false
 }
 
-fn quick_launch_element_named(element ui2.Element, id string) ?ui2.Element {
+fn quick_launch_element_named(element ui.Element, id string) ?ui.Element {
 	if element.id == id {
 		return element
 	}

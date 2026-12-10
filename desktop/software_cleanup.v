@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 enum SoftwareCleanupWorker { none review apply }
@@ -102,7 +102,7 @@ fn (mut a SoftwareApp) handle_cleanup(event_id string) {
 	}
 }
 
-fn (mut a SoftwareApp) build_cleanup(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_cleanup(width int, height int) ui.Element {
 	mut children := frame_elements(32)
 	children << software_label('Clean up obsolete package generations', 14, 8, width - 202, 28, false)
 	if a.cleanup_review_running() { children << software_button('software.cleanup.stop', 'Stop review', width - 174, 8, 160) }
@@ -133,5 +133,5 @@ fn (mut a SoftwareApp) build_cleanup(width int, height int) ui2.Element {
 	}
 	if a.progress_seen { children << a.progress_bar(width, height) }
 	a.add_status_footer(mut children, width, height, a.progress_seen)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

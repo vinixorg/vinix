@@ -20,7 +20,7 @@
 //     given a drop shadow.
 module main
 
-import ui2
+import ui
 
 // Selector names are interpreted only inside the world that produced them.
 // Application ids are opaque to the compositor, even when they use a prefix
@@ -110,7 +110,7 @@ const frame_element_pool_buckets = 11
 
 struct FrameElementSlot {
 mut:
-	elements []ui2.Element
+	elements []ui.Element
 }
 
 struct FrameElementPool {
@@ -134,7 +134,7 @@ fn begin_frame_elements() {
 // instead of asking libc to mmap and munmap the same large Element arrays once
 // per second forever. Capacities are bucketed by powers of two so a window
 // being hidden does not make later call sites inherit an undersized slot.
-fn frame_elements(capacity int) []ui2.Element {
+fn frame_elements(capacity int) []ui.Element {
 	mut bucket := 0
 	mut bucket_capacity := 1
 	for bucket + 1 < frame_element_pool_buckets && bucket_capacity < capacity {
@@ -152,7 +152,7 @@ fn frame_elements(capacity int) []ui2.Element {
 			unsafe { frame_element_pool.slots[bucket].flags |= .noslices }
 		}
 		frame_element_pool.slots[bucket] << FrameElementSlot{
-			elements: []ui2.Element{cap: bucket_capacity}
+			elements: []ui.Element{cap: bucket_capacity}
 		}
 	}
 	// The final bucket is also the escape hatch for a builder larger than its
@@ -161,9 +161,9 @@ fn frame_elements(capacity int) []ui2.Element {
 	// storage.
 	if frame_element_pool.slots[bucket][index].elements.cap < capacity {
 		unsafe { frame_element_pool.slots[bucket][index].elements.free() }
-		frame_element_pool.slots[bucket][index].elements = []ui2.Element{cap: capacity}
+		frame_element_pool.slots[bucket][index].elements = []ui.Element{cap: capacity}
 	}
-	mut elements := []ui2.Element{}
+	mut elements := []ui.Element{}
 	unsafe {
 		elements = frame_element_pool.slots[bucket][index].elements
 		elements.len = 0
@@ -176,11 +176,11 @@ fn frame_elements(capacity int) []ui2.Element {
 
 // frame_child covers the common nested-control case without constructing a
 // fresh one-element array literal every time the parent is rebuilt.
-fn frame_child(element ui2.Element) []ui2.Element {
+fn frame_child(element ui.Element) []ui.Element {
 	mut children := frame_elements(1)
 	// Transfer the declaration's fields, as window chrome does. V3 deep-clones
 	// a named Element on append, stranding borrowed text and owned frame labels.
-	children << ui2.Element{ ...element }
+	children << ui.Element{ ...element }
 	return children
 }
 
@@ -188,7 +188,7 @@ fn frame_child(element ui2.Element) []ui2.Element {
 // weight first, then the nearest size. Nothing is scaled — a bitmap atlas
 // stretched looks far worse than one a couple of pixels off — so a style
 // asking for a size nothing was baked at gets the neighbour instead.
-fn (d &Desktop) face_for(style ui2.TextStyle) &FontFace {
+fn (d &Desktop) face_for(style ui.TextStyle) &FontFace {
 	wanted := int(style.size)
 	// ui2's font_family, honoured for the one family the atlas has a second
 	// set of glyphs for. A terminal that does not line its columns up is not a
@@ -221,7 +221,7 @@ fn (d &Desktop) face_for(style ui2.TextStyle) &FontFace {
 // screen changes would otherwise grow the process without bound. Only the
 // strings copied from a remote application are frame-owned; local strings are
 // literals or model-owned caches and outlive the tree on purpose.
-fn free_tree(el ui2.Element) {
+fn free_tree(el ui.Element) {
 	for child in el.children {
 		free_tree(child)
 	}
@@ -232,7 +232,7 @@ fn free_tree(el ui2.Element) {
 }
 
 // Release fields owned by this node when its child array is kept separately.
-fn free_frame_element_metadata(el &ui2.Element) {
+fn free_frame_element_metadata(el &ui.Element) {
 	if el.key == remote_owned_element_key {
 		unsafe {
 			if el.id.len > 0 { el.id.free() }
@@ -269,9 +269,9 @@ fn free_frame_element_metadata(el &ui2.Element) {
 // metadata even without any rules, and must follow the declaration's lifetime.
 // Nonempty sheets belong to their model; this renderer does not apply VSS.
 // Reflection keeps the renderer compatible with UI2 versions before VSS.
-fn free_frame_stylesheet(el &ui2.Element) {
+fn free_frame_stylesheet(el &ui.Element) {
 	if el.key == frame_borrowed_stylesheet_key { return }
-	$for field in ui2.Element.fields {
+	$for field in ui.Element.fields {
 		$if field.name == 'stylesheet' {
 			sheet := &el.$(field.name)
 			if sheet.rules.len != 0 || sheet.variables.len != 0 || sheet.light_vars.len != 0
@@ -290,7 +290,7 @@ fn free_frame_stylesheet(el &ui2.Element) {
 	}
 }
 
-fn (mut d Desktop) render(root ui2.Element) {
+fn (mut d Desktop) render(root ui.Element) {
 	d.render_clipped(root, Clip{
 		x: 0
 		y: 0
@@ -302,7 +302,7 @@ fn (mut d Desktop) render(root ui2.Element) {
 // render_desktop_frame composes the ordinary desktop into `damage`: the tree,
 // then the icons and menus painted over it, then the pointer. A partial
 // damage leaves every other pixel as the previous frame left it.
-fn (mut d Desktop) render_desktop_frame(root ui2.Element, damage DamageRect) {
+fn (mut d Desktop) render_desktop_frame(root ui.Element, damage DamageRect) {
 	// A cursor move or a partial redraw can leave pixels from a closed picker.
 	// Rebuild glass backdrops from the first complete picker-free scene.
 	clears_private_frame := d.screen_share_private_frame && d.hub.dialog.pid <= 0
@@ -312,7 +312,7 @@ fn (mut d Desktop) render_desktop_frame(root ui2.Element, damage DamageRect) {
 	if clears_private_frame { d.screen_share_private_frame = false }
 }
 
-fn (mut d Desktop) render_clipped(root ui2.Element, clip Clip, desktop_overlays bool) {
+fn (mut d Desktop) render_clipped(root ui.Element, clip Clip, desktop_overlays bool) {
 	d.render_scene_clipped(root, clip, desktop_overlays)
 	d.canvas.clip = clip
 	d.save_cursor_backing(clip)
@@ -323,7 +323,7 @@ fn (mut d Desktop) render_clipped(root ui2.Element, clip Clip, desktop_overlays 
 // Compose independent changes with the pointer removed. Cursor movement only
 // needs its two footprints copied to the display; it must not enlarge the area
 // in which wallpaper, windows, text and glass are rendered again.
-fn (mut d Desktop) render_partial_frame(root ui2.Element, mut damage FrameDamage, desktop_overlays bool) {
+fn (mut d Desktop) render_partial_frame(root ui.Element, mut damage FrameDamage, desktop_overlays bool) {
 	old_cursor, new_cursor := d.compose_partial_frame(root, mut damage, desktop_overlays)
 	// These are presentation damage only. Adding them after composition also
 	// keeps cursor pixels out of glass backdrop sampling and cached thumbnails.
@@ -331,7 +331,7 @@ fn (mut d Desktop) render_partial_frame(root ui2.Element, mut damage FrameDamage
 	damage.add(new_cursor)
 }
 
-fn (mut d Desktop) compose_partial_frame(root ui2.Element, mut damage FrameDamage, desktop_overlays bool) (DamageRect, DamageRect) {
+fn (mut d Desktop) compose_partial_frame(root ui.Element, mut damage FrameDamage, desktop_overlays bool) (DamageRect, DamageRect) {
 	if !d.cursor_backing.box.valid {
 		damage = FrameDamage{}
 		damage.add(d.canvas_damage())
@@ -402,7 +402,7 @@ fn (mut d Desktop) finish_scanout_frame() {
 	d.staged_scanout = StagedScanout{}
 }
 
-fn (mut d Desktop) render_scene_clipped(root ui2.Element, clip Clip, desktop_overlays bool) {
+fn (mut d Desktop) render_scene_clipped(root ui.Element, clip Clip, desktop_overlays bool) {
 	// Keep the target array's buffer, but release action ids retained from the
 	// preceding remote tree before collecting this frame's targets.
 	d.clear_hit_targets()
@@ -444,7 +444,7 @@ fn (mut d Desktop) render_scene_clipped(root ui2.Element, clip Clip, desktop_ove
 	}
 }
 
-fn (mut d Desktop) render_element(el &ui2.Element, off_x int, off_y int, depth int) {
+fn (mut d Desktop) render_element(el &ui.Element, off_x int, off_y int, depth int) {
 	if el.hidden {
 		return
 	}
@@ -572,7 +572,7 @@ fn (mut d Desktop) draw_office2013_tab_labels(x int, y int, width int, height in
 		return
 	}
 	requested_size := (office2013_tab_font_size * height + wine_word2013_surface_height / 2) / wine_word2013_surface_height
-	face := d.face_for(ui2.TextStyle{
+	face := d.face_for(ui.TextStyle{
 		size: f64(requested_size)
 	})
 	top := y + office2013_tab_top * height / wine_word2013_surface_height
@@ -587,7 +587,7 @@ fn (mut d Desktop) draw_office2013_tab_labels(x int, y int, width int, height in
 // children_cover reports whether a view's children paint every pixel of its
 // w x h frame opaquely: full-width, square, opaque views whose rows together
 // span it, as a window's title bar and body do.
-fn children_cover(el &ui2.Element, w int, h int) bool {
+fn children_cover(el &ui.Element, w int, h int) bool {
 	mut covered := 0
 	for covered < h {
 		mut reached := covered
@@ -621,7 +621,7 @@ const view_paint_margin = 8
 
 // record_subtree_targets is render_element's hit-target collection alone, for
 // a subtree that has nothing to draw in this frame's clip.
-fn (mut d Desktop) record_subtree_targets(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) record_subtree_targets(el &ui.Element, x int, y int, w int, h int) {
 	d.record_target(el, x, y, w, h)
 	for i in 0 .. el.children.len {
 		child := unsafe { &el.children[i] }
@@ -633,7 +633,7 @@ fn (mut d Desktop) record_subtree_targets(el &ui2.Element, x int, y int, w int, 
 	}
 }
 
-fn (mut d Desktop) record_target(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) record_target(el &ui.Element, x int, y int, w int, h int) {
 	interactive := el.kind == .button || el.kind == .checkbox || el.kind == .dropdown
 		|| el.kind == .text_field || el.kind == .text_area || el.kind == .slider
 		|| el.kind == .switch_control || el.kind == .toggle_button || el.draggable
@@ -676,7 +676,7 @@ fn (mut d Desktop) clear_hit_targets() {
 // draw_surface paints a view's background. A rounded view at the top level of
 // the tree is treated as floating and gets a shadow and a hairline edge, which
 // is what makes a window read as a window rather than as a flat panel.
-fn (mut d Desktop) draw_surface(el &ui2.Element, x int, y int, w int, h int, depth int) {
+fn (mut d Desktop) draw_surface(el &ui.Element, x int, y int, w int, h int, depth int) {
 	if el.box.transparent {
 		return
 	}
@@ -938,7 +938,7 @@ fn (mut d Desktop) keep_wallpaper_on_gpu(width int, height int) {
 	d.wallpaper_generation = desktop_gfx_generation
 }
 
-fn (mut d Desktop) draw_label(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) draw_label(el &ui.Element, x int, y int, w int, h int) {
 	if el.text_style.font_family == terminal_font_family {
 		face := d.face_for(el.text_style)
 		d.canvas.draw_terminal_label(face, el, x, y, w, h)
@@ -1003,7 +1003,7 @@ fn shadow_for(color u32) u32 {
 // in docs/catalina-reference/push-buttons-*.png. The element's frame remains the
 // hit target; a taller frame centres the native 21-pixel bezel vertically, and
 // the bezel's shadow and focus ring may reach a few pixels past the frame.
-fn (mut d Desktop) draw_catalina_button(el &ui2.Element, x int, y int, w int, h int) u32 {
+fn (mut d Desktop) draw_catalina_button(el &ui.Element, x int, y int, w int, h int) u32 {
 	if w <= 0 || h <= 0 {
 		return catalina_button_text
 	}
@@ -1089,7 +1089,7 @@ fn (mut d Desktop) draw_catalina_button(el &ui2.Element, x int, y int, w int, h 
 	return text_color
 }
 
-fn (mut d Desktop) draw_catalina_control_text(el &ui2.Element, text string, x int, y int,
+fn (mut d Desktop) draw_catalina_control_text(el &ui.Element, text string, x int, y int,
 	w int, h int, inset int, color u32) {
 	if text.len == 0 || w <= inset {
 		return
@@ -1102,7 +1102,7 @@ fn (mut d Desktop) draw_catalina_control_text(el &ui2.Element, text string, x in
 	}
 }
 
-fn (mut d Desktop) draw_catalina_checkbox(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) draw_catalina_checkbox(el &ui.Element, x int, y int, w int, h int) {
 	size := if h < catalina_checkbox_size { h } else { catalina_checkbox_size }
 	control_y := y + (h - size) / 2
 	action := if el.action_id.len > 0 { el.action_id } else { el.id }
@@ -1143,7 +1143,7 @@ fn (mut d Desktop) draw_catalina_checkbox(el &ui2.Element, x int, y int, w int, 
 	d.draw_catalina_control_text(el, el.text, x + size, y, w - size, h, 6, text_color)
 }
 
-fn (mut d Desktop) draw_catalina_dropdown(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) draw_catalina_dropdown(el &ui.Element, x int, y int, w int, h int) {
 	bezel_height := if h < catalina_popup_height { h } else { catalina_popup_height }
 	bezel_y := y + (h - bezel_height) / 2
 	radius := if bezel_height < 8 { bezel_height / 2 } else { 4 }
@@ -1176,7 +1176,7 @@ fn (mut d Desktop) draw_catalina_dropdown(el &ui2.Element, x int, y int, w int, 
 		if el.enabled { catalina_control_text } else { catalina_control_disabled_text })
 }
 
-fn (mut d Desktop) draw_catalina_text_input(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) draw_catalina_text_input(el &ui.Element, x int, y int, w int, h int) {
 	// A text field with a leading image is a search field, as Finder's toolbar
 	// has: its declared height, rounder, and the magnifier before its text.
 	search := el.kind == .text_field && el.image_path.len > 0
@@ -1304,7 +1304,7 @@ fn (mut d Desktop) draw_catalina_text_input(el &ui2.Element, x int, y int, w int
 	unsafe { runes.free() }
 }
 
-fn (mut d Desktop) draw_catalina_slider(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) draw_catalina_slider(el &ui.Element, x int, y int, w int, h int) {
 	if w <= 0 || h <= 0 {
 		return
 	}
@@ -1357,7 +1357,7 @@ fn (mut d Desktop) draw_catalina_slider(el &ui2.Element, x int, y int, w int, h 
 	}
 }
 
-fn (mut d Desktop) draw_catalina_switch(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) draw_catalina_switch(el &ui.Element, x int, y int, w int, h int) {
 	if w <= 0 || h <= 0 {
 		return
 	}
@@ -1386,7 +1386,7 @@ fn (mut d Desktop) draw_catalina_switch(el &ui2.Element, x int, y int, w int, h 
 		if el.enabled { catalina_control_face } else { u32(0xf3f3f3) })
 }
 
-fn (mut d Desktop) draw_button(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) draw_button(el &ui.Element, x int, y int, w int, h int) {
 	if d.settings.theme == .macos {
 		match el.kind {
 			.checkbox {
@@ -1593,11 +1593,11 @@ fn (mut d Desktop) draw_calendar_today_icon(x int, y int, w int, h int) {
 	civil := civil_from_epoch(d.taskbar_clock_seconds + d.tz_offset_seconds)
 	weekday := date_weekday_short(civil.weekday)
 	day := civil.day.str()
-	weekday_face := d.face_for(ui2.TextStyle{
+	weekday_face := d.face_for(ui.TextStyle{
 		size: 11
 		bold: true
 	})
-	day_face := d.face_for(ui2.TextStyle{
+	day_face := d.face_for(ui.TextStyle{
 		size: 18
 	})
 	d.canvas.draw_text_centered(weekday_face, left, top + 2, size, weekday, 0xf02f38)

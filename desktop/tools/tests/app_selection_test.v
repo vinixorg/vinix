@@ -5,10 +5,10 @@
 module main
 
 import os
-import ui2
+import ui
 import encoding.binary
 
-fn app_selection_test_element(root ui2.Element, name string) ?ui2.Element {
+fn app_selection_test_element(root ui.Element, name string) ?ui.Element {
 	if root.id == name || root.action_id == name {
 		return root
 	}
@@ -20,7 +20,7 @@ fn app_selection_test_element(root ui2.Element, name string) ?ui2.Element {
 	return none
 }
 
-fn app_selection_test_has_action_prefix(root ui2.Element, prefix string) bool {
+fn app_selection_test_has_action_prefix(root ui.Element, prefix string) bool {
 	if root.action_id.starts_with(prefix) || root.id.starts_with(prefix) {
 		return true
 	}
@@ -32,14 +32,14 @@ fn app_selection_test_has_action_prefix(root ui2.Element, prefix string) bool {
 	return false
 }
 
-fn app_selection_test_has_image(root ui2.Element, path string) bool {
+fn app_selection_test_has_image(root ui.Element, path string) bool {
 	if root.image_path == path {
 		return true
 	}
 	return root.children.any(app_selection_test_has_image(it, path))
 }
 
-fn app_selection_test_has_text(root ui2.Element, text string) bool {
+fn app_selection_test_has_text(root ui.Element, text string) bool {
 	if root.text == text {
 		return true
 	}

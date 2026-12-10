@@ -4,7 +4,7 @@ module main
 
 import os
 import time
-import ui2
+import ui
 import desktop.sessioncore
 import desktop.sessionipc
 
@@ -63,7 +63,7 @@ fn check_software_deployment_chooser(broker_path string) ! {
 	defer { app.close_app() }
 	app.handle('software.deployment')!
 	software_repository_text(mut app.deployment_path, '/tmp/kept original.json')
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	app.handle('software.deployment.choose')!
 	assert app.deployment_choice_pending && app.deployment_choice_current && !app.focus
 	assert app.worker == unsafe { nil } && app.review == '' && app.prepare_close()
@@ -73,7 +73,7 @@ fn check_software_deployment_chooser(broker_path string) ! {
 	assert empty == 'empty' // repeated clicks cannot allocate another ticket
 	unsafe { empty.free() }
 	assert !app.poll() && app.deployment_choice_pending
-	pending := app.build(ui2.rect(0, 0, 640, 610))!
+	pending := app.build(ui.rect(0, 0, 640, 610))!
 	assert pending.children.any(it.text == 'Choosing file…')
 	assert !pending.children.any(it.id == 'software.deployment.choose' || it.id == 'software.confirm')
 	free_window_tree(pending)
@@ -153,14 +153,14 @@ fn check_software_deployment_chooser_memory() ! {
 			for _ in 0 .. 1000 {
 				for selected in [deployment_navigation_path, '', 'relative.json', '/bad\npath', '/bad\xc2\x80', '/bad\xff', long, oversized]! {
 					app.deployment_choice_pending = true; app.deployment_choice_current = true
-					free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 					before := editor_bytes_text(app.deployment_path).clone()
 					assert app.finish_deployment_choice(selected)
 					if selected == deployment_navigation_path || selected == long { assert editor_bytes_text(app.deployment_path) == selected }
 					else { assert editor_bytes_text(app.deployment_path) == before }
 					unsafe { before.free() }
-					free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+					free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 					app.deployment_choice_pending = true; app.deployment_choice_current = true
 					app.handle('software.deployment.back')!; app.handle('software.deployment')!
 					app.set_status('keep status')

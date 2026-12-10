@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 fn C.vinix_heap_begin()
@@ -11,7 +11,7 @@ fn C.vinix_heap_end() u64
 fn editor_selection_heap_frames(mut app TextEditorApp) {
 	for language in [DesktopLanguage.en, .es, .ru]! {
 		desktop_language = language
-		for size in [ui2.rect(0, 0, 700, 500), ui2.rect(0, 0, 900, 600)]! {
+		for size in [ui.rect(0, 0, 700, 500), ui.rect(0, 0, 900, 600)]! {
 			begin_frame_elements()
 			free_tree(app.build(size) or { panic(err) })
 		}

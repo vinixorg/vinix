@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn luna_test_desktop(scale int) Desktop {
 	mut desktop := Desktop{
@@ -60,7 +60,7 @@ fn luna_test_pixel(desktop &Desktop, x int, y int) u32 {
 	return desktop.canvas.logical_pixel(x, y)
 }
 
-fn luna_test_child(frame &ui2.Element, suffix string) ui2.Element {
+fn luna_test_child(frame &ui.Element, suffix string) ui.Element {
 	for child in frame.children {
 		if child.id.ends_with(suffix) {
 			return child
@@ -305,7 +305,7 @@ fn luna_menu_test_desktop(scale int) Desktop {
 }
 
 // luna_test_find is the element of this tree with this id.
-fn luna_test_find(root &ui2.Element, id string) ?ui2.Element {
+fn luna_test_find(root &ui.Element, id string) ?ui.Element {
 	for child in root.children {
 		if child.id == id {
 			return child
@@ -318,7 +318,7 @@ fn luna_test_find(root &ui2.Element, id string) ?ui2.Element {
 }
 
 // luna_test_labelled is the first element of this tree showing this text.
-fn luna_test_labelled(root &ui2.Element, text string) ?ui2.Element {
+fn luna_test_labelled(root &ui.Element, text string) ?ui.Element {
 	for child in root.children {
 		if child.text == text {
 			return child
@@ -330,7 +330,7 @@ fn luna_test_labelled(root &ui2.Element, text string) ?ui2.Element {
 	return none
 }
 
-fn luna_test_pictured(root &ui2.Element, image string) bool {
+fn luna_test_pictured(root &ui.Element, image string) bool {
 	for child in root.children {
 		if child.image_path == image || luna_test_pictured(&child, image) {
 			return true

@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -57,7 +57,7 @@ fn test_trash_measured_move_refresh_conflict_restore_empty_and_frames_release_ow
 	assert trash.move(empty)
 	trash.confirming = true
 	begin_frame_elements()
-	warm := trash.build(ui2.rect(0, 0, 700, 400))
+	warm := trash.build(ui.rect(0, 0, 700, 400))
 	free_tree(warm)
 	trash.empty_confirmed()
 	descriptors := trash_heap_descriptors()
@@ -79,7 +79,7 @@ fn test_trash_measured_move_refresh_conflict_restore_empty_and_frames_release_ow
 		assert trash.move(empty)
 		trash.action('files.trash.empty')
 		begin_frame_elements()
-		frame := trash.build(ui2.rect(0, 0, 700, 400))
+		frame := trash.build(ui.rect(0, 0, 700, 400))
 		free_tree(frame)
 		trash.action('files.trash.confirm')
 		assert trash.status == 'files.trash.emptied' && trash.entries.len == 0
@@ -102,7 +102,7 @@ fn test_trash_measured_init_reload_build_close_release_model_and_descriptors() {
 	assert trash_heap_write(warm.home_fd, 'saved', 'persistent')
 	assert warm.move(path)
 	begin_frame_elements()
-	tree := warm.build(ui2.rect(0, 0, 700, 376))
+	tree := warm.build(ui.rect(0, 0, 700, 376))
 	free_tree(tree)
 	warm.close()
 	descriptors := trash_heap_descriptors()
@@ -113,7 +113,7 @@ fn test_trash_measured_init_reload_build_close_release_model_and_descriptors() {
 		assert trash.entries.len == 1 && trash.entries[0].path == 'saved'
 		trash.reload()
 		begin_frame_elements()
-		frame := trash.build(ui2.rect(0, 0, 700, 376))
+		frame := trash.build(ui.rect(0, 0, 700, 376))
 		free_tree(frame)
 		trash.close()
 		trash.close()

@@ -12,9 +12,9 @@ fn check() ! {
 	v := os.getenv_opt('V') or { 'v' }
 	workflowbuild.stage(root, os.args[2], work, false)!
 	os.cp(root+'/tests/wine-host/desktop-fixture.v', work+'/main.v')!
-	control := work+'/modules/ui2/ui/control_state.c.v'
-	if os.is_file(control) { os.write_file(control, os.read_file(control)!.replace('$else $if macos {', '$else $if macos && !ui2_headless ? {').replace('$else $if windows {', '$else $if windows && !ui2_headless ? {'))! }
-	workflowbuild.run(v, ['-backend', 'c', '-nocache', '-no-skip-unused', '-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui2_headless', '-d', 'no_segfault_handler',
+	control := work+'/modules/ui/core/control_state.c.v'
+	if os.is_file(control) { os.write_file(control, os.read_file(control)!.replace('$else $if macos {', '$else $if macos && !ui_headless ? {').replace('$else $if windows {', '$else $if windows && !ui_headless ? {'))! }
+	workflowbuild.run(v, ['-backend', 'c', '-nocache', '-no-skip-unused', '-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui_headless', '-d', 'no_segfault_handler',
 		'-path', '@vlib|'+root+'|'+root+'/tools/accounts|'+work+'/modules|@vmodules|'+root+'/third_party', '-o', work+'/test.c', work])!
 	mut source := os.read_file(work+'/test.c')!
 	source = source.replace('\t#endif#define V_MANUAL_STDLIB_HEADERS 1', '\t#endif\n};\n#endif\n#undef V_CRT_STDIO_LINKAGE\n#undef V_CRT_LINKAGE\n#undef V_CRT_CALL\n#define V_MANUAL_STDLIB_HEADERS 1')

@@ -8,7 +8,7 @@
 // compile-checked while the runtime keypad uses bounded, owned element lists.
 module main
 
-import ui2
+import ui
 import math
 
 #include <stdio.h>
@@ -55,7 +55,7 @@ struct CalculatorHistoryEntry {
 struct CalculatorApp {
 mut:
 	calculator         Calculator
-	layout             ui2.Element
+	layout             ui.Element
 	layout_ready       bool
 	width              f64
 	height             f64
@@ -103,34 +103,34 @@ fn open_native_calculator() NativeApp {
 // V3 currently deep-clones each local Element appended by `$vml`, stranding
 // the original nested arrays. Direct constructor results avoid those copies;
 // the cached keypad owns only the three child arrays released below.
-fn build_native_calculator_layout(app &CalculatorApp) ui2.Element {
-	mut display_children := []ui2.Element{cap: 1}
-	mut keys := []ui2.Element{cap: 21}
-	mut children := []ui2.Element{cap: 1}
+fn build_native_calculator_layout(app &CalculatorApp) ui.Element {
+	mut display_children := []ui.Element{cap: 1}
+	mut keys := []ui.Element{cap: 21}
+	mut children := []ui.Element{cap: 1}
 	unsafe {
 		display_children.flags |= .noslices
 		keys.flags |= .noslices
 		children.flags |= .noslices
 	}
 	content_width := app.panel_width - 24
-	display_children << ui2.label('display', '0', ui2.rect(0, 0, content_width, 52),
-		ui2.TextStyle{ color: calculator_text, size: 40, align: .right })
-	keys << ui2.Element{
+	display_children << ui.label('display', '0', ui.rect(0, 0, content_width, 52),
+		ui.TextStyle{ color: calculator_text, size: 40, align: .right })
+	keys << ui.Element{
 		kind: .view
-		frame: ui2.rect(12, 4, content_width, 52)
-		box: ui2.BoxStyle{ transparent: true }
+		frame: ui.rect(12, 4, content_width, 52)
+		box: ui.BoxStyle{ transparent: true }
 		children: display_children
 	}
 	button_width := (content_width - 24) / 4
 	for index, text in calculator_button_texts {
 		operator := text in ['÷', '*', '-', '+', '=']!
-		keys << ui2.Element{
-			...ui2.button(text, calculator_button_labels[index], ui2.rect(12 + f64(index % 4) * (button_width + 8),
-				64 + f64(index / 4) * (button_width + 8), button_width, button_width), ui2.BoxStyle{
+		keys << ui.Element{
+			...ui.button(text, calculator_button_labels[index], ui.rect(12 + f64(index % 4) * (button_width + 8),
+				64 + f64(index / 4) * (button_width + 8), button_width, button_width), ui.BoxStyle{
 				bg: if operator { calculator_operator }
 					else if text in ['C', '±', '%', '^']! { calculator_function } else { calculator_digit }
 				radius: button_width / 2
-			}, ui2.TextStyle{
+			}, ui.TextStyle{
 				color: calculator_text
 				size: if text == 'C' { 16 } else { 22 }
 				align: .center
@@ -138,42 +138,42 @@ fn build_native_calculator_layout(app &CalculatorApp) ui2.Element {
 			action_id: text
 		}
 	}
-	children << ui2.Element{
+	children << ui.Element{
 		kind: .view
 		id: 'calculator'
-		frame: ui2.rect(app.panel_x, app.panel_y, app.panel_width, 340)
-		box: ui2.BoxStyle{ bg: calculator_surface }
+		frame: ui.rect(app.panel_x, app.panel_y, app.panel_width, 340)
+		box: ui.BoxStyle{ bg: calculator_surface }
 		children: keys
 	}
-	return ui2.Element{
-		...ui2.screen(calculator_surface, children)
+	return ui.Element{
+		...ui.screen(calculator_surface, children)
 		id: 'root'
-		frame: ui2.rect(0, 0, app.width, app.height)
+		frame: ui.rect(0, 0, app.width, app.height)
 	}
 }
 
 // Each adapted frame borrows the model-owned display and cached literal text.
-fn calculator_layout_with_display(element ui2.Element, display string) ui2.Element {
+fn calculator_layout_with_display(element ui.Element, display string) ui.Element {
 	if element.id == 'display' {
-		return ui2.Element{
+		return ui.Element{
 			...element
 			key:        frame_borrowed_stylesheet_key
 			text:       display
-			text_style: ui2.TextStyle{
+			text_style: ui.TextStyle{
 				...element.text_style
 				size: if display.len > 14 { 18 } else if display.len > 9 { 28 } else { 40 }
 			}
 		}
 	}
 	if element.children.len == 0 {
-		return ui2.Element{ ...element, key: frame_borrowed_stylesheet_key }
+		return ui.Element{ ...element, key: frame_borrowed_stylesheet_key }
 	}
-	mut children := []ui2.Element{cap: element.children.len}
+	mut children := []ui.Element{cap: element.children.len}
 	unsafe { children.flags |= .noslices }
 	for child in element.children {
 		children << calculator_layout_with_display(child, display)
 	}
-	return ui2.Element{
+	return ui.Element{
 		...element
 		key:      frame_borrowed_stylesheet_key
 		children: children
@@ -182,23 +182,23 @@ fn calculator_layout_with_display(element ui2.Element, display string) ui2.Eleme
 
 // The native layout owns its child arrays and default stylesheet metadata.
 // Adapted frames borrow that metadata and own only their replacement arrays.
-fn release_compiled_calculator_layout(element ui2.Element) {
+fn release_compiled_calculator_layout(element ui.Element) {
 	free_tree(element)
 }
 
-fn (mut app CalculatorApp) build(size ui2.Rect) !ui2.Element {
+fn (mut app CalculatorApp) build(size ui.Rect) !ui.Element {
 	if app.programmer { return app.build_programmer(size) }
 	if app.calculator.has_error { app.set_display(tr('calculator.error'), false) }
 	if app.scientific && (size.width < 540 || size.height < 430) {
 		mut children := frame_elements(10)
 		app.mode_controls(mut children, size.width)
-		app.copy_controls(mut children, ui2.rect(12, 206, 140, 26),
-			ui2.rect(164, 206, size.width - 176, 26))
-		children << ui2.label('', app.calculator.display, ui2.rect(12, 72, size.width - 24, 46),
-			ui2.TextStyle{ size: 22, color: calculator_text, align: .right })
-		children << ui2.label('', tr('calculator.scientific.resize'), ui2.rect(12, 132, size.width - 24, 56),
-			ui2.TextStyle{ size: 12, color: calculator_muted })
-		return ui2.screen(calculator_surface, children)
+		app.copy_controls(mut children, ui.rect(12, 206, 140, 26),
+			ui.rect(164, 206, size.width - 176, 26))
+		children << ui.label('', app.calculator.display, ui.rect(12, 72, size.width - 24, 46),
+			ui.TextStyle{ size: 22, color: calculator_text, align: .right })
+		children << ui.label('', tr('calculator.scientific.resize'), ui.rect(12, 132, size.width - 24, 56),
+			ui.TextStyle{ size: 12, color: calculator_muted })
+		return ui.screen(calculator_surface, children)
 	}
 	rebuild := !app.layout_ready || app.width != size.width || app.height != size.height
 		|| app.layout_scientific != app.scientific
@@ -232,9 +232,9 @@ fn (mut app CalculatorApp) build(size ui2.Rect) !ui2.Element {
 	// Short Basic windows retain their keypad; only the spare header rows are
 	// used so Copy cannot cover either the display or an arithmetic key.
 	mut children := unsafe { tree.children }
-	app.copy_controls(mut children, ui2.rect(12, 10, 140, 26),
-		ui2.rect(164, 10, size.width - 176, 26))
-	return ui2.Element{ ...tree, children: children }
+	app.copy_controls(mut children, ui.rect(12, 10, 140, 26),
+		ui.rect(164, 10, size.width - 176, 26))
+	return ui.Element{ ...tree, children: children }
 }
 
 // The ui2 example's immutable display is adapted here with explicit ownership.
@@ -783,19 +783,19 @@ fn calculator_valid_number(text string) bool {
 	return digits > 0 && math.is_finite(calculator_numeric_value(text))
 }
 
-fn calculator_utility_button(action string, text string, x f64, y f64, width f64) ui2.Element {
-	return ui2.button(action, text, ui2.rect(x, y, width, 26), ui2.BoxStyle{
+fn calculator_utility_button(action string, text string, x f64, y f64, width f64) ui.Element {
+	return ui.button(action, text, ui.rect(x, y, width, 26), ui.BoxStyle{
 		bg:     calculator_digit
 		radius: 13
-	}, ui2.TextStyle{ color: calculator_text, size: 11, align: .center })
+	}, ui.TextStyle{ color: calculator_text, size: 11, align: .center })
 }
 
-fn calculator_mode_button(action string, selected bool, x f64, width f64, font_size int) ui2.Element {
-	return ui2.Element{
-		...ui2.button(action, tr(action), ui2.rect(x, 10, width, 26), ui2.BoxStyle{
+fn calculator_mode_button(action string, selected bool, x f64, width f64, font_size int) ui.Element {
+	return ui.Element{
+		...ui.button(action, tr(action), ui.rect(x, 10, width, 26), ui.BoxStyle{
 			bg:     if selected { calculator_operator } else { calculator_digit }
 			radius: 13
-		}, ui2.TextStyle{ color: calculator_text, size: font_size, align: .center })
+		}, ui.TextStyle{ color: calculator_text, size: font_size, align: .center })
 		tooltip: tr(if action == 'calculator.mode.programmer' {
 			'calculator.programmer.shortcuts'
 		} else {
@@ -804,7 +804,7 @@ fn calculator_mode_button(action string, selected bool, x f64, width f64, font_s
 	}
 }
 
-fn (app &CalculatorApp) mode_controls(mut children []ui2.Element, width f64) {
+fn (app &CalculatorApp) mode_controls(mut children []ui.Element, width f64) {
 	compact_basic := !app.scientific && !app.programmer && width < 480
 	available := if width > 42 { width - 42 } else { f64(0) }
 	factor := if compact_basic { available / 444 } else if width >= 340 { f64(1) }
@@ -819,7 +819,7 @@ fn (app &CalculatorApp) mode_controls(mut children []ui2.Element, width f64) {
 	}
 }
 
-fn (mut app CalculatorApp) with_utility_controls(tree ui2.Element, size ui2.Rect) ui2.Element {
+fn (mut app CalculatorApp) with_utility_controls(tree ui.Element, size ui.Rect) ui.Element {
 	// Transfer the adapted tree's array into the returned immutable element.
 	mut children := unsafe { tree.children }
 	app.mode_controls(mut children, size.width)
@@ -827,16 +827,16 @@ fn (mut app CalculatorApp) with_utility_controls(tree ui2.Element, size ui2.Rect
 	width := app.panel_width
 	compact_basic := !app.scientific && size.width < 480
 	if app.scientific {
-		app.copy_controls(mut children, ui2.rect(x - 248, 42, 232, 26),
-			ui2.rect(x - 140, 86, 124, 24))
+		app.copy_controls(mut children, ui.rect(x - 248, 42, 232, 26),
+			ui.rect(x - 140, 86, 124, 24))
 	} else if compact_basic {
 		factor := if size.width > 42 { (size.width - 42) / 444 } else { f64(0) }
-		app.copy_controls(mut children, ui2.rect(30 + 304 * factor, 10, 140 * factor, 26),
-			ui2.rect(0, 0, 0, 0))
+		app.copy_controls(mut children, ui.rect(30 + 304 * factor, 10, 140 * factor, 26),
+			ui.rect(0, 0, 0, 0))
 	} else {
 		copy_width := if size.width >= 486 { f64(140) } else { size.width - 346 }
-		app.copy_controls(mut children, ui2.rect(334, 10, copy_width, 26),
-			ui2.rect(12, 42, if x > 24 { x - 24 } else { 0 }, 26))
+		app.copy_controls(mut children, ui.rect(334, 10, copy_width, 26),
+			ui.rect(12, 42, if x > 24 { x - 24 } else { 0 }, 26))
 	}
 	button_width := (width - 24) / 5
 	for index, action in ['calculator.memory.clear', 'calculator.memory.recall', 'calculator.memory.add',
@@ -847,16 +847,16 @@ fn (mut app CalculatorApp) with_utility_controls(tree ui2.Element, size ui2.Rect
 	}
 	if app.scientific {
 		left := x - 248
-		children << ui2.label('', tr('calculator.mode.scientific'), ui2.rect(left, 86, 100, 24),
-			ui2.TextStyle{ size: 13, bold: true, color: calculator_text })
+		children << ui.label('', tr('calculator.mode.scientific'), ui.rect(left, 86, 100, 24),
+			ui.TextStyle{ size: 13, bold: true, color: calculator_text })
 		key := if app.scientific_status.len > 0 {
 			app.scientific_status
 		} else {
 			'calculator.scientific.instructions'
 		}
-		children << ui2.Element{
-			...ui2.label('', tr(key), ui2.rect(left, 116, 232, 30),
-				ui2.TextStyle{
+		children << ui.Element{
+			...ui.label('', tr(key), ui.rect(left, 116, 232, 30),
+				ui.TextStyle{
 					size:  11
 					color: if app.calculator.has_error || key == 'calculator.random.unavailable' {
 						files_error
@@ -875,8 +875,8 @@ fn (mut app CalculatorApp) with_utility_controls(tree ui2.Element, size ui2.Rect
 	}
 	history_x := if app.scientific { x - 248 } else { x }
 	history_width := if app.scientific { width + 248 } else { width }
-	children << ui2.label('', tr('calculator.history.title'), ui2.rect(history_x, 425, history_width - 116, 20),
-		ui2.TextStyle{ color: calculator_text, size: 12, bold: true })
+	children << ui.label('', tr('calculator.history.title'), ui.rect(history_x, 425, history_width - 116, 20),
+		ui.TextStyle{ color: calculator_text, size: 12, bold: true })
 	children << calculator_utility_button('calculator.history.clear', tr('calculator.history.clear'), history_x + history_width - 56, 422, 56)
 	children << calculator_utility_button('calculator.history.previous', '<', history_x + history_width - 110, 422, 22)
 	children << calculator_utility_button('calculator.history.next', '>', history_x + history_width - 84, 422, 22)
@@ -895,16 +895,16 @@ fn (mut app CalculatorApp) with_utility_controls(tree ui2.Element, size ui2.Rect
 		}
 		entry := app.history[app.history.len - 1 - app.history_offset - row]
 		text := entry.expression + ' = ' + entry.result
-		children << ui2.button(calculator_history_actions[row], text, ui2.rect(history_x, f64(455 + row * 22), history_width, 20),
-			ui2.BoxStyle{ transparent: true }, ui2.TextStyle{ color: calculator_text, size: 11, align: .right })
+		children << ui.button(calculator_history_actions[row], text, ui.rect(history_x, f64(455 + row * 22), history_width, 20),
+			ui.BoxStyle{ transparent: true }, ui.TextStyle{ color: calculator_text, size: 11, align: .right })
 		// The string belongs to this frame, not to the bounded history.
-		children[children.len - 1] = ui2.Element{ ...children.last(), id: frame_owned_text_id, action_id: calculator_history_actions[row] }
+		children[children.len - 1] = ui.Element{ ...children.last(), id: frame_owned_text_id, action_id: calculator_history_actions[row] }
 	}
 	if app.has_memory {
-		children << ui2.label('', tr('calculator.memory.indicator'), ui2.rect(x - 12, 42, 10, 26),
-			ui2.TextStyle{ color: calculator_operator, size: 11, bold: true })
+		children << ui.label('', tr('calculator.memory.indicator'), ui.rect(x - 12, 42, 10, 26),
+			ui.TextStyle{ color: calculator_operator, size: 11, bold: true })
 	}
-	return ui2.Element{ ...tree, children: children }
+	return ui.Element{ ...tree, children: children }
 }
 
 fn (mut app CalculatorApp) handle(event_id string) ! {

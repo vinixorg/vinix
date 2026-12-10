@@ -6,9 +6,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn activity_kill_element_named(element ui2.Element, id string) ?ui2.Element {
+fn activity_kill_element_named(element ui.Element, id string) ?ui.Element {
 	if element.id == id {
 		return element
 	}
@@ -20,7 +20,7 @@ fn activity_kill_element_named(element ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn activity_kill_tree_has_text(element ui2.Element, text string) bool {
+fn activity_kill_tree_has_text(element ui.Element, text string) bool {
 	if element.text == text {
 		return true
 	}
@@ -64,7 +64,7 @@ fn activity_kill_free(mut app ActivityApp) {
 fn test_activity_kill_button_is_an_icon_at_the_top_left_and_disabled_without_selection() {
 	mut app := ActivityApp{}
 	defer { activity_kill_free(mut app) }
-	tree := app.build(ui2.rect(0, 0, 520, 360))!
+	tree := app.build(ui.rect(0, 0, 520, 360))!
 	defer { free_tree(tree) }
 	button := activity_kill_element_named(tree, activity_action_kill) or {
 		panic('missing Kill process button')
@@ -105,7 +105,7 @@ fn test_activity_kill_selection_follows_the_pid_through_sort_and_refresh() {
 	app.handle(app.monitor.rows[index].select_action)!
 	assert app.monitor.selected_pid == 7
 	assert app.monitor.can_kill_selected()
-	tree := app.build(ui2.rect(0, 0, 520, 360))!
+	tree := app.build(ui.rect(0, 0, 520, 360))!
 	button := activity_kill_element_named(tree, activity_action_kill) or { panic('missing kill button') }
 	assert button.enabled
 	row := activity_kill_element_named(tree, app.monitor.rows[index].select_action) or {
@@ -142,7 +142,7 @@ fn test_activity_kill_selection_follows_the_pid_through_sort_and_refresh() {
 	app.monitor.fail('sample failed'.clone())
 	assert app.monitor.selected_pid == 0
 	assert !app.monitor.can_kill_selected()
-	failed := app.build(ui2.rect(0, 0, 520, 360))!
+	failed := app.build(ui.rect(0, 0, 520, 360))!
 	defer { free_tree(failed) }
 	failed_button := activity_kill_element_named(failed, activity_action_kill) or {
 		panic('missing kill button after failed sample')
@@ -164,7 +164,7 @@ fn test_activity_kill_never_signals_init_or_special_process_ids() {
 	app.handle(app.monitor.rows[0].select_action)!
 	assert app.monitor.selected_pid == 1
 	assert !app.monitor.can_kill_selected()
-	tree := app.build(ui2.rect(0, 0, 520, 360))!
+	tree := app.build(ui.rect(0, 0, 520, 360))!
 	defer { free_tree(tree) }
 	button := activity_kill_element_named(tree, activity_action_kill) or { panic('missing kill button') }
 	assert !button.enabled
@@ -220,7 +220,7 @@ fn test_activity_kill_failure_is_visible_and_resets_when_selection_disappears() 
 	assert app.kill_failed
 	assert app.monitor.selected_pid == child.pid
 	assert app.monitor.rows.len == 1
-	tree := app.build(ui2.rect(0, 0, 520, 360))!
+	tree := app.build(ui.rect(0, 0, 520, 360))!
 	assert activity_kill_tree_has_text(tree, tr('activity.error.kill'))
 	free_tree(tree)
 	app.handle(app.monitor.rows[0].select_action)!
@@ -231,7 +231,7 @@ fn test_activity_kill_failure_is_visible_and_resets_when_selection_disappears() 
 	defer { unsafe { remaining.free() } }
 	activity_kill_snapshot(mut app, remaining, 2_000_000_000)
 	assert app.monitor.selected_pid == 0
-	cleared := app.build(ui2.rect(0, 0, 520, 360))!
+	cleared := app.build(ui.rect(0, 0, 520, 360))!
 	defer { free_tree(cleared) }
 	assert !app.kill_failed
 	assert !activity_kill_tree_has_text(cleared, tr('activity.error.kill'))

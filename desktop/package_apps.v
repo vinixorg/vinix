@@ -4,7 +4,7 @@ module main
 
 import desktop.packagecore
 import json2
-import ui2
+import ui
 
 __global packaged_apps = packagecore.Registry{}
 
@@ -61,11 +61,11 @@ fn (mut d Desktop) launch_package(id string, document string) {
 	d.send_to_window(window, event)
 }
 
-fn (d &Desktop) package_menu_button(index int, x int, y int, width int, height int) ui2.Element {
+fn (d &Desktop) package_menu_button(index int, x int, y int, width int, height int) ui.Element {
 	app := &packaged_apps.apps[index - available_apps.len]
-	return ui2.button_with_image(app.start_action, app.name, 'builtin:window',
-		ui2.rect(f64(x), f64(y), f64(width), f64(height)),
-		ui2.BoxStyle{
+	return ui.button_with_image(app.start_action, app.name, 'builtin:window',
+		ui.rect(f64(x), f64(y), f64(width), f64(height)),
+		ui.BoxStyle{
 			bg:     if d.hover == app.start_action {
 				start_menu_item_hover
 			} else {
@@ -73,5 +73,5 @@ fn (d &Desktop) package_menu_button(index int, x int, y int, width int, height i
 			}
 			radius: 4
 		},
-		ui2.TextStyle{ color: start_menu_text, size: 12, align: .left })
+		ui.TextStyle{ color: start_menu_text, size: 12, align: .left })
 }

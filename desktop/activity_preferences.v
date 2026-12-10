@@ -3,7 +3,7 @@
 // Versioned view settings contain no process identity or sampled counters.
 module main
 
-import ui2
+import ui
 
 const activity_preferences_filename = '.vinix-activity-settings'
 const activity_preferences_limit = 1024
@@ -213,12 +213,12 @@ fn (a &ActivityApp) view_preferences_warning() string {
 	return if a.preferences.status.len > 0 { tr(a.preferences.status) } else { '' }
 }
 
-fn (a &ActivityApp) build_preferences_warning(mut children []ui2.Element, width int, height int) {
+fn (a &ActivityApp) build_preferences_warning(mut children []ui.Element, width int, height int) {
 	warning := a.view_preferences_warning()
 	if warning.len == 0 { return }
-	children << ui2.view('activity.preferences.warning', ui2.rect(0, f64(height - activity_footer_height), f64(width), f64(activity_footer_height)), ui2.BoxStyle{ bg: body_panel }, [])
-	children << ui2.Element{
-		...ui2.label('', warning, ui2.rect(10, f64(height - 21), f64(width - 20), 16), ui2.TextStyle{ size: 11, color: files_error })
+	children << ui.view('activity.preferences.warning', ui.rect(0, f64(height - activity_footer_height), f64(width), f64(activity_footer_height)), ui.BoxStyle{ bg: body_panel }, [])
+	children << ui.Element{
+		...ui.label('', warning, ui.rect(10, f64(height - 21), f64(width - 20), 16), ui.TextStyle{ size: 11, color: files_error })
 		tooltip: warning
 	}
 }

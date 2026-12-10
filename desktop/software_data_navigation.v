@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (a &SoftwareApp) data_read_running() bool {
 	return a.data_mode && a.worker != unsafe { nil } && a.data_worker == .list && a.worker_view
@@ -29,7 +29,7 @@ fn (mut a SoftwareApp) data_key_input(input string) {
 	a.handle_personal_data(if a.data_pending != '' { 'software.data.cancel' } else { 'software.data.back' })
 }
 
-fn (a &SoftwareApp) build_personal_data_compact(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_personal_data_compact(width int, height int) ui.Element {
 	mut children := frame_elements(10)
 	children << software_label(if a.data_ready { 'Personal application data' } else { 'Personal data · enlarge for details' }, 14, 8, width - 28, 28, false)
 	button_width := if width > 202 { 174 } else { width - 28 }
@@ -59,5 +59,5 @@ fn (a &SoftwareApp) build_personal_data_compact(width int, height int) ui2.Eleme
 	if progress { children << a.progress_bar(width, height) }
 	y := if height - 98 > next_y { height - if progress { 88 } else { 98 } } else { next_y }
 	children << software_label(a.status, 14, y, width - 28, if height > y + 8 { height - y - 8 } else { 1 }, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

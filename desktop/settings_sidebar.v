@@ -9,7 +9,7 @@
 module main
 
 import math
-import ui2
+import ui
 
 // The icons, by category: the order of SettingsCategory. tools/genicons.v
 // draws them.
@@ -68,7 +68,7 @@ fn settings_category_visible_rows(height int) int {
 	return math.min(settings_sidebar_categories.len, math.max(0, (height - settings_category_top + 1) / settings_category_pitch))
 }
 
-fn (mut a SettingsApp) category_rows(span int, height int) []ui2.Element {
+fn (mut a SettingsApp) category_rows(span int, height int) []ui.Element {
 	visible := settings_category_visible_rows(height)
 	total := settings_sidebar_categories.len
 	mut rows := frame_elements(visible + 2)
@@ -96,45 +96,45 @@ fn (mut a SettingsApp) category_rows(span int, height int) []ui2.Element {
 	if maximum > 0 {
 		track := visible * settings_category_pitch - 1
 		position, thumb := files_scroll_thumb(track, visible, total, a.category_offset)
-		rows << ui2.view('settings.categories.scrollbar',
-			ui2.rect(f64(row_width), settings_category_top, settings_category_scrollbar_width, f64(track)),
-			ui2.BoxStyle{ bg: body_rule, radius: 4 }, frame_child(ui2.view('',
-				ui2.rect(1, f64(position), 6, f64(thumb)), ui2.BoxStyle{ bg: body_muted, radius: 3 }, [])))
+		rows << ui.view('settings.categories.scrollbar',
+			ui.rect(f64(row_width), settings_category_top, settings_category_scrollbar_width, f64(track)),
+			ui.BoxStyle{ bg: body_rule, radius: 4 }, frame_child(ui.view('',
+				ui.rect(1, f64(position), 6, f64(thumb)), ui.BoxStyle{ bg: body_muted, radius: 3 }, [])))
 	}
 	return rows
 }
 
 // A category's row: its icon and its name, on a rounded highlight while it is
 // the one shown.
-fn (a &SettingsApp) category_row(category SettingsCategory, y int, row_width int) ui2.Element {
+fn (a &SettingsApp) category_row(category SettingsCategory, y int, row_width int) ui.Element {
 	selected := category == a.category
 	title := category.title()
 	action := settings_category_actions[settings_categories.index(category)]
-	style := ui2.TextStyle{
+	style := ui.TextStyle{
 		color: if selected { body_heading } else { body_text }
 		size:  13
 		bold:  selected
 	}
 	if !settings_icons_offered() {
-		return ui2.clickable_view(action, ui2.rect(0, f64(y), f64(row_width), settings_category_height),
-			ui2.BoxStyle{
+		return ui.clickable_view(action, ui.rect(0, f64(y), f64(row_width), settings_category_height),
+			ui.BoxStyle{
 			bg:          settings_category_selected
 			transparent: !selected
-		}, frame_child(ui2.label('', title, ui2.rect(18, 0, f64(row_width - 24), settings_category_height),
+		}, frame_child(ui.label('', title, ui.rect(18, 0, f64(row_width - 24), settings_category_height),
 			style)))
 	}
 	mut contents := frame_elements(2)
-	contents << ui2.image('', category.icon(), ui2.rect(settings_sidebar_inset, (settings_category_height - settings_icon_size) / 2,
+	contents << ui.image('', category.icon(), ui.rect(settings_sidebar_inset, (settings_category_height - settings_icon_size) / 2,
 		settings_icon_size, settings_icon_size))
-	contents << ui2.label('', title, ui2.rect(settings_category_label_x, 0, f64(settings_category_label_width(row_width)),
+	contents << ui.label('', title, ui.rect(settings_category_label_x, 0, f64(settings_category_label_width(row_width)),
 		settings_category_height), style)
-	return ui2.Element{
-		...ui2.button(action, '', ui2.rect(settings_sidebar_inset, f64(y), f64(row_width - 2 * settings_sidebar_inset),
-			settings_category_height), ui2.BoxStyle{
+	return ui.Element{
+		...ui.button(action, '', ui.rect(settings_sidebar_inset, f64(y), f64(row_width - 2 * settings_sidebar_inset),
+			settings_category_height), ui.BoxStyle{
 			bg:          settings_category_selected
 			transparent: !selected
 			radius:      6
-		}, ui2.TextStyle{})
+		}, ui.TextStyle{})
 		children:            contents
 		// The tint under the pointer.
 		native_style:        !selected

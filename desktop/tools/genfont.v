@@ -31,7 +31,7 @@ fn run() ! {
 			'source': json2.Any(args.value('--japanese-source', '').bytes().hex())
 		})
 		'context':   json2.Any({
-			'fonts':            json2.Any((root + '/third_party/ui2/assets/fonts').bytes().hex())
+			'fonts':            json2.Any((root + '/third_party/ui/assets/fonts').bytes().hex())
 			'desktop':          json2.Any(desktop.bytes().hex())
 			'japanese_fonts':   json2.Any(args.value('--japanese-font-dir', desktop + '/fonts').bytes().hex())
 			'japanese_catalog': json2.Any((desktop + '/translations/ja.tr').bytes().hex())

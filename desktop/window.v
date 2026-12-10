@@ -8,7 +8,7 @@
 // the window manager and only use a native window to report a startup error.
 module main
 
-import ui2
+import ui
 import desktop.sessioncore
 
 enum Page {
@@ -131,8 +131,8 @@ fn (d &Desktop) window_display_title(window &Window) string {
 	return app_title_text(window.title)
 }
 
-fn (w &Window) frame_rect() ui2.Rect {
-	return ui2.rect(f64(w.x), f64(w.y), f64(w.width), f64(w.height))
+fn (w &Window) frame_rect() ui.Rect {
+	return ui.rect(f64(w.x), f64(w.y), f64(w.width), f64(w.height))
 }
 
 // content builds the page inside a window's body. Coordinates are relative to
@@ -140,7 +140,7 @@ fn (w &Window) frame_rect() ui2.Rect {
 //
 // Page elements carry no ids: nothing looks them up and nothing in them is
 // clickable, and an id would have to be built afresh on every frame.
-fn (w &Window) content(width int, height int, desktop &Desktop) []ui2.Element {
+fn (w &Window) content(width int, height int, desktop &Desktop) []ui.Element {
 	return match w.page {
 		.welcome { welcome_page(width, height) }
 		.system { system_page(width, height, desktop) }
@@ -153,15 +153,15 @@ fn (w &Window) content(width int, height int, desktop &Desktop) []ui2.Element {
 		.open_with { desktop.open_with_contents(width) }
 		// An application's contents are built by the window manager, which is
 		// the only thing holding a mutable reference to it.
-		.app { []ui2.Element{} }
+		.app { []ui.Element{} }
 	}
 }
 
-fn external_error_page(width int, desktop &Desktop) []ui2.Element {
+fn external_error_page(width int, desktop &Desktop) []ui.Element {
 	pad := 18
 	inner := width - 2 * pad
 	mut children := frame_elements(5)
-	children << ui2.view('', ui2.rect(f64(pad), 18, f64(inner), 4), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(pad), 18, f64(inner), 4), ui.BoxStyle{
 		bg:     app_accent
 		radius: 2
 	}, [])
@@ -172,16 +172,16 @@ fn external_error_page(width int, desktop &Desktop) []ui2.Element {
 	return children
 }
 
-fn heading(text string, x int, y int, width int) ui2.Element {
-	return ui2.label('', text, ui2.rect(f64(x), f64(y), f64(width), 20), ui2.TextStyle{
+fn heading(text string, x int, y int, width int) ui.Element {
+	return ui.label('', text, ui.rect(f64(x), f64(y), f64(width), 20), ui.TextStyle{
 		color: body_heading
 		size:  17
 		bold:  true
 	})
 }
 
-fn body_line(text string, x int, y int, width int) ui2.Element {
-	return ui2.label('', text, ui2.rect(f64(x), f64(y), f64(width), 18), ui2.TextStyle{
+fn body_line(text string, x int, y int, width int) ui.Element {
+	return ui.label('', text, ui.rect(f64(x), f64(y), f64(width), 18), ui.TextStyle{
 		color: body_text
 		size:  13
 	})
@@ -189,32 +189,32 @@ fn body_line(text string, x int, y int, width int) ui2.Element {
 
 // owned_body_line takes ownership of a string formatted for this frame. Its
 // marker is understood by free_tree, after rendering has finished with it.
-fn owned_body_line(text string, x int, y int, width int) ui2.Element {
-	return ui2.label(frame_owned_text_id, text, ui2.rect(f64(x), f64(y), f64(width), 18), ui2.TextStyle{
+fn owned_body_line(text string, x int, y int, width int) ui.Element {
+	return ui.label(frame_owned_text_id, text, ui.rect(f64(x), f64(y), f64(width), 18), ui.TextStyle{
 		color: body_text
 		size:  13
 	})
 }
 
-fn muted_line(text string, x int, y int, width int) ui2.Element {
-	return ui2.label('', text, ui2.rect(f64(x), f64(y), f64(width), 16), ui2.TextStyle{
+fn muted_line(text string, x int, y int, width int) ui.Element {
+	return ui.label('', text, ui.rect(f64(x), f64(y), f64(width), 16), ui.TextStyle{
 		color: body_muted
 		size:  11
 	})
 }
 
-fn welcome_page(width int, _height int) []ui2.Element {
+fn welcome_page(width int, _height int) []ui.Element {
 	pad := 18
 	inner := width - 2 * pad
 	mut children := frame_elements(7)
-	children << ui2.view('', ui2.rect(f64(pad), 18, f64(inner), 4), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(pad), 18, f64(inner), 4), ui.BoxStyle{
 		bg:     app_accent
 		radius: 2
 	}, [])
 	children << heading(tr('window.welcome.heading'), pad, 32, inner)
 	children << body_line(tr('window.welcome.line_1'), pad, 60, inner)
 	children << body_line(tr('window.welcome.line_2'), pad, 78, inner)
-	children << ui2.view('', ui2.rect(f64(pad), 104, f64(inner), 1), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(pad), 104, f64(inner), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
 	children << muted_line(tr('window.welcome.hint_1'), pad, 116, inner)
@@ -222,7 +222,7 @@ fn welcome_page(width int, _height int) []ui2.Element {
 	return children
 }
 
-fn system_page(width int, height int, desktop &Desktop) []ui2.Element {
+fn system_page(width int, height int, desktop &Desktop) []ui.Element {
 	pad := 18
 	inner := width - 2 * pad
 	display_width := desktop.canvas.width.str()
@@ -262,7 +262,7 @@ fn system_page(width int, height int, desktop &Desktop) []ui2.Element {
 	panel_children << muted_line(tr('window.system.shortcuts'), 12, 136, inner - 24)
 	mut children := frame_elements(2)
 	children << heading(tr('window.system'), pad, 18, inner)
-	children << ui2.view('', ui2.rect(f64(pad), 46, f64(inner), f64(height - 46 - pad)), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(pad), 46, f64(inner), f64(height - 46 - pad)), ui.BoxStyle{
 		bg:     body_panel
 		radius: 6
 	}, panel_children)
@@ -281,7 +281,7 @@ fn device_line(path string, absent string, present string) string {
 	return tr_substitute(present, path, '', '')
 }
 
-fn palette_page(width int, height int) []ui2.Element {
+fn palette_page(width int, height int) []ui.Element {
 	swatches := [
 		u32(0xe5484d),
 		u32(0xf76b15),
@@ -307,7 +307,7 @@ fn palette_page(width int, height int) []ui2.Element {
 	for i, color in swatches {
 		column := i % columns
 		row := i / columns
-		children << ui2.view('', ui2.rect(f64(pad + column * (cell + gap)), f64(top + row * (cell + gap)), f64(cell), f64(cell)), ui2.BoxStyle{
+		children << ui.view('', ui.rect(f64(pad + column * (cell + gap)), f64(top + row * (cell + gap)), f64(cell), f64(cell)), ui.BoxStyle{
 			bg:     color
 			radius: 6
 		}, [])
@@ -315,7 +315,7 @@ fn palette_page(width int, height int) []ui2.Element {
 	return children
 }
 
-fn notes_page(width int, _height int) []ui2.Element {
+fn notes_page(width int, _height int) []ui.Element {
 	pad := 18
 	inner := width - 2 * pad
 	lines := [

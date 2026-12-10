@@ -29,21 +29,21 @@ fn git(root string, args []string) ! {
 pub fn setup(work string) ! {
 	root, ui := work + '/source', work + '/ui2'
 	for name in ['desktop/tools', 'desktop/translations', 'desktop/assets'] { os.mkdir_all(root + '/' + name)! }
-	for name in ['ui', 'appkit', 'examples/calculator'] { os.mkdir_all(ui + '/' + name)! }
+	for name in ['core', 'appkit', 'examples/calculator'] { os.mkdir_all(ui + '/' + name)! }
 	os.write_file(root + '/desktop/main.v', '// Copyright (c) 2026 Test. All rights reserved.\n// Use of this source code is governed by a GPL v2 license\n// that can be found in the LICENSE file.\n\n// SPDX-License-Identifier: GPL-2.0-or-later\nmodule main\n')!
 	os.write_file(root + '/desktop/local.v', 'module main\n')!
 	os.write_file(root + '/desktop/translations/en.tr', 'app.files\nFiles\n')!
 	os.write_file_array(root + '/desktop/assets/terminal.qoi', hex.decode('716f696600000001000000010400ff112233ff0000000000000001')!)!
 	for name in ['stage_app', 'stage_ui2'] { os.write_file(root + '/desktop/tools/' + name, 'native test fixture\n')! }
-	os.write_file(root + '/desktop/tools/ui2_headless_bounds.v', 'module ui2\n')!
+	os.write_file(root + '/desktop/tools/ui2_headless_bounds.v', 'module ui\n')!
 	os.write_file(root + '/.gitignore', 'ignored.txt\nthird_party/\n')!
 	os.write_file(root + '/ignored.txt', 'not shared\n')!
 	os.write_file(root + '/hard-a', 'native hard-link payload')!
 	assert C.link((root + '/hard-a').str, (root + '/hard-b').str) == 0
 	os.symlink('desktop/local.v', root + '/host-link')!
-	os.write_file(ui + '/v.mod', 'Module { name: "ui2", subdirs: ["ui", "appkit"] }\n')!
-	os.write_file(ui + '/ui/ui.v', 'module ui2\nconst selected_ui2_source = true\n')!
-	os.write_file(ui + '/ui/scratch_tmp.v', 'module ui2\n')!
+	os.write_file(ui + '/v.mod', 'Module { name: "ui", subdirs: ["core", "appkit"] }\n')!
+	os.write_file(ui + '/core/ui.v', 'module ui\nconst selected_ui2_source = true\n')!
+	os.write_file(ui + '/core/scratch_tmp.v', 'module ui\n')!
 	os.write_file(ui + '/examples/calculator/main.v', 'module main\n\nstruct CalculatorModel {}\n\nfn main() {}\n')!
 	git(root, ['init', '-q'])!
 	git(root, ['add', '.gitignore', 'desktop/main.v'])!
@@ -115,7 +115,7 @@ fn staging(work string) ! {
 	assert stagehost.module_subdirs("αsubdirs: ['ignored'] subdirs: ['ui', \"appkit\"]")! == ['ui', 'appkit']
 	assert stagehost.module_subdirs("subdirs: ['ui\" \"linux']")! == ['ui', 'linux']
 	assert stagehost.filter_manifest_subdirs("subdirs: ['appkit', 'ui', 'linux']")! == "subdirs: ['ui', 'linux']"
-	assert stagehost.strip_main('module main\nimport ui2\n\nconst x_vml_source = \$embed_file(\'a\').to_string()\nfn main() {}\n', 'fixture')!.ends_with('module main\nimport ui2 as _\n\n')
+	assert stagehost.strip_main('module main\nimport ui\n\nconst x_vml_source = \$embed_file(\'a\').to_string()\nfn main() {}\n', 'fixture')!.ends_with('module main\nimport ui as _\n\n')
 	for bad in ['module main\n', 'fn main() {}\nfn main() {}\n', 'fn main() {}\npub fn after() {}\n'] {
 		if _ := stagehost.strip_main(bad, 'fixture') { return error('bad main accepted') }
 	}
@@ -133,10 +133,10 @@ fn staging(work string) ! {
 	assert os.file_size(work + '/app/app_calculator.v') == 0
 	os.write_file(work + '/ui2/examples/calculator/main.v', 'module main\n\nstruct CalculatorModel {}\n\nfn main() {}\n')!
 	stagehost.ui_main([work + '/staged-ui', work + '/ui2', work + '/source/desktop/tools/ui2_headless_bounds.v'])!
-	assert os.is_link(work + '/staged-ui/ui/ui.v')
+	assert os.is_link(work + '/staged-ui/core/ui.v')
 	assert !os.exists(work + '/staged-ui/appkit')
-	assert !os.exists(work + '/staged-ui/ui/scratch_tmp.v')
-	assert os.is_file(work + '/staged-ui/ui/vinix_headless_backend.v')
+	assert !os.exists(work + '/staged-ui/core/scratch_tmp.v')
+	assert os.is_file(work + '/staged-ui/core/vinix_headless_backend.v')
 }
 
 fn text_clipboard(_server &packageserver.Server) !string { return 'Привет\t😀\r\nsecond line' }
@@ -228,18 +228,18 @@ pub fn packages() ! {
 	assert hard && link
 	assert 'desktop/local.v' in members && 'ignored.txt' !in members
 	assert members['.vinix-build/desktop/main.v'].contains('SPDX-License-Identifier') && !members['.vinix-build/desktop/main.v'].contains('All rights reserved.')
-	assert members['.vinix-build/vmodules/ui2/ui/ui.v'].contains('selected_ui2_source = true')
-	assert '.vinix-build/vmodules/ui2/ui/scratch_tmp.v' !in members
+	assert members['.vinix-build/vmodules/ui/core/ui.v'].contains('selected_ui2_source = true')
+	assert '.vinix-build/vmodules/ui/core/scratch_tmp.v' !in members
 	assert members['.vinix-build/desktop/app_icon_data.h'].contains('vinix_app_icon_terminal')
 	time.sleep(1100 * time.millisecond)
 	assert get(base, '/vinix-source.tar', 200)!.body == initial
-	os.write_file(config.ui2 + '/ui/ui.v', 'module ui2\nconst selected_ui2_source = false\n')!
+	os.write_file(config.ui2 + '/core/ui.v', 'module ui\nconst selected_ui2_source = false\n')!
 	os.write_file(config.source + '/desktop/main.v', 'module main\n// changed after server start\n')!
 	updated := get(base, '/vinix-source.tar', 200)!.body
 	os.write_file(work + '/updated.tar', updated)!
 	changed := contents(work + '/updated.tar')!
 	assert changed['desktop/main.v'].contains('changed after server start')
-	assert changed['.vinix-build/vmodules/ui2/ui/ui.v'].contains('selected_ui2_source = false')
+	assert changed['.vinix-build/vmodules/ui/core/ui.v'].contains('selected_ui2_source = false')
 	mut sparse := os.create(config.source + '/.initramfs-desktop.tar.abc123')!
 	sparse.seek(65 * 1024 * 1024, .start)!; sparse.write([u8(0)])!; sparse.close()
 	os.write_file(work + '/sparse.tar', get(base, '/vinix-source.tar', 200)!.body)!

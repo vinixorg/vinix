@@ -5,7 +5,7 @@
 module main
 
 import desktop.sessioncore
-import ui2
+import ui
 
 struct HostedX11App {
 mut:
@@ -26,7 +26,7 @@ fn open_hosted_x11_command(_ string, _ string, _ []string, _ bool, _ int, _ int,
 	panic('headless Software fixture reached the unqualified hosted launcher')
 }
 
-fn (mut a HostedX11App) build(_ ui2.Rect) !ui2.Element { panic('unqualified hosted build') }
+fn (mut a HostedX11App) build(_ ui.Rect) !ui.Element { panic('unqualified hosted build') }
 fn (mut a HostedX11App) poll() bool { panic('unqualified hosted poll') }
 fn (mut a HostedX11App) key_input(_ string) { panic('unqualified hosted key input') }
 fn (mut a HostedX11App) paste_input(_ string) { panic('unqualified hosted paste input') }

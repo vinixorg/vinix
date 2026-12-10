@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 fn C.vinix_heap_begin()
@@ -17,7 +17,7 @@ fn terminal_selection_memory_output(mut app TerminalApp, text string) {
 fn terminal_selection_memory_frames(mut app TerminalApp) {
 	for language in desktop_languages {
 		desktop_language = language
-		for size in [ui2.rect(0, 0, 272, 66), ui2.rect(0, 0, 560, 288), ui2.rect(0, 0, 640, 328)]! {
+		for size in [ui.rect(0, 0, 272, 66), ui.rect(0, 0, 560, 288), ui.rect(0, 0, 640, 328)]! {
 			begin_frame_elements()
 			free_tree(app.build(size) or { panic(err) })
 			app.pointer_event(.down, .left, 0, 8, 12, int(size.width), int(size.height))
@@ -66,7 +66,7 @@ fn test_terminal_context_menu_frames_and_dismissal_retain_zero_bytes() {
 	defer { desktop_language = language }
 	mut app := TerminalApp{exited: true}
 	app.lines << 'history'.clone()
-	size := ui2.rect(0, 0, 560, 316)
+	size := ui.rect(0, 0, 560, 316)
 	for lang in desktop_languages {
 		desktop_language = lang
 		begin_frame_elements()
@@ -234,7 +234,7 @@ fn test_terminal_selection_word_line_click_drag_copy_history_mutation_and_render
 		for lang in desktop_languages {
 			desktop_language = lang
 			begin_frame_elements()
-			free_tree(app.build(ui2.rect(0, 0, 272, 66)) or { panic(err) })
+			free_tree(app.build(ui.rect(0, 0, 272, 66)) or { panic(err) })
 		}
 		terminal_selection_memory_output(mut app, 'changed')
 		assert app.selection_click.count == 0 && !app.has_selection()
@@ -266,7 +266,7 @@ fn test_terminal_selection_word_line_click_drag_copy_history_mutation_and_render
 fn terminal_block_memory_frames(mut app TerminalApp) {
 	for language in desktop_languages {
 		desktop_language = language
-		for size in [ui2.rect(0, 0, 112, 66), ui2.rect(0, 0, 272, 66), ui2.rect(0, 0, 560, 288)]! {
+		for size in [ui.rect(0, 0, 112, 66), ui.rect(0, 0, 272, 66), ui.rect(0, 0, 560, 288)]! {
 			for search in [false, true]! {
 				for block in [false, true]! {
 					app.search_open = search

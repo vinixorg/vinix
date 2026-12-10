@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import os
 
 #include "@VMODROOT/heap_tracker.h"
@@ -21,7 +21,7 @@ fn test_system_information_search_frames_reports_language_changes_and_close_keep
 	for tab in 0 .. 4 {
 		app.tab = tab
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 780, 540))!)
+		free_tree(app.build(ui.rect(0, 0, 780, 540))!)
 	}
 	C.vinix_heap_begin()
 	for _ in 0 .. 200 {
@@ -29,13 +29,13 @@ fn test_system_information_search_frames_reports_language_changes_and_close_keep
 		app.paste_input('CAFE package')
 		assert app.filtered_count(3) == 1
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 780, 540))!)
+		free_tree(app.build(ui.rect(0, 0, 780, 540))!)
 		set_desktop_language(.ru)
 		app.key_input('\x06')
 		app.paste_input('памяти')
 		assert app.filtered_count(0) == 1
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 400, 250))!)
+		free_tree(app.build(ui.rect(0, 0, 400, 250))!)
 		data := app.report()
 		unsafe { data.free() }
 		app.key_input('\x01\x7f\xd0\x96\x7f\x1b')
@@ -59,7 +59,7 @@ fn test_system_information_factory_interface_edits_and_exports_release_owned_mem
 	// the frame pool outside tracking; measure its repeatedly owned buffers.
 	mut app := open_system_information(mut desktop)!
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 780, 516))!)
+	free_tree(app.build(ui.rect(0, 0, 780, 516))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		if mut app is SystemInformationApp {
@@ -79,7 +79,7 @@ fn test_system_information_factory_interface_edits_and_exports_release_owned_mem
 		assert pasted
 		app.handle('system_information.export')!
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 780, 516))!)
+		free_tree(app.build(ui.rect(0, 0, 780, 516))!)
 		assert C.unlink(&char(path.str)) == 0
 		if mut app is SystemInformationApp {
 			app.close_app()
@@ -97,7 +97,7 @@ fn test_system_information_refresh_report_frames_and_close_release_owned_memory(
 	for tab in 0 .. 4 {
 		app.tab = tab
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 780, 540))!)
+		free_tree(app.build(ui.rect(0, 0, 780, 540))!)
 	}
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
@@ -110,7 +110,7 @@ fn test_system_information_refresh_report_frames_and_close_release_owned_memory(
 		for tab in 0 .. 4 {
 			app.tab = tab
 			begin_frame_elements()
-			free_tree(app.build(ui2.rect(0, 0, 780, 540))!)
+			free_tree(app.build(ui.rect(0, 0, 780, 540))!)
 		}
 		app.key_input('\x0c')
 		app.paste_input('/tmp/system-information-Ж.txt')
@@ -146,7 +146,7 @@ fn test_system_information_populated_file_refresh_and_export_do_not_retain_heap(
 	for tab in 0 .. 4 {
 		app.tab = tab
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 780, 540))!)
+		free_tree(app.build(ui.rect(0, 0, 780, 540))!)
 	}
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
@@ -154,7 +154,7 @@ fn test_system_information_populated_file_refresh_and_export_do_not_retain_heap(
 		for tab in 0 .. 4 {
 			app.tab = tab
 			begin_frame_elements()
-			free_tree(app.build(ui2.rect(0, 0, 780, 540))!)
+			free_tree(app.build(ui.rect(0, 0, 780, 540))!)
 		}
 		app.key_input('\x0c')
 		app.paste_input(report_path)

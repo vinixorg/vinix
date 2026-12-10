@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn software_data_navigation_service_fixture(args []string) !bool {
@@ -56,7 +56,7 @@ fn check_software_data_navigation() ! {
 			app.handle('software.data.reload')!; pid := app.worker.pid
 			wait_for_data_navigation_output(mut app)
 			assert app.data_read_running() && app.prepare_close() && !app.data_ready && !app.admin_prompt
-			for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+			for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 				tree := app.build(size)!
 				assert tree.children.any(it.id == 'software.data.stop') && tree.children.any(it.text == app.status)
 				assert !tree.children.any(it.id in ['software.data.confirm', 'software.data.cancel', 'software.data.back', 'software.data.reload', 'software.row.0'])
@@ -70,7 +70,7 @@ fn check_software_data_navigation() ! {
 			assert app.output.len == 0 && !app.output_truncated && !app.poll() && app.status.contains('stopped')
 			assert !app.data_ready && app.data_pending == '' && app.data_mode && !os.exists(receipt)
 			app.handle('software.data.delete')!; assert app.data_pending == '' && app.worker == unsafe { nil }
-			compact := app.build(ui2.rect(0, 0, 320, 240))!
+			compact := app.build(ui.rect(0, 0, 320, 240))!
 			assert compact.children.any(it.id == 'software.data.back') && compact.children.any(it.id == 'software.data.reload')
 			free_window_tree(compact)
 			os.unsetenv('VINIX_SOFTWARE_DATA_NAVIGATION'); app.handle('software.data.reload')!; wait_for_software(mut app)
@@ -82,7 +82,7 @@ fn check_software_data_navigation() ! {
 	app.worker.stdin_write('x'); wait_for_software(mut app)
 	assert !app.data_ready && app.failure_pages.len > 0 && app.status.contains('account directory access')
 	app.handle('software.data.delete')!; assert app.data_pending == ''
-	failed := app.build(ui2.rect(0, 0, 320, 240))!
+	failed := app.build(ui.rect(0, 0, 320, 240))!
 	assert failed.children.any(it.id == 'software.data.back') && failed.children.any(it.id == 'software.data.reload') && failed.children.any(it.id == 'software.failure')
 	free_window_tree(failed)
 	app.handle('software.failure')!; app.handle('software.failure.back')!; assert !app.failure_mode && app.data_mode
@@ -90,7 +90,7 @@ fn check_software_data_navigation() ! {
 	for action in ['software.data.cancel', 'escape']! {
 		app.handle('software.row.1')!; app.handle('software.data.delete')!
 		selected := app.data_selected; scroll := app.data_scroll
-		for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+		for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 			tree := app.build(size)!
 			assert tree.children.any(it.id == 'software.data.cancel')
 			assert tree.children.any(it.id == 'software.data.confirm') == (size.width >= 640)
@@ -108,7 +108,7 @@ fn check_software_data_navigation() ! {
 		app.handle('software.data.confirm')!; pid := app.worker.pid
 		wait_for_data_navigation_output(mut app)
 		assert app.worker.args == ['purge-data', 'removed-app'] && !app.admin_prompt && !app.prepare_close() && !app.data_read_running()
-		for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 			tree := app.build(size)!
 			assert tree.children.any(it.text == app.status)
 			assert !tree.children.any(it.id in ['software.data.stop', 'software.data.cancel', 'software.data.confirm', 'software.data.back', 'software.data.reload'])
@@ -133,7 +133,7 @@ fn check_software_data_navigation() ! {
 		wait_for_software(mut app)
 		if mode == 'purge-failed' {
 			assert app.data_pending == 'removed-app' && app.status.contains('still in use') && app.failure_pages.len > 0 && app.prepare_close()
-			compact := app.build(ui2.rect(0, 0, 320, 240))!
+			compact := app.build(ui.rect(0, 0, 320, 240))!
 			assert compact.children.any(it.id == 'software.failure') && compact.children.any(it.id == 'software.data.cancel')
 			free_window_tree(compact)
 			app.handle('software.failure')!; app.key_input('\x1b'); assert !app.failure_mode && app.data_pending == 'removed-app'
@@ -147,7 +147,7 @@ fn check_software_data_navigation() ! {
 	assert !app.data_mode && app.query.bytestr() == 'kept query' && app.filter == 1
 	mut root := SoftwareApp{ service_path: os.executable() }
 	root.handle('software.data')!
-	tree := root.build(ui2.rect(0, 0, 320, 240))!
+	tree := root.build(ui.rect(0, 0, 320, 240))!
 	assert tree.children.any(it.id == 'software.data.back') && !tree.children.any(it.id in ['software.data.reload', 'software.data.confirm'])
 	free_window_tree(tree); root.key_input('\x1b'); wait_for_software(mut root); assert !root.data_mode; root.close_app()
 	println('Software personal data navigation: partial and complete-before-exit inventory Stop/Cancel/Escape, fresh inventory requirement, compact controls and stable selection, protected purge, stopped post-delete reload, retained result and failure diagnostics passed')
@@ -170,19 +170,19 @@ fn check_software_data_navigation_memory() ! {
 			for _ in 0 .. 1000 {
 				app.output.clear(); for byte in text { app.output << byte }; app.load_personal_data()
 				app.handle_personal_data('software.row.1')
-				free_window_tree(app.build(ui2.rect(0, 0, 900, 1200))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 900, 1200))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				report_reader_cycle(mut app)!
 				app.handle_personal_data('software.data.delete')
 				report_reader_cycle(mut app)!
 				app.progress_seen = true
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
-				compact := app.build(ui2.rect(0, 0, 320, 240))!
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
+				compact := app.build(ui.rect(0, 0, 320, 240))!
 				assert compact.children.any(it.id == 'software.progress')
 				free_window_tree(compact); app.progress_seen = false
 				app.data_key_input('\x1b'); assert app.data_pending == ''
 				app.capture_failure(arguments, 17)
 				app.progress_seen = true
-				free_window_tree(app.build(ui2.rect(0, 0, 900, 1200))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 900, 1200))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.progress_seen = false; app.clear_failure(); app.clear_personal_data()
 			}
 		}

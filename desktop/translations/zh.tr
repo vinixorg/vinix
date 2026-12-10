@@ -1721,7 +1721,7 @@ window.notes.line_2
 壁纸、边框、文字和鼠标指针。
 -----
 window.notes.line_3
-布局和点击判定来自 ui2 元素树，
+布局和点击判定来自 ui 元素树，
 -----
 window.notes.line_4
 每一帧都会重新构建。

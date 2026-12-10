@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 struct SoftwareMaintenanceAction {
 	id string
@@ -49,13 +49,13 @@ fn (mut a SoftwareApp) handle_maintenance(id string) ! {
 	}
 }
 
-fn (a &SoftwareApp) build_maintenance(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_maintenance(width int, height int) ui.Element {
 	mut children := frame_elements(9)
 	content := width - 28
 	children << software_button('software.maintenance.back', 'Back', 14, 8, if width >= 180 { 74 } else { content })
 	if width < 320 || height < 240 {
 		if height >= 82 { children << software_label('Enlarge for maintenance controls.', 14, 46, content, 36, false) }
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	children << software_label('Maintenance', 100, 8, width - 114, 28, false)
 	button_width := (width - 40) / 2
@@ -66,10 +66,10 @@ fn (a &SoftwareApp) build_maintenance(width int, height int) ui2.Element {
 		children << software_button(action.id, action.title, x, 46 + position / 2 * 38, button_width)
 		position++
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
-fn (a &SoftwareApp) offline_button(x int, y int, width int) ui2.Element {
+fn (a &SoftwareApp) offline_button(x int, y int, width int) ui.Element {
 	return software_button('software.offline', if a.offline_requested { 'Use policy' } else { 'Go offline' }, x, y, width)
 }
 
@@ -154,13 +154,13 @@ fn (mut a SoftwareApp) handle_catalog_browser(action string) {
 	}
 }
 
-fn (a &SoftwareApp) build_catalog_browser(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_catalog_browser(width int, height int) ui.Element {
 	mut children := frame_elements(10)
 	button_width := if width >= 180 { (width - 40) / 2 } else { width - 28 }
 	children << software_button('software.catalog.back', 'Back', 14, 8, button_width)
 	if width < 180 || height < 220 {
 		children << software_label('Enlarge to browse packages.', 14, 46, width - 28, 54, false)
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	children << software_button('software.catalog.filter', match a.filter { 1 { 'Installed' } 2 { 'Updates' } else { 'Catalog' } },
 		width - 14 - button_width, 8, button_width)
@@ -198,7 +198,7 @@ fn (a &SoftwareApp) build_catalog_browser(width int, height int) ui2.Element {
 		} else { children << software_label('No matches', 14, 118, width - 28, 24, false) }
 		children << software_label(if a.catalog_browser_notice { a.status } else { 'Change search or filter. Back returns to catalog status and reload.' }, 14, 146, width - 28, height - 154, false)
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn (a &SoftwareApp) package_screen_active() bool {
@@ -285,7 +285,7 @@ fn (mut a SoftwareApp) stop_package_review() {
 	a.set_status('Package review stopped. No changes were started. Review the operation again to continue.')
 }
 
-fn (a &SoftwareApp) build_packages_compact(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_packages_compact(width int, height int) ui.Element {
 	mut children := frame_elements(13)
 	available := a.failure_pages.len > 0 && a.worker == unsafe { nil } && !a.details_mode
 	readable := a.package_review_readable() && !a.details_mode
@@ -352,5 +352,5 @@ fn (a &SoftwareApp) build_packages_compact(width int, height int) ui2.Element {
 	if height > y + 8 {
 		children << software_label(a.status, 14, y, width - 28, height - y - 8, false)
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

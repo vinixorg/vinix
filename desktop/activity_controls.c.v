@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include <sys/resource.h>
 
@@ -71,10 +71,10 @@ fn (mut c ActivityControls) sample(m &ActivityMonitor) {
 	}
 }
 
-fn activity_control_button(action string, key string, x int, y int, width int, enabled bool) ui2.Element {
+fn activity_control_button(action string, key string, x int, y int, width int, enabled bool) ui.Element {
 	label := tr(key)
-	return ui2.Element{
-		...control_button(action, label, ui2.rect(f64(x), f64(y), f64(width), 25), .normal, enabled)
+	return ui.Element{
+		...control_button(action, label, ui.rect(f64(x), f64(y), f64(width), 25), .normal, enabled)
 		tooltip:             label
 		accessibility_label: label
 	}
@@ -82,7 +82,7 @@ fn activity_control_button(action string, key string, x int, y int, width int, e
 
 // A two-row action panel, usually drawn beneath the inspector. Widths scale
 // with the window so every action remains reachable in a narrow monitor.
-fn (mut c ActivityControls) build(mut children []ui2.Element, m &ActivityMonitor, width int, y int) {
+fn (mut c ActivityControls) build(mut children []ui.Element, m &ActivityMonitor, width int, y int) {
 	c.select(m.selected_pid)
 	enabled := m.can_kill_selected() && m.selected_pid != int(C.getpid())
 	button_width := (width - 2 * activity_padding - 18) / 4
@@ -99,13 +99,13 @@ fn (mut c ActivityControls) build(mut children []ui2.Element, m &ActivityMonitor
 	children << activity_control_button(activity_action_priority_down, 'activity.control.priority_down',
 		activity_padding + button_width + 6, y + 29, button_width,
 		enabled && c.priority_known && c.priority < 19)
-	children << ui2.label('', tr('activity.control.nice'), ui2.rect(f64(activity_padding + 2 * (button_width + 6)),
-		f64(y + 34), f64(button_width - 25), 16), ui2.TextStyle{ color: body_muted, size: 11 })
-	children << ui2.label('', c.priority_text, ui2.rect(f64(activity_padding + 3 * button_width - 18),
-		f64(y + 34), 24, 16), ui2.TextStyle{ color: body_text, size: 11 })
+	children << ui.label('', tr('activity.control.nice'), ui.rect(f64(activity_padding + 2 * (button_width + 6)),
+		f64(y + 34), f64(button_width - 25), 16), ui.TextStyle{ color: body_muted, size: 11 })
+	children << ui.label('', c.priority_text, ui.rect(f64(activity_padding + 3 * button_width - 18),
+		f64(y + 34), 24, 16), ui.TextStyle{ color: body_text, size: 11 })
 	if c.result_key != '' {
-		children << ui2.label('', tr(c.result_key), ui2.rect(f64(activity_padding + 3 * (button_width + 6)),
-			f64(y + 29), f64(button_width), 27), ui2.TextStyle{
+		children << ui.label('', tr(c.result_key), ui.rect(f64(activity_padding + 3 * (button_width + 6)),
+			f64(y + 29), f64(button_width), 27), ui.TextStyle{
 			color: if c.failed { files_error } else { body_muted }, size: 10
 		})
 	}

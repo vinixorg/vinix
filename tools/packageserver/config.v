@@ -68,7 +68,7 @@ pub fn parse(argv []string) !Config {
 	maximum := strconv.parse_int(values['max-bytes'], 10, 64)!
 	if port < 0 || port > 65535 { return error('port must be between 0 and 65535') }
 	source := if values['source-root'] != '' { hosttest.module_resolve(values['source-root'])! } else { '' }
-	ui2 := if values['ui2-source'] != '' { hosttest.module_resolve(values['ui2-source'])! } else if source != '' { source + '/third_party/ui2' } else { '' }
+	ui2 := if values['ui2-source'] != '' { hosttest.module_resolve(values['ui2-source'])! } else if source != '' { source + '/third_party/ui' } else { '' }
 	if ui2 != '' && source == '' { return error('--ui2-source requires --source-root') }
 	if source != '' {
 		for number, extra in extras {
@@ -77,7 +77,7 @@ pub fn parse(argv []string) !Config {
 			extras[number] = if parts.len == 0 { '.' } else { parts.join('/') }
 		}
 		if !os.is_dir(source) { return error('source root is not a directory: ' + source) }
-		if !os.is_file(ui2 + '/v.mod') { return error('ui2 source is not a checkout: ' + ui2) }
+		if !os.is_file(ui2 + '/v.mod') { return error('ui source is not a checkout: ' + ui2) }
 		for extra in extras {
 			if !safe_path(extra) { return error('source extra must stay below source root: ' + extra) }
 			resolved := hosttest.module_resolve(source + '/' + extra)!

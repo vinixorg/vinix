@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 #include "@VMODROOT/reminders_heap_test_guard.h"
@@ -48,7 +48,7 @@ fn test_reminders_repeated_edits_filters_exports_reload_and_frames_release_owned
 	reminders_heap_add(mut app, 'Warm task', '2028-02-29')
 	app.begin_edit(0)
 	begin_frame_elements()
-	warm := app.build(ui2.rect(0, 0, 800, 616))!
+	warm := app.build(ui.rect(0, 0, 800, 616))!
 	free_tree(warm)
 	app.cancel_edit()
 	app.selected = 0
@@ -83,7 +83,7 @@ fn test_reminders_repeated_edits_filters_exports_reload_and_frames_release_owned
 		app.paste_input('Renamed 😀')
 		app.handle('reminders.priority.medium')!
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 800, 616))!
+		tree := app.build(ui.rect(0, 0, 800, 616))!
 		free_tree(tree)
 		app.save_edit()
 		assert !app.editing && app.data.items[0].priority == .medium
@@ -106,7 +106,7 @@ fn test_reminders_repeated_initialization_and_close_release_all_model_buffers_an
 	mut warm := new_reminders_app(home, 0)
 	reminders_heap_add(mut warm, 'Persisted 😀', '2028-02-29')
 	begin_frame_elements()
-	tree := warm.build(ui2.rect(0, 0, 800, 616))!
+	tree := warm.build(ui.rect(0, 0, 800, 616))!
 	free_tree(tree)
 	warm.close_app()
 	descriptors := reminders_heap_descriptors()
@@ -117,7 +117,7 @@ fn test_reminders_repeated_initialization_and_close_release_all_model_buffers_an
 		assert app.data.items[0].title == 'Persisted 😀'
 		app.reload()
 		begin_frame_elements()
-		frame := app.build(ui2.rect(0, 0, 800, 616))!
+		frame := app.build(ui.rect(0, 0, 800, 616))!
 		free_tree(frame)
 		app.close_app()
 		app.close_app()
@@ -133,7 +133,7 @@ fn test_reminders_parse_failure_and_save_conflict_paths_release_temporary_alloca
 	mut second := new_reminders_app(home, 0)
 	reminders_heap_add(mut first, 'First saved task', '')
 	begin_frame_elements()
-	warm := second.build(ui2.rect(0, 0, 800, 616))!
+	warm := second.build(ui.rect(0, 0, 800, 616))!
 	free_tree(warm)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
@@ -157,7 +157,7 @@ fn test_reminders_priority_legacy_parse_failure_and_draft_cancel_release_all_own
 	mut app := new_reminders_app(home, 0)
 	app.begin_edit(-1)
 	begin_frame_elements()
-	warm := app.build(ui2.rect(0, 0, 800, 616))!
+	warm := app.build(ui.rect(0, 0, 800, 616))!
 	free_tree(warm)
 	app.cancel_edit()
 	C.vinix_heap_begin()
@@ -179,7 +179,7 @@ fn test_reminders_priority_legacy_parse_failure_and_draft_cancel_release_all_own
 		app.handle('reminders.priority.high')!
 		assert app.edit_priority == .high
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 480, 616))!
+		tree := app.build(ui.rect(0, 0, 480, 616))!
 		free_tree(tree)
 		app.cancel_edit()
 		assert app.edit_priority == .none && app.data.count == 0
@@ -207,7 +207,7 @@ fn test_reminders_full_bounded_sorting_filter_exports_and_draft_frames_retain_no
 	app.begin_edit(0)
 	app.handle('reminders.priority.high')!
 	begin_frame_elements()
-	warm := app.build(ui2.rect(0, 0, 480, 616))!
+	warm := app.build(ui.rect(0, 0, 480, 616))!
 	free_tree(warm)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
@@ -226,7 +226,7 @@ fn test_reminders_full_bounded_sorting_filter_exports_and_draft_frames_retain_no
 			assert csv.len > 4000 && text.len > 4000
 			unsafe { csv.free() text.free() }
 			begin_frame_elements()
-			tree := app.build(ui2.rect(0, 0, 480, 616))!
+			tree := app.build(ui.rect(0, 0, 480, 616))!
 			free_tree(tree)
 		}
 		app.handle('reminders.search')!
@@ -272,7 +272,7 @@ fn test_reminders_direction_controls_full_model_exports_and_compact_frames_relea
 	app.paste_input(' direction draft')
 	for dimensions in [[800, 616]!, [480, 616]!, [360, 616]!, [360, 2000]!, [240, 300]!, [180, 144]!, [120, 100]!, [60, 40]!]! {
 		begin_frame_elements()
-		warm := app.build(ui2.rect(0, 0, dimensions[0], dimensions[1]))!
+		warm := app.build(ui.rect(0, 0, dimensions[0], dimensions[1]))!
 		free_tree(warm)
 	}
 	C.vinix_heap_begin()
@@ -291,7 +291,7 @@ fn test_reminders_direction_controls_full_model_exports_and_compact_frames_relea
 			else { assert app.matches[0] == 3 && app.matches[63] == 255 && app.matches[255] == 252 }
 			for dimensions in [[800, 616]!, [480, 616]!, [360, 616]!, [360, 2000]!, [240, 300]!, [180, 144]!, [120, 100]!, [60, 40]!]! {
 				begin_frame_elements()
-				tree := app.build(ui2.rect(0, 0, dimensions[0], dimensions[1]))!
+				tree := app.build(ui.rect(0, 0, dimensions[0], dimensions[1]))!
 				free_tree(tree)
 			}
 			csv := app.visible_text(true)

@@ -12,7 +12,7 @@ trap cleanup EXIT INT TERM
 
 source_root=$work/source
 ui2_root=$work/ui2-source
-mkdir -p "$source_root/desktop/tools" "$ui2_root/ui" \
+mkdir -p "$source_root/desktop/tools" "$ui2_root/core" \
 	"$ui2_root/examples/calculator"
 printf 'module main\nconst host_revision = 1\n' > "$source_root/desktop/main.v"
 mkdir -p "$source_root/desktop/translations"
@@ -23,9 +23,9 @@ mkdir -p "$source_root/desktop/assets"
 "$work/source-fixture" --install-stagers "$source_root"
 cp "$repo/desktop/tools/ui2_headless_bounds.v" \
 	"$source_root/desktop/tools/ui2_headless_bounds.v"
-printf 'Module { name: "ui2", subdirs: ["ui"] }\n' > "$ui2_root/v.mod"
-printf 'module ui2\n' > "$ui2_root/ui/ui.v"
-printf 'module ui2\nimport os\n' > "$ui2_root/ui/scratch_tmp.v"
+printf 'Module { name: "ui", subdirs: ["core"] }\n' > "$ui2_root/v.mod"
+printf 'module ui\n' > "$ui2_root/core/ui.v"
+printf 'module ui\nimport os\n' > "$ui2_root/core/scratch_tmp.v"
 printf 'module main\n\nstruct CalculatorModel {}\n\nfn main() {}\n' \
 	> "$ui2_root/examples/calculator/main.v"
 printf 'third_party/\n' > "$source_root/.gitignore"
@@ -61,8 +61,8 @@ test -f "$work/mnt/vinix/.vinix-build/desktop/app_icon_data.h"
 test ! -L "$work/mnt/vinix/.vinix-build/desktop/app_icon_data.h"
 grep -q 'static const unsigned char vinix_app_icon_terminal\[\]' \
     "$work/mnt/vinix/.vinix-build/desktop/app_icon_data.h"
-test -f "$work/mnt/vinix/.vinix-build/vmodules/ui2/v.mod"
-test ! -e "$work/mnt/vinix/.vinix-build/vmodules/ui2/ui/scratch_tmp.v"
+test -f "$work/mnt/vinix/.vinix-build/vmodules/ui/v.mod"
+test ! -e "$work/mnt/vinix/.vinix-build/vmodules/ui/core/scratch_tmp.v"
 test -L "$work/mnt/vinix"
 
 # The service snapshots at request time, not QEMU launch time.

@@ -11,7 +11,7 @@ fn cross(root string, source string, ui string, work string, v string, arch stri
 	app := work + '/' + arch
 	workflowbuild.stage(source, ui, app, true)!
 	flags := ['-nocache', '-w', '-prod', '-os', 'linux', '-arch', arch, '-gc',
-		'none', '-manualfree', '-enable-globals', '-d', 'no_segfault_handler', '-d', 'ui2_headless',
+		'none', '-manualfree', '-enable-globals', '-d', 'no_segfault_handler', '-d', 'ui_headless',
 		'-path',
 		'@vlib|' + app + '/modules|@vmodules|' + source + '|' + root + '|' + root + '/third_party|' + root + '/tools/accounts']
 	mut generate := flags.clone()
@@ -77,24 +77,24 @@ fn main() {
 		os.rmdir_all(work + '/source/desktop/windowfb')!
 	}
 	os.cp_all(root + '/desktop/windowfb', work + '/source/desktop/windowfb', true)!
-	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { if os.is_file(root + '/../ui2/v.mod') {
-		root + '/../ui2'
+	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { if os.is_file(root + '/../ui/v.mod') {
+		root + '/../ui'
 	} else {
-		root + '/third_party/ui2'
+		root + '/third_party/ui'
 	} }
 	app := work + '/app'
 	workflowbuild.stage(work + '/source', ui, app, false)!
 	// The upstream macOS control helper still selects AppKit in a headless
 	// build. Exclude that branch in this isolated test snapshot.
-	control := app + '/modules/ui2/ui/control_state.c.v'
+	control := app + '/modules/ui/core/control_state.c.v'
 	if os.is_file(control) {
-		os.write_file(control, os.read_file(control)!.replace('$else $if macos {', '$else $if macos && !ui2_headless ? {').replace('$else $if windows {', '$else $if windows && !ui2_headless ? {'))!
+		os.write_file(control, os.read_file(control)!.replace('$else $if macos {', '$else $if macos && !ui_headless ? {').replace('$else $if windows {', '$else $if windows && !ui_headless ? {'))!
 	}
 	os.rm(app + '/main.v')!
 	os.cp(root + '/desktop/tools/tests/framebuffer_window_test.v', app + '/framebuffer_window_test.v')!
 	os.cp(root + '/desktop/tools/tests/heap_tracker.h', app + '/heap_tracker.h')!
 	workflowbuild.test(v, ['-nocache', '-w', '-gc', 'none', '-manualfree',
-		'-enable-globals', '-d', 'no_segfault_handler', '-d', 'ui2_headless', '-d', 'track_heap', '-path',
+		'-enable-globals', '-d', 'no_segfault_handler', '-d', 'ui_headless', '-d', 'track_heap', '-path',
 		'@vlib|' + app + '/modules|@vmodules|' + work + '/source|' + root + '|' + root + '/third_party|' + root + '/tools/accounts',
 		app + '/framebuffer_window_test.v'], app, 'framebuffer windows')!
 	if os.args.contains('--cross') {

@@ -3,7 +3,7 @@
 // Copy snapshots the displayed number; arithmetic and history stay independent.
 module main
 
-import ui2
+import ui
 
 fn (app &CalculatorApp) copy_value() string {
 	if app.programmer {
@@ -31,22 +31,22 @@ fn (mut app CalculatorApp) receive_clipboard_copy_reply(payload string) {
 }
 
 // Text and tooltips borrow translated strings or the model's fixed status key.
-fn (app &CalculatorApp) copy_controls(mut children []ui2.Element, button ui2.Rect, status ui2.Rect) {
+fn (app &CalculatorApp) copy_controls(mut children []ui.Element, button ui.Rect, status ui.Rect) {
 	key := app.copy_client.status_key()
 	button_feedback := key.len > 0 && status.width <= 0
 	label := tr(if button_feedback { key } else { 'calculator.copy' })
-	children << ui2.Element{
-		...ui2.button('calculator.copy', label, button,
-			ui2.BoxStyle{ bg: calculator_digit, radius: 13 },
-			ui2.TextStyle{ color: calculator_text, size: if button.width < 116 { 9 } else { 11 }, align: .center })
+	children << ui.Element{
+		...ui.button('calculator.copy', label, button,
+			ui.BoxStyle{ bg: calculator_digit, radius: 13 },
+			ui.TextStyle{ color: calculator_text, size: if button.width < 116 { 9 } else { 11 }, align: .center })
 		id: if button_feedback { 'calculator.copy.status' } else { 'calculator.copy' }
 		action_id: 'calculator.copy'
 		tooltip: tr(if key.len > 0 { key } else { 'calculator.copy' })
 	}
 	if key.len > 0 && status.width > 0 {
-		children << ui2.Element{
-			...ui2.label('calculator.copy.status', tr(key), status,
-				ui2.TextStyle{ size: 11, color: if key == 'clipboard.copy.copied' { calculator_operator }
+		children << ui.Element{
+			...ui.label('calculator.copy.status', tr(key), status,
+				ui.TextStyle{ size: 11, color: if key == 'clipboard.copy.copied' { calculator_operator }
 					else { calculator_muted } })
 			tooltip: tr(key)
 		}

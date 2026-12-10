@@ -4,7 +4,7 @@ module main
 
 import json2
 import os
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn space_fixture_review(operation string, available u64, needed u64, reserve u64) pkgprotocol.Review {
@@ -32,7 +32,7 @@ fn check_software_space() ! {
 			assert !app.review_space_sufficient() && app.status.contains('cancel this review')
 			assert app.status.contains(if overflow { 'exceeds the supported byte counter' } else { '1 additional byte' })
 			assert app.worker == unsafe { nil } && !app.admin_prompt
-			for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+			for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 				tree := app.build(size)!
 				assert !tree.children.any(it.id == 'software.confirm')
 				assert tree.children.any(it.id == 'software.cancel') && tree.children.any(it.id == 'software.report.read')
@@ -50,7 +50,7 @@ fn check_software_space() ! {
 		// Re-review after making room: the fresh snapshot can be confirmed.
 		space_fixture_load(mut app, space_fixture_review(operation, 5120, 4096, 1024))
 		assert app.review_space_sufficient()
-		tree := app.build(ui2.rect(0, 0, 640, 610))!
+		tree := app.build(ui.rect(0, 0, 640, 610))!
 		assert tree.children.any(it.id == 'software.confirm'); free_window_tree(tree)
 		app.clear_review(); app.deployment_mode = false
 		space_fixture_load(mut app, space_fixture_review(operation, 0, 0, ~u64(0)))
@@ -99,7 +99,7 @@ fn check_software_space_memory() ! {
 			for _ in 0 .. 1000 {
 				app.review = 'upgrade'.clone(); metadata_fixture_output(mut app, text); app.load_review()
 				assert !app.review_space_sufficient()
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 				app.handle('software.confirm')!
 				app.clear_review()
 			}

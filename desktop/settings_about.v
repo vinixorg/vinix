@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 struct SettingsAbout {
 mut:
@@ -59,26 +59,26 @@ fn (mut about SettingsAbout) refresh() {
 	about.initialized = true
 }
 
-fn (about &SettingsAbout) pane(width int) []ui2.Element {
+fn (about &SettingsAbout) pane(width int) []ui.Element {
 	mut out := frame_elements(12)
 	inner := width - 2 * settings_padding
-	out << ui2.label('', tr('settings.category.about'), ui2.rect(16, 16, f64(inner), 28),
-		ui2.TextStyle{ color: body_heading, size: 18, bold: true })
+	out << ui.label('', tr('settings.category.about'), ui.rect(16, 16, f64(inner), 28),
+		ui.TextStyle{ color: body_heading, size: 18, bold: true })
 	keys := ['settings.about.kernel', 'settings.about.cpu', 'settings.about.memory', 'settings.about.uptime']!
 	values := [about.kernel, about.cpu, about.memory, about.uptime]!
 	for index, key in keys {
 		y := 62 + index * 58
-		out << ui2.label('', tr(key), ui2.rect(16, f64(y), f64(inner), 20),
-			ui2.TextStyle{ color: body_muted, size: 11, bold: true })
+		out << ui.label('', tr(key), ui.rect(16, f64(y), f64(inner), 20),
+			ui.TextStyle{ color: body_muted, size: 11, bold: true })
 		value := if values[index].len > 0 { values[index] } else { tr('settings.about.unavailable') }
-		out << ui2.Element{
-			...ui2.label('', value, ui2.rect(16, f64(y + 20), f64(inner), 24),
-				ui2.TextStyle{ color: body_text, size: 12 })
+		out << ui.Element{
+			...ui.label('', value, ui.rect(16, f64(y + 20), f64(inner), 24),
+				ui.TextStyle{ color: body_text, size: 12 })
 			tooltip: value
 		}
 	}
-	out << ui2.button('settings.about.refresh', tr('settings.about.refresh'), ui2.rect(16, 304, 120, 28),
-		ui2.BoxStyle{ bg: settings_choice_bg, radius: 5 }, ui2.TextStyle{ color: body_text, size: 12, align: .center })
+	out << ui.button('settings.about.refresh', tr('settings.about.refresh'), ui.rect(16, 304, 120, 28),
+		ui.BoxStyle{ bg: settings_choice_bg, radius: 5 }, ui.TextStyle{ color: body_text, size: 12, align: .center })
 	return out
 }
 

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 import os
-import ui2
+import ui
 import desktop.workflowcore
 
 fn launcher_wait_for_search(mut desktop Desktop, count int) {
@@ -20,7 +20,7 @@ fn launcher_wait_for_search(mut desktop Desktop, count int) {
 	assert desktop.switcher.search.results.len == count
 }
 
-fn launcher_tree_has_result(element ui2.Element, text string, image string) bool {
+fn launcher_tree_has_result(element ui.Element, text string, image string) bool {
 	if element.text == text && element.image_path == image { return true }
 	for child in element.children {
 		if launcher_tree_has_result(child, text, image) { return true }

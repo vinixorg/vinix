@@ -56,14 +56,14 @@ checksum list from a trusted release location.
 
 The image manifest records the ISO and compressed boot archive SHA-256,
 the Vinix source commit and license file digest, the kernel dependency pin
-file digest, the available ui2 revision and license file digest, and the V
+file digest, the available ui revision and license file digest, and the V
 compiler version and executable digest. It also inventories the boot
 archive's entries with file digests, permissions, ownership and link targets,
 and lists the license notices present under `/usr/share/licenses`. The source
 commit identifies the exact license and kernel dependency pins to retrieve.
 [Vinix license](../LICENSE) · [Kernel dependency pins](../kernel/get-deps)
 
-A ui2 worktree with local changes is flagged in the record. Signed Vinix repository selections
+A ui worktree with local changes is flagged in the record. Signed Vinix repository selections
 have a separate release package receipt with the publisher keys, indexes,
 and the reviewed application deployment. The manifest links that receipt to
 the ISO by digest.
@@ -122,7 +122,7 @@ the bundled startup script and both license copies.
 Desktop builders can embed a receipt from two matching fixed-input builds.
 The image manifest verifies the compositor, four services and diagnostics
 boot symlink against the qualified overlay. It includes the archived Vinix
-and ui2 source revisions and license digests, the build epoch and toolchain
+and ui source revisions and license digests, the build epoch and toolchain
 input digests. [Prepare and verify a native desktop receipt](reproducible-native-desktop.md#bind-a-qualification-to-a-release-image)
 
 ### Rebuilt musl loader

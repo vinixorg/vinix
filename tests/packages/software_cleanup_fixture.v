@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import desktop.packagecore
 import tools.packages.pkgprotocol
 
@@ -115,14 +115,14 @@ fn check_software_cleanup() ! {
 	wait_for_software(mut app)
 	assert app.cleanup_ready && app.cleanup_snapshot.generations.len == 30
 	assert app.cleanup_snapshot.generation == 50 && app.cleanup_summary.contains('Rollback: 49')
-	tree := app.build(ui2.rect(0, 0, 640, 610))!
+	tree := app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.id == 'software.cleanup.confirm')
 	assert tree.children.any(it.text.contains('personal data are retained'))
 	assert tree.children.any(it.text == 'Remove generation 1')
 	free_window_tree(tree)
 	app.handle('software.cleanup.down')!; assert app.cleanup_scroll > 0
-	free_window_tree(app.build(ui2.rect(0, 0, 900, 900))!); app.handle('software.cleanup.up')!; assert app.cleanup_scroll >= 0
-	compact := app.build(ui2.rect(0, 0, 480, 360))!
+	free_window_tree(app.build(ui.rect(0, 0, 900, 900))!); app.handle('software.cleanup.up')!; assert app.cleanup_scroll >= 0
+	compact := app.build(ui.rect(0, 0, 480, 360))!
 	assert compact.children.any(it.id == 'software.cleanup.back') && !compact.children.any(it.id == 'software.cleanup.confirm')
 	free_window_tree(compact)
 	check_cleanup_report_content(&app); check_software_report_reader(mut app)!
@@ -175,10 +175,10 @@ fn check_software_cleanup_memory() ! {
 			if warmup == 1 { C.vinix_heap_begin() }
 			for _ in 0 .. 1000 {
 				app.load_cleanup_review(); assert app.cleanup_ready
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 				app.handle_cleanup('software.cleanup.down')
-				free_window_tree(app.build(ui2.rect(0, 0, 900, 900))!)
-				free_window_tree(app.build(ui2.rect(0, 0, 480, 360))!)
+				free_window_tree(app.build(ui.rect(0, 0, 900, 900))!)
+				free_window_tree(app.build(ui.rect(0, 0, 480, 360))!)
 				report_reader_cycle(mut app)!
 				app.clear_cleanup_review()
 			}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 module sapp
 
-import ui2
+import ui
 
 pub struct TouchPoint {}
 
@@ -56,9 +56,9 @@ fn set_present_on_demand(_ bool) bool { return false }
 @[export: 'sapp_request_present']
 fn request_present() {}
 
-pub fn quit() { ui2.native_quit() }
+pub fn quit() { ui.native_quit() }
 
-pub fn request_quit() { ui2.native_quit() }
+pub fn request_quit() { ui.native_quit() }
 
 pub fn x11_get_display() voidptr { return unsafe { nil } }
 

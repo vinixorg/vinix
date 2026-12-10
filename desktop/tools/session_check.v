@@ -157,20 +157,20 @@ fn stage(root string, dest string) ! {
 	run('clang', ['-O2', '-c', '${dest}/presenter.c', '-o', '${dest}/presenter.o'])!
 	os.write_file('${dest}/presenter_flags.v', 'module main\n#flag @VMODROOT/presenter.o\n')!
 	os.write_file('${dest}/v.mod', "Module { name: 'desktop_session_checks' }")!
-	installed_ui := '${os.home_dir()}/.vmodules/ui2'
-	ui := if os.is_dir(installed_ui) { installed_ui } else { '${root}/third_party/ui2' }
+	installed_ui := '${os.home_dir()}/.vmodules/ui'
+	ui := if os.is_dir(installed_ui) { installed_ui } else { '${root}/third_party/ui' }
 	modules := '${dest}/modules'
-	os.mkdir_all('${modules}/ui2')!
-	os.write_file('${modules}/ui2/v.mod', os.read_file('${ui}/v.mod')!.replace("'appkit',", ''))!
-	for directory in ['ui', 'linux', 'uikit', 'windows', 'assets'] {
-		os.cp_all('${ui}/${directory}', '${modules}/ui2/${directory}', true)!
+	os.mkdir_all('${modules}/ui')!
+	os.write_file('${modules}/ui/v.mod', os.read_file('${ui}/v.mod')!.replace("'appkit',", ''))!
+	for directory in ['core', 'linux', 'uikit', 'windows', 'assets'] {
+		os.cp_all('${ui}/${directory}', '${modules}/ui/${directory}', true)!
 	}
 	ui_tracked:=os.exec(['git','-C',ui,'ls-files'])
 	if ui_tracked.exit_code==0 {
-		for path in os.walk_ext('${modules}/ui2','.v') { relative:=path['${modules}/ui2/'.len..]; if !ui_tracked.output.contains('${relative}\n') { os.rm(path)! } }
+		for path in os.walk_ext('${modules}/ui','.v') { relative:=path['${modules}/ui/'.len..]; if !ui_tracked.output.contains('${relative}\n') { os.rm(path)! } }
 	}
-	os.write_file('${modules}/ui2/ui/vinix_headless_backend.v', 'module ui2\npub fn bounds() Rect { return Rect{width:800,height:600} }\n')!
-	vml := '${modules}/ui2/ui/vml_embed.v'
+	os.write_file('${modules}/ui/core/vinix_headless_backend.v', 'module ui\npub fn bounds() Rect { return Rect{width:800,height:600} }\n')!
+	vml := '${modules}/ui/core/vml_embed.v'
 	if os.exists(vml) {
 		mut source := os.read_file(vml)!.replace('(mut app VmlApp[T])', '(mut vml_app VmlApp[T])').replace('(app &VmlApp[T])', '(vml_app &VmlApp[T])')
 		for member in ['control_text', 'control_value', 'events', 'model', 'template', 'text_of',
@@ -179,9 +179,9 @@ fn stage(root string, dest string) ! {
 		}
 		os.write_file(vml, source)!
 	}
-	for directory in ['ui', 'linux'] {
+	for directory in ['core', 'linux'] {
 		for name in ['file_dialog_linux.v', 'message_box_linux.v'] {
-			path := '${modules}/ui2/${directory}/${name}'
+			path := '${modules}/ui/${directory}/${name}'
 			if os.exists(path) {
 				os.write_file(path, os.read_file(path)!.replace('os.execute(command)', "os.exec(['/bin/sh', '-c', command])"))!
 			}
@@ -189,7 +189,7 @@ fn stage(root string, dest string) ! {
 	}
 	calculator := os.read_file('${ui}/examples/calculator/main.v')!
 	end := calculator.index('\nfn main()') or { return error('calculator entry point missing') }
-	os.write_file('${dest}/app_calculator.v', calculator[..end].replace('import ui2\n', 'import ui2 as _\n'))!
+	os.write_file('${dest}/app_calculator.v', calculator[..end].replace('import ui\n', 'import ui as _\n'))!
 	for name in os.ls('${ui}/examples/calculator')! {
 		if !name.ends_with('.v') && os.is_file('${ui}/examples/calculator/${name}') {
 			os.cp('${ui}/examples/calculator/${name}', '${dest}/${name}')!
@@ -274,7 +274,7 @@ fn main() {
 		exit(1)
 	}
 	mut args := ['-nocache', '-cc', 'clang', '-gc', 'none', '-manualfree',
-		'-enable-globals', '-d', 'ui2_headless', '-path',
+		'-enable-globals', '-d', 'ui_headless', '-path',
 		'@vlib|${dest}/modules|@vmodules|${root}|${root}/third_party|${root}/tools/accounts']
 	if os.args.len > 1 && os.args[1] == 'build' {
 		run(v, ['run', '${root}/desktop/tools/build-services.v', '--arch=native',
@@ -378,7 +378,7 @@ fn cross_build(root string, dest string, v string, arch string) ! {
 	stage(root, dest)!
 	// Guest binaries must embed VML/data assets; host build paths are absent.
 	args := ['-nocache', '-prod', '-os', 'linux', '-arch', arch, '-gc', 'none', '-manualfree',
-		'-enable-globals', '-d', 'ui2_headless', '-path',
+		'-enable-globals', '-d', 'ui_headless', '-path',
 		'@vlib|${dest}/modules|@vmodules|${root}|${root}/third_party', '-o', '${dest}/desktop.c',
 		dest]
 	run(v, args)!

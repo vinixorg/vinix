@@ -4,7 +4,7 @@
 module main
 
 import math
-import ui2
+import ui
 
 #include <stdlib.h>
 
@@ -104,11 +104,11 @@ fn calculator_nth_root(radicand f64, degree f64) (f64, string) {
 		if math.is_finite(result) { '' } else { 'calculator.error.nonfinite' }
 }
 
-fn calculator_scientific_button(action string, index int, left f64) ui2.Element {
-	return ui2.Element{
-		...ui2.button(action, tr(action), ui2.rect(left + f64(index % 5) * 48,
-			154 + f64(index / 5) * 44, 40, 36), ui2.BoxStyle{ bg: calculator_digit, radius: 18 },
-			ui2.TextStyle{ size: 12, color: calculator_text, align: .center })
+fn calculator_scientific_button(action string, index int, left f64) ui.Element {
+	return ui.Element{
+		...ui.button(action, tr(action), ui.rect(left + f64(index % 5) * 48,
+			154 + f64(index / 5) * 44, 40, 36), ui.BoxStyle{ bg: calculator_digit, radius: 18 },
+			ui.TextStyle{ size: 12, color: calculator_text, align: .center })
 		tooltip: tr(if action == 'calculator.scientific.ee' { 'calculator.scientific.ee.help' }
 			else if action == 'calculator.scientific.root' { 'calculator.scientific.root.help' }
 			else if action == 'calculator.scientific.random' { 'calculator.scientific.random.help' }

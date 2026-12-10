@@ -6,7 +6,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn C.vinix_heap_count() u32
@@ -54,13 +54,13 @@ fn compact_snapshot_service(args []string) !bool {
 	return true
 }
 
-fn compact_snapshot_element(tree ui2.Element, id string) !ui2.Element {
+fn compact_snapshot_element(tree ui.Element, id string) !ui.Element {
 	for child in tree.children { if child.id == id { return child } }
 	return error('compact snapshot element is absent: ' + id)
 }
 
 fn compact_snapshot_geometry(mut app SoftwareApp, width int, height int, state string) ! {
-	tree := app.build(ui2.rect(0, 0, f64(width), f64(height)))!
+	tree := app.build(ui.rect(0, 0, f64(width), f64(height)))!
 	defer { free_window_tree(tree) }
 	for index, child in tree.children {
 		frame := child.frame
@@ -214,8 +214,8 @@ fn compact_snapshot_functional() ! {
 }
 
 fn compact_snapshot_render_cycle(mut app SoftwareApp) ! {
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 400, 300), ui2.rect(0, 0, 180, 96),
-		ui2.rect(0, 0, 319, 239), ui2.rect(0, 0, 319, 240), ui2.rect(0, 0, 320, 239)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 400, 300), ui.rect(0, 0, 180, 96),
+		ui.rect(0, 0, 319, 239), ui.rect(0, 0, 319, 240), ui.rect(0, 0, 320, 239)]! {
 		free_window_tree(app.build(size)!)
 	}
 }

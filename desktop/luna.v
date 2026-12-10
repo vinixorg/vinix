@@ -13,7 +13,7 @@
 module main
 
 import math
-import ui2
+import ui
 
 // LunaStop is a colour and how far along a gradient it is, in thousandths.
 struct LunaStop {
@@ -162,7 +162,7 @@ fn (mut d Desktop) luna_top_edge(x int, y int, w int, rows int, radius int, colo
 // draw_luna_window paints a window's frame: the title bar with its round
 // upper corners, and the blue frame down the sides of the body and under it.
 // The body itself is the window's child, and a Luna window casts no shadow.
-fn (mut d Desktop) draw_luna_window(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) draw_luna_window(el &ui.Element, x int, y int, w int, h int) {
 	theme := d.theme()
 	active := el.focused
 	mut body_x := x
@@ -229,7 +229,7 @@ fn luna_face_color(stops []LunaStop, column int, row int, w int, h int, hovered 
 
 // draw_luna_caption_button paints one of Windows XP's caption buttons: the
 // square with its white line, and the white mark on it.
-fn (mut d Desktop) draw_luna_caption_button(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) draw_luna_caption_button(el &ui.Element, x int, y int, w int, h int) {
 	kind := if el.id.ends_with('.close') {
 		LunaCaption.close
 	} else if el.id.ends_with('.maximize') {
@@ -348,7 +348,7 @@ fn (mut d Desktop) draw_luna_tray(x int, y int, w int, h int) {
 // draw_luna_bar_box paints a control on the taskbar or in the Start menu's
 // shell the way Luna has it, rather than as the flat colour its element
 // declares. The colour says which state the control is in.
-fn (mut d Desktop) draw_luna_bar_box(el &ui2.Element, x int, y int, w int, h int, bg u32) {
+fn (mut d Desktop) draw_luna_bar_box(el &ui.Element, x int, y int, w int, h int, bg u32) {
 	theme := d.theme()
 	if d.walk.on_menu {
 		// A row of the Start menu that is drawn at all is under the pointer,
@@ -509,7 +509,7 @@ fn (mut d Desktop) draw_luna_chevron(x int, y int, w int, h int) {
 // luna_start_width is how wide the Start button is: its mark, the word and
 // the round end.
 fn (d &Desktop) luna_start_width() int {
-	style := ui2.TextStyle{
+	style := ui.TextStyle{
 		size: luna_start_text_size
 		bold: true
 	}
@@ -520,7 +520,7 @@ fn (d &Desktop) luna_start_width() int {
 // where it meets the screen's edge and round at its other end, with the V and
 // the word in white on their shadow. It is brighter under the pointer, and
 // darker, pressed in, while the menu is open.
-fn (mut d Desktop) draw_luna_start(el &ui2.Element, x int, y int, w int, h int) {
+fn (mut d Desktop) draw_luna_start(el &ui.Element, x int, y int, w int, h int) {
 	pressed := d.start_menu_open
 	lit := !pressed && el.box.bg == d.theme().accent
 	radius := if luna_start_radius * 2 < h { luna_start_radius } else { h / 2 }

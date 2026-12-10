@@ -3,7 +3,7 @@
 module main
 
 import encoding.utf8
-import ui2
+import ui
 
 const software_failure_limit = 8192
 
@@ -189,7 +189,7 @@ fn (mut a SoftwareApp) failure_key_input(input string) {
 	}
 }
 
-fn (a &SoftwareApp) add_status_footer(mut children []ui2.Element, width int, height int, progress bool) {
+fn (a &SoftwareApp) add_status_footer(mut children []ui.Element, width int, height int, progress bool) {
 	available := a.failure_pages.len > 0 && a.worker == unsafe { nil }
 	readable := a.status_readable()
 	y := height - if progress { 88 } else { 98 }
@@ -272,7 +272,7 @@ fn (mut r SoftwareStatusReader) key_input(input string) {
 	}
 }
 
-fn (mut r SoftwareStatusReader) build(size ui2.Rect) ui2.Element {
+fn (mut r SoftwareStatusReader) build(size ui.Rect) ui.Element {
 	width := int(size.width); height := int(size.height)
 	r.compact = width < 640 || height < 610
 	r.anchor()
@@ -282,7 +282,7 @@ fn (mut r SoftwareStatusReader) build(size ui2.Rect) ui2.Element {
 	children << software_button('software.status.back', 'Back', if width > back_width + 28 { width - back_width - 14 } else { 14 }, 8, back_width)
 	if width < 180 || height < 200 {
 		children << software_label('Enlarge to read status.', 14, 46, content_width, 28, false)
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	children << software_label('Software status', 14, 46, content_width, 28, false)
 	children << software_label(if r.truncated { 'Earlier status omitted.' } else { 'Recorded status.' }, 14, 80, content_width, 20, false)
@@ -302,25 +302,25 @@ fn (mut r SoftwareStatusReader) build(size ui2.Rect) ui2.Element {
 	children << software_button('software.status.previous', 'Previous', 14, y, button_width)
 	children << software_button('software.status.next', 'Next', width - 14 - button_width, y, button_width)
 	if !r.compact { children << software_label('Read-only status. Back returns to the same form or review. Service failure output remains available separately.', 14, height - 98, content_width, 90, false) }
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
-fn software_page_lines(mut children []ui2.Element, text string, x int, y int, width int, line_height int) {
+fn software_page_lines(mut children []ui.Element, text string, x int, y int, width int, line_height int) {
 	// The native renderer draws each label as one line. Separate labels also
 	// prevent backend word wrapping from hiding a prepared diagnostic fragment.
 	mut start := 0
 	mut row := 0
 	for end in 0 .. text.len + 1 {
 		if end == text.len || text[end] == `\n` {
-			children << ui2.label('', unsafe { tos(text.str + start, end - start) },
-				ui2.rect(f64(x), f64(y + row * line_height), f64(width), f64(line_height)),
-				ui2.TextStyle{color: body_text, size: 12, font_family: 'mono'})
+			children << ui.label('', unsafe { tos(text.str + start, end - start) },
+				ui.rect(f64(x), f64(y + row * line_height), f64(width), f64(line_height)),
+				ui.TextStyle{color: body_text, size: 12, font_family: 'mono'})
 			start = end + 1; row++
 		}
 	}
 }
 
-fn (mut a SoftwareApp) build_failure(size ui2.Rect) ui2.Element {
+fn (mut a SoftwareApp) build_failure(size ui.Rect) ui.Element {
 	width := int(size.width); height := int(size.height)
 	mut children := frame_elements(24)
 	if width < 640 || height < 610 {
@@ -336,7 +336,7 @@ fn (mut a SoftwareApp) build_failure(size ui2.Rect) ui2.Element {
 		children << software_button('software.failure.back', 'Back', if width > back_width + 28 { width - back_width - 14 } else { 14 }, 8, back_width)
 		if width < 180 || height < 200 {
 			children << software_label('Enlarge to read diagnostics.', 14, 46, content_width, 28, false)
-			return ui2.screen(app_surface, children)
+			return ui.screen(app_surface, children)
 		}
 		children << software_label(a.failure_heading, 14, 46, content_width, 28, false)
 		children << software_label(if a.failure_truncated { 'Earlier output omitted.' } else { 'Retained service output.' }, 14, 80, content_width, 20, false)
@@ -348,7 +348,7 @@ fn (mut a SoftwareApp) build_failure(size ui2.Rect) ui2.Element {
 		button_width := if width >= 240 { 90 } else { (width - 42) / 2 }
 		children << software_button('software.failure.previous', 'Previous', 14, height - 36, button_width)
 		children << software_button('software.failure.next', 'Next', width - 14 - button_width, height - 36, button_width)
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	a.failure_compact_mode = false
 	children << software_label('Last service failure', 14, 8, width - 202, 28, false)
@@ -365,5 +365,5 @@ fn (mut a SoftwareApp) build_failure(size ui2.Rect) ui2.Element {
 	children << software_button('software.failure.next', 'Next', 126, height - 138, 100)
 	children << software_button('software.failure.clear', 'Clear failure', width - 174, height - 138, 160)
 	children << software_label('Back returns to the same screen. The latest failure stays available across reloads until replaced by another failure, cleared or this window closes.', 14, height - 98, width - 28, 90, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
-fn visibility_element(root ui2.Element, id string) ?ui2.Element {
+fn visibility_element(root ui.Element, id string) ?ui.Element {
 	if root.id == id { return root }
 	for child in root.children {
 		if element := visibility_element(child, id) { return element }
@@ -95,7 +95,7 @@ fn test_settings_shows_visibility_checkboxes_only_when_the_compositor_supports_t
 	mut desktop := Desktop{}
 	mut app := SettingsApp{ desktop: &desktop }
 	defer { app_compositor_extended = app_extended }
-	appearance := app.build(ui2.rect(0, 0, 720, 400))!
+	appearance := app.build(ui.rect(0, 0, 720, 400))!
 	assert visibility_element(appearance, 'settings.side.0') != none
 	assert visibility_element(appearance, 'settings.taskbar.0') == none
 	assert visibility_element(appearance, settings_action_taskbar_overview) == none
@@ -106,7 +106,7 @@ fn test_settings_shows_visibility_checkboxes_only_when_the_compositor_supports_t
 	app.handle(category_action)!
 	assert app.category == .taskbar
 	assert app.category_offset == 0
-	root := app.build(ui2.rect(0, 0, 720, 400))!
+	root := app.build(ui.rect(0, 0, 720, 400))!
 	assert visibility_element(root, 'settings.taskbar.0') != none
 	assert visibility_element(root, 'settings.side.0') == none
 	for id in [settings_action_taskbar_overview, settings_action_taskbar_workspaces] {
@@ -119,7 +119,7 @@ fn test_settings_shows_visibility_checkboxes_only_when_the_compositor_supports_t
 	}
 	free_tree(root)
 	app.handle(settings_action_taskbar_overview)!
-	updated := app.build(ui2.rect(0, 0, 720, 400))!
+	updated := app.build(ui.rect(0, 0, 720, 400))!
 	overview := visibility_element(updated, settings_action_taskbar_overview) or { panic('missing overview checkbox') }
 	workspaces := visibility_element(updated, settings_action_taskbar_workspaces) or { panic('missing workspaces checkbox') }
 	assert overview.checked
@@ -128,7 +128,7 @@ fn test_settings_shows_visibility_checkboxes_only_when_the_compositor_supports_t
 	free_tree(updated)
 
 	app_compositor_extended = app_extended_luna
-	legacy := app.build(ui2.rect(0, 0, 720, 400))!
+	legacy := app.build(ui.rect(0, 0, 720, 400))!
 	assert visibility_element(legacy, settings_action_taskbar_overview) == none
 	assert visibility_element(legacy, settings_action_taskbar_workspaces) == none
 	free_tree(legacy)

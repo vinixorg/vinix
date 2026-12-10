@@ -3,7 +3,7 @@
 module main
 
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 enum SoftwareRepositoryWorker {
@@ -475,7 +475,7 @@ fn (mut a SoftwareApp) repository_paste_input(input string) {
 	a.select_all = false
 }
 
-fn (mut a SoftwareApp) build_repositories(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_repositories(width int, height int) ui.Element {
 	a.initialize_repository_fields()
 	mut children := frame_elements(64)
 	children << software_label('Software', 14, 8, 150, 28, false)
@@ -546,5 +546,5 @@ fn (mut a SoftwareApp) build_repositories(width int, height int) ui2.Element {
 	}
 	if a.progress_seen { children << a.progress_bar(width, height) }
 	a.add_status_footer(mut children, width, height, a.progress_seen)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

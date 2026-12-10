@@ -3,7 +3,7 @@
 module main
 
 import desktop.activitygroupio
-import ui2
+import ui
 
 const activity_group_top = 38
 const activity_group_empty_height = 22
@@ -857,7 +857,7 @@ fn (row &ActivityGroupRow) memory_oom_policy_label() string {
 	}
 }
 
-fn (groups &ActivityGroups) build(width int, height int, scroll int, viewport int) ui2.Element {
+fn (groups &ActivityGroups) build(width int, height int, scroll int, viewport int) ui.Element {
 	pad := 12
 	inner := if width > 2 * pad { width - 2 * pad } else { 1 }
 	first := if scroll > activity_group_top {
@@ -874,19 +874,19 @@ fn (groups &ActivityGroups) build(width int, height int, scroll int, viewport in
 			children << activity_resource_label(tr_fill('activity.groups.skipped', count), pad, 8, inner)
 			unsafe { count.free() }
 		} else {
-			children << ui2.label('', tr('activity.groups.scope'), ui2.rect(f64(pad), 8, f64(inner), 22),
-				ui2.TextStyle{ color: body_muted, size: 12 })
+			children << ui.label('', tr('activity.groups.scope'), ui.rect(f64(pad), 8, f64(inner), 22),
+				ui.TextStyle{ color: body_muted, size: 12 })
 		}
 	}
 	if groups.rows.len == 0 {
-		children << ui2.label('', tr('activity.resources.unavailable'), ui2.rect(f64(pad), f64(activity_group_top),
-			f64(inner), f64(activity_group_empty_height)), ui2.TextStyle{ color: body_muted, size: 12 })
+		children << ui.label('', tr('activity.resources.unavailable'), ui.rect(f64(pad), f64(activity_group_top),
+			f64(inner), f64(activity_group_empty_height)), ui.TextStyle{ color: body_muted, size: 12 })
 	}
 	for index := first; index < end; index++ {
 		row := &groups.rows[index]
 		y := activity_group_top + index * activity_group_height
-		children << ui2.Element{
-			...ui2.label('', row.path, ui2.rect(f64(pad), f64(y), f64(inner), 20), ui2.TextStyle{
+		children << ui.Element{
+			...ui.label('', row.path, ui.rect(f64(pad), f64(y), f64(inner), 20), ui.TextStyle{
 				color: body_heading
 				size:  12
 				bold:  true
@@ -905,10 +905,10 @@ fn (groups &ActivityGroups) build(width int, height int, scroll int, viewport in
 		for metric, title in labels {
 			x := pad + metric * inner / labels.len
 			span := inner / labels.len
-			children << ui2.label('', tr(title), ui2.rect(f64(x), f64(y + 20), f64(span), 18),
-				ui2.TextStyle{ color: body_muted, size: 11 })
-			children << ui2.label('', values[metric], ui2.rect(f64(x), f64(y + 38), f64(span), 20),
-				ui2.TextStyle{ color: body_text, size: 12 })
+			children << ui.label('', tr(title), ui.rect(f64(x), f64(y + 20), f64(span), 18),
+				ui.TextStyle{ color: body_muted, size: 11 })
+			children << ui.label('', values[metric], ui.rect(f64(x), f64(y + 38), f64(span), 20),
+				ui.TextStyle{ color: body_text, size: 12 })
 		}
 		detail_values := [row.cpu_user_text, row.cpu_system_text,
 			row.disk_read_text, row.disk_write_text, row.disk_read_ops_text,
@@ -926,10 +926,10 @@ fn (groups &ActivityGroups) build(width int, height int, scroll int, viewport in
 			span := inner / 2
 			x := pad + (metric % 2) * span
 			top := y + activity_group_detail_top + (metric / 2) * activity_group_control_row_height
-			children << ui2.label('', tr(title), ui2.rect(f64(x), f64(top), f64(span), 18),
-				ui2.TextStyle{ color: body_muted, size: 11 })
-			children << ui2.label('', detail_values[metric], ui2.rect(f64(x), f64(top + 18), f64(span), 20),
-				ui2.TextStyle{ color: body_text, size: 12 })
+			children << ui.label('', tr(title), ui.rect(f64(x), f64(top), f64(span), 18),
+				ui.TextStyle{ color: body_muted, size: 11 })
+			children << ui.label('', detail_values[metric], ui.rect(f64(x), f64(top + 18), f64(span), 20),
+				ui.TextStyle{ color: body_text, size: 12 })
 		}
 		status_values := [row.pressure_text(), row.io_throttles_text, row.cpu_periods_elapsed_text,
 			row.cpu_throttles_text, row.cpu_throttle_time_text, row.descendants_text, row.cpu_utilization_text]!
@@ -939,10 +939,10 @@ fn (groups &ActivityGroups) build(width int, height int, scroll int, viewport in
 			span := inner / 2
 			x := pad + (metric % 2) * span
 			top := y + activity_group_status_top + (metric / 2) * activity_group_control_row_height
-			children << ui2.label('', tr(title), ui2.rect(f64(x), f64(top), f64(span), 18),
-				ui2.TextStyle{ color: body_muted, size: 11 })
-			children << ui2.label('', status_values[metric], ui2.rect(f64(x), f64(top + 18), f64(span), 20),
-				ui2.TextStyle{ color: body_text, size: 12 })
+			children << ui.label('', tr(title), ui.rect(f64(x), f64(top), f64(span), 18),
+				ui.TextStyle{ color: body_muted, size: 11 })
+			children << ui.label('', status_values[metric], ui.rect(f64(x), f64(top + 18), f64(span), 20),
+				ui.TextStyle{ color: body_text, size: 12 })
 		}
 		memory := if live := row.live { live.memory } else { activitygroupio.MemoryControls{} }
 		swap_limit := if live := row.live { live.swap.max_bytes } else { none }
@@ -973,10 +973,10 @@ fn (groups &ActivityGroups) build(width int, height int, scroll int, viewport in
 			span := inner / 2
 			x := pad + (metric % 2) * span
 			top := y + activity_group_control_top + (metric / 2) * activity_group_control_row_height
-			children << ui2.label('', tr(title), ui2.rect(f64(x), f64(top), f64(span), 18),
-				ui2.TextStyle{ color: body_muted, size: 11 })
-			children << ui2.label('', control_values[metric], ui2.rect(f64(x), f64(top + 18), f64(span), 20),
-				ui2.TextStyle{ color: body_text, size: 12 })
+			children << ui.label('', tr(title), ui.rect(f64(x), f64(top), f64(span), 18),
+				ui.TextStyle{ color: body_muted, size: 11 })
+			children << ui.label('', control_values[metric], ui.rect(f64(x), f64(top + 18), f64(span), 20),
+				ui.TextStyle{ color: body_text, size: 12 })
 		}
 		memory_breakdown_values := if groups.memory_viewport.scroll == scroll
 			&& groups.memory_viewport.height == viewport {
@@ -988,10 +988,10 @@ fn (groups &ActivityGroups) build(width int, height int, scroll int, viewport in
 			span := inner / 2
 			x := pad + metric * span
 			top := y + activity_group_memory_breakdown_top
-			children << ui2.label('', tr(title), ui2.rect(f64(x), f64(top), f64(span), 18),
-				ui2.TextStyle{ color: body_muted, size: 11 })
-			children << ui2.label('', memory_breakdown_values[metric], ui2.rect(f64(x), f64(top + 18), f64(span), 20),
-				ui2.TextStyle{ color: body_text, size: 12 })
+			children << ui.label('', tr(title), ui.rect(f64(x), f64(top), f64(span), 18),
+				ui.TextStyle{ color: body_muted, size: 11 })
+			children << ui.label('', memory_breakdown_values[metric], ui.rect(f64(x), f64(top + 18), f64(span), 20),
+				ui.TextStyle{ color: body_text, size: 12 })
 		}
 		available := if live := row.live { live.available_controllers } else { none }
 		enabled := if live := row.live { live.enabled_controllers } else { none }
@@ -1010,15 +1010,15 @@ fn (groups &ActivityGroups) build(width int, height int, scroll int, viewport in
 			'activity.groups.effective_cpus', 'activity.groups.effective_memory_nodes']! {
 			top := y + activity_group_available_controllers_top + field * activity_group_control_row_height
 			text := list_values[field]
-			children << ui2.label('', tr(title), ui2.rect(f64(pad), f64(top), f64(inner), 18),
-				ui2.TextStyle{ color: body_muted, size: 11 })
-			children << ui2.Element{
-				...ui2.label('', text, ui2.rect(f64(pad), f64(top + 18), f64(inner), 20),
-					ui2.TextStyle{ color: body_text, size: 12 })
+			children << ui.label('', tr(title), ui.rect(f64(pad), f64(top), f64(inner), 18),
+				ui.TextStyle{ color: body_muted, size: 11 })
+			children << ui.Element{
+				...ui.label('', text, ui.rect(f64(pad), f64(top + 18), f64(inner), 20),
+					ui.TextStyle{ color: body_text, size: 12 })
 				tooltip: text
 			}
 		}
-		children << ui2.view('', ui2.rect(f64(pad), f64(y + activity_group_height - 7), f64(inner), 1), ui2.BoxStyle{ bg: body_rule }, [])
+		children << ui.view('', ui.rect(f64(pad), f64(y + activity_group_height - 7), f64(inner), 1), ui.BoxStyle{ bg: body_rule }, [])
 	}
-	return ui2.view('activity.groups', ui2.rect(0, 0, f64(width), f64(height)), ui2.BoxStyle{ bg: app_surface }, children)
+	return ui.view('activity.groups', ui.rect(0, 0, f64(width), f64(height)), ui.BoxStyle{ bg: app_surface }, children)
 }

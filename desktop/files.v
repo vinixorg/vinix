@@ -12,7 +12,7 @@
 // compositor protocol and the window manager knows nothing about files.
 module main
 
-import ui2
+import ui
 
 // Longer than any name the kernel's Dirent can hold, so a listing never
 // truncates one.
@@ -693,16 +693,16 @@ fn (mut a FileBrowserApp) navigate_commander_active_to(path string) {
 	}
 }
 
-fn (a &FileBrowserApp) sidebar(height int) ui2.Element {
+fn (a &FileBrowserApp) sidebar(height int) ui.Element {
 	mut rows := frame_elements(files_locations.len + a.settings.tags.len + 4)
-	rows << ui2.label('', tr('files.sidebar.favorites'), ui2.rect(14, f64(10 - a.sidebar_scroll), files_sidebar_width() - 28, 20), ui2.TextStyle{
+	rows << ui.label('', tr('files.sidebar.favorites'), ui.rect(14, f64(10 - a.sidebar_scroll), files_sidebar_width() - 28, 20), ui.TextStyle{
 		color: body_muted
 		size:  11
 		bold:  true
 	})
 	for index, location in files_locations {
 		if index == files_locations.len - 1 {
-			rows << ui2.label('', tr('files.sidebar.locations'), ui2.rect(14, f64(225 - a.sidebar_scroll), files_sidebar_width() - 28, 20), ui2.TextStyle{
+			rows << ui.label('', tr('files.sidebar.locations'), ui.rect(14, f64(225 - a.sidebar_scroll), files_sidebar_width() - 28, 20), ui.TextStyle{
 				color: body_muted
 				size:  11
 				bold:  true
@@ -718,16 +718,16 @@ fn (a &FileBrowserApp) sidebar(height int) ui2.Element {
 		}
 		selected := a.current_path() == location.path
 		mut contents := frame_elements(2)
-		contents << ui2.button_with_image('', '', location.icon, ui2.rect(16, 5, 18, 18), ui2.BoxStyle{
+		contents << ui.button_with_image('', '', location.icon, ui.rect(16, 5, 18, 18), ui.BoxStyle{
 			transparent: true
-		}, ui2.TextStyle{
+		}, ui.TextStyle{
 			color: files_sidebar_icon
 		})
-		contents << ui2.label('', location.display_title(), ui2.rect(43, 0, files_sidebar_width() - 48, files_sidebar_row_height), ui2.TextStyle{
+		contents << ui.label('', location.display_title(), ui.rect(43, 0, files_sidebar_width() - 48, files_sidebar_row_height), ui.TextStyle{
 			color: body_text
 			size:  12
 		})
-		rows << ui2.clickable_view(location.action, ui2.rect(0, f64(y), files_sidebar_width(), files_sidebar_row_height), ui2.BoxStyle{
+		rows << ui.clickable_view(location.action, ui.rect(0, f64(y), files_sidebar_width(), files_sidebar_row_height), ui.BoxStyle{
 			bg:          files_sidebar_selected
 			transparent: !selected
 		}, contents)
@@ -736,7 +736,7 @@ fn (a &FileBrowserApp) sidebar(height int) ui2.Element {
 	for tag in a.settings.tags {
 		if !tag.sidebar { continue }
 		if tag_row == 0 {
-			rows << ui2.label('', tr('files.settings.tags'), ui2.rect(14, f64(290 - a.sidebar_scroll), files_sidebar_width() - 28, 20), ui2.TextStyle{
+			rows << ui.label('', tr('files.settings.tags'), ui.rect(14, f64(290 - a.sidebar_scroll), files_sidebar_width() - 28, 20), ui.TextStyle{
 				color: body_muted
 				size:  11
 				bold:  true
@@ -746,50 +746,50 @@ fn (a &FileBrowserApp) sidebar(height int) ui2.Element {
 		tag_row++
 		if y + files_sidebar_row_height > height || y < 0 { continue }
 		mut contents := frame_elements(2)
-		contents << ui2.view('', ui2.rect(20, 10, 9, 9), ui2.BoxStyle{ bg: tag.color, radius: 5 }, [])
-		contents << ui2.label('', tag.display_name(), ui2.rect(42, 0, files_sidebar_width() - 47, files_sidebar_row_height), ui2.TextStyle{
+		contents << ui.view('', ui.rect(20, 10, 9, 9), ui.BoxStyle{ bg: tag.color, radius: 5 }, [])
+		contents << ui.label('', tag.display_name(), ui.rect(42, 0, files_sidebar_width() - 47, files_sidebar_row_height), ui.TextStyle{
 			color: body_text
 			size:  12
 		})
-		rows << ui2.clickable_view('${files_action_tag_prefix}${tag.id}', ui2.rect(0, f64(y), files_sidebar_width(), files_sidebar_row_height), ui2.BoxStyle{
+		rows << ui.clickable_view('${files_action_tag_prefix}${tag.id}', ui.rect(0, f64(y), files_sidebar_width(), files_sidebar_row_height), ui.BoxStyle{
 			bg:          files_sidebar_selected
 			transparent: a.active_tag_id != tag.id
 		}, contents)
 	}
-	return ui2.clickable_view('files.sidebar', ui2.rect(0, files_header_height(), files_sidebar_width(), f64(height)), ui2.BoxStyle{
+	return ui.clickable_view('files.sidebar', ui.rect(0, files_header_height(), files_sidebar_width(), f64(height)), ui.BoxStyle{
 		bg: files_sidebar_bg
 	}, rows)
 }
 
-fn (mut a FileBrowserApp) screen_with_sidebar(width int, height int, mut children []ui2.Element) ui2.Element {
+fn (mut a FileBrowserApp) screen_with_sidebar(width int, height int, mut children []ui.Element) ui.Element {
 	content_left := files_content_left(width)
 	if content_left > 0 && files_catalina {
 		children << a.finder_sidebar(height - files_header_height())
-		children << ui2.view('', ui2.rect(finder_sidebar_width, f64(files_header_height()), 1,
-			f64(height - files_header_height())), ui2.BoxStyle{
+		children << ui.view('', ui.rect(finder_sidebar_width, f64(files_header_height()), 1,
+			f64(height - files_header_height())), ui.BoxStyle{
 			bg: finder_sidebar_rule
 		}, [])
 		a.build_info_overlay(mut children, width, height)
-		return ui2.screen(files_row_base, children)
+		return ui.screen(files_row_base, children)
 	}
 	if content_left > 0 {
 		children << a.sidebar(height - files_header_height())
-		children << ui2.view('', ui2.rect(f64(content_left), files_header_height(), 1,
-			f64(height - files_header_height())), ui2.BoxStyle{
+		children << ui.view('', ui.rect(f64(content_left), files_header_height(), 1,
+			f64(height - files_header_height())), ui.BoxStyle{
 			bg: body_rule
 		}, [])
 	}
 	a.build_info_overlay(mut children, width, height)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 // Finder stripes continue below the last file and keep their parity when the
 // list scrolls. Paint them behind the interactive rows so hover still wins.
-fn files_zebra_background(mut children []ui2.Element, x int, top int, width int, height int, first_row int) {
+fn files_zebra_background(mut children []ui.Element, x int, top int, width int, height int, first_row int) {
 	if width <= 0 || height <= 0 {
 		return
 	}
-	children << ui2.view('', ui2.rect(f64(x), f64(top), f64(width), f64(height)), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(x), f64(top), f64(width), f64(height)), ui.BoxStyle{
 		bg: files_row_base
 	}, [])
 	for slot := 0; slot * files_row_height() < height; slot++ {
@@ -798,7 +798,7 @@ fn files_zebra_background(mut children []ui2.Element, x int, top int, width int,
 		}
 		remaining := height - slot * files_row_height()
 		stripe_height := if remaining < files_row_height() { remaining } else { files_row_height() }
-		children << ui2.view('', ui2.rect(f64(x), f64(top + slot * files_row_height()), f64(width), f64(stripe_height)), ui2.BoxStyle{
+		children << ui.view('', ui.rect(f64(x), f64(top + slot * files_row_height()), f64(width), f64(stripe_height)), ui.BoxStyle{
 			bg: files_row_alt
 		}, [])
 	}
@@ -929,7 +929,7 @@ fn (a &FileBrowserApp) pointer_over_path(x int, y int) bool {
 		&& y >= files_path_top && y < files_path_top + files_path_height
 }
 
-fn (mut a FileBrowserApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a FileBrowserApp) build(size ui.Rect) !ui.Element {
 	a.follow_language()
 	prepare_file_rows(mut a.browser.entries, files_action_row)
 	a.note_location()
@@ -1036,10 +1036,10 @@ fn (mut a FileBrowserApp) build(size ui2.Rect) !ui2.Element {
 		true)
 	if info.image_path.len == 0 {
 		// Such a compositor has no circled i: a lettered one, as Finder's.
-		info = ui2.Element{
+		info = ui.Element{
 			...info
 			text:       tr('files.info.symbol')
-			text_style: ui2.TextStyle{
+			text_style: ui.TextStyle{
 				color: files_toolbar_glyph
 				size:  14
 				bold:  true
@@ -1049,8 +1049,8 @@ fn (mut a FileBrowserApp) build(size ui2.Rect) !ui2.Element {
 	}
 	children << info
 	if a.view_mode != .columns {
-		children << ui2.label('', a.current_path(), ui2.rect(files_path_left, files_path_top,
-			f64(a.path_viewport_width), files_path_height), ui2.TextStyle{
+		children << ui.label('', a.current_path(), ui.rect(files_path_left, files_path_top,
+			f64(a.path_viewport_width), files_path_height), ui.TextStyle{
 			color: body_heading
 			size:  13
 			bold:  true
@@ -1059,21 +1059,21 @@ fn (mut a FileBrowserApp) build(size ui2.Rect) !ui2.Element {
 		// The path shares the toolbar with Up and the view buttons. Navigation
 		// reveals its end; dragging or wheeling reaches earlier segments.
 		mut path_children := frame_elements(1)
-		path_children << ui2.label('', a.current_path(), ui2.rect(f64(-a.path_offset), 0,
-			f64(a.path_content_width), files_path_height), ui2.TextStyle{
+		path_children << ui.label('', a.current_path(), ui.rect(f64(-a.path_offset), 0,
+			f64(a.path_content_width), files_path_height), ui.TextStyle{
 			color: body_heading
 			size:  13
 			bold:  true
 		})
-		children << ui2.Element{
-			...ui2.view('', ui2.rect(files_path_left, files_path_top,
-				f64(a.path_viewport_width), files_path_height), ui2.BoxStyle{
+		children << ui.Element{
+			...ui.view('', ui.rect(files_path_left, files_path_top,
+				f64(a.path_viewport_width), files_path_height), ui.BoxStyle{
 				transparent: true
 			}, path_children)
 			tooltip: a.current_path()
 		}
 	}
-	children << ui2.view('', ui2.rect(0, f64(a.rows_top - 1), f64(width), 1), ui2.BoxStyle{
+	children << ui.view('', ui.rect(0, f64(a.rows_top - 1), f64(width), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
 
@@ -1093,7 +1093,7 @@ fn (mut a FileBrowserApp) build(size ui2.Rect) !ui2.Element {
 		a.browser.scroll)
 
 	if a.browser.error != '' {
-		children << ui2.label('', a.browser.error, ui2.rect(f64(content_left + files_padding), f64(a.rows_top + 8), f64(inner), 20), ui2.TextStyle{
+		children << ui.label('', a.browser.error, ui.rect(f64(content_left + files_padding), f64(a.rows_top + 8), f64(inner), 20), ui.TextStyle{
 			color: files_error
 			size:  13
 		})
@@ -1101,7 +1101,7 @@ fn (mut a FileBrowserApp) build(size ui2.Rect) !ui2.Element {
 	}
 
 	if a.browser.entries.len == 0 {
-		children << ui2.label('', tr('files.empty_directory'), ui2.rect(f64(content_left + files_padding), f64(a.rows_top + 8), f64(inner), 20), ui2.TextStyle{
+		children << ui.label('', tr('files.empty_directory'), ui.rect(f64(content_left + files_padding), f64(a.rows_top + 8), f64(inner), 20), ui.TextStyle{
 			color: body_muted
 			size:  13
 		})
@@ -1117,7 +1117,7 @@ fn (mut a FileBrowserApp) build(size ui2.Rect) !ui2.Element {
 		y := a.rows_top + row * files_row_height()
 		hovered := a.browser.hover_row == index || a.browser.selected_row == index
 		row_children := files_list_row_children(entry, &a.settings, tag_color, layout)
-		children << ui2.clickable_view(entry.row_action, ui2.rect(f64(content_left), f64(y), f64(content_width), f64(files_row_height())), ui2.BoxStyle{
+		children << ui.clickable_view(entry.row_action, ui.rect(f64(content_left), f64(y), f64(content_width), f64(files_row_height())), ui.BoxStyle{
 			bg:          files_row_hover
 			transparent: !hovered
 		}, row_children)
@@ -1141,13 +1141,13 @@ fn files_toolbar_image(glyph string, older string) string {
 
 // files_toolbar_button is a borderless icon button. Native styling has the
 // compositor tint it under the pointer; a disabled one is greyed out.
-fn files_toolbar_button(action string, label string, icon string, x int, enabled bool) ui2.Element {
-	return ui2.Element{
-		...ui2.button_with_image(action, '', icon, ui2.rect(f64(x), files_toolbar_button_top,
-			files_toolbar_button_width, files_toolbar_button_height), ui2.BoxStyle{
+fn files_toolbar_button(action string, label string, icon string, x int, enabled bool) ui.Element {
+	return ui.Element{
+		...ui.button_with_image(action, '', icon, ui.rect(f64(x), files_toolbar_button_top,
+			files_toolbar_button_width, files_toolbar_button_height), ui.BoxStyle{
 			transparent: true
 			radius:      6
-		}, ui2.TextStyle{
+		}, ui.TextStyle{
 			color: if enabled { files_toolbar_glyph } else { files_toolbar_glyph_disabled }
 		})
 		native_style:        true
@@ -1158,22 +1158,22 @@ fn files_toolbar_button(action string, label string, icon string, x int, enabled
 }
 
 // files_segment_frame is a view segment's frame, inside the groove.
-fn files_segment_frame(x int) ui2.Rect {
-	return ui2.rect(f64(x), files_toolbar_button_top + files_segment_inset, files_segment_width,
+fn files_segment_frame(x int) ui.Rect {
+	return ui.rect(f64(x), files_toolbar_button_top + files_segment_inset, files_segment_width,
 		files_toolbar_button_height - 2 * files_segment_inset)
 }
 
 // files_view_groove lays the view switcher's groove, and the shadow under
 // its chosen segment, behind the segments themselves.
-fn files_view_groove(mut children []ui2.Element, views_x int, selected int) {
-	children << ui2.view('', ui2.rect(f64(views_x), files_toolbar_button_top, files_segment_track_width,
-		files_toolbar_button_height), ui2.BoxStyle{
+fn files_view_groove(mut children []ui.Element, views_x int, selected int) {
+	children << ui.view('', ui.rect(f64(views_x), files_toolbar_button_top, files_segment_track_width,
+		files_toolbar_button_height), ui.BoxStyle{
 		bg:     files_segment_groove
 		radius: 7
 	}, [])
 	chosen := files_segment_frame(files_segment_x(views_x, selected))
-	shadow := ui2.rect(chosen.x, chosen.y + 1, chosen.width, chosen.height)
-	children << ui2.view('', shadow, ui2.BoxStyle{
+	shadow := ui.rect(chosen.x, chosen.y + 1, chosen.width, chosen.height)
+	children << ui.view('', shadow, ui.BoxStyle{
 		bg:     files_segment_shadow
 		radius: 5
 	}, [])
@@ -1181,17 +1181,17 @@ fn files_view_groove(mut children []ui2.Element, views_x int, selected int) {
 
 // files_view_button is one segment of the view switcher: the chosen one is a
 // raised white tile, the others are borderless over the groove.
-fn files_view_button(action string, label string, icon string, x int, selected bool) ui2.Element {
-	face := ui2.BoxStyle{
+fn files_view_button(action string, label string, icon string, x int, selected bool) ui.Element {
+	face := ui.BoxStyle{
 		bg:          files_segment_selected
 		transparent: !selected
 		radius:      5
 	}
-	glyph := ui2.TextStyle{
+	glyph := ui.TextStyle{
 		color: if selected { files_segment_glyph_selected } else { files_segment_glyph }
 	}
-	return ui2.Element{
-		...ui2.button_with_image(action, '', icon, files_segment_frame(x), face, glyph)
+	return ui.Element{
+		...ui.button_with_image(action, '', icon, files_segment_frame(x), face, glyph)
 		native_style:        !selected
 		tooltip:             label
 		accessibility_label: label
@@ -1199,25 +1199,25 @@ fn files_view_button(action string, label string, icon string, x int, selected b
 	}
 }
 
-fn files_vertical_scrollbar(x int, y int, height int, visible int, total int, scroll int) ui2.Element {
+fn files_vertical_scrollbar(x int, y int, height int, visible int, total int, scroll int) ui.Element {
 	if files_catalina {
 		return finder_vertical_scroller(x + files_scrollbar_width + 2 - finder_scroller_width, y,
 			height, visible, total, scroll)
 	}
 	position, thumb_height := files_scroll_thumb(height, visible, total, scroll)
 	mut bar_children := frame_elements(1)
-	bar_children << ui2.view('', ui2.rect(1, f64(position), 6, f64(thumb_height)), ui2.BoxStyle{
+	bar_children << ui.view('', ui.rect(1, f64(position), 6, f64(thumb_height)), ui.BoxStyle{
 		bg:     body_muted
 		radius: 3
 	}, [])
-	return ui2.clickable_view(files_action_scrollbar, ui2.rect(f64(x), f64(y), files_scrollbar_width,
-		f64(height)), ui2.BoxStyle{
+	return ui.clickable_view(files_action_scrollbar, ui.rect(f64(x), f64(y), files_scrollbar_width,
+		f64(height)), ui.BoxStyle{
 		bg:     body_rule
 		radius: 4
 	}, bar_children)
 }
 
-fn (mut a FileBrowserApp) build_tag_results(width int, height int, mut children []ui2.Element) ui2.Element {
+fn (mut a FileBrowserApp) build_tag_results(width int, height int, mut children []ui.Element) ui.Element {
 	content_left := files_content_left(width)
 	content_width := width - content_left
 	index := a.settings.tag_index(a.active_tag_id)
@@ -1228,13 +1228,13 @@ fn (mut a FileBrowserApp) build_tag_results(width int, height int, mut children 
 	tag := a.settings.tags[index]
 	paths := a.settings.tagged_paths(tag.id)
 	defer { unsafe { paths.free() } }
-	children << ui2.label('', tag.display_name(), ui2.rect(f64(content_left + 14), f64(a.rows_top + 6), f64(content_width - 28), 20), ui2.TextStyle{
+	children << ui.label('', tag.display_name(), ui.rect(f64(content_left + 14), f64(a.rows_top + 6), f64(content_width - 28), 20), ui.TextStyle{
 		color: body_heading
 		size:  14
 		bold:  true
 	})
 	if paths.len == 0 {
-		children << ui2.label('', tr('files.tag_results.empty'), ui2.rect(f64(content_left + 14), f64(a.rows_top + 34), f64(content_width - 28), 20), ui2.TextStyle{
+		children << ui.label('', tr('files.tag_results.empty'), ui.rect(f64(content_left + 14), f64(a.rows_top + 34), f64(content_width - 28), 20), ui.TextStyle{
 			color: body_muted
 			size:  12
 		})
@@ -1254,11 +1254,11 @@ fn (mut a FileBrowserApp) build_tag_results(width int, height int, mut children 
 		path := paths[row]
 		info := desktop_lstat(path) or { continue }
 		mut item := frame_elements(3)
-		item << ui2.button_with_image('', '', if info.is_dir {
+		item << ui.button_with_image('', '', if info.is_dir {
 			'builtin:folder'
 		} else {
 			'builtin:file'
-		}, ui2.rect(10, f64((files_row_height() - 16) / 2), 16, 16), ui2.BoxStyle{ transparent: true }, ui2.TextStyle{
+		}, ui.rect(10, f64((files_row_height() - 16) / 2), 16, 16), ui.BoxStyle{ transparent: true }, ui.TextStyle{
 			color: if info.is_dir && a.settings.tint_folders {
 				tag.color
 			} else if info.is_dir {
@@ -1267,12 +1267,12 @@ fn (mut a FileBrowserApp) build_tag_results(width int, height int, mut children 
 				files_file_icon
 			}
 		})
-		item << ui2.label('', file_path_name(path), ui2.rect(34, 0, f64(content_width - 80), files_row_height()), ui2.TextStyle{
+		item << ui.label('', file_path_name(path), ui.rect(34, 0, f64(content_width - 80), files_row_height()), ui.TextStyle{
 			color: body_text
 			size:  12
 		})
-		item << ui2.view('', ui2.rect(f64(content_width - 25), f64(files_row_height() / 2 - 3), 7, 7), ui2.BoxStyle{ bg: tag.color, radius: 4 }, [])
-		children << ui2.clickable_view('${files_action_tag_row}${row}', ui2.rect(f64(content_left), f64(a.rows_top + 26 + slot * files_row_height()), f64(content_width), files_row_height()), ui2.BoxStyle{
+		item << ui.view('', ui.rect(f64(content_width - 25), f64(files_row_height() / 2 - 3), 7, 7), ui.BoxStyle{ bg: tag.color, radius: 4 }, [])
+		children << ui.clickable_view('${files_action_tag_row}${row}', ui.rect(f64(content_left), f64(a.rows_top + 26 + slot * files_row_height()), f64(content_width), files_row_height()), ui.BoxStyle{
 			transparent: true
 		}, item)
 	}
@@ -1283,7 +1283,7 @@ fn (mut a FileBrowserApp) build_tag_results(width int, height int, mut children 
 	return a.screen_with_sidebar(width, height, mut children)
 }
 
-fn (mut a FileBrowserApp) build_miller_columns(width int, height int, mut children []ui2.Element) !ui2.Element {
+fn (mut a FileBrowserApp) build_miller_columns(width int, height int, mut children []ui.Element) !ui.Element {
 	column_width := a.column_width
 	content_left := width - a.viewport_width
 	for column_index := 0; column_index < a.columns.len; column_index++ {
@@ -1296,13 +1296,13 @@ fn (mut a FileBrowserApp) build_miller_columns(width int, height int, mut childr
 		column := &a.columns[column_index]
 		rows_top := a.rows_top
 		if column.browser.error != '' {
-			children << ui2.label('', column.browser.error, ui2.rect(f64(x + files_padding), f64(rows_top + 8), f64(column_width - 2 * files_padding), 36), ui2.TextStyle{
+			children << ui.label('', column.browser.error, ui.rect(f64(x + files_padding), f64(rows_top + 8), f64(column_width - 2 * files_padding), 36), ui.TextStyle{
 				color: files_error
 				size:  12
 				lines: 2
 			})
 		} else if column.browser.entries.len == 0 {
-			children << ui2.label('', tr('files.column.empty'), ui2.rect(f64(x + files_padding), f64(rows_top + 8), f64(column_width - 2 * files_padding), 20), ui2.TextStyle{
+			children << ui.label('', tr('files.column.empty'), ui.rect(f64(x + files_padding), f64(rows_top + 8), f64(column_width - 2 * files_padding), 20), ui.TextStyle{
 				color: body_muted
 				size:  12
 			})
@@ -1315,13 +1315,13 @@ fn (mut a FileBrowserApp) build_miller_columns(width int, height int, mut childr
 				y := rows_top + row_slot * files_row_height()
 				selected := column.selected_row == entry_index
 				mut row_children := frame_elements(3)
-				row_children << ui2.button_with_image('', '', if entry.is_dir {
+				row_children << ui.button_with_image('', '', if entry.is_dir {
 					'builtin:folder'
 				} else {
 					'builtin:file'
-				}, ui2.rect(f64(files_padding), 4, 16, 16), ui2.BoxStyle{
+				}, ui.rect(f64(files_padding), 4, 16, 16), ui.BoxStyle{
 					transparent: true
-				}, ui2.TextStyle{
+				}, ui.TextStyle{
 					color: if entry.is_dir && a.settings.tint_folders && tag_color != 0 {
 						tag_color
 					} else if entry.is_dir {
@@ -1330,22 +1330,22 @@ fn (mut a FileBrowserApp) build_miller_columns(width int, height int, mut childr
 						files_file_icon
 					}
 				})
-				row_children << ui2.label('', entry.name, ui2.rect(f64(files_padding + 24), 0, f64(column_width - 2 * files_padding - 24 - 34), f64(files_row_height())), ui2.TextStyle{
+				row_children << ui.label('', entry.name, ui.rect(f64(files_padding + 24), 0, f64(column_width - 2 * files_padding - 24 - 34), f64(files_row_height())), ui.TextStyle{
 					color: if entry.is_dir { body_heading } else { body_text }
 					size:  12
 				})
-				row_children << ui2.label('', if entry.is_dir { '>' } else { entry.size_text }, ui2.rect(f64(column_width - files_padding - 30), 0, 30, f64(files_row_height())), ui2.TextStyle{
+				row_children << ui.label('', if entry.is_dir { '>' } else { entry.size_text }, ui.rect(f64(column_width - files_padding - 30), 0, 30, f64(files_row_height())), ui.TextStyle{
 					color: body_muted
 					size:  11
 					align: .right
 				})
 				if tag_color != 0 {
-					row_children << ui2.view('', ui2.rect(f64(column_width - files_padding - 42), 9, 7, 7), ui2.BoxStyle{
+					row_children << ui.view('', ui.rect(f64(column_width - files_padding - 42), 9, 7, 7), ui.BoxStyle{
 						bg:     tag_color
 						radius: 4
 					}, [])
 				}
-				children << ui2.clickable_view(entry.row_action, ui2.rect(f64(x), f64(y), f64(column_width), f64(files_row_height())), ui2.BoxStyle{
+				children << ui.clickable_view(entry.row_action, ui.rect(f64(x), f64(y), f64(column_width), f64(files_row_height())), ui.BoxStyle{
 					bg:          files_row_hover
 					transparent: !selected
 				}, row_children)
@@ -1359,7 +1359,7 @@ fn (mut a FileBrowserApp) build_miller_columns(width int, height int, mut childr
 				column.browser.scroll)
 		}
 		if column_index > 0 {
-			children << ui2.view('', ui2.rect(f64(x), f64(rows_top), 1, f64(a.rows_height)), ui2.BoxStyle{
+			children << ui.view('', ui.rect(f64(x), f64(rows_top), 1, f64(a.rows_height)), ui.BoxStyle{
 				bg: body_rule
 			}, [])
 		}
@@ -1370,12 +1370,12 @@ fn (mut a FileBrowserApp) build_miller_columns(width int, height int, mut childr
 		thumb_x, thumb_width := files_scroll_thumb(track_width, a.viewport_width,
 			a.columns.len * column_width, a.column_offset)
 		bar_y := height - files_horizontal_bar_height + 5
-		children << ui2.view('', ui2.rect(f64(content_left + files_padding), f64(bar_y), f64(track_width), 8), ui2.BoxStyle{
+		children << ui.view('', ui.rect(f64(content_left + files_padding), f64(bar_y), f64(track_width), 8), ui.BoxStyle{
 			bg:     body_rule
 			radius: 4
 		}, [])
-		children << ui2.view('', ui2.rect(f64(content_left + files_padding + thumb_x), f64(bar_y),
-			f64(thumb_width), 8), ui2.BoxStyle{
+		children << ui.view('', ui.rect(f64(content_left + files_padding + thumb_x), f64(bar_y),
+			f64(thumb_width), 8), ui.BoxStyle{
 			bg:     body_muted
 			radius: 4
 		}, [])

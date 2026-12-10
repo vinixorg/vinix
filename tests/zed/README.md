@@ -22,7 +22,7 @@ sync-core bits from `QUERY`. [Instruction synchronization qualification](../../d
 
 Use an ARM64 macOS host with V, LLVM, QEMU, mtools and the existing native
 `build-aarch64-userland/staging`, `build-aarch64-x11/staging`, Limine and UEFI
-artifacts. `VINIX_UI2_SOURCE` may select a ui2 checkout; the default is `../ui2`.
+artifacts. `VINIX_UI2_SOURCE` may select a ui checkout; the default is `../ui`.
 
 ```sh
 v -cc clang run build-support/stage-zed.v build-aarch64-zed

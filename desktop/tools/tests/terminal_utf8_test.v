@@ -2,7 +2,7 @@
 module main
 
 import encoding.utf8
-import ui2
+import ui
 
 fn test_terminal_gives_each_cyrillic_letter_one_cell() {
 	mut terminal := TerminalApp{}

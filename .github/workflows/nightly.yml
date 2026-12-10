@@ -39,11 +39,11 @@ jobs:
       - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install -y clang lld llvm make diffutils curl git rsync xorriso mtools xz-utils python3 pkg-config meson ninja-build bison flex
 
-      - name: Build the latest V compiler and ui2
+      - name: Build the latest V compiler and ui
         run: |
           git clone --depth 1 https://github.com/vlang/v "$RUNNER_TEMP/v"
           make -C "$RUNNER_TEMP/v"
-          git clone --depth 1 https://github.com/vlang/ui2 third_party/ui2
+          git clone --depth 1 https://github.com/vlang/ui third_party/ui
 
       - name: Build amd64 Alpine desktop ISO
         if: matrix.architecture == 'x86_64'

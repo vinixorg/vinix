@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
-fn activity_views_element(element ui2.Element, id string) ?ui2.Element {
+fn activity_views_element(element ui.Element, id string) ?ui.Element {
 	if element.id == id { return element }
 	for child in element.children {
 		if result := activity_views_element(child, id) { return result }
@@ -42,7 +42,7 @@ fn test_activity_alternate_views_replace_process_body_and_place_below_toolbar() 
 		ActivityView.groups:    'activity.groups'
 	} {
 		app.view = view
-		tree := app.build(ui2.rect(0, 0, 900, 640))!
+		tree := app.build(ui.rect(0, 0, 900, 640))!
 		body := activity_views_element(tree, id) or { panic('missing view body ${id}') }
 		assert body.frame.y == f64(activity_toolbar_height)
 		assert activity_views_element(tree, activity_action_name) == none

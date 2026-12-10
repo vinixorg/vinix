@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (mut a NotesApp) document_action(action string) bool {
 	if action !in ['notes.recovery', 'notes.versions'] { return false }
@@ -32,9 +32,9 @@ fn (mut a NotesApp) document_action(action string) bool {
 	return true
 }
 
-fn (a &NotesApp) document_buttons(mut children []ui2.Element, width int, height int) {
-	children << control_button('notes.recovery', 'Recover draft', ui2.rect(12, f64(height - 32), 140, 24), .normal,
+fn (a &NotesApp) document_buttons(mut children []ui.Element, width int, height int) {
+	children << control_button('notes.recovery', 'Recover draft', ui.rect(12, f64(height - 32), 140, 24), .normal,
 		a.recovery_available && !a.dirty)
-	children << control_button('notes.versions', 'Previous saved version', ui2.rect(160, f64(height - 32), f64(if width > 400 { 190 } else { width - 172 }), 24),
+	children << control_button('notes.versions', 'Previous saved version', ui.rect(160, f64(height - 32), f64(if width > 400 { 190 } else { width - 172 }), 24),
 		.normal, true)
 }

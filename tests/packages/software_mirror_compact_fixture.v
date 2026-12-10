@@ -6,7 +6,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 const compact_mirror_destination = '/private/tmp/部署 with spaces; $literal/export'
@@ -60,14 +60,14 @@ fn compact_mirror_service(args []string) !bool {
 	return true
 }
 
-fn compact_mirror_element(tree ui2.Element, id string) !ui2.Element {
+fn compact_mirror_element(tree ui.Element, id string) !ui.Element {
 	for child in tree.children { if child.id == id { return child } }
 	return error('compact mirror element absent: ' + id)
 }
 
 fn compact_mirror_geometry(mut app SoftwareApp, state string) ! {
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 400, 300), ui2.rect(0, 0, 180, 96),
-		ui2.rect(0, 0, 319, 239), ui2.rect(0, 0, 319, 240), ui2.rect(0, 0, 320, 239)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 400, 300), ui.rect(0, 0, 180, 96),
+		ui.rect(0, 0, 319, 239), ui.rect(0, 0, 319, 240), ui.rect(0, 0, 320, 239)]! {
 		tree := app.build(size)!
 		defer { free_window_tree(tree) }
 		for index, child in tree.children {
@@ -204,7 +204,7 @@ fn check_software_mirror_compact() ! {
 	app.handle('software.mirror.scope')!
 	software_repository_text(mut app.mirror_lock_path, '/stale-editor.json')
 	compact_mirror_geometry(mut app, 'draft')!
-	source_tree := app.build(ui2.rect(0, 0, 320, 240))!
+	source_tree := app.build(ui.rect(0, 0, 320, 240))!
 	source_field := compact_mirror_element(source_tree, 'software.mirror.lock')!
 	compact_mirror_require(source_field.text == compact_mirror_source && !app.focus && app.mirror_locked,
 		'saved source display or edit gate changed')!
@@ -266,7 +266,7 @@ fn check_software_mirror_compact() ! {
 	for app.mirror_seen + 1 < app.mirror_pages.len { app.handle('software.mirror.next')! }
 	app.handle('software.mirror.packages')!
 	compact_mirror_require(!app.mirror_details && app.review_ready, 'full path gate did not reach package review')!
-	full := app.build(ui2.rect(0, 0, 900, 660))!
+	full := app.build(ui.rect(0, 0, 900, 660))!
 	compact_mirror_require(full.children.any(it.id == 'software.confirm'), 'full package confirmation is absent')!
 	free_window_tree(full)
 	software_repository_text(mut app.mirror_path, '/changed-destination')
@@ -317,11 +317,11 @@ fn check_software_mirror_compact_memory() ! {
 				for scope in 0 .. 3 {
 					app.mirror_locked = scope == 2; app.mirror_all = scope == 1
 					app.mirror_lock_focus = false
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
-					free_window_tree(app.build(ui2.rect(0, 0, 400, 300))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 400, 300))!)
 					app.handle_mirror('software.mirror.field')
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
-					free_window_tree(app.build(ui2.rect(0, 0, 180, 96))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 180, 96))!)
 				}
 			}
 		}

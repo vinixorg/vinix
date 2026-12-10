@@ -9,7 +9,7 @@ import os
 import strconv
 import sync
 import time
-import ui2
+import ui
 
 const installer_width = 680
 const installer_height = 628
@@ -338,33 +338,33 @@ fn download_progress_text(downloaded u64) string {
 	return '${download_percent(bounded):.0f}% — ${f64(bounded) / 1_000_000.0:.0f} of ${f64(payload_download_bytes) / 1_000_000.0:.0f} MB'
 }
 
-fn enabled_element(element ui2.Element, enabled bool) ui2.Element {
-	return ui2.Element{
+fn enabled_element(element ui.Element, enabled bool) ui.Element {
+	return ui.Element{
 		...element
 		enabled: enabled
 	}
 }
 
-fn build_screen() ui2.Element {
+fn build_screen() ui.Element {
 	state := installer_state_snapshot()
-	frame := ui2.bounds()
+	frame := ui.bounds()
 	width := if frame.width > 0 { frame.width } else { f64(installer_width) }
-	mut children := []ui2.Element{}
-	children << ui2.view('card', ui2.rect(24, 20, width - 48, 582), ui2.BoxStyle{
+	mut children := []ui.Element{}
+	children << ui.view('card', ui.rect(24, 20, width - 48, 582), ui.BoxStyle{
 		bg:     0xffffff
 		radius: 12
 	}, [
-		ui2.label('title', 'Install Vinix on Apple M1', ui2.rect(24, 22, width - 96, 34), ui2.TextStyle{
+		ui.label('title', 'Install Vinix on Apple M1', ui.rect(24, 22, width - 96, 34), ui.TextStyle{
 			color: 0x111827
 			size:  24
 			bold:  true
 		}),
-		ui2.label('subtitle', 'Downloads Vinix, then sets up m1n1, U-Boot, and Limine beside macOS.', ui2.rect(24, 60, width - 96, 22), ui2.TextStyle{
+		ui.label('subtitle', 'Downloads Vinix, then sets up m1n1, U-Boot, and Limine beside macOS.', ui.rect(24, 60, width - 96, 22), ui.TextStyle{
 			color: 0x64748b
 			size:  13
 		}),
-		ui2.view('rule', ui2.rect(24, 96, width - 96, 1), ui2.BoxStyle{ bg: 0xe2e8f0 }, []),
-		ui2.label('disk_label', 'Disk', ui2.rect(24, 118, width - 96, 20), ui2.TextStyle{
+		ui.view('rule', ui.rect(24, 96, width - 96, 1), ui.BoxStyle{ bg: 0xe2e8f0 }, []),
+		ui.label('disk_label', 'Disk', ui.rect(24, 118, width - 96, 20), ui.TextStyle{
 			color: 0x334155
 			size:  13
 			bold:  true
@@ -380,7 +380,7 @@ fn build_screen() ui2.Element {
 	} else {
 		'No compatible disk found'
 	}
-	children << enabled_element(ui2.dropdown('disk', selected_text, options, ui2.rect(48, 160, width - 96, 38), ui2.BoxStyle{ bg: 0xf8fafc, radius: 7 }, ui2.TextStyle{
+	children << enabled_element(ui.dropdown('disk', selected_text, options, ui.rect(48, 160, width - 96, 38), ui.BoxStyle{ bg: 0xf8fafc, radius: 7 }, ui.TextStyle{
 		color: 0x0f172a
 		size:  13
 	}), options.len > 0 && !state.downloading)
@@ -395,25 +395,25 @@ fn build_screen() ui2.Element {
 	} else {
 		u32(0x64748b)
 	}
-	children << ui2.label('disk_detail', detail, ui2.rect(48, 206, width - 96, 34), ui2.TextStyle{
+	children << ui.label('disk_detail', detail, ui.rect(48, 206, width - 96, 34), ui.TextStyle{
 		color: detail_color
 		size:  12
 		lines: 2
 	})
-	children << ui2.label('space_label', 'Space for Vinix', ui2.rect(48, 258, 220, 20), ui2.TextStyle{
+	children << ui.label('space_label', 'Space for Vinix', ui.rect(48, 258, 220, 20), ui.TextStyle{
 		color: 0x334155
 		size:  13
 		bold:  true
 	})
-	children << enabled_element(ui2.text_field_with_change('space', '32', state.space_text, ui2.rect(48, 284, 132, 38), ui2.BoxStyle{ bg: 0xf8fafc, radius: 7 }, ui2.TextStyle{
+	children << enabled_element(ui.text_field_with_change('space', '32', state.space_text, ui.rect(48, 284, 132, 38), ui.BoxStyle{ bg: 0xf8fafc, radius: 7 }, ui.TextStyle{
 		color: 0x0f172a
 		size:  14
-	}, ui2.keyboard_decimal), !state.downloading)
-	children << ui2.label('space_unit', 'GB', ui2.rect(190, 293, 36, 20), ui2.TextStyle{
+	}, ui.keyboard_decimal), !state.downloading)
+	children << ui.label('space_unit', 'GB', ui.rect(190, 293, 36, 20), ui.TextStyle{
 		color: 0x475569
 		size:  13
 	})
-	children << ui2.label('space_help', 'Minimum ${minimum_space_gb} GB. The Asahi safety checks preserve room needed by macOS.', ui2.rect(240, 287, width - 288, 34), ui2.TextStyle{
+	children << ui.label('space_help', 'Minimum ${minimum_space_gb} GB. The Asahi safety checks preserve room needed by macOS.', ui.rect(240, 287, width - 288, 34), ui.TextStyle{
 		color: 0x64748b
 		size:  12
 		lines: 2
@@ -422,7 +422,7 @@ fn build_screen() ui2.Element {
 	if disk := current_disk(state) {
 		modes := if disk.is_system { [ssd_mode_title, live_mode_title] } else { [live_mode_title] }
 		mode_title := if state.ssd { ssd_mode_title } else { live_mode_title }
-		children << enabled_element(ui2.dropdown('mode', mode_title, modes, ui2.rect(48, 342, 245, 38), ui2.BoxStyle{ bg: 0xf8fafc, radius: 7 }, ui2.TextStyle{
+		children << enabled_element(ui.dropdown('mode', mode_title, modes, ui.rect(48, 342, 245, 38), ui.BoxStyle{ bg: 0xf8fafc, radius: 7 }, ui.TextStyle{
 			color: 0x0f172a
 			size:  13
 		}), disk.is_system && !state.downloading)
@@ -431,42 +431,42 @@ fn build_screen() ui2.Element {
 		} else {
 			'Boot from memory. Changes are lost when you restart.'
 		}
-		children << ui2.label('mode_detail', mode_detail, ui2.rect(308, 344, width - 356, 34), ui2.TextStyle{
+		children << ui.label('mode_detail', mode_detail, ui.rect(308, 344, width - 356, 34), ui.TextStyle{
 			color: 0x64748b
 			size:  12
 			lines: 2
 		})
-		children << enabled_element(ui2.checkbox('acknowledge', acknowledgement_text(disk), state.acknowledged, ui2.rect(48, 416, width - 96, 28), ui2.TextStyle{
+		children << enabled_element(ui.checkbox('acknowledge', acknowledgement_text(disk), state.acknowledged, ui.rect(48, 416, width - 96, 28), ui.TextStyle{
 			color: 0x334155
 			size:  13
 		}), !state.downloading)
 	}
 	status_color := if state.status_error { u32(0xb91c1c) } else { u32(0x166534) }
-	children << ui2.label('status', state.status, ui2.rect(48, 454, width - 96, 38), ui2.TextStyle{
+	children << ui.label('status', state.status, ui.rect(48, 454, width - 96, 38), ui.TextStyle{
 		color: status_color
 		size:  12
 		lines: 2
 	})
 	if state.downloading {
-		children << ui2.progress_bar(ui2.ProgressBarConfig{
+		children << ui.progress_bar(ui.ProgressBarConfig{
 			id:         'download_progress'
-			frame:      ui2.rect(48, 500, width - 96, 10)
+			frame:      ui.rect(48, 500, width - 96, 10)
 			value:      download_percent(state.downloaded)
 			max:        100
 			background: 0xe2e8f0
 			color:      0x2563eb
 			radius:     5
 		})
-		children << ui2.label('download_progress_text', download_progress_text(state.downloaded), ui2.rect(48, 514, width - 96, 18), ui2.TextStyle{
+		children << ui.label('download_progress_text', download_progress_text(state.downloaded), ui.rect(48, 514, width - 96, 18), ui.TextStyle{
 			color: 0x475569
 			size:  11
 			align: .center
 		})
 	}
-	children << enabled_element(ui2.with_native_style(ui2.button('refresh', 'Refresh disks', ui2.rect(48, 542, 116, 34), ui2.BoxStyle{}, ui2.TextStyle{})), !state.downloading)
-	install_button := ui2.with_native_style(ui2.button('install', 'Download & Install…', ui2.rect(width - 218, 542, 170, 34), ui2.BoxStyle{}, ui2.TextStyle{}))
+	children << enabled_element(ui.with_native_style(ui.button('refresh', 'Refresh disks', ui.rect(48, 542, 116, 34), ui.BoxStyle{}, ui.TextStyle{})), !state.downloading)
+	install_button := ui.with_native_style(ui.button('install', 'Download & Install…', ui.rect(width - 218, 542, 170, 34), ui.BoxStyle{}, ui.TextStyle{}))
 	children << enabled_element(install_button, install_ready(state))
-	return ui2.screen(0xf1f5f9, children)
+	return ui.screen(0xf1f5f9, children)
 }
 
 fn shell_quote(value string) string {
@@ -498,7 +498,7 @@ fn set_download_failure(message string) {
 	state.status = message
 	state.status_error = true
 	guard.unlock()
-	ui2.request_refresh()
+	ui.request_refresh()
 }
 
 fn remove_download_root(root string) {
@@ -532,7 +532,7 @@ fn download_payload_and_launch(fetch string, support string, disk InstallDisk, s
 		}
 		state.status_error = false
 		guard.unlock()
-		ui2.request_refresh()
+		ui.request_refresh()
 		time.sleep(100 * time.millisecond)
 	}
 	process.wait()
@@ -553,7 +553,7 @@ fn download_payload_and_launch(fetch string, support string, disk InstallDisk, s
 	state.status = 'Vinix image verified. Opening the installer in Terminal…'
 	state.status_error = false
 	guard.unlock()
-	ui2.request_refresh()
+	ui.request_refresh()
 	launch_installer(support, disk, space, ssd, payload, true) or {
 		remove_download_root(root)
 		set_download_failure(err.msg())
@@ -565,7 +565,7 @@ fn download_payload_and_launch(fetch string, support string, disk InstallDisk, s
 	state.payload_dir = ''
 	state.status = 'Installer opened in Terminal. Keep this Mac connected to power.'
 	guard.unlock()
-	ui2.request_refresh()
+	ui.request_refresh()
 }
 
 fn refresh_disks(mut state InstallerState) {
@@ -605,7 +605,7 @@ fn begin_install(mut state InstallerState) {
 	} else {
 		'ALL DATA on ${disk.id} (${disk.name}) will be erased. Vinix will use ${space} GB and leave the rest unallocated.'
 	}
-	if !ui2.confirm('Set up ${mode}?', warning) {
+	if !ui.confirm('Set up ${mode}?', warning) {
 		return
 	}
 	support := support_file('install-vinix.sh')
@@ -655,7 +655,7 @@ fn handle_event(event string) {
 	mut state := unsafe { installer_state }
 	match event {
 		'disk' {
-			selected := ui2.text('disk')
+			selected := ui.text('disk')
 			for index, disk in state.disks {
 				if disk.display_name() == selected {
 					state.selected = index
@@ -667,17 +667,17 @@ fn handle_event(event string) {
 		}
 		'mode' {
 			if disk := current_disk(state) {
-				state.ssd = disk.is_system && ui2.text('mode') == ssd_mode_title
+				state.ssd = disk.is_system && ui.text('mode') == ssd_mode_title
 				state.acknowledged = false
 			}
 		}
 		'space' {
-			state.space_text = ui2.text('space')
+			state.space_text = ui.text('space')
 			if disk := current_disk(state) {
 				allocation_gb(state.space_text, disk) or {
 					state.status = err.msg()
 					state.status_error = true
-					ui2.refresh()
+					ui.refresh()
 					return
 				}
 				state.status = 'Ready. The exact APFS resize is verified again before any disk changes.'
@@ -691,7 +691,7 @@ fn handle_event(event string) {
 		'install' { begin_install(mut state) }
 		else {}
 	}
-	ui2.refresh()
+	ui.refresh()
 }
 
 fn main() {
@@ -706,5 +706,5 @@ fn main() {
 		state.supported = true
 		refresh_disks(mut state)
 	}
-	ui2.run_window('Vinix Installer', installer_width, installer_height, build_screen, handle_event)
+	ui.run_window('Vinix Installer', installer_width, installer_height, build_screen, handle_event)
 }

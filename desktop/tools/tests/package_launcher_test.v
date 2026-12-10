@@ -4,7 +4,7 @@ module main
 
 import desktop.packagecore
 import desktop.sessioncore
-import ui2
+import ui
 import os
 import json2
 import time
@@ -27,7 +27,7 @@ fn package_assert_heap_flat(label string) {
 	assert retained == 0
 }
 
-fn package_tree_has(element ui2.Element, id string) bool {
+fn package_tree_has(element ui.Element, id string) bool {
 	if element.id == id { return true }
 	for child in element.children { if package_tree_has(child, id) { return true } }
 	return false
@@ -49,7 +49,7 @@ fn test_package_terminal_uses_literal_arguments_and_releases_screen_history_and_
 			for _ in 0 .. 10 { app.terminal_app.ingest_output(input) }
 			assert app.terminal_app.lines.len > 0
 			begin_frame_elements()
-			tree := app.build(ui2.rect(0, 0, 900, 660))!
+			tree := app.build(ui.rect(0, 0, 900, 660))!
 			assert !package_tree_has(tree, 'software.terminal-back')
 			free_tree(tree)
 			assert !app.prepare_close()
@@ -57,7 +57,7 @@ fn test_package_terminal_uses_literal_arguments_and_releases_screen_history_and_
 			assert app.terminal_app != unsafe { nil }
 			app.terminal_app.exited = true
 			begin_frame_elements()
-			finished := app.build(ui2.rect(0, 0, 900, 660))!
+			finished := app.build(ui.rect(0, 0, 900, 660))!
 			assert package_tree_has(finished, 'software.terminal-back')
 			free_tree(finished)
 			assert app.prepare_close()
@@ -122,7 +122,7 @@ fn test_software_launch_options_render_parse_refuse_and_terminal_retirement_keep
 			app.key_input('\x01'); app.key_input('\x7f')
 			for _ in 0 .. 3 {
 				begin_frame_elements()
-				tree := app.build(ui2.rect(0, 0, 900, 660))!
+				tree := app.build(ui.rect(0, 0, 900, 660))!
 				assert package_tree_has(tree, 'software.launch.file.0') && package_tree_has(tree, 'software.launch.terminal')
 				free_tree(tree)
 			}
@@ -352,11 +352,11 @@ fn test_repository_management_redraw_decode_and_retirement_release_storage() {
 	app.load_repositories()
 	app.handle_repositories('software.row.0')
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+	free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+		free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 	}
 	package_assert_heap_flat('Software repository form redraw')
 	C.vinix_heap_begin()
@@ -372,13 +372,13 @@ fn test_repository_management_redraw_decode_and_retirement_release_storage() {
 	reviewing.load_repository_review()
 	assert reviewing.repository_url_pages.len > 1 && reviewing.repository_review_ready
 	begin_frame_elements()
-	free_tree(reviewing.build(ui2.rect(0, 0, 640, 610))!)
+	free_tree(reviewing.build(ui.rect(0, 0, 640, 610))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		for page in 0 .. reviewing.repository_url_pages.len {
 			reviewing.repository_url_page = page
 			begin_frame_elements()
-			free_tree(reviewing.build(ui2.rect(0, 0, 640, 610))!)
+			free_tree(reviewing.build(ui.rect(0, 0, 640, 610))!)
 		}
 	}
 	package_assert_heap_flat('Software repository review and URL paging redraw')
@@ -397,13 +397,13 @@ fn test_software_resolved_update_redraw_reload_and_failure_storage_are_released(
 	assert app.rows.len == 2 && app.rows[0].updatable && app.rows[1].update_action == 'remove'
 	app.selected = 0
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+	free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		for selected in 0 .. 2 {
 			app.selected = selected
 			begin_frame_elements()
-			free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+			free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 		}
 	}
 	package_assert_heap_flat('Software resolved updates redraw')
@@ -430,11 +430,11 @@ fn test_software_review_redraw_cancel_and_decoded_storage_are_released() {
 	assert app.review_ready && app.review_snapshot.rows.len == 2
 	app.review_selected = 1
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+	free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+		free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 	}
 	package_assert_heap_flat('Software review redraw')
 	app.clear_review()
@@ -467,11 +467,11 @@ fn test_software_deployment_form_review_and_retirement_release_storage() {
 	app.initialize_deployment_field()
 	software_repository_text(mut app.deployment_path, '/etc/company/deployment with spaces.json')
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+		free_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	}
 	package_assert_heap_flat('Software deployment form redraw')
 	app.output = software_review_fixture.replace('"operation":"install"', '"operation":"deploy"').bytes()
@@ -480,11 +480,11 @@ fn test_software_deployment_form_review_and_retirement_release_storage() {
 	app.load_review()
 	assert app.review_ready
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+	free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+		free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 	}
 	package_assert_heap_flat('Software deployment review redraw')
 	app.clear_review()
@@ -507,11 +507,11 @@ fn test_software_progress_redraw_and_stream_storage_are_released() {
 	app.operation_output(frame)
 	assert app.progress_seen
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+	free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+		free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 	}
 	package_assert_heap_flat('Software progress redraw')
 	C.vinix_heap_begin()
@@ -559,11 +559,11 @@ fn software_mirror_memory(locked bool) ! {
 	app.load_review()
 	assert app.review_ready && app.mirror_details && app.mirror_pages.len > 1
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+		free_tree(app.build(ui.rect(0, 0, 640, 610))!)
 		app.handle('software.mirror.next')!
 		app.handle('software.mirror.previous')!
 	}
@@ -574,14 +574,14 @@ fn software_mirror_memory(locked bool) ! {
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+		free_tree(app.build(ui.rect(0, 0, 900, 660))!)
 	}
 	package_assert_heap_flat('Software mirror closure redraw')
 	app.clear_review()
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+		free_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	}
 	package_assert_heap_flat('Software mirror form redraw')
 	C.vinix_heap_begin()

@@ -90,12 +90,12 @@ fi
 
 if [ -n "${VINIX_UI2_SOURCE:-}" ]; then
     UI2_SOURCE="$VINIX_UI2_SOURCE"
-elif [ -f "$SCRIPT_DIR/../ui2/v.mod" ]; then
+elif [ -f "$SCRIPT_DIR/../ui/v.mod" ]; then
     # A sibling development checkout is the source requested by local Vinix
     # work; packaged/CI builds retain the conventional third_party fallback.
-    UI2_SOURCE="$SCRIPT_DIR/../ui2"
+    UI2_SOURCE="$SCRIPT_DIR/../ui"
 else
-    UI2_SOURCE="$SCRIPT_DIR/third_party/ui2"
+    UI2_SOURCE="$SCRIPT_DIR/third_party/ui"
 fi
 
 # pkg with apk, curl and git. X.org with Mesa and LLVM, Firefox with its GTK
@@ -170,13 +170,13 @@ if [ -z "$CLANG" ] || [ -z "$LLVM_STRIP" ] || ! command -v ld.lld >/dev/null 2>&
     exit 1
 fi
 if [ ! -f "$UI2_SOURCE/v.mod" ]; then
-    echo "ERROR: ui2 not found at $UI2_SOURCE. Clone it at third_party/ui2:" >&2
-    echo "    git clone https://github.com/vlang/ui2 third_party/ui2" >&2
+    echo "ERROR: ui not found at $UI2_SOURCE. Clone it at third_party/ui:" >&2
+    echo "    git clone https://github.com/vlang/ui third_party/ui" >&2
     exit 1
 fi
-if [ ! -f "$UI2_SOURCE/ui/vml_compiled.v" ] || \
+if [ ! -f "$UI2_SOURCE/core/vml_compiled.v" ] || \
    [ ! -f "$UI2_SOURCE/examples/calculator/calculator.vml" ]; then
-    echo "ERROR: this ui2 checkout has no compile-time VML support; update it." >&2
+    echo "ERROR: this ui checkout has no compile-time VML support; update it." >&2
     exit 1
 fi
 
@@ -206,7 +206,7 @@ fi
 mkdir -p "$BUILD_DIR"
 UI2_MODULES="$BUILD_DIR/vmodules"
 "$SCRIPT_DIR/desktop/tools/stage_ui2" \
-    "$UI2_MODULES/ui2" "$UI2_SOURCE" \
+    "$UI2_MODULES/ui" "$UI2_SOURCE" \
     "$SCRIPT_DIR/desktop/tools/ui2_headless_bounds.v"
 
 echo "==> Staging desktop sources..."
@@ -231,7 +231,7 @@ else
 fi
 "$V" -no-memory-limit -os linux -arch x64 \
     -gc none -d glibc -manualfree -enable-globals -prod \
-    -d ui2_headless \
+    -d ui_headless \
     -d "$BUILD_TIME_FLAG" \
     -path "@vlib|$UI2_MODULES|@vmodules|$SCRIPT_DIR|$SCRIPT_DIR/third_party|$SCRIPT_DIR/tools/accounts" \
     -o "$BUILD_DIR/desktop.c" "$APP_SRC"

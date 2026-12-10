@@ -83,7 +83,7 @@ fn qualify(manifest_tool string, staging string, state string) ! {
 	os.write_file(os.join_path(state, 'assembly.log'), command([xorriso, '-as', 'mkisofs', '-o',
 		iso, root])!)!
 	args := [manifest_tool, 'record', iso, 'aarch64', 'iso-preview-2026-12-02', 'preview',
-		'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui2', compiler]
+		'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui', compiler]
 	content := command(args)!
 	if content != command(args)! { return error('image inventory changed on repeat capture') }
 	layer := json2.decode[Manifest](content)!.image.alpine_libreoffice or {

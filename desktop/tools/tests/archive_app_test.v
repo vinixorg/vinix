@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn archive_test_root(name string) string {
 	// Darwin /var and /tmp are symlinks; the application intentionally rejects
@@ -50,7 +50,7 @@ fn archive_test_write(path string, name string, payload string) {
 	unsafe { data.free() }
 }
 
-fn archive_test_action(tree ui2.Element, id string) bool {
+fn archive_test_action(tree ui.Element, id string) bool {
 	if tree.id == id { return true }
 	for child in tree.children { if archive_test_action(child, id) { return true } }
 	return false
@@ -222,7 +222,7 @@ fn test_archive_selection_ui_wire_paging_and_cancel() {
 	assert app.browse_archive()
 	archive_test_finish(mut app)
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 800, 680))!
+	tree := app.build(ui.rect(0, 0, 800, 680))!
 	mut encoded := []u8{cap: 4096}
 	unsafe { encoded.flags |= .noslices }
 	encode_app_element(tree, mut encoded)!
@@ -595,7 +595,7 @@ fn test_archive_ustar_prefix_names_unicode_fields_paging_and_native_actions() {
 	app.key_input('\x1b[999~')
 	assert app.output_input.len == 0
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 800, 680))!
+	tree := app.build(ui.rect(0, 0, 800, 680))!
 	for action in ['archive.path', 'archive.destination', 'archive.source', 'archive.output',
 		'archive.browse', 'archive.extract', 'archive.create', 'archive.cancel', 'archive.up',
 		'archive.down'] {

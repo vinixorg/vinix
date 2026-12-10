@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import desktop.packagecore
 import tools.packages.pkgprotocol
 
@@ -104,7 +104,7 @@ fn launch_reader_cycle(mut app SoftwareApp) ! {
 	argument_storage := app.launch_arguments.data; file_storage := app.launch_file.data; files := app.launch_documents.data
 	id := app.launch_id; name := app.launch_name; cwd := app.launch_data_cwd; allowed := app.launch_files_allowed; status := app.status
 	app.handle('software.report.read')!; assert app.report_reader_mode && app.details_pages.len > 0
-	for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 160, 96)]! {
+	for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 640, 610), ui.rect(0, 0, 160, 96)]! {
 		free_window_tree(app.build(size)!)
 	}
 	app.key_input('\x1b[C'); app.key_input('\t'); app.key_input('\x1b[Z')
@@ -167,7 +167,7 @@ fn check_software_launch_reader() ! {
 	}
 	for index, short in app.details_compact_pages {
 		app.details_compact_page = index; app.details_page = short.source_page
-		for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240)]! {
 			tree := app.build(size)!
 			details_fixture_rendered_lines(&tree, short.text, 14, 118, int(size.width) - 28, 18, 12)
 			assert tree.children.any(it.id == 'software.report.back') && tree.children.any(it.text == short.label)
@@ -180,7 +180,7 @@ fn check_software_launch_reader() ! {
 		}
 	}
 	anchor := app.details_compact_page; canonical := app.details_page
-	for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 160, 96), ui2.rect(0, 0, 180, 220)]! {
+	for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 160, 96), ui.rect(0, 0, 180, 220)]! {
 		free_window_tree(app.build(size)!); assert app.details_compact_page == anchor && app.details_page == canonical
 	}
 	app.key_input('\x1b[C'); assert app.details_compact_page == anchor
@@ -229,7 +229,7 @@ fn check_software_launch_navigation() ! {
 	app.handle('software.launch.up')!; app.handle('software.launch.file.1')!; app.handle('software.launch.down')!
 	assert app.launch_file_scroll == 5 && app.launch_file_selected == 1
 	app.key_input('\x01')
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 		tree := app.build(size)!
 		assert tree.children.any(it.id == 'software.launch.back')
 		assert tree.children.any(it.id == 'software.launch.run') == (size.width >= 640)
@@ -267,7 +267,7 @@ fn check_software_launch_navigation() ! {
 		app.handle('software.launch.run')!; pid := app.worker.pid
 		wait_for_launch_navigation_output(mut app)
 		assert app.worker_run && app.worker.args == vector && !app.admin_prompt && !app.prepare_close()
-		for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 			tree := app.build(size)!
 			assert tree.children.any(it.text == app.status)
 			assert !tree.children.any(it.id in ['software.launch.back', 'software.launch.run', 'software.launch.terminal', 'software.failure', 'software.report.read'])
@@ -287,7 +287,7 @@ fn check_software_launch_navigation() ! {
 		if mode == 'failed' {
 			assert app.failure_pages.len > 0 && app.status.contains('Correct file access')
 			app.launch_page = 5
-			compact := app.build(ui2.rect(0, 0, 320, 240))!
+			compact := app.build(ui.rect(0, 0, 320, 240))!
 			assert compact.children.any(it.id == 'software.failure') && compact.children.any(it.id == 'software.launch.back')
 			free_window_tree(compact)
 			app.handle('software.failure')!; app.key_input('\x1b'); assert !app.failure_mode && app.launch_mode
@@ -323,7 +323,7 @@ fn compact_launch_page(mut app SoftwareApp, page int) ! {
 }
 
 fn compact_launch_tree(mut app SoftwareApp, width int, height int, required string) ! {
-	tree := app.build(ui2.rect(0, 0, width, height))!
+	tree := app.build(ui.rect(0, 0, width, height))!
 	defer { free_window_tree(tree) }
 	compact_launch_require(tree.children.any(it.id == required), 'missing visible control ' + required)
 	for index, element in tree.children {
@@ -349,7 +349,7 @@ fn check_software_launch_compact() ! {
 	for focus in [1, 2]! {
 		if focus == 2 { app.handle('software.launch.file')!; app.paste_input('/private/tmp/pending'); app.key_input('\x01') }
 		page := app.launch_page
-		for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 180, 220)]! {
+		for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610), ui.rect(0, 0, 180, 220)]! {
 			free_window_tree(app.build(size)!)
 			compact_launch_require(app.launch_focus == focus && app.select_all && app.launch_page == page
 				&& editor_bytes_text(app.launch_arguments) == launch_navigation_arguments
@@ -376,13 +376,13 @@ fn check_software_launch_compact() ! {
 	compact_launch_page(mut app, 2)!
 	for app.launch_file_scroll > 0 { app.handle('software.launch.file.previous')! }
 	for index in 0 .. 256 {
-		tree := app.build(ui2.rect(0, 0, 320, 240))!
+		tree := app.build(ui.rect(0, 0, 320, 240))!
 		compact_launch_require(app.launch_file_scroll == index && tree.children.any(it.id == 'software.launch.file.0' && it.text == app.launch_documents[index]), 'compact grant traversal skipped a file')
 		free_window_tree(tree)
 		app.handle('software.launch.file.next')!
 	}
 	compact_launch_require(app.launch_file_scroll == 255, 'file navigation exceeded last grant')
-	for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+	for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 		free_window_tree(app.build(size)!)
 		compact_launch_require(app.launch_file_scroll == 255 && app.launch_file_selected == 255 && app.launch_page == 2, 'resize changed grant selection or shared scroll')
 	}
@@ -394,7 +394,7 @@ fn check_software_launch_compact() ! {
 	compact_launch_require(app.launch_file_scroll == 250, 'full grant paging return changed')
 	for page, control in ['software.launch.arguments', 'software.launch.add-file', 'software.launch.file.0', 'software.launch.data-cwd', 'software.launch.run'] {
 		compact_launch_page(mut app, page)!
-		for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 639, 609)]! {
+		for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240), ui.rect(0, 0, 639, 609)]! {
 			compact_launch_tree(mut app, int(size.width), int(size.height), control)!
 		}
 	}
@@ -403,7 +403,7 @@ fn check_software_launch_compact() ! {
 	compact_launch_require(!app.launch_data_cwd, 'compact folder choice did not dispatch')
 	app.handle('software.launch.data-cwd')!
 	compact_launch_require(app.launch_data_cwd, 'compact private folder choice did not dispatch')
-	app.launch_page = 99; free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	app.launch_page = 99; free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	app.launch_page = 4
 	app.handle('software.report.read')!
 	compact_launch_require(app.report_reader_mode, 'Read draft did not open')
@@ -418,7 +418,7 @@ fn check_software_launch_compact() ! {
 	compact_launch_require(!app.launch_mode && app.query.bytestr() == 'kept query' && app.filter == 2, 'Back lost catalog state')
 	app.selected = 1; app.handle('software.run-options')!
 	compact_launch_page(mut app, 1)!
-	tree := app.build(ui2.rect(0, 0, 320, 240))!
+	tree := app.build(ui.rect(0, 0, 320, 240))!
 	compact_launch_require(!tree.children.any(it.id in ['software.launch.file', 'software.launch.add-file']), 'installed permission refusal missing')
 	free_window_tree(tree)
 	app.handle('software.launch.file')!; app.paste_input('/private/tmp/refused'); app.handle('software.launch.add-file')!
@@ -451,7 +451,7 @@ fn check_software_launch_compact() ! {
 		for _ in 0 .. 5000 { app.poll(); if app.output.len > 0 { break }; time.sleep(time.millisecond) }
 		compact_launch_require(app.output.len > 0 && app.worker != unsafe { nil } && app.worker.args == vector && app.worker_run, 'literal worker did not reach barrier')
 		compact_launch_require(!app.prepare_close(), 'live worker lost close guard')
-		for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 			busy := app.build(size)!
 			compact_launch_require(!busy.children.any(it.id in ['software.launch.back', 'software.launch.run', 'software.launch.terminal', 'software.launch.page.previous', 'software.launch.page.next', 'software.launch.add-file']), 'live worker exposed a mutating control')
 			free_window_tree(busy)
@@ -504,14 +504,14 @@ fn check_software_launch_navigation_memory() ! {
 				assert app.launch_documents.len == 256 && app.status.contains('At most 256')
 				app.launch_file.clear(); app.handle('software.launch.arguments')!; app.key_input('\x01')
 				app.paste_input('\x1b'); assert app.launch_focus == 1 && app.launch_mode && app.select_all
-				free_window_tree(app.build(ui2.rect(0, 0, 900, 660))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 900, 660))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.key_input('\x1b'); assert app.launch_mode && app.launch_focus == 0 && !app.select_all
 				app.handle('software.launch.remove-file')!
 				assert app.launch_documents.len == 255 && app.launch_file_selected == -1
 				app.handle('software.launch.file')!; app.paste_input(files[255]); app.handle('software.launch.add-file')!
 				assert app.launch_documents.len == 256
 				app.capture_failure(arguments, 27)
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.handle('software.launch.terminal')!
 				assert app.terminal_app != unsafe { nil } && !app.launch_mode && app.launch_documents.len == 0
 				app.terminal_app.exited = true; app.close_terminal(); app.clear_failure()

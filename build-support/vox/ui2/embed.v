@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 @[has_globals]
-module ui2
+module ui
 
 import gg
 import crypto.sha256

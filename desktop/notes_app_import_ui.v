@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (mut a NotesApp) import_key_input(input string) {
 	if input.len > 1 && input[0] == 0x1b {
@@ -34,26 +34,26 @@ fn (mut a NotesApp) import_key_input(input string) {
 	}
 }
 
-fn (a &NotesApp) build_import(size ui2.Rect) ui2.Element {
+fn (a &NotesApp) build_import(size ui.Rect) ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	mut children := frame_elements(7)
 	if width < 380 || height < 218 {
 		available_width := if width > 24 { width - 24 } else { 0 }
 		available_height := if height > 24 { height - 24 } else { 0 }
-		children << ui2.label('', tr('notes.import_enlarge'),
-			ui2.rect(f64(if width > 24 { 12 } else { 0 }), f64(if height > 24 { 12 } else { 0 }),
-				f64(available_width), f64(available_height)), ui2.TextStyle{ size: 11, color: body_muted })
-		return ui2.screen(app_surface, children)
+		children << ui.label('', tr('notes.import_enlarge'),
+			ui.rect(f64(if width > 24 { 12 } else { 0 }), f64(if height > 24 { 12 } else { 0 }),
+				f64(available_width), f64(available_height)), ui.TextStyle{ size: 11, color: body_muted })
+		return ui.screen(app_surface, children)
 	}
-	children << ui2.label('', tr('notes.import_title'), ui2.rect(12, 12, f64(width - 24), 24),
-		ui2.TextStyle{ size: 15, bold: true, color: body_heading })
-	children << ui2.label('', tr('notes.import_scope'), ui2.rect(12, 44, f64(width - 24), 44),
-		ui2.TextStyle{ size: 11, color: body_muted })
+	children << ui.label('', tr('notes.import_title'), ui.rect(12, 12, f64(width - 24), 24),
+		ui.TextStyle{ size: 15, bold: true, color: body_heading })
+	children << ui.label('', tr('notes.import_scope'), ui.rect(12, 44, f64(width - 24), 44),
+		ui.TextStyle{ size: 11, color: body_muted })
 	children << console_field('notes.import_path', editor_bytes_text(a.import_path), 12, 100, width - 24, a.focus == 4)
 	children << console_button('notes.import_confirm', 'notes.import_confirm', 12, 140, (width - 32) / 2, false)
 	children << console_button('notes.import_cancel', 'notes.import_cancel', 20 + (width - 32) / 2, 140, (width - 32) / 2, false)
-	children << ui2.label('', tr(if a.import_status.len > 0 { a.import_status } else { 'notes.import_hint' }),
-		ui2.rect(12, 178, f64(width - 24), 28), ui2.TextStyle{ size: 11, color: app_accent })
-	return ui2.screen(app_surface, children)
+	children << ui.label('', tr(if a.import_status.len > 0 { a.import_status } else { 'notes.import_hint' }),
+		ui.rect(12, 178, f64(width - 24), 28), ui.TextStyle{ size: 11, color: app_accent })
+	return ui.screen(app_surface, children)
 }

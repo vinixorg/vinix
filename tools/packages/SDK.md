@@ -325,7 +325,7 @@ login/runtime acceptance remain release responsibilities.
 `tests/packages/native-catalog-check.v --software` additionally exercises the
 actual Software controller as ordinary administrator and standard accounts
 against those staged services and real native applications. It requires headless
-ui2 through `VINIX_PACKAGE_TEST_UI2`; see [the integration check](../../tests/packages/software-image-check.md).
+ui through `VINIX_PACKAGE_TEST_UI2`; see [the integration check](../../tests/packages/software-image-check.md).
 Its UI trees and service transports are qualified separately from graphical
 login, compositor presentation and foreign display/audio brokers.
 
@@ -3655,7 +3655,7 @@ the application starts. Correcting the entry permits retry with existing content
 retained. See [launch-data qualification](../../tests/packages/launch-data-check.md).
 
 The built-in `NativeApp` V interface and VAPP version 11 remain internal desktop
-contracts. Third-party ui2 clients need compositor adapter qualification. Importing
+contracts. Third-party ui clients need compositor adapter qualification. Importing
 `desktop/app_process.v` is not a supported standalone UI SDK protocol.
 
 ### PCM audio interface

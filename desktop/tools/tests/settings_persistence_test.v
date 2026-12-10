@@ -6,7 +6,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn test_wallpaper_previews_render_through_the_app_protocol_and_keep_catalogue_indices() {
 	temp := os.join_path(os.temp_dir(), 'vinix-wallpaper-picker-${os.getpid()}')
@@ -44,7 +44,7 @@ fn test_wallpaper_previews_render_through_the_app_protocol_and_keep_catalogue_in
 		images: images
 	}
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, width, height))!
+	tree := app.build(ui.rect(0, 0, width, height))!
 	mut encoded := []u8{}
 	encode_app_element(tree, mut encoded)!
 	decoded := decode_app_tree(encoded)!

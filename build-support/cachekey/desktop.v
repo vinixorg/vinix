@@ -41,11 +41,11 @@ pub fn desktop_prepare(root_path string, compiler_path string, env map[string]st
 	x11 := selected['VINIX_X11_STAGING']
 	doom := selected['VINIX_DOOM_STAGING']
 	gpu := env_path(env, 'VINIX_GPU_SYSROOT', join_path(root, 'build-aarch64-x11/sysroot'))!
-	sibling := join_path(parent_path(root), 'ui2')
+	sibling := join_path(parent_path(root), 'ui')
 	ui_default := if path_is_file(sibling + '/v.mod')! {
 		sibling
 	} else {
-		join_path(root, 'third_party/ui2')
+		join_path(root, 'third_party/ui')
 	}
 	ui := env_path(env, 'VINIX_UI2_SOURCE', ui_default)!
 	mut sources := []string{}

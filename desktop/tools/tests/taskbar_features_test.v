@@ -5,7 +5,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn taskbar_test_home(name string) string {
 	home := os.join_path(os.temp_dir(), 'vinix-taskbar-${name}-${os.getpid()}')
@@ -587,7 +587,7 @@ fn test_terminal_turns_osc_progress_and_the_bell_into_taskbar_status() {
 
 // utility_find is a local copy of the utility suite's tree search, so this
 // file can run on its own.
-fn utility_find(root ui2.Element, id string) ?ui2.Element {
+fn utility_find(root ui.Element, id string) ?ui.Element {
 	if root.id == id {
 		return root
 	}

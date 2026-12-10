@@ -3,7 +3,7 @@
 module main
 
 import desktop.sessioncore
-import ui2
+import ui
 
 const shell_session_filename = '.vinix-window-session'
 
@@ -237,7 +237,7 @@ fn (mut d Desktop) retry_session_window(id int) {
 	d.clamp_to_screen(i)
 }
 
-fn (d &Desktop) session_recovery_contents(index int, width int) []ui2.Element {
+fn (d &Desktop) session_recovery_contents(index int, width int) []ui.Element {
 	mut out := frame_elements(3)
 	out << body_line('The application stopped responding or exited.', 18, 18, width - 36)
 	out << muted_line('Restart it to recover this window.', 18, 42, width - 36)

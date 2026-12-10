@@ -1,7 +1,7 @@
 # Framebuffer windows
 
 An executable written in any language can open a normal Vinix desktop window
-without ui2, X11, or Wayland. Connect to the desktop's Unix stream socket,
+without ui, X11, or Wayland. Connect to the desktop's Unix stream socket,
 request a pixel buffer, map it with `mmap(MAP_SHARED)`, and draw XRGB pixels.
 The same socket is a waitable event descriptor for `poll`, `select`, or `epoll`.
 
@@ -18,7 +18,7 @@ For C and other-language bindings, use the [C API and SDK](windowfb/capi/README.
 with [`vinix_window.h`](windowfb/capi/vinix_window.h), a shared/static library,
 opaque window handles, mapped pixel pointers, and a waitable event FD.
 
-The V client module is `desktop.windowfb`. It has no ui2 dependency:
+The V client module is `desktop.windowfb`. It has no ui dependency:
 
 ```v
 import desktop.windowfb

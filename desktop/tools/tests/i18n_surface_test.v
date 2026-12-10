@@ -7,9 +7,9 @@
 // and Spanish.
 module main
 
-import ui2
+import ui
 
-fn i18n_surface_has_text(el ui2.Element, text string) bool {
+fn i18n_surface_has_text(el ui.Element, text string) bool {
 	if el.text == text {
 		return true
 	}
@@ -117,7 +117,7 @@ fn test_context_menu_rows_are_worded_when_drawn() {
 	assert context_entry_title(create_context_background_entries[1]) == 'Nuevo archivo'
 	assert context_entry_title(create_context_item_entries[4]) == 'Mover a la Papelera'
 	// A row built elsewhere keeps the words it was given.
-	assert context_entry_title(ui2.MenuEntry{ id: start_context_open, title: 'Open' }) == 'Open'
+	assert context_entry_title(ui.MenuEntry{ id: start_context_open, title: 'Open' }) == 'Open'
 }
 
 fn test_disk_usage_formats_numbers_the_way_each_language_writes_them() {
@@ -183,7 +183,7 @@ fn test_disk_usage_rewords_a_failed_scan_after_the_language_changes() {
 	app.scan('/vinix-disk-usage-does-not-exist')
 	assert app.scanner.error == 'cannot open /vinix-disk-usage-does-not-exist'
 	set_desktop_language(.ru)
-	tree := app.build(ui2.rect(0, 0, 880, 546)) or { panic(err) }
+	tree := app.build(ui.rect(0, 0, 880, 546)) or { panic(err) }
 	assert app.scanner.error == 'Не удалось открыть /vinix-disk-usage-does-not-exist'
 	assert i18n_surface_has_text(tree, 'НЕДОСТУПНО')
 	assert i18n_surface_has_text(tree, 'Не удалось открыть /vinix-disk-usage-does-not-exist')
@@ -192,7 +192,7 @@ fn test_disk_usage_rewords_a_failed_scan_after_the_language_changes() {
 	assert i18n_surface_has_text(tree, 'пока пусто')
 	assert i18n_surface_has_text(tree, '0 Б')
 	set_desktop_language(.es)
-	spanish := app.build(ui2.rect(0, 0, 880, 546)) or { panic(err) }
+	spanish := app.build(ui.rect(0, 0, 880, 546)) or { panic(err) }
 	assert i18n_surface_has_text(spanish, 'No se puede abrir /vinix-disk-usage-does-not-exist')
 	assert i18n_surface_has_text(spanish, 'SIN ACCESO')
 }
@@ -209,7 +209,7 @@ fn i18n_surface_battery(percent int, power BatteryPower, estimate int, to_full b
 	}
 }
 
-fn i18n_surface_battery_flyout(mut d Desktop) ui2.Element {
+fn i18n_surface_battery_flyout(mut d Desktop) ui.Element {
 	d.tray.flyout = .battery
 	return d.tray_flyout_element() or { panic('no battery flyout') }
 }

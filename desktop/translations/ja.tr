@@ -1724,7 +1724,7 @@ window.notes.line_3
 配置とクリックの判定は、フレームごとに
 -----
 window.notes.line_4
-作り直すui2要素ツリーに基づきます。
+作り直すui要素ツリーに基づきます。
 -----
 window.outdated
 Vinixの更新

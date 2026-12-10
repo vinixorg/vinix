@@ -16,7 +16,7 @@
 // the editor is focused.
 module main
 
-import ui2
+import ui
 
 const editor_default_path = '/root/notes.txt'
 const editor_max_file_size = 64 * 1024
@@ -719,11 +719,11 @@ fn (mut a TextEditorApp) follow_cursor() {
 	}
 }
 
-fn editor_toolbar_button(id string, text string, x int, width int) ui2.Element {
-	return control_button(id, text, ui2.rect(f64(x), 9, f64(width), 26), .normal, true)
+fn editor_toolbar_button(id string, text string, x int, width int) ui.Element {
+	return control_button(id, text, ui.rect(f64(x), 9, f64(width), 26), .normal, true)
 }
 
-fn (mut a TextEditorApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a TextEditorApp) build(size ui.Rect) !ui.Element {
 	a.follow_language()
 	width := int(size.width)
 	height := int(size.height)
@@ -743,12 +743,12 @@ fn (mut a TextEditorApp) build(size ui2.Rect) !ui2.Element {
 		40
 	}
 	mut path_label := frame_elements(1)
-	path_label << ui2.label('', editor_bytes_text(a.path), ui2.rect(0, 0, f64(path_width), 28), ui2.TextStyle{
+	path_label << ui.label('', editor_bytes_text(a.path), ui.rect(0, 0, f64(path_width), 28), ui.TextStyle{
 		color: body_text
 		font_family: 'mono'
 		size: 13
 	})
-	children << ui2.clickable_view(editor_action_path, ui2.rect(f64(path_x), 8, f64(path_width), 28), ui2.BoxStyle{
+	children << ui.clickable_view(editor_action_path, ui.rect(f64(path_x), 8, f64(path_width), 28), ui.BoxStyle{
 		bg: if a.focus == .path { editor_path_focus } else { body_panel }
 		radius: 5
 	}, path_label)
@@ -764,7 +764,7 @@ fn (mut a TextEditorApp) build(size ui2.Rect) !ui2.Element {
 		a.build_guard_panel(mut children, width, document_top)
 		document_top += editor_guard_height
 	}
-	children << ui2.view('', ui2.rect(0, f64(document_top - 1), f64(width), 1), ui2.BoxStyle{
+	children << ui.view('', ui.rect(0, f64(document_top - 1), f64(width), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
 
@@ -789,14 +789,14 @@ fn (mut a TextEditorApp) build(size ui2.Rect) !ui2.Element {
 		end := a.line_end(position)
 		a.build_selection_highlight(mut lines, position, end, row, width)
 		a.build_match_highlight(mut lines, position, end, row)
-		lines << ui2.label('', editor_slice_text(a.text, position, end - position), ui2.rect(f64(editor_padding), f64(editor_padding + row * editor_row_height), f64(width - 2 * editor_padding), f64(editor_row_height)), ui2.TextStyle{
+		lines << ui.label('', editor_slice_text(a.text, position, end - position), ui.rect(f64(editor_padding), f64(editor_padding + row * editor_row_height), f64(width - 2 * editor_padding), f64(editor_row_height)), ui.TextStyle{
 			color: body_text
 			font_family: 'mono'
 			size: 13
 		})
 		if a.cursor >= position && a.cursor <= end {
 			cursor_x := editor_padding + editor_columns(a.text, position, a.cursor) * editor_character_width
-			lines << ui2.view('', ui2.rect(f64(cursor_x), f64(editor_padding + row * editor_row_height + 2), 2, f64(editor_row_height - 4)), ui2.BoxStyle{
+			lines << ui.view('', ui.rect(f64(cursor_x), f64(editor_padding + row * editor_row_height + 2), 2, f64(editor_row_height - 4)), ui.BoxStyle{
 				bg: if a.focus == .document { editor_cursor } else { body_muted }
 			}, [])
 		}
@@ -805,20 +805,20 @@ fn (mut a TextEditorApp) build(size ui2.Rect) !ui2.Element {
 		}
 		position = end + 1
 	}
-	children << ui2.clickable_view(editor_action_document, ui2.rect(0, f64(document_top), f64(width), f64(document_height)), ui2.BoxStyle{
+	children << ui.clickable_view(editor_action_document, ui.rect(0, f64(document_top), f64(width), f64(document_height)), ui.BoxStyle{
 		bg: app_surface
 	}, lines)
 
 	status_y := height - editor_status_height
-	children << ui2.view('', ui2.rect(0, f64(status_y), f64(width), 1), ui2.BoxStyle{
+	children << ui.view('', ui.rect(0, f64(status_y), f64(width), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
-	children << ui2.label('', editor_bytes_text(a.status), ui2.rect(f64(editor_padding), f64(status_y), f64(width - 2 * editor_padding), f64(editor_status_height)), ui2.TextStyle{
+	children << ui.label('', editor_bytes_text(a.status), ui.rect(f64(editor_padding), f64(status_y), f64(width - 2 * editor_padding), f64(editor_status_height)), ui.TextStyle{
 		color: if a.modified { editor_modified } else { body_muted }
 		size: 11
 	})
 
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn (mut a TextEditorApp) handle(event_id string) ! {

@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
-fn japanese_has_text(root ui2.Element, text string) bool {
+fn japanese_has_text(root ui.Element, text string) bool {
 	if root.text == text { return true }
 	return root.children.any(japanese_has_text(it, text))
 }
@@ -14,12 +14,12 @@ fn test_japanese_language_can_be_selected_and_saved() {
 	set_desktop_language(.en)
 	mut desktop := Desktop{}
 	mut app := SettingsApp{ desktop: unsafe { &desktop }, category: .language }
-	english := app.build(ui2.rect(0, 0, 620, 376))!
+	english := app.build(ui.rect(0, 0, 620, 376))!
 	assert japanese_has_text(english, '日本語')
 	free_tree(english)
 	app.handle('${settings_action_language}${desktop_languages.index(DesktopLanguage.ja)}')!
 	assert desktop.settings.language == .ja && desktop_language == .ja
-	japanese := app.build(ui2.rect(0, 0, 620, 376))!
+	japanese := app.build(ui.rect(0, 0, 620, 376))!
 	assert japanese_has_text(japanese, 'システム言語')
 	for language in desktop_languages {
 		assert japanese_has_text(japanese, language.native_name())
@@ -61,7 +61,7 @@ fn test_japanese_dates_and_calendar_use_year_month_day_order() {
 	_, short_date := desktop.taskbar_clock_strings_at(i64(1_790_553_600))
 	assert short_date == '9月28日（月）'
 	mut calendar := CalendarApp{ year: 2026, month: 9, selected_day: 28 }
-	tree := calendar.build(ui2.rect(0, 0, 640, 500))!
+	tree := calendar.build(ui.rect(0, 0, 640, 500))!
 	defer { free_tree(tree) }
 	assert calendar.month_title == '2026年9月'
 	assert calendar.selection == '2026年9月28日（月曜日）'
@@ -75,7 +75,7 @@ fn test_japanese_apps_retranslate_existing_windows_and_search() {
 	editor.set_path('/root/notes.txt')
 	editor.set_file_status('editor.status.saved')
 	set_desktop_language(.ja)
-	tree := editor.build(ui2.rect(0, 0, 620, 376))!
+	tree := editor.build(ui.rect(0, 0, 620, 376))!
 	defer { free_tree(tree) }
 	assert editor_bytes_text(editor.status).contains('/root/notes.txt')
 	assert editor_bytes_text(editor.status) != 'Saved /root/notes.txt'

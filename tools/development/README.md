@@ -271,7 +271,7 @@ v -gc none -cc gcc -o vinix-build tools/development/build.v
 
 The source must be a prepared closure, including dependencies. Export a committed
 revision with Git's archive command and materialize the pinned dependencies from
-`kernel/get-deps` inside it before hashing. Include the matching ui2 sources for
+`kernel/get-deps` inside it before hashing. Include the matching ui sources for
 the desktop. Internal relative symlinks are preserved; links escaping the closure
 and special files are rejected. Directory and regular-file permissions are part
 of each tree pin; symlink modes use canonical 0777 because Darwin's
@@ -349,7 +349,7 @@ Output directories must be new.
 For reproducibility, use two fresh output directories and compare the artifact
 hashes in their receipts. This runner records inputs and outcomes; it does not
 claim bit-for-bit reproducibility of an unqualified compiler. The current native
-desktop needs the same staged ui2, generated GPU/execinfo modules and runtime
+desktop needs the same staged ui, generated GPU/execinfo modules and runtime
 sources as the architecture desktop builders. A full installed-system rebuild
 of the kernel, desktop and all Alpine packages remains unqualified.
 

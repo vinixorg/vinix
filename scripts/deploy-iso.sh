@@ -727,16 +727,16 @@ mkdir -p "$OUT" "$CACHE"
 
 if [ -n "${VINIX_UI2_SOURCE:-}" ]; then
     UI2_SOURCE="$VINIX_UI2_SOURCE"
-elif [ -f "$SCRIPT_DIR/../ui2/v.mod" ]; then
-    UI2_SOURCE="$(cd "$SCRIPT_DIR/../ui2" && pwd)"
+elif [ -f "$SCRIPT_DIR/../ui/v.mod" ]; then
+    UI2_SOURCE="$(cd "$SCRIPT_DIR/../ui" && pwd)"
 else
-    UI2_SOURCE="$SCRIPT_DIR/third_party/ui2"
+    UI2_SOURCE="$SCRIPT_DIR/third_party/ui"
 fi
-[ -f "$UI2_SOURCE/v.mod" ] || die "ui2 not found at $UI2_SOURCE; clone it: git clone https://github.com/vlang/ui2 third_party/ui2"
+[ -f "$UI2_SOURCE/v.mod" ] || die "ui not found at $UI2_SOURCE; clone it: git clone https://github.com/vlang/ui third_party/ui"
 
 echo "Release $TAG from $SHORT ($(git log -1 --format=%s "$COMMIT"))"
 echo "  V:   $V ($("$V" version 2>/dev/null || echo 'version unknown'))"
-echo "  ui2: $UI2_SOURCE"
+echo "  ui: $UI2_SOURCE"
 echo "  out: $OUT"
 
 # Freeze the expected selection before building. The receipt tool belongs to

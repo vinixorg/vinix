@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn activity_preferences_test_home(suffix string) string {
 	pid := C.getpid().str()
@@ -17,7 +17,7 @@ fn activity_preferences_test_home(suffix string) string {
 
 fn activity_preferences_test_file(home string) string { return '${home}/${activity_preferences_filename}' }
 
-fn activity_preferences_test_find(root ui2.Element, id string) ?ui2.Element {
+fn activity_preferences_test_find(root ui.Element, id string) ?ui.Element {
 	if root.id == id { return root }
 	for child in root.children {
 		if found := activity_preferences_test_find(child, id) { return found }
@@ -118,7 +118,7 @@ fn test_activity_preferences_native_actions_restore_registered_user_view_and_sor
 	assert !reopened.monitor.paused && reopened.monitor.selected_pid == 0
 	assert !reopened.search_focused && reopened.monitor.query.len == 0
 	begin_frame_elements()
-	tree := reopened.build(ui2.rect(0, 0, 900, 540))!
+	tree := reopened.build(ui.rect(0, 0, 900, 540))!
 	assert activity_preferences_test_find(tree, 'activity.resources') != none
 	assert activity_preferences_test_find(tree, 'activity.resources.network') != none
 	free_tree(tree)
@@ -133,7 +133,7 @@ fn test_activity_preferences_native_actions_restore_registered_user_view_and_sor
 	assert reopened.monitor.visible.len == 1
 	assert reopened.monitor.rows[reopened.monitor.visible[0].index].pid == 900001
 	begin_frame_elements()
-	process_tree := reopened.build(ui2.rect(0, 0, 900, 540))!
+	process_tree := reopened.build(ui.rect(0, 0, 900, 540))!
 	assert activity_preferences_test_find(process_tree, 'activity.sort.ppid') != none
 	assert activity_preferences_test_find(process_tree, 'activity.sort.state') != none
 	free_tree(process_tree)
@@ -201,7 +201,7 @@ fn test_activity_preferences_damaged_records_remain_untouched_while_live_view_ca
 		app.handle(activity_action_tree)!
 		assert app.monitor.hierarchy
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 900, 540))!
+		tree := app.build(ui.rect(0, 0, 900, 540))!
 		// Check the actual footer warns rather than only the model flag.
 		mut found := false
 		for child in tree.children { if child.text == tr('activity.preferences.read_failed') { found = true } }
@@ -209,7 +209,7 @@ fn test_activity_preferences_damaged_records_remain_untouched_while_live_view_ca
 		free_tree(tree)
 		app.handle('activity.view.resources')!
 		begin_frame_elements()
-		pane := app.build(ui2.rect(0, 0, 900, 540))!
+		pane := app.build(ui.rect(0, 0, 900, 540))!
 		assert activity_preferences_test_find(pane, 'activity.preferences.warning') != none
 		free_tree(pane)
 		app.close_app()

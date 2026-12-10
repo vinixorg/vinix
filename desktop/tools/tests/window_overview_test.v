@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 struct OverviewPointerTestApp {
 mut:
@@ -12,8 +12,8 @@ mut:
 	released_buttons u32
 }
 
-fn (mut app OverviewPointerTestApp) build(_ ui2.Rect) !ui2.Element {
-	return ui2.screen(0, [])
+fn (mut app OverviewPointerTestApp) build(_ ui.Rect) !ui.Element {
+	return ui.screen(0, [])
 }
 
 fn (mut app OverviewPointerTestApp) handle(_ string) ! {}
@@ -151,7 +151,7 @@ fn test_keyboard_opened_modals_cancel_held_app_buttons_and_consume_real_releases
 	}
 }
 
-fn overview_named(element ui2.Element, id string) ?ui2.Element {
+fn overview_named(element ui.Element, id string) ?ui.Element {
 	if element.id == id {
 		return element
 	}
@@ -162,7 +162,7 @@ fn overview_named(element ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn overview_has_image(element ui2.Element, path string) bool {
+fn overview_has_image(element ui.Element, path string) bool {
 	if element.image_path == path {
 		return true
 	}
@@ -174,7 +174,7 @@ fn overview_has_image(element ui2.Element, path string) bool {
 	return false
 }
 
-fn overview_targets(mut desktop Desktop) ui2.Element {
+fn overview_targets(mut desktop Desktop) ui.Element {
 	root := desktop.build_tree()
 	desktop.targets.clear()
 	desktop.record_subtree_targets(&root, 0, 0, desktop.canvas.width, desktop.canvas.height)

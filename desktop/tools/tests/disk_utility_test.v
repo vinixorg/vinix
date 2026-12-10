@@ -3,15 +3,15 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn disk_utility_test_tree_has(tree ui2.Element, text string) bool {
+fn disk_utility_test_tree_has(tree ui.Element, text string) bool {
 	if tree.text == text { return true }
 	for child in tree.children { if disk_utility_test_tree_has(child, text) { return true } }
 	return false
 }
 
-fn disk_utility_test_tree_has_row_button(tree ui2.Element, action string) bool {
+fn disk_utility_test_tree_has_row_button(tree ui.Element, action string) bool {
 	if tree.action_id == action && tree.kind == .button { return true }
 	for child in tree.children { if disk_utility_test_tree_has_row_button(child, action) { return true } }
 	return false
@@ -95,7 +95,7 @@ fn test_disk_utility_block_metadata_and_bounded_inventory_selection() {
 	assert app.devices[1].bytes == 536870912
 	assert app.devices[2].bytes == 0
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 780, 560))!
+	tree := app.build(ui.rect(0, 0, 780, 560))!
 	assert disk_utility_test_tree_has_row_button(tree, 'disk_utility.row.1')
 	free_tree(tree)
 	for _ in 0 .. 300 { app.device_metadata('/dev/bounded', u32(C.S_IFBLK), 512) }
@@ -136,7 +136,7 @@ fn test_disk_utility_native_interfaces_export_exact_shortened_utf8_path() {
 	assert os.exists(path)
 	assert !os.exists(long)
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 780, 560))!
+	tree := app.build(ui.rect(0, 0, 780, 560))!
 	assert disk_utility_test_tree_has(tree, path)
 	free_tree(tree)
 	if mut app is DiskUtilityApp {

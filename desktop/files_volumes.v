@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import desktop.workflowcore
 
 struct FilesVolume {
@@ -76,15 +76,15 @@ fn (mut a FilesContextApp) trash_for_path(path string) {
 	unsafe { owned.free() }
 }
 
-fn (a &FilesContextApp) volumes_panel(size ui2.Rect) ui2.Element {
+fn (a &FilesContextApp) volumes_panel(size ui.Rect) ui.Element {
 	mut rows := frame_elements(a.volumes.len + 3)
-	rows << ui2.button('files.volumes.close', 'Close', ui2.rect(8, 8, 100, 28), ui2.BoxStyle{bg: body_panel}, ui2.TextStyle{color: body_text, size: 12})
-	rows << ui2.button('files.volumes.refresh', 'Refresh volumes', ui2.rect(116, 8, 160, 28), ui2.BoxStyle{bg: body_panel}, ui2.TextStyle{color: body_text, size: 12})
+	rows << ui.button('files.volumes.close', 'Close', ui.rect(8, 8, 100, 28), ui.BoxStyle{bg: body_panel}, ui.TextStyle{color: body_text, size: 12})
+	rows << ui.button('files.volumes.refresh', 'Refresh volumes', ui.rect(116, 8, 160, 28), ui.BoxStyle{bg: body_panel}, ui.TextStyle{color: body_text, size: 12})
 	for i, volume in a.volumes {
 		if 44 + (i + 1) * 32 > int(size.height) { break }
-		rows << ui2.button(volume.action, volume.label, ui2.rect(8, f64(44 + i * 32), size.width - 16, 30), ui2.BoxStyle{bg: body_panel}, ui2.TextStyle{color: body_text, size: 12, align: .left})
+		rows << ui.button(volume.action, volume.label, ui.rect(8, f64(44 + i * 32), size.width - 16, 30), ui.BoxStyle{bg: body_panel}, ui.TextStyle{color: body_text, size: 12, align: .left})
 	}
-	return ui2.screen(app_surface, rows)
+	return ui.screen(app_surface, rows)
 }
 
 fn (mut a FilesContextApp) volume_action(event string) bool {

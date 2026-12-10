@@ -246,15 +246,15 @@ if [ "$HOST_SOURCE_ENABLED" -eq 1 ]; then
     fi
     if [ "$HOST_SOURCE_ENABLED" -eq 1 ]; then
         if [ -z "$HOST_UI2_SOURCE" ]; then
-            if [ -f "$HOST_SOURCE_ROOT/../ui2/v.mod" ]; then
-                HOST_UI2_SOURCE="$HOST_SOURCE_ROOT/../ui2"
+            if [ -f "$HOST_SOURCE_ROOT/../ui/v.mod" ]; then
+                HOST_UI2_SOURCE="$HOST_SOURCE_ROOT/../ui"
             else
-                HOST_UI2_SOURCE="$HOST_SOURCE_ROOT/third_party/ui2"
+                HOST_UI2_SOURCE="$HOST_SOURCE_ROOT/third_party/ui"
             fi
         fi
         if [ ! -f "$HOST_UI2_SOURCE/v.mod" ]; then
             if [ "$HOST_SOURCE_EXPLICIT" -eq 1 ] || [ -n "${VINIX_UI2_SOURCE:-}" ]; then
-                echo "ERROR: QEMU ui2 source is not a checkout: $HOST_UI2_SOURCE" >&2
+                echo "ERROR: QEMU ui source is not a checkout: $HOST_UI2_SOURCE" >&2
                 exit 1
             fi
             HOST_SOURCE_ENABLED=0
@@ -1362,7 +1362,7 @@ fi
 echo "==> Package installs persist in: $PACKAGE_STORE"
 if [ "$HOST_SOURCE_ENABLED" -eq 1 ]; then
     echo "==> Host sources: $HOST_SOURCE_ROOT -> /mnt/host/vinix"
-    echo "==> Desktop ui2 sources: $HOST_UI2_SOURCE"
+    echo "==> Desktop ui sources: $HOST_UI2_SOURCE"
 fi
 echo "==> Starting QEMU (Ctrl-A X to quit)..."
 

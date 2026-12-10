@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 // UI2's optional hello tail describes client-side decorations without changing
 // the version-11 headers. Old clients, empty/truncated hellos and unknown bits
@@ -22,29 +22,29 @@ fn (d &Desktop) window_title_height(w &Window) int {
 	return if w.has_client_frame() { 0 } else { d.theme().title_height }
 }
 
-fn (mut d Desktop) client_frame_element(index int) ui2.Element {
+fn (mut d Desktop) client_frame_element(index int) ui.Element {
 	w := &d.windows[index]
 	background, contents := d.window_contents(index, w.width, w.height)
 	mut children := frame_elements(9)
-	children << ui2.clickable_view(w.id_body, ui2.rect(0, 0, w.width, w.height),
-		ui2.BoxStyle{ bg: background }, contents)
+	children << ui.clickable_view(w.id_body, ui.rect(0, 0, w.width, w.height),
+		ui.BoxStyle{ bg: background }, contents)
 	if !w.maximized && w.snap == .none_ {
 		// Keep resizing available without painting over the client's frame.
 		e := window_resize_edge_size
 		g := window_resize_grip_size
-		children << resize_grip(w.id_resize_n, g, 0, w.width - 2 * g, e, ui2.cursor_resize_ns)
-		children << resize_grip(w.id_resize_s, g, w.height - e, w.width - 2 * g, e, ui2.cursor_resize_ns)
-		children << resize_grip(w.id_resize_w, 0, g, e, w.height - 2 * g, ui2.cursor_resize_ew)
-		children << resize_grip(w.id_resize_e, w.width - e, g, e, w.height - 2 * g, ui2.cursor_resize_ew)
-		children << resize_grip(w.id_resize_nw, 0, 0, g, e, ui2.cursor_resize_nwse)
-		children << resize_grip(w.id_resize_ne, w.width - g, 0, g, e, ui2.cursor_resize_nesw)
-		children << resize_grip(w.id_resize_sw, 0, w.height - e, g, e, ui2.cursor_resize_nesw)
-		children << resize_grip(w.id_resize, w.width - g, w.height - e, g, e, ui2.cursor_resize_nwse)
+		children << resize_grip(w.id_resize_n, g, 0, w.width - 2 * g, e, ui.cursor_resize_ns)
+		children << resize_grip(w.id_resize_s, g, w.height - e, w.width - 2 * g, e, ui.cursor_resize_ns)
+		children << resize_grip(w.id_resize_w, 0, g, e, w.height - 2 * g, ui.cursor_resize_ew)
+		children << resize_grip(w.id_resize_e, w.width - e, g, e, w.height - 2 * g, ui.cursor_resize_ew)
+		children << resize_grip(w.id_resize_nw, 0, 0, g, e, ui.cursor_resize_nwse)
+		children << resize_grip(w.id_resize_ne, w.width - g, 0, g, e, ui.cursor_resize_nesw)
+		children << resize_grip(w.id_resize_sw, 0, w.height - e, g, e, ui.cursor_resize_nesw)
+		children << resize_grip(w.id_resize, w.width - g, w.height - e, g, e, ui.cursor_resize_nwse)
 	}
 	// Transparent prevents theme renderers from painting Aero/Luna chrome on
 	// this top-level window. The application's body supplies its own surface.
-	return ui2.Element{
-		...ui2.view(w.id_frame, w.frame_rect(), ui2.BoxStyle{ transparent: true }, children)
+	return ui.Element{
+		...ui.view(w.id_frame, w.frame_rect(), ui.BoxStyle{ transparent: true }, children)
 		focused: w.id == d.focus
 	}
 }

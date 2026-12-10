@@ -2,13 +2,13 @@
 module main
 
 import os
-import ui2
+import ui
 
 // editor_utf8_cursor_x builds a frame and reports where the cursor bar is
 // drawn inside the page, or -1 when no row carries it.
 fn editor_utf8_cursor_x(mut editor TextEditorApp) int {
 	begin_frame_elements()
-	tree := editor.build(ui2.rect(0, 0, 640, 400)) or { panic(err) }
+	tree := editor.build(ui.rect(0, 0, 640, 400)) or { panic(err) }
 	for child in tree.children {
 		if child.id != editor_action_document {
 			continue

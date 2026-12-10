@@ -4,9 +4,9 @@
 
 module main
 
-import ui2
+import ui
 
-fn find_installer_element(element ui2.Element, id string) ?ui2.Element {
+fn find_installer_element(element ui.Element, id string) ?ui.Element {
 	if element.id == id {
 		return element
 	}
@@ -98,7 +98,7 @@ fn test_installer_screen_has_valid_ui2_identity() {
 	state.status = 'Ready.'
 	state.status_error = false
 	root := build_screen()
-	ui2.validate_element_tree(root) or { panic(err) }
+	ui.validate_element_tree(root) or { panic(err) }
 	assert install_ready(state)
 	mode := find_installer_element(root, 'mode') or { panic('missing boot mode picker') }
 	assert mode.enabled
@@ -116,7 +116,7 @@ fn test_installer_screen_has_valid_ui2_identity() {
 	state.downloading = true
 	state.downloaded = payload_download_bytes / 2
 	downloading_root := build_screen()
-	ui2.validate_element_tree(downloading_root) or { panic(err) }
+	ui.validate_element_tree(downloading_root) or { panic(err) }
 	progress := find_installer_element(downloading_root, 'download_progress') or {
 		panic('missing download progress bar')
 	}

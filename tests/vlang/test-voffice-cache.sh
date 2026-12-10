@@ -12,14 +12,14 @@ toolchain=$work/toolchain
 sysroot=$work/sysroot
 gcclib=$work/gcclib
 resource=$work/clang-resource
-mkdir -p "$ui2/ui" "$office/cmd/excel" "$office/cmd/word" \
+mkdir -p "$ui2/core" "$office/cmd/excel" "$office/cmd/word" \
 	"$office/assets" "$office/vba" "$toolchain/vlib/net/mbedtls" \
 	"$toolchain/vlib/v/checker/tests" "$toolchain/vlib/v/driver" \
 	"$toolchain/thirdparty/mbedtls/library" "$resource/include" \
 	"$sysroot/usr/include" "$sysroot/usr/lib" "$gcclib/include" "$work/bin"
 
-printf "Module { name: 'ui2', subdirs: ['ui'] }\n" > "$ui2/v.mod"
-printf 'module ui\n' > "$ui2/ui/ui.v"
+printf "Module { name: 'ui', subdirs: ['core'] }\n" > "$ui2/v.mod"
+printf 'module ui\n' > "$ui2/core/ui.v"
 printf "Module { name: 'office' }\n" > "$office/v.mod"
 printf '0.0.1\n' > "$office/VERSION"
 printf 'logo\n' > "$office/assets/logo.png"

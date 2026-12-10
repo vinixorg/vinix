@@ -12,7 +12,7 @@
 // operations used by full-screen programs such as Vim.
 module main
 
-import ui2
+import ui
 import desktop.packagecore
 import tools.packages.pkgprotocol
 
@@ -1427,7 +1427,7 @@ fn (mut a TerminalApp) configure_package_command(id string, arguments []string, 
 	a.package_session = true
 }
 
-fn (mut a TerminalApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a TerminalApp) build(size ui.Rect) !ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	if a.view_width != width || a.view_height != height {
@@ -1501,8 +1501,8 @@ fn (mut a TerminalApp) build(size ui2.Rect) !ui2.Element {
 			cached.build_backgrounds(mut children, row_y)
 		}
 		if search_match {
-			children << ui2.view('', ui2.rect(f64(terminal_padding), f64(row_y), f64(width - 2 * terminal_padding), f64(terminal_row_height)),
-				ui2.BoxStyle{ bg: terminal_button }, [])
+			children << ui.view('', ui.rect(f64(terminal_padding), f64(row_y), f64(width - 2 * terminal_padding), f64(terminal_row_height)),
+				ui.BoxStyle{ bg: terminal_button }, [])
 		}
 		a.build_selection_highlight(mut children, selection_row, row_y, width)
 		if history || !styled {
@@ -1517,7 +1517,7 @@ fn (mut a TerminalApp) build(size ui2.Rect) !ui2.Element {
 
 	a.build_context_menu(mut children, width, height)
 
-	return ui2.screen(terminal_bg, children)
+	return ui.screen(terminal_bg, children)
 }
 
 fn (mut a TerminalApp) handle(event_id string) ! {

@@ -1724,7 +1724,7 @@ window.notes.line_3
 Layout and hit testing come from a
 -----
 window.notes.line_4
-ui2 element tree, rebuilt each frame.
+ui element tree, rebuilt each frame.
 -----
 window.outdated
 Vinix Update

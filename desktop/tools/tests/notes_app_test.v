@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn notes_test_home(name string) string {
 	base := os.real_path(os.temp_dir())
@@ -219,7 +219,7 @@ fn test_notes_input_bounds_cursor_split_utf8_paste_and_autosave() {
 	a.paste_input('Saved title')
 	assert a.save()
 	begin_frame_elements()
-	tree := a.build(ui2.rect(0, 0, 820, 576))!
+	tree := a.build(ui.rect(0, 0, 820, 576))!
 	free_tree(tree)
 	a.pointer_event(.down, .left, 0, 248, 101, 820, 576)
 	assert a.cursor == 0 && a.focus == 2
@@ -341,12 +341,12 @@ fn test_notes_widening_and_tall_resize_preserve_visible_text_and_caret() {
 	a.focus_field(2)
 	a.paste_input(text)
 	begin_frame_elements()
-	narrow := a.build(ui2.rect(0, 0, 500, 300))!
+	narrow := a.build(ui.rect(0, 0, 500, 300))!
 	free_tree(narrow)
 	a.body_scroll = a.wrap_count - a.text_rows
 	previous_scroll := a.body_scroll
 	begin_frame_elements()
-	wide := a.build(ui2.rect(0, 0, 1200, 600))!
+	wide := a.build(ui.rect(0, 0, 1200, 600))!
 	assert a.body_scroll < previous_scroll && a.body_scroll > 0
 	assert a.cursor_row() >= a.body_scroll && a.cursor_row() < a.body_scroll + a.text_rows
 	mut text_visible := false
@@ -361,13 +361,13 @@ fn test_notes_widening_and_tall_resize_preserve_visible_text_and_caret() {
 	assert text_visible && caret_visible
 	free_tree(wide)
 	begin_frame_elements()
-	tall := a.build(ui2.rect(0, 0, 1200, 1400))!
+	tall := a.build(ui.rect(0, 0, 1200, 1400))!
 	assert a.wrap_count < a.text_rows && a.body_scroll == 0
 	free_tree(tall)
 	a.pointer_event(.scroll, .no_button, -100, 300, 120, 1200, 1400)
 	assert a.body_scroll == 0
 	begin_frame_elements()
-	shallow := a.build(ui2.rect(0, 0, 1200, 242))!
+	shallow := a.build(ui.rect(0, 0, 1200, 242))!
 	assert a.text_rows == 1 && a.body_scroll < a.wrap_count
 	free_tree(shallow)
 	a.close_app()
@@ -660,7 +660,7 @@ fn test_notes_history_buttons_reflect_both_directions_at_default_compact_and_tin
 	defer { os.rmdir_all(home) or {}; unsafe { home.free() } }
 	mut a := new_notes_app(home)
 	a.new_note()
-	for size in [ui2.rect(0, 0, 820, 576), ui2.rect(0, 0, 500, 300), ui2.rect(0, 0, 500, 242), ui2.rect(0, 0, 180, 96)]! {
+	for size in [ui.rect(0, 0, 820, 576), ui.rect(0, 0, 500, 300), ui.rect(0, 0, 500, 242), ui.rect(0, 0, 180, 96)]! {
 		for state in 0 .. 3 {
 			if state == 1 { a.paste_input('Changed') }
 			if state == 2 { a.restore_history(false) }
@@ -696,7 +696,7 @@ fn test_notes_tiny_history_view_keeps_explicit_failed_save_close_choices_accessi
 	a.focus_field(1)
 	a.key_input('\x01\x7f')
 	assert !a.prepare_close()
-	for size in [ui2.rect(0, 0, 180, 96), ui2.rect(0, 0, 500, 242), ui2.rect(0, 0, 600, 300)]! {
+	for size in [ui.rect(0, 0, 180, 96), ui.rect(0, 0, 500, 242), ui.rect(0, 0, 600, 300)]! {
 		assert !a.prepare_close()
 		for confirming in [false, true]! {
 			if confirming { a.handle('notes.discard')! }
@@ -867,7 +867,7 @@ fn test_notes_import_popup_keyboard_bounds_and_registered_home_anchor() {
  app.key_input('\x0f')
  assert app.importing && app.focus == 4
  app.paste_input(alias_source)
- for size in [ui2.rect(0, 0, 820, 576), ui2.rect(0, 0, 380, 218), ui2.rect(0, 0, 180, 96), ui2.rect(0, 0, 20, 10)]! {
+ for size in [ui.rect(0, 0, 820, 576), ui.rect(0, 0, 380, 218), ui.rect(0, 0, 180, 96), ui.rect(0, 0, 20, 10)]! {
   begin_frame_elements()
   tree := app.build(size)!
   for child in tree.children {

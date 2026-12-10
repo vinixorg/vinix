@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (mut a SoftwareApp) prepare_report_reader() {
 	a.details_compact_pages = []SoftwareFailurePage{cap: 16}
@@ -131,7 +131,7 @@ fn (mut a SoftwareApp) report_reader_key_input(input string) {
 	}
 }
 
-fn (mut a SoftwareApp) build_report_reader(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_report_reader(width int, height int) ui.Element {
 	a.details_compact_mode = width < 640 || height < 610
 	a.anchor_details_compact_page()
 	mut children := frame_elements(if a.details_compact_mode { 12 } else { 24 })
@@ -143,7 +143,7 @@ fn (mut a SoftwareApp) build_report_reader(width int, height int) ui2.Element {
 		children << software_button('software.report.back', 'Back', if width > back_width + 28 { width - back_width - 14 } else { 14 }, 8, back_width)
 		if width < 180 || height < 220 {
 			children << software_label('Enlarge to read the report.', 14, 46, content_width, 28, false)
-			return ui2.screen(app_surface, children)
+			return ui.screen(app_surface, children)
 		}
 		if browsing_repositories {
 			children << software_button('software.repository.browse.refresh', 'Refresh', 14, 8, 80)
@@ -191,5 +191,5 @@ fn (mut a SoftwareApp) build_report_reader(width int, height int) ui2.Element {
 			else if a.cleanup_mode { 'Read-only review. Return to cleanup before reloading or confirming deletion.' }
 			else { 'Read-only details. Return to the report before reloading, saving, exporting or reviewing changes.' }, 14, height - 98, content_width, 90, false)
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

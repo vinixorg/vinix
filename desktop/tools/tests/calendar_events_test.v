@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn calendar_test_home(suffix string) string {
 	home := os.join_path(os.temp_dir(), 'vinix-calendar-${os.getpid()}-${suffix}')
@@ -218,7 +218,7 @@ fn test_calendar_clipboard_is_field_text_and_preserves_utf8_boundaries() {
 	assert app.status_key == 'calendar.event.invalid_location'
 }
 
-fn calendar_test_element(root ui2.Element, id string) ?ui2.Element {
+fn calendar_test_element(root ui.Element, id string) ?ui.Element {
 	if root.id == id { return root }
 	for child in root.children {
 		found := calendar_test_element(child, id) or { continue }
@@ -235,12 +235,12 @@ fn test_calendar_agenda_and_editor_controls_are_reachable() {
 	app.begin_event(-1)
 	app.key_input('Visible event')
 	app.save_event()
-	root := app.build(ui2.rect(0, 0, 640, 466)) or { panic(err) }
+	root := app.build(ui.rect(0, 0, 640, 466)) or { panic(err) }
 	assert calendar_test_element(root, 'calendar.event.new') != none
 	assert calendar_test_element(root, 'calendar.event.row.0') != none
 	free_tree(root)
 	app.handle('calendar.event.row.0') or { panic(err) }
-	editor := app.build(ui2.rect(0, 0, 640, 466)) or { panic(err) }
+	editor := app.build(ui.rect(0, 0, 640, 466)) or { panic(err) }
 	assert calendar_test_element(editor, 'calendar.event.save') != none
 	assert calendar_test_element(editor, 'calendar.event.delete') != none
 	free_tree(editor)

@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 import desktop.packagecore
 
@@ -31,7 +31,7 @@ fn mirror_reader_cycle(mut app SoftwareApp, exhaustive bool) ! {
 	fingerprint := app.review_snapshot.fingerprint; rows := app.review_snapshot.rows.data; names := app.review_names.data
 	selected := app.review_selected; scroll := app.review_scroll; status := app.status; focused := app.focus; selection := app.select_all
 	path_field := editor_bytes_text(app.mirror_path); source_field := editor_bytes_text(app.mirror_lock_path)
-	for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+	for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 		home := app.build(size)!; assert home.children.any(it.id == 'software.report.read'); free_window_tree(home)
 	}
 	app.handle('software.report.read')!; assert app.report_reader_mode && !app.report_has_packages()
@@ -59,7 +59,7 @@ fn mirror_reader_cycle(mut app SoftwareApp, exhaustive bool) ! {
 		}
 		for index, short in app.details_compact_pages {
 			app.details_compact_page = index; app.details_page = short.source_page
-			for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240)]! {
+			for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240)]! {
 				tree := app.build(size)!
 				details_fixture_rendered_lines(&tree, short.text, 14, 118, int(size.width) - 28, 18, 12)
 				assert tree.children.any(it.id == 'software.report.back') && tree.children.any(it.text == short.label)
@@ -77,9 +77,9 @@ fn mirror_reader_cycle(mut app SoftwareApp, exhaustive bool) ! {
 		for app.details_compact_page > 0 { app.key_input('\x1b[D') }
 		app.key_input('\x1b[D'); assert app.details_compact_page == 0
 	}
-	free_window_tree(app.build(ui2.rect(0, 0, 180, 220))!); app.key_input('\x1b[6~')
+	free_window_tree(app.build(ui.rect(0, 0, 180, 220))!); app.key_input('\x1b[6~')
 	anchor := app.details_compact_page; canonical := app.details_page
-	for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 160, 96), ui2.rect(0, 0, 180, 220)]! {
+	for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 160, 96), ui.rect(0, 0, 180, 220)]! {
 		tree := app.build(size)!
 		assert tree.children.any(it.id == 'software.report.back')
 		if size.width >= 640 { details_fixture_rendered_lines(&tree, app.details_pages[canonical].text, 14, 94, 612, 20, 52) }
@@ -221,7 +221,7 @@ fn check_software_mirror_navigation() ! {
 				pid := app.worker.pid
 				wait_for_mirror_output(mut app, false)
 				assert app.mirror_review_running() && !app.review_ready && app.prepare_close() && !os.exists(receipt)
-				for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)] {
+				for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)] {
 					tree := app.build(size)!
 					assert tree.children.any(it.id == 'software.mirror.stop') && tree.children.any(it.text == app.status)
 					assert !tree.children.any(it.id in ['software.confirm', 'software.mirror.review', 'software.mirror.back', 'software.report.read'])
@@ -237,7 +237,7 @@ fn check_software_mirror_navigation() ! {
 				assert app.status.contains('review stopped') && C.kill(pid, 0) != 0 && !os.exists(receipt)
 				assert app.mirror_mode && editor_bytes_text(app.mirror_path) == mirror_fixture_destination
 				if locked { assert app.mirror_source == software_snapshot_fixture_path && app.mirror_source_sha256 == 'd'.repeat(64) }
-				compact := app.build(ui2.rect(0, 0, 320, 240))!
+				compact := app.build(ui.rect(0, 0, 320, 240))!
 				assert compact.children.any(it.id == 'software.mirror.back'); free_window_tree(compact)
 				// A fresh review after cancellation must use the preserved intent.
 				os.unsetenv('VINIX_SOFTWARE_MIRROR_NAVIGATION')
@@ -250,13 +250,13 @@ fn check_software_mirror_navigation() ! {
 						for app.mirror_seen + 1 < app.mirror_pages.len { app.handle('software.mirror.next')! }
 						app.handle('software.mirror.packages')!
 					}
-					tree := app.build(ui2.rect(0, 0, 320, 240))!
+					tree := app.build(ui.rect(0, 0, 320, 240))!
 					assert tree.children.any(it.id == 'software.cancel') && !tree.children.any(it.id == 'software.confirm')
 					free_window_tree(tree)
 					mirror_reader_cycle(mut app, false)!
 					if packages {
 						app.handle('software.details')!; assert app.details_mode
-						details := app.build(ui2.rect(0, 0, 320, 240))!
+						details := app.build(ui.rect(0, 0, 320, 240))!
 						assert details.children.any(it.id == 'software.details.back') && !details.children.any(it.id == 'software.cancel')
 						free_window_tree(details)
 						app.handle('software.details.back')!; assert !app.details_mode && app.review_ready
@@ -277,7 +277,7 @@ fn check_software_mirror_navigation() ! {
 		app.handle('software.confirm')!; pid := app.worker.pid
 		wait_for_mirror_output(mut app, true)
 		assert app.worker_mirror && !app.mirror_review_running() && !app.prepare_close()
-		for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)] {
+		for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)] {
 			tree := app.build(size)!
 			assert tree.children.any(it.id == 'software.progress') && tree.children.any(it.text == app.status)
 			assert !tree.children.any(it.id in ['software.mirror.stop', 'software.cancel', 'software.mirror.back', 'software.confirm', 'software.report.read'])
@@ -291,7 +291,7 @@ fn check_software_mirror_navigation() ! {
 		release := u8(`!`); assert C.write(app.worker.stdio_fd[0], &release, 1) == 1
 		wait_for_software(mut app)
 		assert os.read_file(receipt)! == 'published mirror'
-		compact := app.build(ui2.rect(0, 0, 320, 240))!
+		compact := app.build(ui.rect(0, 0, 320, 240))!
 		assert compact.children.any(it.id == 'software.mirror.back') && compact.children.any(it.text == app.status)
 		if mode == 'writer-failure' {
 			assert app.status.contains('mirror exists') && app.failure_pages.len > 0
@@ -326,23 +326,23 @@ fn check_software_mirror_navigation_memory() ! {
 				app.select_all = true; app.mirror_paste_input(mirror_fixture_destination)
 				app.select_all = true; app.mirror_paste_input('\x1b'); app.mirror_paste_input('bad\xff'); app.mirror_paste_input('')
 				assert app.focus && app.select_all && editor_bytes_text(app.mirror_path) == mirror_fixture_destination
-				free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.review = 'mirror'.clone(); app.mirror_pending = mirror_fixture_destination.clone()
 				app.mirror_lock_pending = app.mirror_source.clone()
 				app.output.clear(); for byte in text { app.output << byte }
 				app.load_review(); assert app.review_ready
 				mirror_reader_cycle(mut app, false)!
-				free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				for app.mirror_seen + 1 < app.mirror_pages.len { app.handle_mirror('software.mirror.next') }
 				app.handle_mirror('software.mirror.packages')
-				free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.open_details(); assert app.details_mode
-				free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.handle_details('software.details.back')
 				app.mirror_key_input('\x1b'); assert !app.review_ready
 				app.worker_failed = true
 				app.capture_failure(arguments, 23)
-				free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.clear_failure(); app.worker_failed = false
 				app.handle_mirror('software.mirror.back')
 			}

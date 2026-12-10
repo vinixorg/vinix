@@ -8,7 +8,7 @@
 // when it starts.
 module main
 
-import ui2
+import ui
 
 const settings_action_pointer_speed = 'settings.pointer.speed.'
 // One per entry of pointer_speed_choices, with its label beside it.
@@ -35,7 +35,7 @@ fn (a &SettingsApp) pointer_speed_settable() bool {
 		&& app_compositor_extended & app_extended_pointer_speed != 0
 }
 
-fn (a &SettingsApp) pointer_pane(width int) []ui2.Element {
+fn (a &SettingsApp) pointer_pane(width int) []ui.Element {
 	inner := width - 2 * settings_padding
 	gap := 6
 	cell := (inner - (pointer_speed_choices.len - 1) * gap) / pointer_speed_choices.len

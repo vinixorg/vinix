@@ -3,9 +3,9 @@ module main
 
 import encoding.base64
 import os
-import ui2
+import ui
 
-fn quicklook_tree_has_action(element ui2.Element, action string) bool {
+fn quicklook_tree_has_action(element ui.Element, action string) bool {
 	if element.id == action {
 		return true
 	}
@@ -17,7 +17,7 @@ fn quicklook_tree_has_action(element ui2.Element, action string) bool {
 	return false
 }
 
-fn quicklook_tree_has_preview_image(element ui2.Element) bool {
+fn quicklook_tree_has_preview_image(element ui.Element) bool {
 	if element.image_path.starts_with(vinix_preview_image_prefix) {
 		return true
 	}
@@ -53,7 +53,7 @@ fn test_files_quicklook_text_from_list_and_column_selection() {
 	assert app.preview.open && app.preview.kind == .text
 	assert app.preview.lines == ['first', 'second', 'third']
 	assert app.preview.path == os.real_path(os.join_path(root, 'notes.py'))
-	view := app.build(ui2.rect(0, 0, 700, 400))!
+	view := app.build(ui.rect(0, 0, 700, 400))!
 	assert quicklook_tree_has_action(view, files_quicklook_close)
 	free_tree(view)
 	app.key_input('\x1b')
@@ -97,7 +97,7 @@ fn test_files_quicklook_decodes_png_into_a_shared_surface() {
 	assert surface.pixel(0, 0) == 0xff0000
 	assert surface.pixel(1, 0) == 0x7fff7f
 	surface.close()
-	view := preview.build(ui2.rect(0, 0, 400, 260))
+	view := preview.build(ui.rect(0, 0, 400, 260))
 	assert quicklook_tree_has_preview_image(view)
 	free_tree(view)
 	mut cache := VinixPreviewCache{}
@@ -178,7 +178,7 @@ fn test_files_quicklook_only_opens_supported_regular_files() {
 	preview.close()
 }
 
-fn quicklook_tree_find(element ui2.Element, id string) ?ui2.Element {
+fn quicklook_tree_find(element ui.Element, id string) ?ui.Element {
 	if element.id == id {
 		return element
 	}
@@ -245,7 +245,7 @@ fn test_files_quicklook_follows_the_selection_like_finder() {
 	assert app.preview.path == os.join_path(root, 'a.png')
 
 	// The panel floats over the browser, which stays in the tree beneath it.
-	view := app.build(ui2.rect(0, 0, 700, 400))!
+	view := app.build(ui.rect(0, 0, 700, 400))!
 	panel := quicklook_tree_find(view, files_quicklook_panel_id) or { panic('no Quick Look panel') }
 	assert panel.clickable && panel.frame.width < 700
 	assert quicklook_tree_has_preview_image(panel)
@@ -269,7 +269,7 @@ fn test_files_quicklook_follows_the_selection_like_finder() {
 	assert app.files.browser.selected_row == sub
 	assert app.preview.open && app.preview.kind == .generic && app.preview.is_directory
 	assert app.preview.detail == tr('files.kind.folder') + ' · 0 items'
-	folder_view := app.build(ui2.rect(0, 0, 700, 400))!
+	folder_view := app.build(ui.rect(0, 0, 700, 400))!
 	folder_panel := quicklook_tree_find(folder_view, files_quicklook_panel_id) or { panic('no folder panel') }
 	assert !quicklook_tree_has_action(folder_panel, files_quicklook_open)
 	free_tree(folder_view)

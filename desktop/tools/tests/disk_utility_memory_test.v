@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 fn C.vinix_heap_begin()
@@ -24,7 +24,7 @@ fn test_disk_utility_refresh_build_report_and_close_release_owned_memory() {
 	app.initialize()
 	app.refresh_sources(sources)
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 780, 560))!)
+	free_tree(app.build(ui.rect(0, 0, 780, 560))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		app.refresh_sources(sources)
@@ -32,7 +32,7 @@ fn test_disk_utility_refresh_build_report_and_close_release_owned_memory() {
 		for tab in 0 .. 2 {
 			app.tab = tab
 			begin_frame_elements()
-			free_tree(app.build(ui2.rect(0, 0, 780, 560))!)
+			free_tree(app.build(ui.rect(0, 0, 780, 560))!)
 		}
 		app.key_input('\x0c')
 		app.paste_input(path)
@@ -54,7 +54,7 @@ fn test_disk_utility_factory_native_reinitialize_paste_export_releases_owned_mem
 	mut desktop := Desktop{}
 	mut app := open_disk_utility(mut desktop)!
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 780, 560))!)
+	free_tree(app.build(ui.rect(0, 0, 780, 560))!)
 	// Factory object and frame pool live for the native process. Measure its
 	// repeated owned buffers and native interface input, not that fixture.
 	C.vinix_heap_begin()
@@ -67,7 +67,7 @@ fn test_disk_utility_factory_native_reinitialize_paste_export_releases_owned_mem
 		app.handle('disk_utility.export')!
 		assert C.unlink(&char(path.str)) == 0
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 780, 560))!)
+		free_tree(app.build(ui.rect(0, 0, 780, 560))!)
 		if mut app is DiskUtilityApp { app.close_app() }
 	}
 	assert C.vinix_heap_end() == 0

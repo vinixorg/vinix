@@ -16,23 +16,23 @@ fn test_headless_monitor_has_no_x11_dependency() {
 }
 
 fn test_headless_manifest_excludes_native_window_backends() {
-	manifest := "Module { name: 'ui2', subdirs: ['ui', 'appkit', 'uikit', 'windows', 'linux'] }"
+	manifest := "Module { name: 'ui', subdirs: ['core', 'appkit', 'uikit', 'windows', 'linux'] }"
 	staged := filter_manifest_subdirs(manifest)!
-	assert module_subdirs(staged)! == ['ui', 'uikit', 'windows']
+	assert module_subdirs(staged)! == ['core', 'uikit', 'windows']
 }
 
 fn test_headless_manifest_excludes_native_window_hosts() {
-	text := filter_manifest_subdirs("Module { subdirs: ['ui', 'appkit', 'uikit', 'windows', 'linux'] }")!
-	assert module_subdirs(text)! == ['ui', 'uikit', 'windows']
+	text := filter_manifest_subdirs("Module { subdirs: ['core', 'appkit', 'uikit', 'windows', 'linux'] }")!
+	assert module_subdirs(text)! == ['core', 'uikit', 'windows']
 }
 
 fn test_headless_control_state_skips_appkit() {
 	path := os.join_path(os.temp_dir(), 'vinix-stagehost-control-state-${os.getpid()}.c.v')
-	os.write_file(path, 'module ui2\n\$if linux && !ui2_headless ? {\n} \$else \$if macos {\n\tst := state()\n} \$else \$if windows {\n}\n')!
+	os.write_file(path, 'module ui\n\$if linux && !ui_headless ? {\n} \$else \$if macos {\n\tst := state()\n} \$else \$if windows {\n}\n')!
 	defer { os.rm(path) or {} }
 	result := staged_source('control_state.c.v', path)!
 	assert result !is json2.Null
 	text := decode(result.str())!
-	assert text.contains('} \$else \$if macos && !ui2_headless ? {')
+	assert text.contains('} \$else \$if macos && !ui_headless ? {')
 	assert !text.contains('} \$else \$if macos {')
 }

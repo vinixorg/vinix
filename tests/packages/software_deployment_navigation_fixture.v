@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 const deployment_navigation_path = '/private/tmp/部署 company apps; $literal.json'
@@ -120,7 +120,7 @@ fn check_software_deployment_navigation() ! {
 			for action in ['software.deployment.stop', 'software.cancel', 'escape']! {
 				app.handle('software.deployment')!
 				software_repository_text(mut app.deployment_path, path)
-				form := app.build(ui2.rect(0, 0, 320, 240))!
+				form := app.build(ui.rect(0, 0, 320, 240))!
 				assert form.children.any(it.id == 'software.deployment.back') && form.children.any(it.id == 'software.status')
 				free_window_tree(form)
 				os.setenv('VINIX_SOFTWARE_DEPLOYMENT_NAVIGATION', mode, true)
@@ -128,7 +128,7 @@ fn check_software_deployment_navigation() ! {
 				wait_for_deployment_output(mut app, false)
 				assert app.deployment_review_running() && app.prepare_close() && !app.review_ready && !app.admin_prompt
 				assert app.worker.args == ['deployment-review', path]
-				for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+				for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 					tree := app.build(size)!
 					assert tree.children.any(it.id == 'software.deployment.stop') && tree.children.any(it.text == app.status)
 					assert !tree.children.any(it.id in ['software.confirm', 'software.deployment.review', 'software.deployment.back', 'software.report.read'])
@@ -151,11 +151,11 @@ fn check_software_deployment_navigation() ! {
 				assert app.review_ready && app.deployment_pending == path && app.worker == unsafe { nil }
 				if path == '/empty.json' { assert app.review_snapshot.rows.all(it.action == 'remove') && app.review_snapshot.requested.len == 0 }
 				package_plan_cycle(mut app, false)!
-				tree := app.build(ui2.rect(0, 0, 320, 240))!
+				tree := app.build(ui.rect(0, 0, 320, 240))!
 				assert tree.children.any(it.id == 'software.cancel') && !tree.children.any(it.id == 'software.confirm')
 				free_window_tree(tree)
 				app.handle('software.details')!; assert app.details_mode
-				details := app.build(ui2.rect(0, 0, 320, 240))!
+				details := app.build(ui.rect(0, 0, 320, 240))!
 				assert details.children.any(it.id == 'software.details.back') && !details.children.any(it.id == 'software.cancel')
 				free_window_tree(details)
 				app.handle('software.details.back')!; assert app.review_ready && !app.details_mode
@@ -173,7 +173,7 @@ fn check_software_deployment_navigation() ! {
 			app.handle('software.confirm')!; pid := app.worker.pid
 			wait_for_deployment_output(mut app, true)
 			assert !app.deployment_review_running() && !app.prepare_close() && app.worker.args == ['--progress', 'deployment-apply', 'c'.repeat(64), path]
-			for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+			for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 				tree := app.build(size)!
 				assert tree.children.any(it.id == 'software.progress') && tree.children.any(it.text == app.status)
 				assert !tree.children.any(it.id in ['software.deployment.stop', 'software.cancel', 'software.deployment.back', 'software.confirm', 'software.report.read'])
@@ -188,7 +188,7 @@ fn check_software_deployment_navigation() ! {
 			wait_for_software(mut app)
 			if mode == 'apply-failed' {
 				assert app.deployment_mode && !app.review_ready && app.status.contains('disk space changed')
-				compact := app.build(ui2.rect(0, 0, 320, 240))!
+				compact := app.build(ui.rect(0, 0, 320, 240))!
 				assert compact.children.any(it.id == 'software.status') && compact.children.any(it.id == 'software.deployment.back')
 				free_window_tree(compact)
 				deployment_form_select(mut app, 'software.failure')!; assert app.failure_mode
@@ -204,12 +204,12 @@ fn check_software_deployment_navigation() ! {
 	}
 	// Subflows keep their own compact views and lifecycle controls.
 	app.handle('software.deployment')!; app.handle('software.deployment.snapshot')!
-	snapshot := app.build(ui2.rect(0, 0, 320, 240))!
+	snapshot := app.build(ui.rect(0, 0, 320, 240))!
 	assert snapshot.children.any(it.id == 'software.snapshot.back'); free_window_tree(snapshot)
 	app.handle('software.snapshot.back')!
 	software_repository_text(mut app.deployment_path, '/empty-audit.json')
 	app.handle('software.deployment.audit')!; wait_for_software(mut app)
-	audit := app.build(ui2.rect(0, 0, 320, 240))!
+	audit := app.build(ui.rect(0, 0, 320, 240))!
 	assert audit.children.any(it.id == 'software.audit.back'); free_window_tree(audit)
 	app.handle('software.audit.back')!
 	assert app.query.bytestr() == 'kept search' && app.filter == 1
@@ -236,20 +236,20 @@ fn check_software_deployment_navigation_memory() ! {
 					app.select_all = true; app.deployment_paste_input('\x1b'); app.deployment_paste_input('bad\xff')
 					app.deployment_paste_input(''); assert app.focus && app.select_all && editor_bytes_text(app.deployment_path) == deployment_navigation_path
 					software_repository_text(mut app.deployment_path, deployment_navigation_path)
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
-					free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 					app.review = 'deploy'.clone(); app.deployment_pending = deployment_navigation_path.clone()
 					app.output.clear(); for byte in text { app.output << byte }
 					app.load_review(); assert app.review_ready
 					package_plan_cycle(mut app, false)!
-					free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 					app.open_details(); assert app.details_mode
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 					app.handle_details('software.details.back')
 					app.deployment_key_input('\x1b'); assert !app.review_ready
 					app.capture_failure(arguments, 23)
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 					app.clear_failure()
 					app.handle_deployment('software.deployment.back')
 				}

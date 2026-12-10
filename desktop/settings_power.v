@@ -15,7 +15,7 @@
 // disabled with the reason, rather than offered and then failing.
 module main
 
-import ui2
+import ui
 
 // Static ids: the framebuffer renderer frees child arrays, not strings.
 const settings_power_display_actions = ['settings.power.display.0', 'settings.power.display.1',
@@ -87,21 +87,21 @@ fn (a &SettingsApp) power_profile_settable() bool {
 
 // A choice that can be switched off: one the machine cannot take is drawn,
 // so that what is in force can be seen, and takes no click.
-fn settings_power_choice(id string, label string, x int, y int, width int, selected bool, enabled bool) ui2.Element {
+fn settings_power_choice(id string, label string, x int, y int, width int, selected bool, enabled bool) ui.Element {
 	if enabled {
 		return settings_choice(id, label, x, y, width, selected)
 	}
-	return ui2.Element{
+	return ui.Element{
 		kind:                .button
 		id:                  id
 		text:                label
-		frame:               ui2.rect(f64(x), f64(y), f64(width), 28)
+		frame:               ui.rect(f64(x), f64(y), f64(width), 28)
 		enabled:             false
-		box:                 ui2.BoxStyle{
+		box:                 ui.BoxStyle{
 			bg:     if selected { settings_choice_fixed } else { files_up_disabled }
 			radius: 6
 		}
-		text_style:          ui2.TextStyle{
+		text_style:          ui.TextStyle{
 			color: if selected { body_text } else { body_muted }
 			size:  12
 			align: .center
@@ -116,7 +116,7 @@ fn settings_power_choice(id string, label string, x int, y int, width int, selec
 
 // One row of the eight timeouts. Never is twice the width of the others,
 // which have only a number and a unit to hold.
-fn power_timeout_row(mut out []ui2.Element, actions [8]string, minutes int, y int, inner int, enabled bool) {
+fn power_timeout_row(mut out []ui.Element, actions [8]string, minutes int, y int, inner int, enabled bool) {
 	gap := 6
 	unit := (inner - (idle_timeout_choices.len - 1) * gap) / (idle_timeout_choices.len + 1)
 	mut x := settings_padding
@@ -128,7 +128,7 @@ fn power_timeout_row(mut out []ui2.Element, actions [8]string, minutes int, y in
 	}
 }
 
-fn (a &SettingsApp) power_pane(width int) []ui2.Element {
+fn (a &SettingsApp) power_pane(width int) []ui.Element {
 	inner := width - 2 * settings_padding
 	if inner < 300 {
 		mut narrow := frame_elements(1)
@@ -157,11 +157,11 @@ fn (a &SettingsApp) power_pane(width int) []ui2.Element {
 	power_timeout_row(mut out, settings_power_sleep_actions, settings.sleep_minutes, y, inner,
 		has_desktop && a.power.sleep)
 	y += 28 + 6
-	out << ui2.label('settings.power.idle_note', if a.power.sleep {
+	out << ui.label('settings.power.idle_note', if a.power.sleep {
 		tr('settings.power.idle_note')
 	} else {
 		tr('settings.power.no_sleep')
-	}, ui2.rect(f64(settings_padding), f64(y), f64(inner), 16), ui2.TextStyle{
+	}, ui.rect(f64(settings_padding), f64(y), f64(inner), 16), ui.TextStyle{
 		color: body_muted
 		size:  11
 	})
@@ -194,11 +194,11 @@ fn (a &SettingsApp) power_pane(width int) []ui2.Element {
 				settable)
 		}
 		y += 28 + 6
-		out << ui2.label('settings.power.profile_note', if settable {
+		out << ui.label('settings.power.profile_note', if settable {
 			tr('settings.power.profile_note')
 		} else {
 			tr('settings.power.profile_refused')
-		}, ui2.rect(f64(settings_padding), f64(y), f64(inner), 16), ui2.TextStyle{
+		}, ui.rect(f64(settings_padding), f64(y), f64(inner), 16), ui.TextStyle{
 			color: body_muted
 			size:  11
 		})
@@ -207,7 +207,7 @@ fn (a &SettingsApp) power_pane(width int) []ui2.Element {
 	// How the last write to the kernel went, when it did not go and the
 	// line above does not already say why.
 	if a.power_result != .ok && !a.power_profile_refused {
-		out << ui2.label('settings.power.error', tr('settings.power.write_failed'), ui2.rect(f64(settings_padding), f64(y + 4), f64(inner), 16), ui2.TextStyle{
+		out << ui.label('settings.power.error', tr('settings.power.write_failed'), ui.rect(f64(settings_padding), f64(y + 4), f64(inner), 16), ui.TextStyle{
 			color: files_error
 			size:  11
 		})

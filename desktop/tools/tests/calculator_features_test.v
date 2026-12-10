@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import math
 
-fn calculator_feature_find(tree ui2.Element, action string) ?ui2.Element {
+fn calculator_feature_find(tree ui.Element, action string) ?ui.Element {
 	if tree.action_id == action || tree.id == action { return tree }
 	for child in tree.children {
 		if found := calculator_feature_find(child, action) { return found }
@@ -155,7 +155,7 @@ fn test_calculator_random_control_wire_dispatch_real_entropy_and_bounded_history
 	defer { app.close_app() }
 	app.handle('calculator.mode.scientific')!
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 540, 430))!
+	tree := app.build(ui.rect(0, 0, 540, 430))!
 	defer { free_tree(tree) }
 	mut encoded := []u8{cap: 65536}
 	unsafe { encoded.flags |= .noslices }
@@ -383,7 +383,7 @@ fn test_calculator_ee_root_controls_wire_minimum_windows_and_scoped_dispatch() {
 	defer { set_desktop_language(previous_language) }
 	for language in desktop_languages {
 		set_desktop_language(language)
-		for size in [ui2.rect(0, 0, 540, 430), ui2.rect(0, 0, 620, 566)]! {
+		for size in [ui.rect(0, 0, 540, 430), ui.rect(0, 0, 620, 566)]! {
 			begin_frame_elements()
 			tree := app.build(size)!
 			for action in calculator_scientific_entry_actions {
@@ -464,7 +464,7 @@ fn test_calculator_memory_and_bounded_history_recall() {
 	app.key_input('*2=')
 	assert app.calculator.display == '94'
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 340, 540))!
+	tree := app.build(ui.rect(0, 0, 340, 540))!
 	assert calculator_feature_find(tree, 'calculator.history.0') != none
 	assert calculator_feature_find(tree, 'calculator.memory.recall') != none
 	free_tree(tree)
@@ -813,7 +813,7 @@ fn test_calculator_scientific_ui_has_wire_supported_controls_and_resize_hint() {
 	mut app := new_calculator_app()
 	defer { app.close_app() }
 	begin_frame_elements()
-	basic := app.build(ui2.rect(0, 0, 620, 576))!
+	basic := app.build(ui.rect(0, 0, 620, 576))!
 	assert calculator_feature_find(basic, 'calculator.mode.scientific') != none
 	assert calculator_feature_find(basic, 'calculator.scientific.sqrt') == none
 	assert calculator_feature_find(basic, '±') != none
@@ -823,7 +823,7 @@ fn test_calculator_scientific_ui_has_wire_supported_controls_and_resize_hint() {
 	assert app.calculator.display == '-3'
 	app.handle('calculator.mode.scientific')!
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 620, 576))!
+	tree := app.build(ui.rect(0, 0, 620, 576))!
 	for action in calculator_scientific_actions {
 		control := calculator_feature_find(tree, action) or { panic('missing scientific control') }
 		assert control.kind == .button
@@ -850,14 +850,14 @@ fn test_calculator_scientific_ui_has_wire_supported_controls_and_resize_hint() {
 	unsafe { encoded.free() }
 	app.handle('calculator.scientific.pi')!
 	begin_frame_elements()
-	compact := app.build(ui2.rect(0, 0, 340, 510))!
+	compact := app.build(ui.rect(0, 0, 340, 510))!
 	assert calculator_feature_find(compact, 'calculator.mode.basic') != none
 	assert calculator_feature_find(compact, 'calculator.scientific.sqrt') == none
 	assert compact.children.last().text == tr('calculator.scientific.resize')
 	free_tree(compact)
 	app.handle('calculator.mode.basic')!
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 340, 540))!)
+	free_tree(app.build(ui.rect(0, 0, 340, 540))!)
 	assert math.abs(app.calculator.display.f64() - math.pi) < 1e-14
 }
 
@@ -865,8 +865,8 @@ fn test_calculator_hyperbolic_controls_fit_all_scientific_windows_and_dispatch_w
 	mut app := new_calculator_app()
 	defer { app.close_app() }
 	app.handle('calculator.mode.scientific')!
-	for size in [ui2.rect(0, 0, 540, 430), ui2.rect(0, 0, 620, 566),
-		ui2.rect(0, 0, 760, 620)]! {
+	for size in [ui.rect(0, 0, 540, 430), ui.rect(0, 0, 620, 566),
+		ui.rect(0, 0, 760, 620)]! {
 		begin_frame_elements()
 		tree := app.build(size)!
 		panel := calculator_feature_find(tree, 'calculator') or { panic('missing keypad') }
@@ -998,7 +998,7 @@ fn test_calculator_programmer_bits_preserve_pending_repeat_modes_copy_and_saved_
 	app.handle('calculator.programmer.history.0')!
 	assert app.integer.width == 8 && app.integer.bit_page == 0 && app.integer.value == 17
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 340, 400))!
+	tree := app.build(ui.rect(0, 0, 340, 400))!
 	assert calculator_feature_find(tree, 'calculator.programmer.bit.7') != none
 	assert calculator_feature_find(tree, 'calculator.programmer.bit.63') == none
 	free_tree(tree)
@@ -1009,9 +1009,9 @@ fn test_calculator_programmer_bits_controls_indices_pages_geometry_and_wire_disp
 	defer { app.close_app() }
 	app.handle('calculator.mode.programmer')!
 	app.key_input('3+2=')
-	for size in [ui2.rect(0, 0, 540, 560), ui2.rect(0, 0, 620, 576),
-		ui2.rect(0, 0, 340, 400), ui2.rect(0, 0, 340, 510), ui2.rect(0, 0, 620, 430),
-		ui2.rect(0, 0, 220, 300), ui2.rect(0, 0, 180, 300)]! {
+	for size in [ui.rect(0, 0, 540, 560), ui.rect(0, 0, 620, 576),
+		ui.rect(0, 0, 340, 400), ui.rect(0, 0, 340, 510), ui.rect(0, 0, 620, 430),
+		ui.rect(0, 0, 220, 300), ui.rect(0, 0, 180, 300)]! {
 		compact := size.width < 540 || size.height < 560
 		for width_action in calculator_programmer_width_actions {
 			app.handle(width_action)!
@@ -1094,8 +1094,8 @@ fn test_calculator_programmer_tiny_guidance_fits_without_mutating_pending_bit_op
 	app.handle('calculator.programmer.bits')!
 	app.key_input('5+')
 	app.handle('calculator.programmer.bit.0')!
-	for size in [ui2.rect(0, 0, 120, 100), ui2.rect(0, 0, 60, 40),
-		ui2.rect(0, 0, 340, 250), ui2.rect(0, 0, 620, 120), ui2.rect(0, 0, 1, 1)]! {
+	for size in [ui.rect(0, 0, 120, 100), ui.rect(0, 0, 60, 40),
+		ui.rect(0, 0, 340, 250), ui.rect(0, 0, 620, 120), ui.rect(0, 0, 1, 1)]! {
 		begin_frame_elements()
 		tree := app.build(size)!
 		for child in tree.children {
@@ -1324,7 +1324,7 @@ fn test_calculator_programmer_history_recall_restores_exact_saved_width_without_
 		assert !app.integer.replace_input && app.integer.operand_ready && app.integer.history.len == 4
 	}
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 620, 640))!
+	tree := app.build(ui.rect(0, 0, 620, 640))!
 	for row in 0 .. 4 {
 		control := calculator_feature_find(tree, calculator_programmer_history_actions[row]) or { panic('missing width history') }
 		assert control.text.ends_with('[' + tr(calculator_programmer_width_actions[3 - row]) + ']')
@@ -1350,8 +1350,8 @@ fn test_calculator_programmer_width_controls_fit_full_and_compact_frames_and_dis
 	for language in [DesktopLanguage.en, DesktopLanguage.ru, DesktopLanguage.es,
 		DesktopLanguage.fr, DesktopLanguage.ja, DesktopLanguage.zh]! {
 		set_desktop_language(language)
-		for size in [ui2.rect(0, 0, 540, 560), ui2.rect(0, 0, 620, 576), ui2.rect(0, 0, 760, 640),
-			ui2.rect(0, 0, 340, 400), ui2.rect(0, 0, 340, 510), ui2.rect(0, 0, 620, 430)]! {
+		for size in [ui.rect(0, 0, 540, 560), ui.rect(0, 0, 620, 576), ui.rect(0, 0, 760, 640),
+			ui.rect(0, 0, 340, 400), ui.rect(0, 0, 340, 510), ui.rect(0, 0, 620, 430)]! {
 			for index, action in calculator_programmer_width_actions {
 				app.handle(action)!
 				begin_frame_elements()
@@ -1599,7 +1599,7 @@ fn test_calculator_programmer_native_controls_readouts_wire_and_compact_layout()
 	app.paste_input('255')
 	app.handle('calculator.programmer.equals')!
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 620, 576))!
+	tree := app.build(ui.rect(0, 0, 620, 576))!
 	for action in calculator_programmer_key_actions {
 		control := calculator_feature_find(tree, action) or { panic('missing integer key') }
 		assert control.kind == .button
@@ -1636,7 +1636,7 @@ fn test_calculator_programmer_native_controls_readouts_wire_and_compact_layout()
 	free_tree(decoded)
 	free_tree(tree)
 	unsafe { encoded.free() }
-	for size in [ui2.rect(0, 0, 540, 560), ui2.rect(0, 0, 340, 510)]! {
+	for size in [ui.rect(0, 0, 540, 560), ui.rect(0, 0, 340, 510)]! {
 		begin_frame_elements()
 		compact := app.build(size)!
 		assert calculator_feature_find(compact, 'calculator.mode.basic') != none
@@ -1798,8 +1798,8 @@ fn test_calculator_copy_controls_status_and_scientific_rows_fit_native_windows()
 	for mode in ['calculator.mode.basic', 'calculator.mode.scientific', 'calculator.mode.programmer']! {
 		app.handle(mode)!
 		app.handle('calculator.copy')!
-		for size in [ui2.rect(0, 0, 620, 566), ui2.rect(0, 0, 540, 560),
-			ui2.rect(0, 0, 340, 510), ui2.rect(0, 0, 340, 430), ui2.rect(0, 0, 340, 400)]! {
+		for size in [ui.rect(0, 0, 620, 566), ui.rect(0, 0, 540, 560),
+			ui.rect(0, 0, 340, 510), ui.rect(0, 0, 340, 430), ui.rect(0, 0, 340, 400)]! {
 			begin_frame_elements()
 			tree := app.build(size)!
 			copy := calculator_feature_find(tree, 'calculator.copy') or { panic('missing Copy') }

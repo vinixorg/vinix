@@ -24,8 +24,8 @@ esac
 
 V=${V:-}
 . "$ROOT/build-support/find-v.sh"
-[ -f "$ROOT/third_party/ui2/v.mod" ] || {
-    echo "ERROR: ui2 not found. Clone https://github.com/vlang/ui2 into third_party/ui2." >&2
+[ -f "$ROOT/third_party/ui/v.mod" ] || {
+    echo "ERROR: ui not found. Clone https://github.com/vlang/ui into third_party/ui." >&2
     exit 1
 }
 
@@ -59,7 +59,7 @@ case "$APP" in "$BUILD_DIR"/*.app) /bin/rm -rf -- "$APP" ;; *) exit 1 ;; esac
 /bin/chmod 755 "$APP/Contents/Resources/install-vinix.sh" \
     "$APP/Contents/Resources/fetch-vinix-payload.sh"
 
-echo "==> Compiling native ui2 installer"
+echo "==> Compiling native ui installer"
 export V_C_ERROR_BUG_REPORT_DISABLED=1 V_MACOS_V3_NO_FALLBACK=1
 "$V" -nocache -cc /usr/bin/clang -prod -gc none \
     -o "$APP/Contents/Resources/vinix-auto" "$SCRIPT_DIR/native-auto"

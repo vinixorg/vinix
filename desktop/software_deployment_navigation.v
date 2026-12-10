@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (a &SoftwareApp) deployment_review_running() bool {
 	return a.deployment_mode && a.worker != unsafe { nil } && a.worker_review
@@ -20,7 +20,7 @@ fn (mut a SoftwareApp) stop_deployment_review() {
 	a.set_status('Deployment review stopped. No changes were started. Review again to continue.')
 }
 
-fn (mut a SoftwareApp) build_deployment_compact(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_deployment_compact(width int, height int) ui.Element {
 	a.deployment_form_compact = false
 	if a.deployment_form_idle() && !a.details_mode && width >= 320 && height >= 240 {
 		return a.build_deployment_form(width, height)
@@ -49,5 +49,5 @@ fn (mut a SoftwareApp) build_deployment_compact(width int, height int) ui2.Eleme
 	footer := height - if progress { 88 } else { 98 }
 	y := if footer > minimum { footer } else { minimum }
 	children << software_label(a.status, 14, y, width - 28, if height > y + 8 { height - y - 8 } else { 1 }, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn fixture_cleanup_navigation_review(empty bool) pkgprotocol.CleanupReview {
@@ -86,7 +86,7 @@ fn check_software_cleanup_navigation() ! {
 			app.handle('software.cleanup.reload')!; pid := app.worker.pid
 			wait_for_cleanup_navigation_output(mut app)
 			assert app.cleanup_review_running() && !app.cleanup_ready && app.cleanup_snapshot.fingerprint == '' && app.prepare_close() && !app.admin_prompt
-			for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+			for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 				tree := app.build(size)!
 				assert tree.children.any(it.id == 'software.cleanup.stop') && tree.children.any(it.text == app.status)
 				assert !tree.children.any(it.id in ['software.cleanup.confirm', 'software.cleanup.back', 'software.cleanup.reload'])
@@ -100,7 +100,7 @@ fn check_software_cleanup_navigation() ! {
 			assert app.output.len == 0 && !app.output_truncated && !app.poll() && app.cleanup_mode && app.status.contains('stopped')
 			assert !app.cleanup_ready && app.cleanup_snapshot.fingerprint == '' && app.cleanup_snapshot.generations.len == 0 && !os.exists(receipt)
 			app.handle('software.cleanup.confirm')!; assert app.worker == unsafe { nil } && !app.admin_prompt
-			compact := app.build(ui2.rect(0, 0, 320, 240))!
+			compact := app.build(ui.rect(0, 0, 320, 240))!
 			assert compact.children.any(it.id == 'software.cleanup.back') && compact.children.any(it.id == 'software.cleanup.reload')
 			free_window_tree(compact)
 			os.unsetenv('VINIX_SOFTWARE_CLEANUP_NAVIGATION'); app.handle('software.cleanup.reload')!; wait_for_software(mut app)
@@ -113,9 +113,9 @@ fn check_software_cleanup_navigation() ! {
 	assert !app.cleanup_ready && app.cleanup_snapshot.generations.len == 0
 	app.worker.stdin_write('x'); wait_for_software(mut app)
 	assert app.cleanup_ready && app.cleanup_snapshot.generations.len == 4096
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); app.handle('software.cleanup.down')!
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); app.handle('software.cleanup.down')!
 	assert app.cleanup_scroll == 7
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 900, 900), ui2.rect(0, 0, 640, 610)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 900, 900), ui.rect(0, 0, 640, 610)]! {
 		tree := app.build(size)!
 		assert app.cleanup_scroll == 7
 		if size.width >= 640 { assert tree.children.any(it.text == 'Remove generation 8') }
@@ -138,7 +138,7 @@ fn check_software_cleanup_navigation() ! {
 		app.key_input('fixture secret é'); app.handle('software.admin.approve')!
 		wait_for_cleanup_navigation_output(mut app); pid := app.worker.pid
 		assert !app.admin_prompt && !app.cleanup_review_running() && !app.prepare_close() && app.admin_password.all(it == 0)
-		for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 			tree := app.build(size)!
 			assert tree.children.any(it.text == app.status)
 			assert !tree.children.any(it.id in ['software.cleanup.stop', 'software.cleanup.confirm', 'software.cleanup.back', 'software.cleanup.reload', 'software.failure'])
@@ -166,7 +166,7 @@ fn check_software_cleanup_navigation() ! {
 		wait_for_software(mut app)
 		if mode == 'apply-failed' {
 			assert !app.cleanup_ready && app.cleanup_snapshot.fingerprint == '' && app.status.contains('stale') && app.failure_pages.len > 0
-			compact := app.build(ui2.rect(0, 0, 320, 240))!
+			compact := app.build(ui.rect(0, 0, 320, 240))!
 			assert compact.children.any(it.id == 'software.failure') && compact.children.any(it.id == 'software.cleanup.reload')
 			free_window_tree(compact)
 			app.handle('software.failure')!; app.key_input('\x1b'); assert !app.failure_mode && app.cleanup_mode
@@ -200,19 +200,19 @@ fn check_software_cleanup_navigation_memory() ! {
 			for _ in 0 .. 1000 {
 				app.cleanup_mode = true
 				app.output.clear(); for byte in text { app.output << byte }; app.load_cleanup_review()
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); app.handle_cleanup('software.cleanup.down')
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); app.handle_cleanup('software.cleanup.down')
 				anchor := app.cleanup_scroll
-				free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!); free_window_tree(app.build(ui2.rect(0, 0, 900, 1200))!)
+				free_window_tree(app.build(ui.rect(0, 0, 320, 240))!); free_window_tree(app.build(ui.rect(0, 0, 900, 1200))!)
 				assert app.cleanup_scroll == anchor
 				report_reader_cycle(mut app)!; assert app.cleanup_scroll == anchor
 				app.capture_failure(arguments, 29); app.progress_seen = true
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.progress_seen = false; app.clear_failure(); app.clear_cleanup_review()
 				app.cleanup_result = 'Cleanup finished fixture result.'.clone()
 				app.output.clear(); for byte in empty_text { app.output << byte }; app.load_cleanup_review()
 				assert app.cleanup_ready && app.cleanup_result == '' && app.status.contains('Cleanup finished')
 				report_reader_cycle(mut app)!
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.cleanup_key_input('\x1b'); assert !app.cleanup_mode
 			}
 		}

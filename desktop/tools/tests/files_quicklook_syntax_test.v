@@ -4,7 +4,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 // syntax_colors colours lines one after another and returns the last line's
 // colours.
@@ -32,7 +32,7 @@ fn test_the_fixed_width_face_has_one_advance() {
 		fonts:  load_fonts()
 	}
 	defer { unsafe { free(d.canvas.pixels) } }
-	style := ui2.TextStyle{
+	style := ui.TextStyle{
 		size:        12
 		font_family: 'mono'
 	}
@@ -189,7 +189,7 @@ fn test_a_source_file_is_drawn_in_coloured_columns() {
 	// The comment is one token, counted in characters rather than bytes.
 	first := preview.tokens[preview.line_tokens[0]]
 	assert first.color == syntax_comment && first.column == 0
-	view := preview.build(ui2.rect(0, 0, 700, 400))
+	view := preview.build(ui.rect(0, 0, 700, 400))
 	mut found := false
 	for label in quicklook_syntax_labels(view) {
 		if label.text == 'println' {
@@ -210,8 +210,8 @@ fn test_a_source_file_is_drawn_in_coloured_columns() {
 	preview.close()
 }
 
-fn quicklook_syntax_labels(element ui2.Element) []ui2.Element {
-	mut out := []ui2.Element{}
+fn quicklook_syntax_labels(element ui.Element) []ui.Element {
+	mut out := []ui.Element{}
 	if element.text.len > 0 {
 		out << element
 	}

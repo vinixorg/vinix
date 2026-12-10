@@ -42,14 +42,14 @@ done
 
 if [ -n "${VINIX_UI2_SOURCE:-}" ]; then
     UI2_SOURCE="$VINIX_UI2_SOURCE"
-elif [ -f "$SCRIPT_DIR/../ui2/v.mod" ]; then
-    UI2_SOURCE="$SCRIPT_DIR/../ui2"
+elif [ -f "$SCRIPT_DIR/../ui/v.mod" ]; then
+    UI2_SOURCE="$SCRIPT_DIR/../ui"
 else
-    UI2_SOURCE="$SCRIPT_DIR/third_party/ui2"
+    UI2_SOURCE="$SCRIPT_DIR/third_party/ui"
 fi
 
 if [ ! -f "$UI2_SOURCE/v.mod" ]; then
-    echo "ERROR: ui2 source is missing: $UI2_SOURCE" >&2
+    echo "ERROR: ui source is missing: $UI2_SOURCE" >&2
     exit 1
 fi
 

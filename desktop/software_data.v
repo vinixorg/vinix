@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 enum SoftwareDataWorker {
@@ -167,7 +167,7 @@ fn (mut a SoftwareApp) handle_personal_data(event_id string) {
 	}
 }
 
-fn (mut a SoftwareApp) build_personal_data(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_personal_data(width int, height int) ui.Element {
 	mut children := frame_elements(32)
 	children << software_label('Personal application data', 14, 8, width - 28, 28, false)
 	if a.worker != unsafe { nil } {
@@ -194,10 +194,10 @@ fn (mut a SoftwareApp) build_personal_data(width int, height int) ui2.Element {
 					index := a.data_scroll + slot
 					if index >= a.data_status.rows.len { break }
 					row := a.data_status.rows[index]
-					children << ui2.button(software_row_actions[slot], row.id,
-						ui2.rect(14, f64(90 + slot * 30), 236, 28),
-						ui2.BoxStyle{ bg: if index == a.data_selected { settings_choice_bg } else { body_panel }, radius: 3 },
-						ui2.TextStyle{ color: body_text, size: 12, align: .left })
+					children << ui.button(software_row_actions[slot], row.id,
+						ui.rect(14, f64(90 + slot * 30), 236, 28),
+						ui.BoxStyle{ bg: if index == a.data_selected { settings_choice_bg } else { body_panel }, radius: 3 },
+						ui.TextStyle{ color: body_text, size: 12, align: .left })
 				}
 				children << software_button('software.data.up', 'Previous', 14, height - 138, 110)
 				children << software_button('software.data.down', 'Next', 136, height - 138, 110)
@@ -217,5 +217,5 @@ fn (mut a SoftwareApp) build_personal_data(width int, height int) ui2.Element {
 	}
 	if a.progress_seen { children << a.progress_bar(width, height) }
 	a.add_status_footer(mut children, width, height, a.progress_seen)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

@@ -42,9 +42,9 @@ fn main_policy(options string, parser string) ! {
 				''
 			}
 		}
-		if compare('is_', ui2, null()!)! { ui2 = join(source, 'third_party/ui2')! }
+		if compare('is_', ui2, null()!)! { ui2 = join(source, 'third_party/ui')! }
 		if !truth(method(join(ui2, 'v.mod')!, 'is_file', [], {})!)! {
-			parser_error(parser, 'ui2 source is not a checkout: ' + text(ui2)!)!
+			parser_error(parser, 'ui source is not a checkout: ' + text(ui2)!)!
 		}
 	}
 	address := collection('tuple', [literal(ah.Value('127.0.0.1'))!, option(options, 'port')!])!

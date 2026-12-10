@@ -6,7 +6,7 @@
 // Quick Launch: a Spotlight-style application search overlay.
 module main
 
-import ui2
+import ui
 import desktop.workflowcore
 
 const quick_launch_key = '\x1b[32;9u'
@@ -298,7 +298,7 @@ fn (mut d Desktop) quick_launch_take_sequence(input string, at int) int {
 // quick_launch_element is a centered search field with a short result stack,
 // intentionally closer to Spotlight than to a menu. Application entries use
 // the shared built-in/package registry, followed by cached folders/documents.
-fn (d &Desktop) quick_launch_element() ui2.Element {
+fn (d &Desktop) quick_launch_element() ui.Element {
 	mut width := quick_launch_panel_width
 	if width > d.canvas.width - 32 {
 		width = d.canvas.width - 32
@@ -325,10 +325,10 @@ fn (d &Desktop) quick_launch_element() ui2.Element {
 	mut panel_children := frame_elements(result_count + 3)
 	query := d.quick_launch_query_text()
 	search_text := if query.len > 0 { query } else { tr('quick_launch.search') }
-	panel_children << ui2.button_with_image('', search_text, 'builtin:search', ui2.rect(f64(quick_launch_panel_padding), f64(quick_launch_panel_padding), f64(width - 2 * quick_launch_panel_padding), f64(quick_launch_search_height)), ui2.BoxStyle{
+	panel_children << ui.button_with_image('', search_text, 'builtin:search', ui.rect(f64(quick_launch_panel_padding), f64(quick_launch_panel_padding), f64(width - 2 * quick_launch_panel_padding), f64(quick_launch_search_height)), ui.BoxStyle{
 		bg: quick_launch_field_bg
 		radius: 10
-	}, ui2.TextStyle{
+	}, ui.TextStyle{
 		color: if query.len > 0 { quick_launch_text } else { quick_launch_muted }
 		size: 18
 		align: .left
@@ -336,7 +336,7 @@ fn (d &Desktop) quick_launch_element() ui2.Element {
 
 	row_y := quick_launch_panel_padding + quick_launch_search_height + 8
 	if result_count == 0 {
-		panel_children << ui2.label('quick-launch.empty', tr(if d.quick_launch_search_pending() { 'quick_launch.searching' } else { 'quick_launch.empty' }), ui2.rect(24, f64(row_y + 9), f64(width - 48), 30), ui2.TextStyle{
+		panel_children << ui.label('quick-launch.empty', tr(if d.quick_launch_search_pending() { 'quick_launch.searching' } else { 'quick_launch.empty' }), ui.rect(24, f64(row_y + 9), f64(width - 48), 30), ui.TextStyle{
 			color: quick_launch_muted
 			size: 13
 			align: .left
@@ -354,13 +354,13 @@ fn (d &Desktop) quick_launch_element() ui2.Element {
 			selected := result == d.switcher.index
 			hovered := d.hover == id
 			name := desktop_menu_name(app_index)
-			panel_children << ui2.button_with_image(id,
+			panel_children << ui.button_with_image(id,
 				if app_index < available_apps.len { app_title_text(name) } else { name },
 				if app_index < available_apps.len { available_apps[app_index].icon } else { 'builtin:window' },
-				ui2.rect(f64(quick_launch_panel_padding), f64(row_y + result * quick_launch_row_height), f64(width - 2 * quick_launch_panel_padding), f64(quick_launch_row_height)), ui2.BoxStyle{
+				ui.rect(f64(quick_launch_panel_padding), f64(row_y + result * quick_launch_row_height), f64(width - 2 * quick_launch_panel_padding), f64(quick_launch_row_height)), ui.BoxStyle{
 				bg: if selected { d.theme().accent } else if hovered { quick_launch_hover } else { quick_launch_bg }
 				radius: 7
-			}, ui2.TextStyle{
+			}, ui.TextStyle{
 				color: if selected { u32(0xffffff) } else { quick_launch_text }
 				size: 14
 				bold: selected
@@ -372,16 +372,16 @@ fn (d &Desktop) quick_launch_element() ui2.Element {
 			if result >= result_count { break }
 			id := d.switcher.ids[result]
 			selected := result == d.switcher.index
-			panel_children << ui2.Element{...ui2.button_with_image(id, path.path.clone(), if path.directory { 'builtin:folder' } else { 'builtin:file' }, ui2.rect(f64(quick_launch_panel_padding), f64(row_y + result * quick_launch_row_height), f64(width - 2 * quick_launch_panel_padding), f64(quick_launch_row_height)), ui2.BoxStyle{bg: if selected { d.theme().accent } else if d.hover == id { quick_launch_hover } else { quick_launch_bg }, radius: 7}, ui2.TextStyle{color: if selected { u32(0xffffff) } else { quick_launch_text }, size: 12, align: .left}), key: workflow_owned_text_key}
+			panel_children << ui.Element{...ui.button_with_image(id, path.path.clone(), if path.directory { 'builtin:folder' } else { 'builtin:file' }, ui.rect(f64(quick_launch_panel_padding), f64(row_y + result * quick_launch_row_height), f64(width - 2 * quick_launch_panel_padding), f64(quick_launch_row_height)), ui.BoxStyle{bg: if selected { d.theme().accent } else if d.hover == id { quick_launch_hover } else { quick_launch_bg }, radius: 7}, ui.TextStyle{color: if selected { u32(0xffffff) } else { quick_launch_text }, size: 12, align: .left}), key: workflow_owned_text_key}
 			result++
 		}
 	}
 
-	panel := ui2.clickable_view(quick_launch_panel_action, ui2.rect(f64(panel_x), f64(panel_y), f64(width), f64(panel_height)), ui2.BoxStyle{
+	panel := ui.clickable_view(quick_launch_panel_action, ui.rect(f64(panel_x), f64(panel_y), f64(width), f64(panel_height)), ui.BoxStyle{
 		bg: quick_launch_bg
 		radius: 13
 	}, panel_children)
-	return ui2.clickable_view(quick_launch_backdrop_action, ui2.rect(0, 0, f64(d.canvas.width), f64(d.canvas.height)), ui2.BoxStyle{
+	return ui.clickable_view(quick_launch_backdrop_action, ui.rect(0, 0, f64(d.canvas.width), f64(d.canvas.height)), ui.BoxStyle{
 		transparent: true
 	}, frame_child(panel))
 }

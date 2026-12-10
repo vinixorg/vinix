@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
 fn browse_record(pid int, parent int, name string, cpu u64) ActivitySample {
 	mut record := ActivitySample{ pid: i32(pid), ppid: i32(parent), threads: 3, cpu_time_ns: cpu, memory_bytes: 2_000_000 }
@@ -192,7 +192,7 @@ fn test_activity_keyboard_wheel_and_scrollbar_bound_the_visible_list() {
 	for index in 0 .. 40 { records << browse_record(900001 + index, 1, '/bin/worker', 0) }
 	browse_snapshot(mut app, records, 1_000_000_000)
 	app.set_sort(.pid)
-	tree := app.build(ui2.rect(0, 0, 900, 280))!
+	tree := app.build(ui.rect(0, 0, 900, 280))!
 	free_tree(tree)
 	app.key_input('\x1b[B')
 	assert app.monitor.selected_pid == 900001

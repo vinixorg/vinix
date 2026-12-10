@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 fn C.vinix_heap_begin()
@@ -17,7 +17,7 @@ mut:
 	changed bool
 }
 
-fn (mut _ NativeOrdinaryPollHeapReceiver) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut _ NativeOrdinaryPollHeapReceiver) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 fn (mut _ NativeOrdinaryPollHeapReceiver) handle(_ string) ! {}
 fn (mut app NativeOrdinaryPollHeapReceiver) poll() bool { app.calls++; return app.changed }
 
@@ -27,13 +27,13 @@ mut:
 	changed bool
 }
 
-fn (mut _ NativePacedPollHeapReceiver) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut _ NativePacedPollHeapReceiver) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 fn (mut _ NativePacedPollHeapReceiver) handle(_ string) ! {}
 fn (mut app NativePacedPollHeapReceiver) poll() bool { app.calls++; return app.changed }
 fn (app &NativePacedPollHeapReceiver) next_poll_ms() u64 { return u64(0x01020300 + app.calls) }
 
 struct NativeNonPollingHeapReceiver {}
-fn (mut _ NativeNonPollingHeapReceiver) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut _ NativeNonPollingHeapReceiver) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 fn (mut _ NativeNonPollingHeapReceiver) handle(_ string) ! {}
 
 fn test_native_child_nonpolling_reply_is_quiet_and_releases_owned_payload() {

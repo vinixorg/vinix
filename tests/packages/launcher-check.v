@@ -12,10 +12,10 @@ fn check() ! {
 	work := os.args[1] + '/launcher-desktop'
 	v := os.getenv_opt('V') or { 'v' }
 	ui := os.getenv_opt('VINIX_UI2_SOURCE') or {
-		if os.is_file(repository + '/../ui2/v.mod') {
-			repository + '/../ui2'
+		if os.is_file(repository + '/../ui/v.mod') {
+			repository + '/../ui'
 		} else {
-			repository + '/third_party/ui2'
+			repository + '/third_party/ui'
 		}
 	}
 	workflowbuild.stage(repository, ui, work, false)!
@@ -24,12 +24,12 @@ fn check() ! {
 	os.cp(repository + '/desktop/tools/tests/heap_tracker.h', work + '/heap_tracker.h')!
 	// The native control-state helper must follow the same headless exclusion
 	// as its platform backend. Adapt only the staged fixture, never ui2 sources.
-	control := work + '/modules/ui2/ui/control_state.c.v'
+	control := work + '/modules/ui/core/control_state.c.v'
 	if os.is_file(control) {
-		os.write_file(control, os.read_file(control)!.replace('$else $if macos {', '$else $if macos && !ui2_headless ? {')
-			.replace('$else $if windows {', '$else $if windows && !ui2_headless ? {'))!
+		os.write_file(control, os.read_file(control)!.replace('$else $if macos {', '$else $if macos && !ui_headless ? {')
+			.replace('$else $if windows {', '$else $if windows && !ui_headless ? {'))!
 	}
-	workflowbuild.run(v, ['-nocache', '-no-skip-unused', '-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui2_headless',
+	workflowbuild.run(v, ['-nocache', '-no-skip-unused', '-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui_headless',
 		'-d', 'no_segfault_handler',
 		'-d', 'track_heap', '-path',
 		'@vlib|' + repository + '|' + repository + '/tools/accounts|' + work + '/modules|@vmodules|' + repository + '/third_party',

@@ -17,7 +17,7 @@
 // that opens the hidden icons.
 module main
 
-import ui2
+import ui
 
 // A window's button, and the icon and the type in it.
 const luna_task_height = 34
@@ -69,7 +69,7 @@ fn (d &Desktop) taskbar_quick_count() int {
 // Windows XP keeps one in Quick Launch: its icon alone, in a raised square
 // while the pointer is over it. The square is the button; the icon lies over
 // it and is not what a click lands on.
-fn (d &Desktop) luna_quick_elements(mut children []ui2.Element, entry TaskbarEntry, x int, y int, width int,
+fn (d &Desktop) luna_quick_elements(mut children []ui.Element, entry TaskbarEntry, x int, y int, width int,
 	height int, dragging bool) {
 	theme := d.taskbar_theme()
 	mut side := if width < height { width } else { height }
@@ -77,16 +77,16 @@ fn (d &Desktop) luna_quick_elements(mut children []ui2.Element, entry TaskbarEnt
 		side = luna_quick_side
 	}
 	icon := if side - 4 < luna_quick_icon { side - 4 } else { luna_quick_icon }
-	children << ui2.button(entry.id, '', ui2.rect(f64(x + (width - side) / 2), f64(y + (height - side) / 2),
-		f64(side), f64(side)), ui2.BoxStyle{
+	children << ui.button(entry.id, '', ui.rect(f64(x + (width - side) / 2), f64(y + (height - side) / 2),
+		f64(side), f64(side)), ui.BoxStyle{
 		bg:          theme.taskbar_item_hover
 		radius:      luna_bar_button_radius
 		transparent: !dragging && d.hover != entry.id
-	}, ui2.TextStyle{})
-	children << ui2.Element{
-		...ui2.image('', entry.icon, ui2.rect(f64(x + (width - icon) / 2), f64(y + (height - icon) / 2),
+	}, ui.TextStyle{})
+	children << ui.Element{
+		...ui.image('', entry.icon, ui.rect(f64(x + (width - icon) / 2), f64(y + (height - icon) / 2),
 			f64(icon), f64(icon)))
-		text_style: ui2.TextStyle{
+		text_style: ui.TextStyle{
 			color: theme.taskbar_text_active
 		}
 	}
@@ -99,10 +99,10 @@ fn (d &Desktop) luna_text_box(first string, second string, limit int) int {
 	if d.fonts.len == 0 {
 		return limit
 	}
-	upper := d.face_for(ui2.TextStyle{
+	upper := d.face_for(ui.TextStyle{
 		size: luna_clock_time_size
 	}).text_width(first)
-	lower := d.face_for(ui2.TextStyle{
+	lower := d.face_for(ui.TextStyle{
 		size: luna_clock_date_size
 	}).text_width(second)
 	widest := if upper > lower { upper } else { lower }
@@ -122,7 +122,7 @@ fn (d &Desktop) luna_build_box() int {
 // luna_taskbar_texts appends the build stamp and the clock. The clock is
 // white, as Windows XP's is; the build stamp, which Windows XP has not, is
 // paler beside it.
-fn (d &Desktop) luna_taskbar_texts(mut children []ui2.Element, build_x int, build_width int, clock_x int,
+fn (d &Desktop) luna_taskbar_texts(mut children []ui.Element, build_x int, build_width int, clock_x int,
 	clock_width int) {
 	theme := d.taskbar_theme()
 	luna_taskbar_text(mut children, 'build.time', 'build.date', d.taskbar_build_time, d.taskbar_build_date,
@@ -134,18 +134,18 @@ fn (d &Desktop) luna_taskbar_texts(mut children []ui2.Element, build_x int, buil
 // luna_taskbar_text appends a line and the line under it, one over the other
 // about the middle of the bar. With nothing under it the first is in the
 // middle by itself, which is how Windows XP shows the time.
-fn luna_taskbar_text(mut children []ui2.Element, id string, under_id string, text string, under string, x int,
+fn luna_taskbar_text(mut children []ui.Element, id string, under_id string, text string, under string, x int,
 	width int, color u32) {
 	rows := if under.len > 0 { luna_clock_time_rows + luna_clock_date_rows } else { luna_clock_time_rows }
 	top := (classic_taskbar_height - rows) / 2
-	children << ui2.label(id, text, ui2.rect(f64(x), f64(top), f64(width), luna_clock_time_rows),
-		ui2.TextStyle{
+	children << ui.label(id, text, ui.rect(f64(x), f64(top), f64(width), luna_clock_time_rows),
+		ui.TextStyle{
 		color: color
 		size:  luna_clock_time_size
 		align: .center
 	})
-	children << ui2.label(under_id, under, ui2.rect(f64(x), f64(top + luna_clock_time_rows), f64(width),
-		luna_clock_date_rows), ui2.TextStyle{
+	children << ui.label(under_id, under, ui.rect(f64(x), f64(top + luna_clock_time_rows), f64(width),
+		luna_clock_date_rows), ui.TextStyle{
 		color: color
 		size:  luna_clock_date_size
 		align: .center

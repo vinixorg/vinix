@@ -3,7 +3,7 @@
 module main
 
 import math
-import ui2
+import ui
 
 struct SettingsThemeOption {
 	kind  ThemeKind
@@ -18,7 +18,7 @@ const settings_theme_options = [
 	SettingsThemeOption{.windows_xp, 'settings.theme.3', 'settings.theme.windowsxp'},
 ]!
 
-fn (a &SettingsApp) theme_choices(mut out []ui2.Element, width int, top int) int {
+fn (a &SettingsApp) theme_choices(mut out []ui.Element, width int, top int) int {
 	// A standalone Settings update can only offer themes its compositor supports.
 	glass := settings_glass_offered()
 	luna := settings_luna_offered()
@@ -48,16 +48,16 @@ fn (a &SettingsApp) theme_choices(mut out []ui2.Element, width int, top int) int
 				if selected { control_chosen_face } else { control_face }, [])
 			tint := if option.kind == .windows7 { a.desktop.glass_tint(true) } else { GlassTint{} }
 			contents << settings_theme_preview(option.kind, preview_width, preview_height, tint)
-			contents << ui2.label('', label, ui2.rect(3, f64(preview_height + 4), f64(card_width - 6),
-				f64(control_height - 4)), ui2.TextStyle{
+			contents << ui.label('', label, ui.rect(3, f64(preview_height + 4), f64(card_width - 6),
+				f64(control_height - 4)), ui.TextStyle{
 				color: if selected { control_chosen_ink } else { control_ink }
 				size:  12
 				align: .center
 				bold:  selected
 			})
-			out << ui2.Element{
-				...ui2.clickable_view(option.id, ui2.rect(f64(x), f64(y), f64(card_width), f64(card_height)),
-					ui2.BoxStyle{ bg: if selected { app_accent } else { control_edge }, radius: 8 }, contents)
+			out << ui.Element{
+				...ui.clickable_view(option.id, ui.rect(f64(x), f64(y), f64(card_width), f64(card_height)),
+					ui.BoxStyle{ bg: if selected { app_accent } else { control_edge }, radius: 8 }, contents)
 				checked:             selected
 				accessibility_role:  'radio'
 				accessibility_label: label
@@ -74,23 +74,23 @@ fn (a &SettingsApp) theme_choices(mut out []ui2.Element, width int, top int) int
 	return top + rows * card_height + (rows - 1) * settings_row_gap
 }
 
-fn preview_box(x int, y int, width int, height int, radius int, color u32, children []ui2.Element) ui2.Element {
-	return ui2.view('', ui2.rect(f64(x), f64(y), f64(width), f64(height)), ui2.BoxStyle{
+fn preview_box(x int, y int, width int, height int, radius int, color u32, children []ui.Element) ui.Element {
+	return ui.view('', ui.rect(f64(x), f64(y), f64(width), f64(height)), ui.BoxStyle{
 		bg:     color
 		radius: f64(radius)
 	}, children)
 }
 
-fn preview_glyph(path string, x int, y int, size int, color u32) ui2.Element {
-	return ui2.Element{
-		...ui2.image('', path, ui2.rect(f64(x), f64(y), f64(size), f64(size)))
-		text_style: ui2.TextStyle{ color: color }
+fn preview_glyph(path string, x int, y int, size int, color u32) ui.Element {
+	return ui.Element{
+		...ui.image('', path, ui.rect(f64(x), f64(y), f64(size), f64(size)))
+		text_style: ui.TextStyle{ color: color }
 	}
 }
 
 // The miniature uses ordinary app elements so it can be painted by a running
 // compositor even when Settings is updated on its own.
-fn settings_theme_preview(kind ThemeKind, width int, height int, tint GlassTint) ui2.Element {
+fn settings_theme_preview(kind ThemeKind, width int, height int, tint GlassTint) ui.Element {
 	theme := theme_for_kind(kind)
 	wallpaper := wallpaper_colors[wallpaper_midnight]
 	wallpaper_bands := 12
@@ -173,7 +173,7 @@ fn settings_theme_preview(kind ThemeKind, width int, height int, tint GlassTint)
 	return preview_box(4, 4, width, height, 4, wallpaper.top, scene)
 }
 
-fn settings_theme_preview_taskbar(kind ThemeKind, width int, y int, height int, tint GlassTint) ui2.Element {
+fn settings_theme_preview_taskbar(kind ThemeKind, width int, y int, height int, tint GlassTint) ui.Element {
 	theme := if kind == .macos { theme_default } else { theme_for_kind(kind) }
 	color := match kind {
 		.windows7 { glass_tinted(wallpaper_colors[wallpaper_midnight].bottom, tint) }

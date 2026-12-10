@@ -1,7 +1,7 @@
 # vinix-desktop
 
 A small desktop environment for Vinix, written in V and built on
-[ui2](https://github.com/vlang/ui2)'s declarative element tree.
+[ui](https://github.com/vlang/ui)'s declarative element tree.
 
 ![The desktop running under QEMU](screenshot.png)
 
@@ -129,7 +129,7 @@ What it does:
 - an **idle timer**: the display turns off and the machine sleeps after the
   times chosen in Settings, and the input that wakes the display is swallowed;
   both are off until a time is chosen
-- **native ui2 applications**: every Files, Calculator, Terminal, Settings and
+- **native ui applications**: every Files, Calculator, Terminal, Settings and
   utility window is backed by its own OS process, PID and memory accounting
 - a **first-run app picker** shown right after the user is created, offering
   browsers, productivity tools, development tools, communication apps, creation,
@@ -145,7 +145,7 @@ What it does:
   setup installs the optional native ARM64 runner, or builds it from official
   Vinix sources with the image's V toolchain when the payload is absent
 - optional **VOffice Writer and Calc** (`pkg install voffice`), downloaded from
-  the VOffice releases and running as native ui2 clients inside ordinary Vinix
+  the VOffice releases and running as native ui clients inside ordinary Vinix
   windows
 - a **VT-compatible built-in terminal** with a real PTY, alternate-screen and
   cursor-addressed rendering for editing files in the preinstalled Vim, plus
@@ -194,7 +194,7 @@ typing any word with a q in it drop the user back to the console.
 ## How it fits together
 
     main.v         the event loop: poll input, rebuild, render, present
-    wm.v           the window manager — window list, the ui2 tree, hit routing
+    wm.v           the window manager — window list, the ui tree, hit routing
     window.v       the Window model and the pages windows show
     workspace.v    four virtual desktops, focus and window migration
     window_shortcuts.v  Super-key tiling and workspace shortcuts
@@ -219,7 +219,7 @@ typing any word with a q in it drop the user back to the console.
     calculator_app.v / calculator_programmer*.v / calculator_random.c.v
                       arithmetic modes, memory, history and random operands
     terminal_selection.v  text/word/physical-row/block selection and Copy/Cmd-C handling
-    capture.v      the ui2 capture app, PNG encoder and AVI recorder
+    capture.v      the ui capture app, PNG encoder and AVI recorder
     preview_app*.v  the standalone image viewer and export model
     console_app*.v / console_severity.v
                        bounded log snapshots, text/level filtering and tail following
@@ -254,7 +254,7 @@ typing any word with a q in it drop the user back to the console.
     backlight_client.v / battery_client.v / wifi_client.v  V device clients
     power_client.v the kernel's power files in /sys: sleep, lid and profile
     platform.c.v   V POSIX bindings, terminal state, mmap, clocks and directories
-    render.v       a ui2 backend that draws an element tree into a framebuffer
+    render.v       a ui backend that draws an element tree into a framebuffer
     canvas.v       the renderer: spans, rounded rects, clipping, blend
     canvas_gfx.v   the gfx command buffer the canvas draws through; scenes recorded for a GPU
     renderer.v     what draws: gfx on the GPU, Mesa or the CPU, and what to do when one fails
@@ -271,21 +271,21 @@ typing any word with a q in it drop the user back to the console.
     taskbar_luna.v     the taskbar's buttons, Quick Launch and clock as Windows XP has them
 
 The interesting part is the split between `wm.v` and `render.v`. The window
-manager never draws: it describes the whole screen as a `ui2.Element` tree —
+manager never draws: it describes the whole screen as a `ui.Element` tree —
 views, labels and buttons with frames, box styles and text styles — and hands
 that to the renderer. The renderer paints the tree and, in the same walk,
 records every clickable and draggable element's absolute rectangle. Clicks are
 routed by hit-testing those records. So what is on screen and what responds to
 the pointer come from one description and cannot drift apart.
 
-ui2's element tree is platform independent, which is what makes this possible:
-the target has no `gg` or Sokol, so `-d ui2_headless` compiles ui2's
+ui's element tree is platform independent, which is what makes this possible:
+the target has no `gg` or Sokol, so `-d ui_headless` compiles ui's
 declarative core without its renderer, and this program supplies the renderer
 instead. Its rectangles, image patches, glyphs and window surfaces are recorded
 into gfx command buffers; rounded corners and shadows are still computed a
 pixel at a time, and recorded as small images when a GPU draws.
 
-Two conventions extend ui2 for this backend, both documented at the top of
+Two conventions extend ui for this backend, both documented at the top of
 `render.v`: an `image_path` of `builtin:<name>` draws a vector glyph the
 renderer carries itself, while `asset:<name>` draws one of the bundled 512px
 QOI app icons; and a rounded view at the top level of the tree is a floating
@@ -300,13 +300,13 @@ in that style by `tools/genicons.v` (`v run desktop/tools/genicons.v`), which
 writes them to `assets/` like the rest. It draws the icons of Settings'
 categories too, as smaller images: they are only shown in Settings.
 
-## Native ui2 applications
+## Native ui applications
 
-A ui2 application normally calls `run_vml`, which opens a platform window and
+A ui application normally calls `run_vml`, which opens a platform window and
 blocks until it closes. Here the desktop *is* the window system, but the app is
 still a separate process. The compositor starts `vinix-files`,
 `vinix-calculator`, `vinix-terminal`, and the other installed app names with
-two private pipes. The app builds a ui2 element tree and sends the
+two private pipes. The app builds a ui element tree and sends the
 renderer-relevant fields to the compositor; click actions and keyboard input
 travel back over the request pipe. Because the compositor supplies the content
 size, an app re-lays-out when its window is resized or maximised.
@@ -325,14 +325,14 @@ Vinix's own app names are relative symlinks to one static multicall executable.
 Each native app has its own address space, and Vinix records the per-app exec
 path as its process name. Consequently `/dev/processes` reports truthful CPU
 and mapped-memory values for every app. The build uses `VINIX_UI2_SOURCE` when
-set, otherwise a sibling `../ui2` checkout when present, and finally
-`third_party/ui2`.
+set, otherwise a sibling `../ui` checkout when present, and finally
+`third_party/ui`.
 
 The background services are separate static V executables:
 `vinix-session` owns session policy, notifications and service state;
 `vinix-timesync` synchronizes the system clock; and `vinix-service-runner`
 supervises each service and stops its process group when its broker lease closes.
-They share the `sessionipc` and `sessioncore` modules and contain no ui2,
+They share the `sessionipc` and `sessioncore` modules and contain no ui,
 compositor, fonts or application artwork. ARM64 and x86-64 image builds compile
 and install all three. The desktop's older `--session-services` and
 `--time-service` commands exec the corresponding helper for compatibility;
@@ -361,7 +361,7 @@ second window system or image service at runtime.
 The compositor passes standalone apps their protocol pipes as
 `VINIX_REQUEST_FD` and `VINIX_RESPONSE_FD` environment variables, leaving
 their command line free for document paths.
-The hosted UI2 backend sends the title passed to `ui2.run_window` in its
+The hosted ui backend sends the title passed to `ui.run_window` in its
 startup reply. The compositor uses it in window chrome and previews. The
 catalog supplies the launcher identity and the fallback for older clients.
 
@@ -369,7 +369,7 @@ The compositor keeps a content-keyed binary in the persistent
 `build-aarch64-desktop-apps/` cache, outside the disposable compositor and
 initramfs workspace in `build/`. An unchanged deployment reuses it without
 invoking the compiler, even after `build/` has been cleaned. Changes to the
-desktop source, ui2, compiler or sysroot invalidate the binary. It is replaced
+desktop source, ui, compiler or sysroot invalidate the binary. It is replaced
 only after a successful compile and link, so an interrupted rebuild does not
 destroy the last complete cache entry. Set `VINIX_AARCH64_APP_CACHE` when CI or
 an isolated build needs a different cache root.
@@ -437,8 +437,8 @@ New profiles start with sound disabled; audio is unsupported, and PSP game
 execution has not been verified. Its configuration lives under the active
 user's `.local/share/vinix/ppsspp/Documents` directory.
 
-The Calculator model comes from ui2's own example and is not copied into this
-repository. `tools/stage_app` takes it straight from the ui2 checkout at
+The Calculator model comes from ui's own example and is not copied into this
+repository. `tools/stage_app` takes it straight from the ui checkout at
 build time, removes the platform `fn main()` and its now-unused embedded source
 constant, and leaves the model and methods unmodified. Vinix's adapter adds
 memory, history and Scientific mode. The original VML remains compile-checked
@@ -467,7 +467,7 @@ high-level pointer action; non-printable and long app ids are redacted.
 Add a built-in application by adding an `AppFactory` to `available_apps` in
 `app.v`; it then has a wallpaper shortcut and a Start-menu entry.
 
-Firefox is an upstream GTK/X11 application rather than a native ui2 client. It
+Firefox is an upstream GTK/X11 application rather than a native ui client. It
 runs on a private Xvfb display whose live XWD framebuffer is composited into a
 normal movable Vinix window. Pointer and keyboard events cross the same compact
 input bridge used by the other hosted X11 applications, so the native desktop
@@ -490,9 +490,9 @@ its private runtime needs no X11 libraries or display server. See
 [the Vox workflow](../tests/vox/README.md) for cross-building, staging and
 capturing it on the desktop.
 
-The Vinix UI2 backend supports `ui2.set_window_decorated(false)` before
+The Vinix ui backend supports `ui.set_window_decorated(false)` before
 `run_window` for applications that draw their own frame. Vox selects this
-option, so its tab strip is the window's top edge. The scoped UI2 actions
+option, so its tab strip is the window's top edge. The scoped ui actions
 `window_action_close`, `window_action_minimize`, `window_action_maximize` and
 `window_action_move` control the client's own window. A draggable view can use
 the move action as its `action_id`. Edge resizing and taskbar controls remain
@@ -690,7 +690,7 @@ success only after acknowledgement; failed or unavailable copies preserve its
 previous contents.
 The bit editor comparison is [Apple's programmer Calculator guide](https://support.apple.com/en-bh/guide/calculator/calc8990e3ee/mac).
 
-The Terminal shortcut opens Witty on the native UI2 desktop. The amd64 and
+The Terminal shortcut opens Witty on the native ui desktop. The amd64 and
 arm64 desktop images include it as `/usr/bin/witty`, including the compact M1
 deployment image. The image builders use a committed revision of the sibling
 `witty` checkout. Set `VINIX_WITTY_SOURCE` to use a different checkout, or
@@ -840,7 +840,7 @@ and requires the compositor plus all three native clients. It checks startup
 and rendering; utility model/export/ownership tests are documented in
 [UTILITIES.md](UTILITIES.md#validation).
 
-Capture is another pure V/ui2 utility. A screenshot can be immediate or delayed
+Capture is another pure V/ui utility. A screenshot can be immediate or delayed
 by three or five seconds and is written as `/root/Screenshot-<timestamp>.png`.
 Video uses a self-contained, uncompressed AVI writer at either 5 or 10 frames
 per second, scales large desktops to at most 640x480 while preserving their
@@ -956,7 +956,7 @@ resource-accounting and repeated-process-read allocation regressions in QEMU.
 
 ![Disk Usage measuring a Vinix image under QEMU](../docs/screenshots/vinix-disk-usage-qemu.png)
 
-`disk_usage.v` is a port of the standalone V/ui2 program of the same name — a disk
+`disk_usage.v` is a port of the standalone V/ui program of the same name — a disk
 usage analyzer: four metrics across the top, and below them the largest folders
 and the largest files found so far, each row carrying a bar proportional to the
 largest entry in its panel. Its accounting is the original's. Symbolic links
@@ -1315,11 +1315,11 @@ microbenchmark. Those host timings do not measure physical framebuffer writes.
 
 ## Building and running
 
-ui2 is not vendored; check out its current VML version beside the sources,
+ui is not vendored; check out its current VML version beside the sources,
 where the build points V's module path. Compile-time `$vml` also requires a
 current V3 compiler; set `V=/path/to/current/v3` when it is not your default:
 
-    git clone https://github.com/vlang/ui2 third_party/ui2
+    git clone https://github.com/vlang/ui third_party/ui
 
     V=/path/to/current/v3 ./scripts/run-desktop-aarch64.sh
 
@@ -1393,7 +1393,7 @@ every image:
 
 That image supports the complete edit-build-reload loop from its own Terminal.
 The files in `/root/desktop` are an editable copy of the exact staged source
-set used for the host build, and `/root/vmodules` contains the matching ui2
+set used for the host build, and `/root/vmodules` contains the matching ui
 overlay. A matching system copy under `/usr/share/vinix/desktop-dev` lets the
 build helper recover when an older persistent home lacks either tree:
 
@@ -1610,7 +1610,7 @@ Wi-Fi ioctl client. Device parsers, percentage conversion, retry policies,
 state and mocks are ordinary V.
 
 Run `V=/path/to/v sh desktop/tools/test-settings.sh` with the existing
-`third_party/ui2` checkout. All client, POSIX and UI tests run; missing V/ui2
+`third_party/ui` checkout. All client, POSIX and UI tests run; missing V/ui
 is an error, not a silent C-only success. `CLIENTS_ONLY=1` explicitly selects
-the portable client/POSIX suite without ui2. See `SETTINGS.md`, `BATTERY.md` and
+the portable client/POSIX suite without ui. See `SETTINGS.md`, `BATTERY.md` and
 `../tools/apple-backlight/README.md` for behavior and hardware limitations.

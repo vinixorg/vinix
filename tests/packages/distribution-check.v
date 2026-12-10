@@ -423,13 +423,13 @@ fn check() ! {
 	os.cp(repository + '/tests/packages/software_hosted_fixture.v', work + '/software/hosted_fixture.v')!
 	os.cp(repository + '/tests/packages/software_fixture.v', work + '/software/main.v')!
 	modules := os.getenv_opt('VINIX_PACKAGE_TEST_UI2') or { repository + '/build/vmodules' }
-	if !os.is_file(modules + '/ui2/v.mod') {
-		return error('Software UI checks need a staged headless ui2 module; set VINIX_PACKAGE_TEST_UI2 to its parent directory')
+	if !os.is_file(modules + '/ui/v.mod') {
+		return error('Software UI checks need a staged headless ui module; set VINIX_PACKAGE_TEST_UI2 to its parent directory')
 	}
 	// The UI overlay supplies ui2 only. Resolve repository modules before it
 	// so older helper copies cannot hide current desktop/package interfaces.
 	software_modules := '@vlib|' + repository + '|' + repository + '/tools/accounts|' + modules + '|@vmodules'
-	run(v, [...helper_flags, '-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui2_headless', '-path',
+	run(v, [...helper_flags, '-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui_headless', '-path',
 		software_modules, '-o', work + '/software-check',
 		work + '/software'])!
 	run(work + '/software-check', [])!
@@ -438,7 +438,7 @@ fn check() ! {
 	run(v, [...helper_flags, '-backend', 'c', '-gc', 'none', '-manualfree', '-enable-globals', '-path', '@vlib|@vmodules|' + repository,
 		'-o', work + '/session-broker', repository + '/desktop/services/session/main.v'])!
 	run(work + '/software-check', ['deployment-chooser', work + '/session-broker'])!
-	run(v, [...helper_flags, '-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui2_headless', '-d', 'track_heap',
+	run(v, [...helper_flags, '-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui_headless', '-d', 'track_heap',
 		'-cflags', '-I' + repository + '/desktop', '-path',
 		software_modules, '-o', work + '/window-broker-memory', work + '/software'])!
 	run(work + '/window-broker-memory', ['window-memory'])!
@@ -507,7 +507,7 @@ fn check() ! {
 		}
 		for architecture in ['arm64', 'amd64'] {
 			run(v, ['-check', '-os', 'linux', '-arch', architecture, '-gc', 'none', '-manualfree',
-				'-enable-globals', '-d', 'ui2_headless', '-path',
+				'-enable-globals', '-d', 'ui_headless', '-path',
 				software_modules + '|' + repository + '/third_party',
 				overlay])!
 		}

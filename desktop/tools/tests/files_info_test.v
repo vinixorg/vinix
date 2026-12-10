@@ -3,9 +3,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn files_info_test_find(element ui2.Element, id string) ?ui2.Element {
+fn files_info_test_find(element ui.Element, id string) ?ui.Element {
 	if element.id == id { return element }
 	for child in element.children {
 		if found := files_info_test_find(child, id) { return found }
@@ -134,11 +134,11 @@ fn test_files_info_toolbar_and_overlay_render_under_both_desktop_themes() {
 	for theme in [ThemeKind.default_, ThemeKind.macos] {
 		files_follow_theme(theme)
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 800, 500))!
+		tree := app.build(ui.rect(0, 0, 800, 500))!
 		assert files_info_test_find(tree, files_action_info) != none
 		app.handle(files_action_info)!
 		begin_frame_elements()
-		opened := app.build(ui2.rect(0, 0, 800, 500))!
+		opened := app.build(ui.rect(0, 0, 800, 500))!
 		assert files_info_test_find(opened, 'files.info.panel') != none
 		assert files_info_test_find(opened, 'files.info.blocker') != none
 		assert files_info_test_find(opened, files_action_info_close) != none

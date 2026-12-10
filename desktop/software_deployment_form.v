@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 const software_deployment_form_actions = ['software.deployment.choose', 'software.deployment.review',
 	'software.deployment.audit', 'software.deployment.digest', 'software.deployment.export', 'software.deployment.snapshot', 'software.policy',
@@ -62,7 +62,7 @@ fn (mut a SoftwareApp) navigate_deployment_form(step int) {
 	}
 }
 
-fn (mut a SoftwareApp) build_deployment_form(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_deployment_form(width int, height int) ui.Element {
 	a.initialize_deployment_field()
 	a.normalize_deployment_action()
 	a.deployment_form_compact = true
@@ -90,7 +90,7 @@ fn (mut a SoftwareApp) build_deployment_form(width int, height int) ui2.Element 
 	children << software_button('software.deployment.action.previous', 'Previous', 14, height - 36, button)
 	if a.status_readable() { children << software_button('software.status', 'Status', 14 + button + 8, height - 36, button) }
 	children << software_button('software.deployment.action.next', 'Next', width - 14 - button, height - 36, button)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn (mut a SoftwareApp) open_deployment_digest() {
@@ -154,7 +154,7 @@ fn (mut a SoftwareApp) deployment_digest_paste_input(input string) {
 	a.select_all = false
 }
 
-fn (a &SoftwareApp) build_deployment_digest(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_deployment_digest(width int, height int) ui.Element {
 	mut children := frame_elements(6)
 	content := width - 28
 	if width < 320 || height < 240 {
@@ -168,5 +168,5 @@ fn (a &SoftwareApp) build_deployment_digest(width int, height int) ui2.Element {
 		children << software_label(a.status, 14, 126, content, 60, false)
 		children << software_button('software.deployment.digest.use', 'Use SHA-256', 14, 196, 160)
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

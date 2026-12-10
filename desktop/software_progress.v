@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn software_progress_command(arguments []string) bool {
@@ -106,15 +106,15 @@ fn (mut a SoftwareApp) finish_operation_output() {
 	a.progress_skip = false
 }
 
-fn (a &SoftwareApp) progress_bar(width int, height int) ui2.Element {
+fn (a &SoftwareApp) progress_bar(width int, height int) ui.Element {
 	event := a.progress_snapshot
 	fraction := if event.total > 0 { f64(event.current) / f64(event.total) } else { 0.0 }
 	mut fill := frame_elements(1)
-	fill << ui2.view('', ui2.rect(0, 0, f64(width - 28) * fraction, 6),
-		ui2.BoxStyle{ bg: settings_choice_bg, radius: 3 }, [])
-	return ui2.Element{
-		...ui2.view('software.progress', ui2.rect(14, f64(height - 100), f64(width - 28), 6),
-			ui2.BoxStyle{ bg: body_panel, radius: 3 }, fill)
+	fill << ui.view('', ui.rect(0, 0, f64(width - 28) * fraction, 6),
+		ui.BoxStyle{ bg: settings_choice_bg, radius: 3 }, [])
+	return ui.Element{
+		...ui.view('software.progress', ui.rect(14, f64(height - 100), f64(width - 28), 6),
+			ui.BoxStyle{ bg: body_panel, radius: 3 }, fill)
 		accessibility_role: 'progressbar'
 		accessibility_label: 'Package operation progress'
 		accessibility_value: a.status

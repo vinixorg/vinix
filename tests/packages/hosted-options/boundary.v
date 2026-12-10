@@ -4,7 +4,7 @@
 module main
 
 import desktop.sessioncore
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 __global (
@@ -50,7 +50,7 @@ fn (mut a HostedX11App) close_app() {
 	unsafe { a.command.free() }
 	pkgprotocol.free_command_values(mut a.argv)
 }
-fn (mut a HostedX11App) build(_ ui2.Rect) !ui2.Element { panic('capture adapter does not qualify hosted rendering') }
+fn (mut a HostedX11App) build(_ ui.Rect) !ui.Element { panic('capture adapter does not qualify hosted rendering') }
 fn (mut a HostedX11App) poll() bool { panic('capture adapter does not qualify hosted polling') }
 fn (mut a HostedX11App) key_input(_ string) { panic('unqualified hosted input') }
 fn (mut a HostedX11App) paste_input(_ string) { panic('unqualified hosted input') }

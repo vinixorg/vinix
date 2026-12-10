@@ -3,7 +3,7 @@
 module main
 
 import desktop.sessioncore
-import ui2
+import ui
 
 fn (c SettingsCategory) service_name() string {
 	return match c {
@@ -50,7 +50,7 @@ fn (mut a SettingsApp) refresh_session_settings(force bool) bool {
 	return changed
 }
 
-fn (a &SettingsApp) session_settings_pane(width int, height int) []ui2.Element {
+fn (a &SettingsApp) session_settings_pane(width int, height int) []ui.Element {
 	mut out := frame_elements(24)
 	inner := width - 32
 	out << settings_heading(a.category.title(), 16, width)
@@ -61,11 +61,11 @@ fn (a &SettingsApp) session_settings_pane(width int, height int) []ui2.Element {
 	}
 	for i in 0 .. a.service_status.control_count {
 		c := a.service_status.controls[i]
-		out << ui2.Element{ ...settings_toggle(a.service_actions[i], c.label.str(), 16 + (i % 2) * (inner / 2), y + (i / 2) * 36, inner / 2 - 6, c.checked), enabled: c.enabled }
+		out << ui.Element{ ...settings_toggle(a.service_actions[i], c.label.str(), 16 + (i % 2) * (inner / 2), y + (i / 2) * 36, inner / 2 - 6, c.checked), enabled: c.enabled }
 	}
 	if a.category in [.bluetooth, .printers, .users, .network, .clock] {
 		field_y := height - 75
-		out << ui2.clickable_view('settings.session.value', ui2.rect(16, f64(field_y), f64(inner), 30), ui2.BoxStyle{ bg: body_panel, radius: 5 }, [ui2.text_field('', 'Address, queue, account, interface or time', a.service_value.str(), ui2.rect(8, 0, f64(inner - 16), 30), ui2.BoxStyle{ transparent: true }, ui2.TextStyle{ color: body_text, size: 12 }, 0)])
+		out << ui.clickable_view('settings.session.value', ui.rect(16, f64(field_y), f64(inner), 30), ui.BoxStyle{ bg: body_panel, radius: 5 }, [ui.text_field('', 'Address, queue, account, interface or time', a.service_value.str(), ui.rect(8, 0, f64(inner - 16), 30), ui.BoxStyle{ transparent: true }, ui.TextStyle{ color: body_text, size: 12 }, 0)])
 	}
 	out << settings_choice('settings.session.refresh', 'Refresh', 16, height - 38, 110, false)
 	out << settings_choice('settings.session.logs', 'Operation logs', 134, height - 38, 140, false)

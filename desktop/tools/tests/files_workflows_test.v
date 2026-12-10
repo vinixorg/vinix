@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 import os
-import ui2
+import ui
 
 fn files_workflow_test_home() string {
 	path := os.real_path(os.temp_dir()) + '/vinix-files-workflows-${C.getpid()}'
@@ -31,7 +31,7 @@ fn test_files_tabs_keep_navigation_and_multi_selection_does_not_enter_folders() 
 	app.handle('files.tab.1')!
 	assert app.files.current_path() == home + '/folder'
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 800, 600))!
+	tree := app.build(ui.rect(0, 0, 800, 600))!
 	free_tree(tree)
 }
 

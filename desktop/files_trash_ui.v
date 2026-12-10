@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 const files_trash_messages = ['files.trash.unsafe', 'files.trash.unavailable', 'files.trash.busy',
 	'files.trash.damaged', 'files.trash.changed', 'files.trash.failed', 'files.trash.cross_device',
@@ -60,7 +60,7 @@ fn (mut trash FilesTrash) key(input string) {
 	if input == '\x1b' { trash.confirming = false }
 }
 
-fn (mut trash FilesTrash) build(size ui2.Rect) ui2.Element {
+fn (mut trash FilesTrash) build(size ui.Rect) ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	inner := if width > 16 { width - 16 } else { 1 }
@@ -69,19 +69,19 @@ fn (mut trash FilesTrash) build(size ui2.Rect) ui2.Element {
 	if trash.visible_rows > files_trash_limit { trash.visible_rows = files_trash_limit }
 	trash.clamp_page()
 	mut children := frame_elements(18 + trash.visible_rows)
-	children << ui2.label('', tr('files.trash.title'), ui2.rect(8, 8, f64(inner), 26), ui2.TextStyle{ color: body_text, size: 18 })
+	children << ui.label('', tr('files.trash.title'), ui.rect(8, 8, f64(inner), 26), ui.TextStyle{ color: body_text, size: 18 })
 	children << console_button('files.trash.back', 'files.trash.back', 8, 40, 136, false)
 	children << console_button('files.trash.refresh', 'files.trash.refresh', 152, 40, 92, false)
 	children << console_button('files.trash.restore', 'files.trash.restore', 252, 40, 150, false)
 	children << console_button('files.trash.empty', 'files.trash.empty', 410, 40, 132, false)
-	children << ui2.label('', tr('files.trash.hint'), ui2.rect(8, 76, f64(inner), 28), ui2.TextStyle{ color: body_muted, size: 11, lines: 2 })
-	children << ui2.label('', tr('files.trash.limited'), ui2.rect(8, 108, f64(inner), 28), ui2.TextStyle{ color: body_muted, size: 11, lines: 2 })
+	children << ui.label('', tr('files.trash.hint'), ui.rect(8, 76, f64(inner), 28), ui.TextStyle{ color: body_muted, size: 11, lines: 2 })
+	children << ui.label('', tr('files.trash.limited'), ui.rect(8, 108, f64(inner), 28), ui.TextStyle{ color: body_muted, size: 11, lines: 2 })
 	if trash.entries.len == 0 {
-		children << ui2.label('', tr(if trash.damaged {
+		children << ui.label('', tr(if trash.damaged {
 			'files.trash.damaged'
 		} else {
 			'files.trash.empty_list'
-		}), ui2.rect(8, 146, f64(inner), 24), ui2.TextStyle{ color: body_muted, size: 12 })
+		}), ui.rect(8, 146, f64(inner), 24), ui.TextStyle{ color: body_muted, size: 12 })
 	}
 	for row in 0 .. trash.visible_rows {
 		index := trash.page * trash.visible_rows + row
@@ -89,9 +89,9 @@ fn (mut trash FilesTrash) build(size ui2.Rect) ui2.Element {
 		entry := &trash.entries[index]
 		mut labels := frame_elements(2)
 		label_width := if inner > 16 { inner - 16 } else { 1 }
-		labels << ui2.label('', files_trash_name(entry.path), ui2.rect(8, 3, f64(label_width), 20), ui2.TextStyle{ color: body_text, size: 13 })
-		labels << ui2.label('', entry.path, ui2.rect(8, 23, f64(label_width), 19), ui2.TextStyle{ color: body_muted, size: 11 })
-		children << ui2.clickable_view(entry.action, ui2.rect(8, f64(142 + row * 48), f64(inner), 44), ui2.BoxStyle{
+		labels << ui.label('', files_trash_name(entry.path), ui.rect(8, 3, f64(label_width), 20), ui.TextStyle{ color: body_text, size: 13 })
+		labels << ui.label('', entry.path, ui.rect(8, 23, f64(label_width), 19), ui.TextStyle{ color: body_muted, size: 11 })
+		children << ui.clickable_view(entry.action, ui.rect(8, f64(142 + row * 48), f64(inner), 44), ui.BoxStyle{
 			bg:            if trash.selected == index { body_panel } else { app_surface }
 			radius:        4
 			border_color:  if trash.selected == index { app_accent } else { body_rule }
@@ -105,13 +105,13 @@ fn (mut trash FilesTrash) build(size ui2.Rect) ui2.Element {
 	children << console_button('files.trash.previous', 'files.trash.previous', 8, footer, 100, false)
 	children << console_button('files.trash.next', 'files.trash.next', 116, footer, 100, false)
 	if trash.confirming {
-		children << ui2.label('', tr('files.trash.confirm_hint'), ui2.rect(8, f64(footer + 32), f64(inner), 26), ui2.TextStyle{ color: body_text, size: 11, lines: 2 })
+		children << ui.label('', tr('files.trash.confirm_hint'), ui.rect(8, f64(footer + 32), f64(inner), 26), ui.TextStyle{ color: body_text, size: 11, lines: 2 })
 		children << console_button('files.trash.confirm', 'files.trash.confirm', 8, footer + 64, 180, false)
 		children << console_button('files.trash.cancel', 'files.trash.cancel', 196, footer + 64, 100, false)
 	} else {
-		children << ui2.label('', tr(trash.status), ui2.rect(8, f64(footer + 34), f64(inner), 54), ui2.TextStyle{ color: body_text, size: 12, lines: 3 })
+		children << ui.label('', tr(trash.status), ui.rect(8, f64(footer + 34), f64(inner), 54), ui.TextStyle{ color: body_text, size: 12, lines: 3 })
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn (mut a FilesContextApp) ensure_trash() {
@@ -133,15 +133,15 @@ fn (mut a FilesContextApp) open_trash() {
 }
 
 // Reserve an actual footer instead of covering the browser's last row.
-fn (a &FilesContextApp) trash_footer(size ui2.Rect) []ui2.Element {
+fn (a &FilesContextApp) trash_footer(size ui.Rect) []ui.Element {
 	mut children := frame_elements(3)
 	top := if size.height > 34 { size.height - 34 } else { 0.0 }
-	children << ui2.view('', ui2.rect(0, top, size.width, 34), ui2.BoxStyle{ bg: body_panel }, [])
+	children << ui.view('', ui.rect(0, top, size.width, 34), ui.BoxStyle{ bg: body_panel }, [])
 	children << console_button('files.trash.open', 'files.trash.open', 8, int(top) + 3, 96, false)
-	children << control_button('files.volumes.open', 'Volumes', ui2.rect(112, top + 3, 90, control_height),
+	children << control_button('files.volumes.open', 'Volumes', ui.rect(112, top + 3, 90, control_height),
 		.normal, true)
 	if size.width > 216 && a.trash.status != 'files.trash.ready' {
-		children << ui2.label('', tr(a.trash.status), ui2.rect(208, top + 3, size.width - 216, 28), ui2.TextStyle{ color: body_text, size: 11, lines: 2 })
+		children << ui.label('', tr(a.trash.status), ui.rect(208, top + 3, size.width - 216, 28), ui.TextStyle{ color: body_text, size: 11, lines: 2 })
 	}
 	return children
 }

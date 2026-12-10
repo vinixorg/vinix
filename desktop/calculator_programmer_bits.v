@@ -4,7 +4,7 @@
 // changes the displayed operand only; pending and repeated operations survive.
 module main
 
-import ui2
+import ui
 
 const calculator_programmer_bit_actions = ['calculator.programmer.bit.0',
 	'calculator.programmer.bit.1',
@@ -84,19 +84,19 @@ fn (mut state CalculatorProgrammer) toggle_bit(bit int) {
 	state.status = ''
 }
 
-fn (app &CalculatorApp) programmer_view_control(mut children []ui2.Element, frame ui2.Rect) {
-	children << ui2.Element{
-		...ui2.button('calculator.programmer.bits', tr(if app.integer.bits_view {
+fn (app &CalculatorApp) programmer_view_control(mut children []ui.Element, frame ui.Rect) {
+	children << ui.Element{
+		...ui.button('calculator.programmer.bits', tr(if app.integer.bits_view {
 			'calculator.programmer.keypad'
 		} else { 'calculator.programmer.bits' }), frame,
-			ui2.BoxStyle{ bg: if app.integer.bits_view { calculator_operator } else { calculator_digit }, radius: 4 },
-			ui2.TextStyle{ color: calculator_text, size: 11, align: .center })
+			ui.BoxStyle{ bg: if app.integer.bits_view { calculator_operator } else { calculator_digit }, radius: 4 },
+			ui.TextStyle{ color: calculator_text, size: 11, align: .center })
 		checked: app.integer.bits_view
 		tooltip: tr('calculator.programmer.bits.help')
 	}
 }
 
-fn (app &CalculatorApp) programmer_bit_grid(mut children []ui2.Element, width f64, top f64, compact bool) {
+fn (app &CalculatorApp) programmer_bit_grid(mut children []ui.Element, width f64, top f64, compact bool) {
 	available := if width > 24 { width - 24 } else { f64(0) }
 	columns := if !compact { 16 } else if width >= 260 { 8 } else { 4 }
 	count := if compact { 8 } else { app.integer.width }
@@ -110,39 +110,39 @@ fn (app &CalculatorApp) programmer_bit_grid(mut children []ui2.Element, width f6
 		set := (app.integer.value & (u64(1) << u32(bit))) != 0
 		x := 12 + f64(index % columns) * (cell_width + 4)
 		y := top + f64(index / columns) * row_height
-		children << ui2.label('', calculator_programmer_bit_labels[bit],
-			ui2.rect(x, y, cell_width, label_height),
-			ui2.TextStyle{ size: 9, color: calculator_muted, align: .center })
-		children << ui2.Element{
-			...ui2.button(calculator_programmer_bit_actions[bit], if set { '1' } else { '0' },
-				ui2.rect(x, y + label_height, cell_width, button_height),
-				ui2.BoxStyle{ bg: if set { calculator_operator } else { calculator_digit }, radius: 3 },
-				ui2.TextStyle{ color: calculator_text, size: 12, align: .center })
+		children << ui.label('', calculator_programmer_bit_labels[bit],
+			ui.rect(x, y, cell_width, label_height),
+			ui.TextStyle{ size: 9, color: calculator_muted, align: .center })
+		children << ui.Element{
+			...ui.button(calculator_programmer_bit_actions[bit], if set { '1' } else { '0' },
+				ui.rect(x, y + label_height, cell_width, button_height),
+				ui.BoxStyle{ bg: if set { calculator_operator } else { calculator_digit }, radius: 3 },
+				ui.TextStyle{ color: calculator_text, size: 12, align: .center })
 			checked: set
 			tooltip: tr('calculator.programmer.bits.help')
 		}
 	}
 }
 
-fn (app &CalculatorApp) programmer_bit_pages(mut children []ui2.Element, width f64, top f64) {
+fn (app &CalculatorApp) programmer_bit_pages(mut children []ui.Element, width f64, top f64) {
 	// One byte per compact page keeps every width usable in narrow windows.
 	range_left := if width < 260 { f64(80) } else { f64(112) }
-	children << ui2.Element{
+	children << ui.Element{
 		...calculator_utility_button('calculator.programmer.bits.previous', '<', width - 72, top, 26)
 		tooltip: tr('calculator.programmer.bits.previous')
 	}
-	children << ui2.Element{
+	children << ui.Element{
 		...calculator_utility_button('calculator.programmer.bits.next', '>', width - 38, top, 26)
 		tooltip: tr('calculator.programmer.bits.next')
 	}
-	children << ui2.label('calculator.programmer.bits.range', calculator_programmer_bit_ranges[app.integer.bit_page],
-		ui2.rect(range_left, top, width - 84 - range_left, 22),
-		ui2.TextStyle{ size: 10, color: calculator_text, align: .center })
+	children << ui.label('calculator.programmer.bits.range', calculator_programmer_bit_ranges[app.integer.bit_page],
+		ui.rect(range_left, top, width - 84 - range_left, 22),
+		ui.TextStyle{ size: 10, color: calculator_text, align: .center })
 }
 
-fn (app &CalculatorApp) build_programmer_tiny(size ui2.Rect) ui2.Element {
+fn (app &CalculatorApp) build_programmer_tiny(size ui.Rect) ui.Element {
 	mut children := frame_elements(8)
-	if size.width <= 4 || size.height <= 4 { return ui2.screen(calculator_surface, children) }
+	if size.width <= 4 || size.height <= 4 { return ui.screen(calculator_surface, children) }
 	margin := if size.width < 60 || size.height < 60 { f64(2) } else { f64(10) }
 	inner := size.width - margin * 2
 	mut top := margin
@@ -151,19 +151,19 @@ fn (app &CalculatorApp) build_programmer_tiny(size ui2.Rect) ui2.Element {
 		top = 44
 	}
 	if size.height >= 160 {
-		children << ui2.label('', app.integer.text(app.integer.base), ui2.rect(margin, top, inner, 24),
-			ui2.TextStyle{ size: 10, color: calculator_text, align: .right })
+		children << ui.label('', app.integer.text(app.integer.base), ui.rect(margin, top, inner, 24),
+			ui.TextStyle{ size: 10, color: calculator_text, align: .right })
 		top += 28
 	}
 	if size.height >= 88 {
-		app.programmer_view_control(mut children, ui2.rect(margin, top, inner, 24))
+		app.programmer_view_control(mut children, ui.rect(margin, top, inner, 24))
 		top += 30
 	}
-	children << ui2.Element{
-		...ui2.label('', tr('calculator.programmer.resize'),
-			ui2.rect(margin, top, inner, size.height - top - margin),
-			ui2.TextStyle{ size: 10, color: calculator_muted })
+	children << ui.Element{
+		...ui.label('', tr('calculator.programmer.resize'),
+			ui.rect(margin, top, inner, size.height - top - margin),
+			ui.TextStyle{ size: 10, color: calculator_muted })
 		tooltip: tr('calculator.programmer.resize')
 	}
-	return ui2.screen(calculator_surface, children)
+	return ui.screen(calculator_surface, children)
 }

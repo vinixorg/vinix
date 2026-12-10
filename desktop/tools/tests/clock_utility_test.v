@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn test_stopwatch_laps_include_splits_and_preserve_elapsed_across_pause() {
 	mut app := ClockApp{}
@@ -92,7 +92,7 @@ fn test_countdown_formats_remaining_fraction_as_next_whole_second() {
 	}
 }
 
-fn clock_utility_element(root ui2.Element, id string) ?ui2.Element {
+fn clock_utility_element(root ui.Element, id string) ?ui.Element {
 	if root.id == id || root.action_id == id { return root }
 	for child in root.children {
 		found := clock_utility_element(child, id) or { continue }
@@ -105,12 +105,12 @@ fn test_clock_timer_and_lap_controls_fit_the_installed_window() {
 	mut app := ClockApp{}
 	defer { app.close_app() }
 	app.refresh()
-	stopwatch := app.build(ui2.rect(0, 0, 560, 376)) or { panic(err) }
+	stopwatch := app.build(ui.rect(0, 0, 560, 376)) or { panic(err) }
 	assert clock_utility_element(stopwatch, clock_action_lap) != none
 	assert clock_utility_element(stopwatch, 'clock.tab.timer') != none
 	free_tree(stopwatch)
 	app.handle('clock.tab.timer') or { panic(err) }
-	timer := app.build(ui2.rect(0, 0, 560, 376)) or { panic(err) }
+	timer := app.build(ui.rect(0, 0, 560, 376)) or { panic(err) }
 	start := clock_utility_element(timer, 'clock.timer.toggle') or { panic('missing start') }
 	assert start.frame.y + start.frame.height <= 376
 	assert clock_utility_element(timer, 'clock.timer.preset.15') != none
@@ -222,7 +222,7 @@ fn test_hidden_timer_expiry_does_not_redirect_a_name_edit_or_toggle() {
 	assert app.timers[1].running && app.timers[1].remaining_ms == 300_000
 }
 
-fn clock_assert_inside(element ui2.Element, width f64, height f64) {
+fn clock_assert_inside(element ui.Element, width f64, height f64) {
 	assert element.frame.x >= 0 && element.frame.y >= 0
 	assert element.frame.x + element.frame.width <= width
 	assert element.frame.y + element.frame.height <= height
@@ -238,7 +238,7 @@ fn test_all_timer_controls_and_translated_labels_fit_and_show_real_enabled_state
 	for _ in 1 .. 4 { assert app.add_timer() }
 	for language in desktop_languages {
 		set_desktop_language(language)
-		for size in [ui2.rect(0, 0, 560, 376), ui2.rect(0, 0, 400, 370), ui2.rect(0, 0, 180, 96)]! {
+		for size in [ui.rect(0, 0, 560, 376), ui.rect(0, 0, 400, 370), ui.rect(0, 0, 180, 96)]! {
 			begin_frame_elements()
 			tree := app.build(size)!
 			for child in tree.children { clock_assert_inside(child, size.width, size.height) }
@@ -357,7 +357,7 @@ fn test_exact_timer_duration_editor_fits_minimum_window_and_disables_start() {
 	app.handle('clock.timer.duration')!
 	for language in desktop_languages {
 		set_desktop_language(language)
-		for size in [ui2.rect(0, 0, 560, 376), ui2.rect(0, 0, 400, 370)]! {
+		for size in [ui.rect(0, 0, 560, 376), ui.rect(0, 0, 400, 370)]! {
 			begin_frame_elements()
 			tree := app.build(size)!
 			for child in tree.children { clock_assert_inside(child, size.width, size.height) }

@@ -7,8 +7,8 @@ TEST_DIR=${VINIX_INSTALLER_TEST_DIR:-"$ROOT/build/vinix-installer-tests"}
 V=${V:-}
 . "$ROOT/build-support/find-v.sh"
 
-[ -f "$ROOT/third_party/ui2/v.mod" ] || {
-    echo "ERROR: clone ui2 into third_party/ui2 before testing the installer." >&2
+[ -f "$ROOT/third_party/ui/v.mod" ] || {
+    echo "ERROR: clone ui into third_party/ui before testing the installer." >&2
     exit 1
 }
 

@@ -4,7 +4,7 @@ module main
 
 import json2
 import os
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn software_metadata_service_fixture(args []string) bool {
@@ -79,7 +79,7 @@ fn check_software_metadata_memory() ! {
 				for kind, text in texts {
 					metadata_fixture_review(mut app, kind, text)
 					assert app.review_ready
-					free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+					free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 					app.clear_review()
 					metadata_fixture_review(mut app, kind, invalid[kind])
 					assert !app.review_ready && app.review_snapshot.rows.len == 0
@@ -93,7 +93,7 @@ fn check_software_metadata_memory() ! {
 				app.repository_pending = pkgprotocol.Repository{ id: repository.id.clone(), url: repository.url.clone(), public_key: repository.public_key.clone() }
 				metadata_fixture_output(mut app, repository_text); app.load_repository_review()
 				assert app.repository_review_ready
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 				app.clear_repository_review()
 				app.repository_operation = 'enroll'.clone()
 				app.repository_pending = pkgprotocol.Repository{ id: repository.id.clone(), url: repository.url.clone(), public_key: repository.public_key.clone() }

@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 fn C.vinix_heap_begin()
@@ -26,7 +26,7 @@ fn test_backup_owned_initial_buffers_utf8_fields_and_frames_are_released() {
 	mut desktop := Desktop{}
 	mut native := open_backup_app(mut desktop)!
 	begin_frame_elements()
-	free_tree(native.build(ui2.rect(0, 0, 760, 560))!)
+	free_tree(native.build(ui.rect(0, 0, 760, 560))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		native.handle('backup.store')!
@@ -45,7 +45,7 @@ fn test_backup_owned_initial_buffers_utf8_fields_and_frames_are_released() {
 			assert native.source_input.element_size == 1
 		}
 		begin_frame_elements()
-		free_tree(native.build(ui2.rect(0, 0, 760, 560))!)
+		free_tree(native.build(ui.rect(0, 0, 760, 560))!)
 	}
 	if mut native is BackupApp { native.close_app() }
 	assert C.vinix_heap_end() == 0
@@ -67,7 +67,7 @@ fn test_backup_completed_cancelled_jobs_and_version_rows_release_owned_heap() {
 	app.refresh_versions()
 	backup_heap_finish(mut app)
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 760, 800))!)
+	free_tree(app.build(ui.rect(0, 0, 760, 800))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 20 {
 		app.start_backup()
@@ -76,7 +76,7 @@ fn test_backup_completed_cancelled_jobs_and_version_rows_release_owned_heap() {
 		app.refresh_versions()
 		backup_heap_finish(mut app)
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 760, 800))!)
+		free_tree(app.build(ui.rect(0, 0, 760, 800))!)
 		app.start_backup()
 		app.poll()
 		app.handle('backup.cancel')!
@@ -103,7 +103,7 @@ fn test_backup_restore_complete_cancel_and_close_release_owned_buffers() {
 	app.refresh_versions()
 	backup_heap_finish(mut app)
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 760, 560))!)
+	free_tree(app.build(ui.rect(0, 0, 760, 560))!)
 	C.vinix_heap_begin()
 	for index in 0 .. 20 {
 		number := index.str()
@@ -124,7 +124,7 @@ fn test_backup_restore_complete_cancel_and_close_release_owned_buffers() {
 			assert app.status == 'backup.cancelled'
 		}
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 760, 560))!)
+		free_tree(app.build(ui.rect(0, 0, 760, 560))!)
 	}
 	app.close_app()
 	live := C.vinix_heap_end()

@@ -2,9 +2,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn i18n_files_element(tree ui2.Element, id string) ?ui2.Element {
+fn i18n_files_element(tree ui.Element, id string) ?ui.Element {
 	if tree.id == id {
 		return tree
 	}
@@ -16,7 +16,7 @@ fn i18n_files_element(tree ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn i18n_files_texts(tree ui2.Element, mut out []string) {
+fn i18n_files_texts(tree ui.Element, mut out []string) {
 	if tree.text.len > 0 {
 		out << tree.text
 	}
@@ -73,7 +73,7 @@ fn test_files_list_header_and_sort_targets_are_translated() ! {
 	]
 	set_desktop_language(.ru)
 	app.browser.sort_column = .size
-	tree := app.build(ui2.rect(0, 0, 1000, 360))!
+	tree := app.build(ui.rect(0, 0, 1000, 360))!
 	name := i18n_files_element(tree, 'files.list.header.name') or { panic('missing Name') }
 	assert name.text == 'Имя'
 	modified := i18n_files_element(tree, 'files.list.header.modified') or { panic('missing Date') }
@@ -87,7 +87,7 @@ fn test_files_list_header_and_sort_targets_are_translated() ! {
 	free_tree(tree)
 	set_desktop_language(.es)
 	app.browser.sort_descending = true
-	spanish := app.build(ui2.rect(0, 0, 1000, 360))!
+	spanish := app.build(ui.rect(0, 0, 1000, 360))!
 	header := i18n_files_element(spanish, 'files.list.header.modified') or { panic('missing Date') }
 	assert header.text == 'Fecha de modificación'
 	sorted := i18n_files_element(spanish, files_action_sort_size) or { panic('missing Size target') }
@@ -162,7 +162,7 @@ fn test_files_settings_window_and_default_tags_are_translated() ! {
 	app.files.settings = default_files_settings()
 	set_desktop_language(.ru)
 	mut labels := []string{}
-	general := app.build(ui2.rect(0, 0, 540, 550))!
+	general := app.build(ui.rect(0, 0, 540, 550))!
 	i18n_files_texts(general, mut labels)
 	free_tree(general)
 	assert 'Настройки Файлов' in labels
@@ -170,7 +170,7 @@ fn test_files_settings_window_and_default_tags_are_translated() ! {
 	assert 'Показывать скрытые файлы и папки' in labels
 	app.handle(files_settings_tags)!
 	labels.clear()
-	tags := app.build(ui2.rect(0, 0, 540, 550))!
+	tags := app.build(ui.rect(0, 0, 540, 550))!
 	i18n_files_texts(tags, mut labels)
 	free_tree(tags)
 	assert 'Красный' in labels
@@ -206,7 +206,7 @@ fn test_files_commander_and_quicklook_messages_are_translated() ! {
 	app.handle(files_action_view_commander)!
 	set_desktop_language(.es)
 	mut labels := []string{}
-	tree := app.build(ui2.rect(0, 0, 700, 340))!
+	tree := app.build(ui.rect(0, 0, 700, 340))!
 	i18n_files_texts(tree, mut labels)
 	free_tree(tree)
 	assert 'Esta carpeta está vacía.' in labels
@@ -217,7 +217,7 @@ fn test_files_commander_and_quicklook_messages_are_translated() ! {
 	// A preview left open follows the language.
 	set_desktop_language(.ru)
 	labels.clear()
-	view := preview.build(ui2.rect(0, 0, 700, 400))
+	view := preview.build(ui.rect(0, 0, 700, 400))
 	i18n_files_texts(view, mut labels)
 	free_tree(view)
 	assert 'Не удалось просмотреть этот файл.' in labels
@@ -255,7 +255,7 @@ fn test_files_sidebar_and_toolbar_are_translated() ! {
 	app.browser.read(root.clone())
 	set_desktop_language(.ru)
 	mut labels := []string{}
-	tree := app.build(ui2.rect(0, 0, 700, 600))!
+	tree := app.build(ui.rect(0, 0, 700, 600))!
 	i18n_files_texts(tree, mut labels)
 	for text in ['Избранное', 'Места', 'Теги', 'Домашняя папка', 'Рабочий стол', 'Загрузки',
 		'Компьютер', 'Красный', 'Вверх', 'Эта папка пуста.'] {
@@ -276,7 +276,7 @@ fn test_files_sidebar_and_toolbar_are_translated() ! {
 	// A tag's results are headed with its translated name.
 	app.handle('${files_action_tag_prefix}0')!
 	labels.clear()
-	results := app.build(ui2.rect(0, 0, 700, 600))!
+	results := app.build(ui.rect(0, 0, 700, 600))!
 	i18n_files_texts(results, mut labels)
 	free_tree(results)
 	assert 'Красный' in labels
@@ -295,7 +295,7 @@ fn test_files_window_follows_a_language_change_in_every_view() ! {
 	mut app := FileBrowserApp{}
 	app.settings = default_files_settings()
 	app.browser.read(root.clone())
-	english := app.build(ui2.rect(0, 0, 1000, 400))!
+	english := app.build(ui.rect(0, 0, 1000, 400))!
 	free_tree(english)
 	assert i18n_files_entry(&app.browser, 'notes.txt').kind_text == 'Plain text'
 	assert i18n_files_entry(&app.browser, 'notes.txt').size_text == '5 B'
@@ -304,7 +304,7 @@ fn test_files_window_follows_a_language_change_in_every_view() ! {
 	// the build that follows remakes what the listing kept.
 	set_desktop_language(.ru)
 	mut labels := []string{}
-	russian := app.build(ui2.rect(0, 0, 1000, 400))!
+	russian := app.build(ui.rect(0, 0, 1000, 400))!
 	i18n_files_texts(russian, mut labels)
 	free_tree(russian)
 	assert i18n_files_entry(&app.browser, 'folder').kind_text == 'Папка'
@@ -314,7 +314,7 @@ fn test_files_window_follows_a_language_change_in_every_view() ! {
 	app.set_view_mode(.commander)
 	app.set_view_mode(.columns)
 	set_desktop_language(.es)
-	columns := app.build(ui2.rect(0, 0, 1000, 400))!
+	columns := app.build(ui.rect(0, 0, 1000, 400))!
 	free_tree(columns)
 	assert i18n_files_entry(&app.columns[app.columns.len - 1].browser, 'notes.txt').kind_text == 'Texto plano'
 	assert i18n_files_entry(&app.dual_left, 'folder').kind_text == 'Carpeta'
@@ -326,7 +326,7 @@ fn test_files_window_follows_a_language_change_in_every_view() ! {
 	app.browser.read(missing)
 	assert app.browser.error == 'No se puede abrir ${missing}'
 	set_desktop_language(.ru)
-	failed := app.build(ui2.rect(0, 0, 1000, 400))!
+	failed := app.build(ui.rect(0, 0, 1000, 400))!
 	free_tree(failed)
 	assert app.browser.error == 'Не удаётся открыть ${missing}'
 	set_desktop_language(.en)

@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn console_test_directory(name string) string {
 	path := os.join_path(os.temp_dir(), 'vinix-console-${os.getpid()}-${name}')
@@ -285,7 +285,7 @@ fn test_console_jump_open_empty_file_horizontal_view_and_build() {
 	assert console_line_window(app.text, app.lines[0], 1, 2) == '😀a'
 	assert console_line_window(app.text, app.lines[0], 100, 2) == ''
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 800, 560))!
+	tree := app.build(ui.rect(0, 0, 800, 560))!
 	free_tree(tree)
 	assert app.page_rows > 1
 	oversized := '/'.repeat(console_field_limit + 1)
@@ -430,7 +430,7 @@ fn test_console_severity_controls_wrap_and_tiny_window_preserves_filters() {
 	app.handle('console.severity.error')!
 	for width in [380, 600, 800]! {
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, f64(width), 400))!
+		tree := app.build(ui.rect(0, 0, f64(width), 400))!
 		mut count := 0
 		for child in tree.children {
 			assert child.frame.x >= 0 && child.frame.y >= 0
@@ -446,7 +446,7 @@ fn test_console_severity_controls_wrap_and_tiny_window_preserves_filters() {
 		free_tree(tree)
 	}
 	begin_frame_elements()
-	short := app.build(ui2.rect(0, 0, 380, 360))!
+	short := app.build(ui.rect(0, 0, 380, 360))!
 	for child in short.children {
 		if child.frame.y == app.severity_log_top(380) {
 			assert child.frame.y + child.frame.height < 360 - 92
@@ -454,7 +454,7 @@ fn test_console_severity_controls_wrap_and_tiny_window_preserves_filters() {
 	}
 	free_tree(short)
 	begin_frame_elements()
-	tiny := app.build(ui2.rect(0, 0, 240, 180))!
+	tiny := app.build(ui.rect(0, 0, 240, 180))!
 	assert tiny.children.len == 1 && tiny.children[0].id == 'console.resize'
 	assert tiny.children[0].frame.x + tiny.children[0].frame.width <= 240
 	assert app.severity_filter == .error && editor_bytes_text(app.filter_input) == 'keep'

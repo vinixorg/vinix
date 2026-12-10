@@ -10,7 +10,7 @@
 // in the blue footer. Other themes keep start_menu.v's destinations.
 module main
 
-import ui2
+import ui
 
 const luna_menu_width = 408
 const luna_menu_height = 488
@@ -86,11 +86,11 @@ fn luna_menu_pane_height(height int) int {
 
 // luna_menu_text_width is how wide a run of text is drawn. A desktop with no
 // fonts, as some tests build, lays out as if every letter were seven pixels.
-fn (d &Desktop) luna_menu_text_width(text string, style ui2.TextStyle) int {
+fn (d &Desktop) luna_menu_text_width(text string, style ui.TextStyle) int {
 	return if d.fonts.len > 0 { d.face_for(style).text_width(text) } else { text.len * 7 }
 }
 
-fn (mut d Desktop) luna_start_menu_element() ui2.Element {
+fn (mut d Desktop) luna_start_menu_element() ui.Element {
 	frame := d.start_menu_rect()
 	width := int(frame.width)
 	height := int(frame.height)
@@ -104,12 +104,12 @@ fn (mut d Desktop) luna_start_menu_element() ui2.Element {
 	mut children := frame_elements(80)
 	children << d.start_menu_program_pane(1, body_y, left_width, body_height)
 	// The places' column is behind its rows, so it comes before them.
-	children << ui2.view('start.places', ui2.rect(f64(places_x), f64(body_y), f64(places_width),
-		f64(body_height)), ui2.BoxStyle{
+	children << ui.view('start.places', ui.rect(f64(places_x), f64(body_y), f64(places_width),
+		f64(body_height)), ui.BoxStyle{
 		bg: luna_menu_places
 	}, [])
-	children << ui2.view('start.places.edge', ui2.rect(f64(places_x), f64(body_y), 1, f64(body_height)),
-		ui2.BoxStyle{
+	children << ui.view('start.places.edge', ui.rect(f64(places_x), f64(body_y), 1, f64(body_height)),
+		ui.BoxStyle{
 			bg: luna_menu_places_edge
 		}, [])
 	row_x := places_x + 4
@@ -124,9 +124,9 @@ fn (mut d Desktop) luna_start_menu_element() ui2.Element {
 			d.luna_menu_place(mut children, link.action, tr(link.key), link.image, row_x, y,
 				row_width, bottom, link.bold)
 			if link.arrow && y + luna_menu_place_height <= bottom {
-				children << ui2.Element{
-					...ui2.image('', 'builtin:luna_submenu', ui2.rect(f64(row_x + row_width - 12), f64(y + 11), 8, 10))
-					text_style: ui2.TextStyle{
+				children << ui.Element{
+					...ui.image('', 'builtin:luna_submenu', ui.rect(f64(row_x + row_width - 12), f64(y + 11), 8, 10))
+					text_style: ui.TextStyle{
 						color: if d.hover == link.action {
 							luna_menu_select_text
 						} else {
@@ -158,7 +158,7 @@ fn (mut d Desktop) luna_start_menu_element() ui2.Element {
 	// Clickable rather than a plain view so empty space in the menu consumes a
 	// click instead of activating the window visible underneath it. Only the
 	// upper corners are round, and luna.v cuts those.
-	return ui2.clickable_view(action_start_panel, frame, ui2.BoxStyle{
+	return ui.clickable_view(action_start_panel, frame, ui.BoxStyle{
 		bg: start_menu_shell
 	}, children)
 }
@@ -166,18 +166,18 @@ fn (mut d Desktop) luna_start_menu_element() ui2.Element {
 // luna_menu_row appends a row of the menu. The row itself is the button, the
 // selection's blue under the pointer; its icon, at its own size, and its
 // label lie over it and are not what a click lands on.
-fn (d &Desktop) luna_menu_row(mut children []ui2.Element, id string, title string, image string, x int,
+fn (d &Desktop) luna_menu_row(mut children []ui.Element, id string, title string, image string, x int,
 	y int, width int, height int, icon int, bold bool, text u32) {
 	lit := d.hover == id
-	children << ui2.button(id, '', ui2.rect(f64(x), f64(y), f64(width), f64(height)), ui2.BoxStyle{
+	children << ui.button(id, '', ui.rect(f64(x), f64(y), f64(width), f64(height)), ui.BoxStyle{
 		bg:          luna_menu_select
 		radius:      2
 		transparent: !lit
-	}, ui2.TextStyle{})
-	children << ui2.Element{
-		...ui2.image('', image, ui2.rect(f64(x + 4), f64(y + (height - icon) / 2), f64(icon),
+	}, ui.TextStyle{})
+	children << ui.Element{
+		...ui.image('', image, ui.rect(f64(x + 4), f64(y + (height - icon) / 2), f64(icon),
 			f64(icon)))
-		text_style: ui2.TextStyle{
+		text_style: ui.TextStyle{
 			color: if lit {
 				luna_menu_select_text
 			} else if text == luna_menu_program_text {
@@ -187,7 +187,7 @@ fn (d &Desktop) luna_menu_row(mut children []ui2.Element, id string, title strin
 			}
 		}
 	}
-	style := ui2.TextStyle{
+	style := ui.TextStyle{
 		color: if lit { luna_menu_select_text } else { text }
 		size:  12
 		bold:  bold
@@ -204,19 +204,19 @@ fn (d &Desktop) luna_menu_row(mut children []ui2.Element, id string, title strin
 			second := unsafe { tos(title.str + next, title.len - next) }
 			line_height := if d.fonts.len > 0 { d.face_for(style).line_height } else { 14 }
 			top := y + (height - line_height * 2) / 2
-			children << ui2.label('start.defaults.line1', first, ui2.rect(f64(text_x), f64(top), f64(text_width), f64(line_height)), style)
-			children << ui2.label('start.defaults.line2', second, ui2.rect(f64(text_x), f64(top + line_height), f64(text_width), f64(line_height)), style)
+			children << ui.label('start.defaults.line1', first, ui.rect(f64(text_x), f64(top), f64(text_width), f64(line_height)), style)
+			children << ui.label('start.defaults.line2', second, ui.rect(f64(text_x), f64(top + line_height), f64(text_width), f64(line_height)), style)
 			return
 		}
 	}
 	subtitle := id == app_start_actions[1] && height == luna_menu_program_height
-	children << ui2.label('', title, ui2.rect(f64(text_x), f64(if subtitle { y + 3 } else { y }),
+	children << ui.label('', title, ui.rect(f64(text_x), f64(if subtitle { y + 3 } else { y }),
 		f64(text_width), f64(if subtitle { 18 } else { height })), style)
 }
 
 // Borrow both lines from the translated title. Prefer a word boundary, and
 // split between complete UTF-8 characters when the language has no spaces.
-fn (d &Desktop) luna_menu_line_break(title string, width int, style ui2.TextStyle) int {
+fn (d &Desktop) luna_menu_line_break(title string, width int, style ui.TextStyle) int {
 	if d.luna_menu_text_width(title, style) <= width { return title.len }
 	mut at := 0
 	mut fit := 0
@@ -234,7 +234,7 @@ fn (d &Desktop) luna_menu_line_break(title string, width int, style ui2.TextStyl
 
 // luna_menu_place is a row of the places' column, left out when it would
 // reach past the column's `bottom`.
-fn (d &Desktop) luna_menu_place(mut children []ui2.Element, id string, title string, image string, x int,
+fn (d &Desktop) luna_menu_place(mut children []ui.Element, id string, title string, image string, x int,
 	y int, width int, bottom int, bold bool) {
 	if y + luna_menu_place_height > bottom {
 		return
@@ -254,18 +254,18 @@ fn luna_menu_plain(text string) string {
 	return if end > 0 { unsafe { tos(text.str, end) } } else { text }
 }
 
-fn luna_menu_rule(id string, x int, y int, width int) ui2.Element {
-	return ui2.view(id, ui2.rect(f64(x + 6), f64(y), f64(width - 12), 1), ui2.BoxStyle{
+fn luna_menu_rule(id string, x int, y int, width int) ui.Element {
+	return ui.view(id, ui.rect(f64(x + 6), f64(y), f64(width - 12), 1), ui.BoxStyle{
 		bg: luna_menu_places_rule
 	}, [])
 }
 
 // luna_menu_all_programs is the row at the foot of the program column: its
 // name in bold and the green arrow after it, the pair in the middle.
-fn (d &Desktop) luna_menu_all_programs(mut children []ui2.Element, x int, y int, width int, height int) {
+fn (d &Desktop) luna_menu_all_programs(mut children []ui.Element, x int, y int, width int, height int) {
 	lit := d.hover == action_start_all
 	title := luna_menu_plain(tr('start.all_programs'))
-	style := ui2.TextStyle{
+	style := ui.TextStyle{
 		color: if lit { luna_menu_select_text } else { luna_menu_program_text }
 		size:  12
 		bold:  true
@@ -274,24 +274,24 @@ fn (d &Desktop) luna_menu_all_programs(mut children []ui2.Element, x int, y int,
 	arrow := 20
 	text_width := d.luna_menu_text_width(title, style)
 	start := x + (width - text_width - 8 - arrow) / 2
-	children << ui2.button(action_start_all, '', ui2.rect(f64(x), f64(y), f64(width), f64(height)),
-		ui2.BoxStyle{
+	children << ui.button(action_start_all, '', ui.rect(f64(x), f64(y), f64(width), f64(height)),
+		ui.BoxStyle{
 			bg:          luna_menu_select
 			radius:      2
 			transparent: !lit
-		}, ui2.TextStyle{})
-	children << ui2.label('', title, ui2.rect(f64(start), f64(y), f64(text_width + 4), f64(height)),
+		}, ui.TextStyle{})
+	children << ui.label('', title, ui.rect(f64(start), f64(y), f64(text_width + 4), f64(height)),
 		style)
-	children << ui2.image('', 'builtin:luna_arrow', ui2.rect(f64(start + text_width + 8), f64(y +
+	children << ui.image('', 'builtin:luna_arrow', ui.rect(f64(start + text_width + 8), f64(y +
 		(height - arrow) / 2), arrow, arrow))
 }
 
 // luna_menu_session appends a session button whose right end is at `right`:
 // its coloured square and its name, lit under the pointer. It returns where
 // the button before it ends.
-fn (d &Desktop) luna_menu_session(mut children []ui2.Element, id string, title string, image string, right int,
+fn (d &Desktop) luna_menu_session(mut children []ui.Element, id string, title string, image string, right int,
 	foot_y int) int {
-	style := ui2.TextStyle{
+	style := ui.TextStyle{
 		color: 0xffffff
 		size:  12
 		lines: 1
@@ -301,20 +301,20 @@ fn (d &Desktop) luna_menu_session(mut children []ui2.Element, id string, title s
 	x := right - width
 	height := luna_menu_foot_rows - 10
 	y := foot_y + 5
-	children << ui2.button(id, '', ui2.rect(f64(x), f64(y), f64(width), f64(height)), ui2.BoxStyle{
+	children << ui.button(id, '', ui.rect(f64(x), f64(y), f64(width), f64(height)), ui.BoxStyle{
 		bg:          luna_menu_foot_hover
 		radius:      3
 		transparent: d.hover != id
-	}, ui2.TextStyle{})
-	children << ui2.image('', image, ui2.rect(f64(x + 6), f64(y + (height - luna_menu_session_icon) / 2),
+	}, ui.TextStyle{})
+	children << ui.image('', image, ui.rect(f64(x + 6), f64(y + (height - luna_menu_session_icon) / 2),
 		luna_menu_session_icon, luna_menu_session_icon))
-	children << ui2.label('', title, ui2.rect(f64(x + 6 + luna_menu_session_icon + 5), f64(y),
+	children << ui.label('', title, ui.rect(f64(x + 6 + luna_menu_session_icon + 5), f64(y),
 		f64(text_width + 4), f64(height)), style)
 	return x - 6
 }
 
 // Keep restart and suspend available behind Turn Off Computer, as in XP.
-fn (d &Desktop) luna_menu_power_choices(mut children []ui2.Element, width int, bottom int) {
+fn (d &Desktop) luna_menu_power_choices(mut children []ui.Element, width int, bottom int) {
 	mut actions := [6]string{}
 	actions[0] = action_start_shutdown
 	actions[1] = if d.idle.mac_restart { action_start_restart_macos } else { action_start_restart }
@@ -337,8 +337,8 @@ fn (d &Desktop) luna_menu_power_choices(mut children []ui2.Element, width int, b
 	x := if width > desired_width { width - desired_width } else { 1 }
 	popup_width := width - x - 2
 	y := bottom - height
-	children << ui2.clickable_view(action_start_power_panel, ui2.rect(f64(x), f64(y), f64(popup_width), f64(height)),
-		ui2.BoxStyle{
+	children << ui.clickable_view(action_start_power_panel, ui.rect(f64(x), f64(y), f64(popup_width), f64(height)),
+		ui.BoxStyle{
 			bg:            luna_menu_places
 			border_color:  luna_menu_places_edge
 			border_left:   1
@@ -394,7 +394,7 @@ fn (mut d Desktop) handle_luna_start_action(action string) {
 
 // luna_menu_recent_pane replaces the places with a program's recent items, or
 // with every program's for Recent Items.
-fn (d &Desktop) luna_menu_recent_pane(mut children []ui2.Element, x int, y int, width int, height int) {
+fn (d &Desktop) luna_menu_recent_pane(mut children []ui.Element, x int, y int, width int, height int) {
 	title := if d.start_menu_recent_app >= 0 && d.start_menu_recent_app < available_apps.len {
 		app_title_text(available_apps[d.start_menu_recent_app].title)
 	} else {
@@ -404,8 +404,8 @@ fn (d &Desktop) luna_menu_recent_pane(mut children []ui2.Element, x int, y int, 
 		width, 30, 16, true, luna_menu_places_text)
 	children << luna_menu_rule('start.recent.rule', x, y + 35, width)
 	if d.start_menu_recent_items.len == 0 {
-		children << ui2.label('start.recent.empty', tr('start.recent_empty'), ui2.rect(f64(x + 10),
-			f64(y + 44), f64(width - 20), 22), ui2.TextStyle{
+		children << ui.label('start.recent.empty', tr('start.recent_empty'), ui.rect(f64(x + 10),
+			f64(y + 44), f64(width - 20), 22), ui.TextStyle{
 			color: luna_menu_places_muted
 			size:  12
 		})

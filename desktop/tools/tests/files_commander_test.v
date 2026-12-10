@@ -2,9 +2,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn commander_element(tree ui2.Element, id string) ?ui2.Element {
+fn commander_element(tree ui.Element, id string) ?ui.Element {
 	if tree.id == id {
 		return tree
 	}
@@ -55,7 +55,7 @@ fn test_commander_panes_navigate_and_scroll_independently() ! {
 	assert app.dual_left.path == left
 	assert app.dual_right.path == right
 
-	tree := app.build(ui2.rect(0, 0, 700, 340))!
+	tree := app.build(ui.rect(0, 0, 700, 340))!
 	commander_button := commander_element(tree, files_action_view_commander) or { panic('missing commander button') }
 	list_button := commander_element(tree, files_action_view_list) or { panic('missing list button') }
 	assert commander_button.image_path == 'builtin:toolbar_panes'
@@ -141,7 +141,7 @@ fn test_files_toolbar_is_borderless_icons_round_one_view_switcher() ! {
 	mut app := FileBrowserApp{}
 	app.settings = default_files_settings()
 	app.browser.read(root.clone())
-	tree := app.build(ui2.rect(0, 0, 700, 340))!
+	tree := app.build(ui.rect(0, 0, 700, 340))!
 	back := commander_element(tree, files_action_back) or { panic('missing Back') }
 	forward := commander_element(tree, files_action_forward) or { panic('missing Forward') }
 	up := commander_element(tree, files_action_up) or { panic('missing Up') }
@@ -182,7 +182,7 @@ fn test_files_toolbar_is_borderless_icons_round_one_view_switcher() ! {
 
 	app.handle(app.browser.entries[0].row_action)!
 	app.handle(files_action_view_columns)!
-	moved := app.build(ui2.rect(0, 0, 700, 340))!
+	moved := app.build(ui.rect(0, 0, 700, 340))!
 	moved_back := commander_element(moved, files_action_back) or { panic('missing Back') }
 	moved_columns := commander_element(moved, files_action_view_columns) or { panic('missing columns') }
 	assert moved_back.enabled
@@ -202,7 +202,7 @@ fn test_files_toolbar_falls_back_for_a_compositor_without_its_glyphs() ! {
 	app.settings = default_files_settings()
 	app.browser.read(root.clone())
 	app_compositor_extended = app_extended & ~app_extended_toolbar_glyphs
-	tree := app.build(ui2.rect(0, 0, 700, 340))!
+	tree := app.build(ui.rect(0, 0, 700, 340))!
 	back := commander_element(tree, files_action_back) or { panic('missing Back') }
 	list := commander_element(tree, files_action_view_list) or { panic('missing list') }
 	settings := commander_element(tree, files_action_settings) or { panic('missing settings') }

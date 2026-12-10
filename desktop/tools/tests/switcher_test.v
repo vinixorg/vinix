@@ -5,7 +5,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
 // The window switcher, driven by the exact byte sequences the keyboard drivers
 // send. A terminal has no way to say "Cmd", so these three strings are the
@@ -29,7 +29,7 @@ fn fixture_desktop() Desktop {
 	return desktop
 }
 
-fn switcher_element_named(root ui2.Element, id string) ?ui2.Element {
+fn switcher_element_named(root ui.Element, id string) ?ui.Element {
 	if root.id == id {
 		return root
 	}

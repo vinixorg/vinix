@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (mut a ArchiveApp) focus_field(field int) {
 	if a.operation != .idle { return }
@@ -192,16 +192,16 @@ fn (mut a ArchiveApp) paste_input(text string) {
 	a.select_all = false
 }
 
-fn archive_button(id string, x int, y int, width int, active bool) ui2.Element {
+fn archive_button(id string, x int, y int, width int, active bool) ui.Element {
 	return console_button(id, id, x, y, width, active)
 }
 
-fn archive_label(key string, x int, y int, width int) ui2.Element {
-	return ui2.label('', tr(key), ui2.rect(f64(x), f64(y), f64(width), 28),
-		ui2.TextStyle{ color: body_muted, size: 12 })
+fn archive_label(key string, x int, y int, width int) ui.Element {
+	return ui.label('', tr(key), ui.rect(f64(x), f64(y), f64(width), 28),
+		ui.TextStyle{ color: body_muted, size: 12 })
 }
 
-fn (mut a ArchiveApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a ArchiveApp) build(size ui.Rect) !ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	footer := height - 202
@@ -227,34 +227,34 @@ fn (mut a ArchiveApp) build(size ui2.Rect) !ui2.Element {
 			index := a.scroll + row
 			if index >= a.entries.len { break }
 			entry := a.entries[index]
-			children << ui2.button(archive_row_actions[row], if entry.selected { '[x]' } else { '[ ]' },
-				ui2.rect(18, f64(180 + row * 22), 34, 20),
-				ui2.BoxStyle{bg: if entry.selected { app_accent } else { settings_choice_bg }, radius: 3},
-				ui2.TextStyle{color: if entry.selected { u32(0xffffff) } else { body_text }, size: 12, align: .center})
-			children << ui2.label('', entry.name, ui2.rect(60, f64(180 + row * 22), f64(width - 212), 22),
-				ui2.TextStyle{ color: body_text, size: 12 })
-			children << ui2.label('', if entry.directory {
+			children << ui.button(archive_row_actions[row], if entry.selected { '[x]' } else { '[ ]' },
+				ui.rect(18, f64(180 + row * 22), 34, 20),
+				ui.BoxStyle{bg: if entry.selected { app_accent } else { settings_choice_bg }, radius: 3},
+				ui.TextStyle{color: if entry.selected { u32(0xffffff) } else { body_text }, size: 12, align: .center})
+			children << ui.label('', entry.name, ui.rect(60, f64(180 + row * 22), f64(width - 212), 22),
+				ui.TextStyle{ color: body_text, size: 12 })
+			children << ui.label('', if entry.directory {
 				tr('archive.directory')
 			} else {
 				entry.size_text
 			},
-				ui2.rect(f64(width - 145), f64(180 + row * 22), 127, 22),
-				ui2.TextStyle{ color: body_muted, size: 12, align: .right })
+				ui.rect(f64(width - 145), f64(180 + row * 22), 127, 22),
+				ui.TextStyle{ color: body_muted, size: 12, align: .right })
 		}
 	}
 	children << archive_button('archive.up', 14, footer, 76, false)
 	children << archive_button('archive.down', 98, footer, 76, false)
 	children << archive_button('archive.cancel', 190, footer, 88, a.operation != .idle)
-	children << ui2.label('', a.progress_text, ui2.rect(298, f64(footer), f64(width - 312), 28),
-		ui2.TextStyle{ color: body_muted, size: 12 })
+	children << ui.label('', a.progress_text, ui.rect(298, f64(footer), f64(width - 312), 28),
+		ui.TextStyle{ color: body_muted, size: 12 })
 	children << archive_label('archive.source_label', 14, footer + 46, 100)
 	children << console_field('archive.source', editor_bytes_text(a.source_input), 116, footer + 44, width - 130, a.focus == 2)
 	children << archive_label('archive.output_label', 14, footer + 86, 100)
 	children << console_field('archive.output', editor_bytes_text(a.output_input), 116, footer + 84, width - 248, a.focus == 3)
 	children << archive_button('archive.create', width - 124, footer + 85, 110, false)
-	children << ui2.label('', tr(a.status_key), ui2.rect(14, f64(footer + 126), f64(width - 28), 40),
-		ui2.TextStyle{ color: body_muted, size: 12, lines: 2 })
-	children << ui2.label('', tr('archive.limits'), ui2.rect(14, f64(footer + 170), f64(width - 28), 24),
-		ui2.TextStyle{ color: body_muted, size: 11 })
-	return ui2.screen(app_surface, children)
+	children << ui.label('', tr(a.status_key), ui.rect(14, f64(footer + 126), f64(width - 28), 40),
+		ui.TextStyle{ color: body_muted, size: 12, lines: 2 })
+	children << ui.label('', tr('archive.limits'), ui.rect(14, f64(footer + 170), f64(width - 28), 24),
+		ui.TextStyle{ color: body_muted, size: 11 })
+	return ui.screen(app_surface, children)
 }

@@ -103,7 +103,7 @@ fn (inputs BuildInputs) fresh_build(index int, common map[string]string) !string
 	run([toolchain + '/v', 'version'], common, attempt, evidence + '/v.version')!
 	mtime := i64(946684800 + index * 86400)
 	os.utime(source + '/desktop/platform.c.v', mtime, mtime)!
-	os.utime(ui2 + '/ui/vml_compiled.v', mtime, mtime)!
+	os.utime(ui2 + '/core/vml_compiled.v', mtime, mtime)!
 	os.utime(sysroot + '/usr/lib/libc.a', mtime, mtime)!
 	build := if inputs.arch == 'amd64' { attempt + '/native-output' } else { source + '/build' }
 	mask := if index == 1 { '022' } else { '077' }

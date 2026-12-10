@@ -490,7 +490,7 @@ can launch them.
 
 ## Validation
 
-`desktop/tools/test-utility-parity.sh` stages the actual desktop and ui2 model
+`desktop/tools/test-utility-parity.sh` stages the actual desktop and ui model
 and runs the new utility behavior tests together, using the production V
 frontend with `-gc none -manualfree`. It is also called by
 `desktop/tools/test-utilities.sh`, whose existing cases exercise native app IPC,

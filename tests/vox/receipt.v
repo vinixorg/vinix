@@ -81,7 +81,7 @@ fn receipt() ! {
 	for name in ['paint_transport.v', 'chromium_native_text_controls.v', 'vinix_native_controls.v'] {
 		os.cp(work + '/browser-source/layout/' + name, work + '/browser-' + name)!
 	}
-	os.cp(work + '/modules/ui2/ui/vox_native_font_metrics.v', work + '/native-font-metrics.v')!
+	os.cp(work + '/modules/ui/core/vox_native_font_metrics.v', work + '/native-font-metrics.v')!
 	os.cp(work + '/modules/processmetrics/vinix_memory.v', work + '/resident-memory.v')!
 	os.cp(work + '/modules/processmetrics/memory_default.v', work + '/memory-default.v')!
 	command(['mcopy', '-o', '-i', work + '/boot.img', '::/boot/vinix', work + '/kernel'])!
@@ -94,7 +94,7 @@ fn receipt() ! {
 	mut lines := ['time\t' + time.now().format_ss(),
 		'vinix\t' + command(['git', 'rev-parse', 'HEAD'])!.trim_space(),
 		'vox\t' + command(['git', '-C', root + '/../vox2', 'rev-parse', 'HEAD'])!.trim_space(),
-		'ui2\t' + command(['git', '-C', root + '/../ui2', 'rev-parse', 'HEAD'])!.trim_space()]
+		'ui2\t' + command(['git', '-C', root + '/../ui', 'rev-parse', 'HEAD'])!.trim_space()]
 	for repository in ['vinix', 'vox2', 'ui2'] {
 		directory := if repository == 'vinix' { root } else { root + '/../' + repository }
 		patch := work + '/' + repository + '-source.patch'

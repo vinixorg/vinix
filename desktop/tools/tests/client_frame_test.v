@@ -2,15 +2,15 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 struct ClientFrameTestApp {
 mut:
 	last_pointer AppPointerPayload
 }
 
-fn (mut a ClientFrameTestApp) build(size ui2.Rect) !ui2.Element {
-	return ui2.view('test-client', size, ui2.BoxStyle{ bg: 0xffffff }, [])
+fn (mut a ClientFrameTestApp) build(size ui.Rect) !ui.Element {
+	return ui.view('test-client', size, ui.BoxStyle{ bg: 0xffffff }, [])
 }
 
 fn (mut a ClientFrameTestApp) handle(_ string) ! {}
@@ -89,7 +89,7 @@ fn test_client_frame_fills_window_under_every_theme_and_recovers_standard_contro
 		frame := d.window_element(0)
 		assert frame.box.transparent
 		assert frame.children.len == 9
-		assert frame.children[0].frame == ui2.rect(0, 0, 400, 260)
+		assert frame.children[0].frame == ui.rect(0, 0, 400, 260)
 		for child in frame.children {
 			assert child.id != d.windows[0].id_titlebar
 		}

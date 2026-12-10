@@ -3,9 +3,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn disk_usage_capacity_test_has_text(tree ui2.Element, text string) bool {
+fn disk_usage_capacity_test_has_text(tree ui.Element, text string) bool {
 	if tree.text == text { return true }
 	for child in tree.children {
 		if disk_usage_capacity_test_has_text(child, text) { return true }
@@ -78,7 +78,7 @@ fn test_disk_usage_capacity_localized_cards_compact_layout_and_unknown_state() {
 	defer { app.close_app() }
 	for language in [DesktopLanguage.en, .es, .ru]! {
 		set_desktop_language(language)
-		for size in [ui2.rect(0, 0, 880, 546), ui2.rect(0, 0, 400, 250)]! {
+		for size in [ui.rect(0, 0, 880, 546), ui.rect(0, 0, 400, 250)]! {
 			begin_frame_elements()
 			tree := app.build(size)!
 			for key in ['disk_usage.capacity.total', 'disk_usage.capacity.used',
@@ -100,14 +100,14 @@ fn test_disk_usage_capacity_localized_cards_compact_layout_and_unknown_state() {
 	}
 	app.scanner.capacity = DiskUsageCapacity{}
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 400, 250))!
+	tree := app.build(ui.rect(0, 0, 400, 250))!
 	assert disk_usage_capacity_test_has_text(tree, tr('disk_usage.capacity.unavailable'))
 	zero := disk_usage_size_text(0)
 	assert !disk_usage_capacity_test_has_text(tree, zero)
 	unsafe { zero.free() }
 	free_tree(tree)
 	begin_frame_elements()
-	tiny := app.build(ui2.rect(0, 0, 180, 96))!
+	tiny := app.build(ui.rect(0, 0, 180, 96))!
 	assert disk_usage_capacity_test_has_text(tiny, tr('disk_usage.capacity.resize'))
 	free_tree(tiny)
 }

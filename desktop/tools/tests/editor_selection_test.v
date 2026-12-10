@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
-fn editor_selection_find(element ui2.Element, id string) ?ui2.Element {
+fn editor_selection_find(element ui.Element, id string) ?ui.Element {
 	if element.id == id { return element }
 	for child in element.children { if found := editor_selection_find(child, id) { return found } }
 	return none
@@ -89,7 +89,7 @@ fn test_editor_selection_pointer_drag_multiline_highlight_and_scroll_stay_visibl
 	app.paste_input('aй😀\nsecond\nthird\nfourth\nfifth')
 	app.scroll = 0
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 700, 180))!)
+	free_tree(app.build(ui.rect(0, 0, 700, 180))!)
 	app.pointer_event(.down, .left, 0, 18, 90, 700, 180)
 	assert app.cursor == 1 && app.selection_dragging
 	app.pointer_event(.move, .no_button, 0, 26, 108, 700, 180)
@@ -97,14 +97,14 @@ fn test_editor_selection_pointer_drag_multiline_highlight_and_scroll_stay_visibl
 	app.pointer_event(.up, .left, 0, 26, 108, 700, 180)
 	assert !app.selection_dragging && !app.pointer_moves_matter()
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 700, 180))!
+	tree := app.build(ui.rect(0, 0, 700, 180))!
 	assert editor_selection_find(tree, 'editor.selection.highlight') != none
 	free_tree(tree)
 	app.pointer_event(.scroll, .no_button, -1, 26, 108, 700, 180)
 	scrolled := app.scroll
 	assert scrolled > 0
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 700, 180))!)
+	free_tree(app.build(ui.rect(0, 0, 700, 180))!)
 	assert app.scroll == scrolled
 }
 
@@ -116,7 +116,7 @@ fn test_editor_selection_pointer_uses_find_save_and_guard_document_offset() {
 	app.save_as_open = true
 	app.pending_action = .close
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 700, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 700, 500))!)
 	top := app.document_top()
 	app.pointer_event(.down, .left, 0, 26, top + 10, 700, 500)
 	assert app.cursor == 2 && app.focus == .document

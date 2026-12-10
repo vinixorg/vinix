@@ -6,7 +6,7 @@
 module main
 
 import gfx
-import ui2
+import ui
 
 #include "heap_tracker.h"
 
@@ -30,7 +30,7 @@ fn renderer_memory_frames(mut app SettingsApp, count int) {
 	for _ in 0 .. count {
 		begin_frame_elements()
 		app.graphics_initialized = false
-		tree := app.build(ui2.rect(0, 0, 696, 410)) or { panic(err) }
+		tree := app.build(ui.rect(0, 0, 696, 410)) or { panic(err) }
 		free_tree(tree)
 	}
 }

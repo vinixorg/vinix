@@ -73,7 +73,7 @@ pub fn package(repo string, vox string, work string, sdk string, arch string, st
 	fonts := private + '/usr/share/fonts/vinix'
 	for name in ['Roboto-Regular.ttf', 'Roboto-Bold.ttf', 'Roboto-Italic.ttf', 'Roboto-BoldItalic.ttf',
 		'RobotoMono-Regular.ttf', 'RobotoMono-Bold.ttf', 'Roboto-OFL.txt', 'RobotoMono-OFL.txt'] {
-		copy_file(repo + '/third_party/ui2/assets/fonts/' + name, fonts + '/' + name)!
+		copy_file(repo + '/third_party/ui/assets/fonts/' + name, fonts + '/' + name)!
 	}
 	copy_file(repo + '/build-support/vox/fonts.conf', private + '/etc/fonts/vox.conf')!
 	resources := {

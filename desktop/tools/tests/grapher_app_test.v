@@ -6,7 +6,7 @@ import math
 import os
 import encoding.xml
 import strconv
-import ui2
+import ui
 
 fn grapher_test_value(source string, x f64, expected f64) {
 	program := grapher_parse(source) or { panic('expected valid expression') }
@@ -292,8 +292,8 @@ fn test_grapher_resize_and_native_wire_use_supported_finite_elements() {
 	mut app := GrapherApp{}
 	app.initialize()
 	defer { app.close_app() }
-	for size in [ui2.rect(0, 0, 840, 636), ui2.rect(0, 0, 320, 380), ui2.rect(0, 0, 440, 410),
-		ui2.rect(0, 0, 1600, 900)]! {
+	for size in [ui.rect(0, 0, 840, 636), ui.rect(0, 0, 320, 380), ui.rect(0, 0, 440, 410),
+		ui.rect(0, 0, 1600, 900)]! {
 		begin_frame_elements()
 		tree := app.build(size)!
 		mut encoded := []u8{cap: 1024 * 1024}
@@ -541,7 +541,7 @@ fn test_grapher_document_controls_fit_default_and_minimum_layout() {
 	mut app := GrapherApp{}
 	app.initialize()
 	defer { app.close_app() }
-	for size in [ui2.rect(0, 0, 840, 636), ui2.rect(0, 0, 320, 380)]! {
+	for size in [ui.rect(0, 0, 840, 636), ui.rect(0, 0, 320, 380)]! {
 		app.handle('grapher.page.document')!
 		begin_frame_elements()
 		tree := app.build(size)!
@@ -706,7 +706,7 @@ fn test_grapher_png_keyboard_path_and_layout_preserve_document_and_csv_destinati
 	app.key_input('\x01relative.png\r')
 	assert app.export_status == 'grapher.png_invalid'
 	assert app.field_text(5) == csv && app.field_text(6) == document
-	for size in [ui2.rect(0, 0, 840, 636), ui2.rect(0, 0, 320, 452)]! {
+	for size in [ui.rect(0, 0, 840, 636), ui.rect(0, 0, 320, 452)]! {
 		app.handle('grapher.page.png')!
 		begin_frame_elements()
 		tree := app.build(size)!
@@ -745,7 +745,7 @@ fn test_grapher_png_writer_failure_preserves_plot_and_does_not_accept_stale_valu
 	assert app.dirty && !app.write_graph_png(-1)
 }
 
-fn grapher_layout_test_find(tree ui2.Element, id string) ?ui2.Element {
+fn grapher_layout_test_find(tree ui.Element, id string) ?ui.Element {
 	if tree.id == id { return tree }
 	for child in tree.children {
 		if found := grapher_layout_test_find(child, id) { return found }
@@ -753,7 +753,7 @@ fn grapher_layout_test_find(tree ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn grapher_layout_test_bounds(tree ui2.Element) {
+fn grapher_layout_test_bounds(tree ui.Element) {
 	for child in tree.children {
 		assert math.is_finite(child.frame.x) && math.is_finite(child.frame.y)
 		assert math.is_finite(child.frame.width) && math.is_finite(child.frame.height)
@@ -773,9 +773,9 @@ fn test_grapher_layout_pages_bound_every_rectangle_in_all_languages_and_native_w
 	defer { app.close_app() }
 	for language in desktop_languages {
 		set_desktop_language(language)
-		for size in [ui2.rect(0, 0, 840, 626), ui2.rect(0, 0, 600, 452),
-			ui2.rect(0, 0, 599, 452), ui2.rect(0, 0, 600, 451), ui2.rect(0, 0, 280, 320),
-			ui2.rect(0, 0, 320, 380), ui2.rect(0, 0, 440, 410), ui2.rect(0, 0, 2000, 960)]! {
+		for size in [ui.rect(0, 0, 840, 626), ui.rect(0, 0, 600, 452),
+			ui.rect(0, 0, 599, 452), ui.rect(0, 0, 600, 451), ui.rect(0, 0, 280, 320),
+			ui.rect(0, 0, 320, 380), ui.rect(0, 0, 440, 410), ui.rect(0, 0, 2000, 960)]! {
 			compact := size.width < 600 || size.height < 452
 			for page, action in ['grapher.page.graph', 'grapher.page.document',
 				'grapher.page.csv', 'grapher.page.png', 'grapher.page.svg']! {
@@ -850,8 +850,8 @@ fn test_grapher_tiny_layout_has_bounded_action_and_hint_without_mutating_graph()
 	app.key_input('\xd0')
 	assert app.pending_length == 1
 	values, connections, range, program := app.values, app.connect, app.range, app.program
-	for size in [ui2.rect(0, 0, 180, 96), ui2.rect(0, 0, 279, 319), ui2.rect(0, 0, 96, 200),
-		ui2.rect(0, 0, 32, 32), ui2.rect(0, 0, 0, 0), ui2.rect(0, 0, -3, -8)]! {
+	for size in [ui.rect(0, 0, 180, 96), ui.rect(0, 0, 279, 319), ui.rect(0, 0, 96, 200),
+		ui.rect(0, 0, 32, 32), ui.rect(0, 0, 0, 0), ui.rect(0, 0, -3, -8)]! {
 		begin_frame_elements()
 		tree := app.build(size)!
 		assert tree.frame.width == if size.width > 0 { size.width } else { 0 }
@@ -874,7 +874,7 @@ fn test_grapher_tiny_layout_has_bounded_action_and_hint_without_mutating_graph()
 	app.handle('grapher.plot')!
 	assert !app.plotted && app.status == 'grapher.expression_invalid'
 	begin_frame_elements()
-	resized := app.build(ui2.rect(0, 0, 280, 320))!
+	resized := app.build(ui.rect(0, 0, 280, 320))!
 	assert app.focus == 7 && app.compact_page == .png && !app.tiny_layout
 	free_tree(resized)
 	app.key_input('\x96')
@@ -890,7 +890,7 @@ fn test_grapher_compact_keyboard_reveals_each_field_and_page_switch_stops_hidden
 	app.key_input('\xd0')
 	assert app.pending_length == 1
 	begin_frame_elements()
-	first := app.build(ui2.rect(0, 0, 280, 320))!
+	first := app.build(ui.rect(0, 0, 280, 320))!
 	assert app.compact_page == .document
 	assert grapher_layout_test_find(first, 'grapher.document_path') != none
 	free_tree(first)
@@ -905,7 +905,7 @@ fn test_grapher_compact_keyboard_reveals_each_field_and_page_switch_stops_hidden
 		assert app.focus == expected % 9
 		assert app.compact_page == grapher_page_for_field(app.focus)
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 280, 320))!
+		tree := app.build(ui.rect(0, 0, 280, 320))!
 		field := grapher_layout_test_find(tree, grapher_field_actions[app.focus]) or { panic('focused field hidden') }
 		assert field.focused && field.text_selection.anchor == 0
 		free_tree(tree)
@@ -917,11 +917,11 @@ fn test_grapher_compact_keyboard_reveals_each_field_and_page_switch_stops_hidden
 	app.key_input('\x1b')
 	assert app.focus == -1
 	begin_frame_elements()
-	wide := app.build(ui2.rect(0, 0, 840, 626))!
+	wide := app.build(ui.rect(0, 0, 840, 626))!
 	assert grapher_layout_test_find(wide, 'grapher.path') != none
 	free_tree(wide)
 	begin_frame_elements()
-	compact := app.build(ui2.rect(0, 0, 280, 320))!
+	compact := app.build(ui.rect(0, 0, 280, 320))!
 	assert app.compact_page == .csv
 	free_tree(compact)
 }
@@ -946,7 +946,7 @@ fn test_grapher_compact_pages_save_open_and_export_from_the_same_preserved_field
 	for action in ['grapher.page.document', 'grapher.page.csv', 'grapher.page.png']! {
 		app.handle(action)!
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 280, 320))!
+		tree := app.build(ui.rect(0, 0, 280, 320))!
 		grapher_layout_test_bounds(tree)
 		free_tree(tree)
 		match action {
@@ -1215,7 +1215,7 @@ fn test_grapher_svg_keyboard_compact_control_and_export_preserve_other_destinati
 	assert app.focus == -1 && app.compact_page == .graph
 	app.handle('grapher.svg_path')!
 	assert app.focus == 8 && app.compact_page == .svg
-	for size in [ui2.rect(0, 0, 840, 626), ui2.rect(0, 0, 600, 452), ui2.rect(0, 0, 280, 320)]! {
+	for size in [ui.rect(0, 0, 840, 626), ui.rect(0, 0, 600, 452), ui.rect(0, 0, 280, 320)]! {
 		begin_frame_elements()
 		tree := app.build(size)!
 		grapher_layout_test_bounds(tree)

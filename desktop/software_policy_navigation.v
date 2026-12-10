@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (a &SoftwareApp) policy_read_running() bool {
 	if !a.policy_mode || a.worker == unsafe { nil } { return false }
@@ -97,7 +97,7 @@ fn (mut a SoftwareApp) policy_reader_key_input(input string) {
 	}
 }
 
-fn (mut a SoftwareApp) build_policy_reader(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_policy_reader(width int, height int) ui.Element {
 	a.policy_compact_mode = width < 640 || height < 610
 	a.anchor_policy_compact_page()
 	mut children := frame_elements(if a.policy_compact_mode { 10 } else { 32 })
@@ -107,7 +107,7 @@ fn (mut a SoftwareApp) build_policy_reader(width int, height int) ui2.Element {
 		children << software_button('software.policy.reader.back', 'Back', if width > back_width + 28 { width - back_width - 14 } else { 14 }, 8, back_width)
 		if width < 180 || height < 220 {
 			children << software_label('Enlarge to read policy.', 14, 46, content_width, 28, false)
-			return ui2.screen(app_surface, children)
+			return ui.screen(app_surface, children)
 		}
 		children << software_label(software_policy_reader_titles[a.policy_section], 14, 46, content_width, 28, false)
 		button_width := (width - 42) / 2
@@ -137,10 +137,10 @@ fn (mut a SoftwareApp) build_policy_reader(width int, height int) ui2.Element {
 		children << software_button('software.policy.next', 'Next', 126, height - 138, 100)
 		children << software_label('Read all topics, then return to the policy screen to review, confirm or cancel a change.', 14, height - 98, content_width, 90, false)
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
-fn (mut a SoftwareApp) build_policy_compact(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_policy_compact(width int, height int) ui.Element {
 	a.policy_compact_mode = false
 	mut children := frame_elements(8)
 	available := a.failure_pages.len > 0 && a.worker == unsafe { nil }
@@ -172,5 +172,5 @@ fn (mut a SoftwareApp) build_policy_compact(width int, height int) ui2.Element {
 	preferred_y := if height > 230 { height - if progress { 88 } else { 98 } } else { next_y }
 	y := if preferred_y > next_y { preferred_y } else { next_y }
 	children << software_label(a.status, 14, y, width - 28, if height > y + 8 { height - y - 8 } else { 1 }, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

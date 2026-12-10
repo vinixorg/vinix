@@ -9,7 +9,7 @@ import os
 
 fn test_native_font_owners_keep_copied_masks_after_face_retirement() ! {
 	root := os.real_path(os.dir(@FILE) + '/../../..')
-	path := root + '/third_party/ui2/assets/fonts/Roboto-Regular.ttf'
+	path := root + '/third_party/ui/assets/fonts/Roboto-Regular.ttf'
 	baseline := os.ls('/dev/fd')!.len
 	for _ in 0 .. 100 {
 		mut ctx := context()!

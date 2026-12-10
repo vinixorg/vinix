@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 fn C.vinix_heap_begin()
@@ -12,23 +12,23 @@ fn test_nested_frame_controls_borrow_model_strings_and_release_owned_labels() {
 	model := 'persistent input and title'.clone()
 	defer { unsafe { model.free() } }
 	begin_frame_elements()
-	free_tree(ui2.screen(app_surface, frame_child(ui2.label('', model,
-		ui2.rect(0, 0, 180, 24), ui2.TextStyle{}))))
+	free_tree(ui.screen(app_surface, frame_child(ui.label('', model,
+		ui.rect(0, 0, 180, 24), ui.TextStyle{}))))
 	C.vinix_heap_begin()
 	for _ in 0 .. 200 {
 		begin_frame_elements()
-		borrowed := ui2.text_field('nested.field', '', model, ui2.rect(0, 0, 180, 24),
-			ui2.BoxStyle{}, ui2.TextStyle{}, 0)
+		borrowed := ui.text_field('nested.field', '', model, ui.rect(0, 0, 180, 24),
+			ui.BoxStyle{}, ui.TextStyle{}, 0)
 		children := frame_child(borrowed)
 		assert children[0].text.str == model.str
-		free_tree(ui2.screen(app_surface, children))
+		free_tree(ui.screen(app_surface, children))
 		assert model == 'persistent input and title'
 		begin_frame_elements()
 		owned := tr_fill('disk_usage.error.cannot_open', model)
-		labels := frame_child(ui2.label(frame_owned_text_id, owned,
-			ui2.rect(0, 0, 180, 24), ui2.TextStyle{}))
+		labels := frame_child(ui.label(frame_owned_text_id, owned,
+			ui.rect(0, 0, 180, 24), ui.TextStyle{}))
 		assert labels[0].text.str == owned.str
-		free_tree(ui2.screen(app_surface, labels))
+		free_tree(ui.screen(app_surface, labels))
 	}
 	assert C.vinix_heap_end() == 0
 }
@@ -40,14 +40,14 @@ fn test_disk_usage_capacity_read_views_reports_and_refresh_do_not_retain_heap() 
 	for language in [DesktopLanguage.en, .es, .ru]! {
 		set_desktop_language(language)
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 880, 546))!)
+		free_tree(app.build(ui.rect(0, 0, 880, 546))!)
 	}
 	C.vinix_heap_begin()
 	for _ in 0 .. 200 {
 		app.scanner.capacity = disk_usage_read_capacity('/')
 		for language in [DesktopLanguage.en, .es, .ru]! {
 			set_desktop_language(language)
-			for size in [ui2.rect(0, 0, 880, 546), ui2.rect(0, 0, 400, 250), ui2.rect(0, 0, 180, 96)]! {
+			for size in [ui.rect(0, 0, 880, 546), ui.rect(0, 0, 400, 250), ui.rect(0, 0, 180, 96)]! {
 				begin_frame_elements()
 				free_tree(app.build(size)!)
 			}
@@ -57,7 +57,7 @@ fn test_disk_usage_capacity_read_views_reports_and_refresh_do_not_retain_heap() 
 		app.scanner.capacity = disk_usage_read_capacity('/vinix-capacity-missing')
 		assert !app.scanner.capacity.valid
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 400, 250))!)
+		free_tree(app.build(ui.rect(0, 0, 400, 250))!)
 		missing := app.scanner.report_csv()
 		unsafe { missing.free() }
 	}

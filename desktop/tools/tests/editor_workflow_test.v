@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn editor_workflow_home(name string) string {
 	base := os.real_path(os.temp_dir())
@@ -23,7 +23,7 @@ fn editor_workflow_choose_save_as(mut app TextEditorApp, path string) {
 	app.paste_input(path)
 }
 
-fn editor_workflow_find(element ui2.Element, id string) ?ui2.Element {
+fn editor_workflow_find(element ui.Element, id string) ?ui.Element {
 	if element.id == id { return element }
 	for child in element.children { if found := editor_workflow_find(child, id) { return found } }
 	return none
@@ -227,7 +227,7 @@ fn test_editor_workflow_save_failure_keeps_close_denied_and_all_panel_actions_re
 	app.begin_save_as()
 	app.handle(editor_action_discard)!
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 700, 500))!
+	tree := app.build(ui.rect(0, 0, 700, 500))!
 	for id in [editor_action_save_as, editor_action_save_as_create, editor_action_save_as_cancel,
 		editor_action_guard_save, editor_action_keep_editing, editor_action_discard, editor_action_confirm_discard]! {
 		control := editor_workflow_find(tree, id) or { panic('missing editor workflow action') }

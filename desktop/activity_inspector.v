@@ -2,7 +2,7 @@
 module main
 
 import desktop.activityproc
-import ui2
+import ui
 
 const activity_inspect_limit = 65_536
 const activity_inspect_fd_limit = 128
@@ -874,7 +874,7 @@ fn (inspector &ActivityInspector) report_footer_extra(width int) int {
 	return if width < 290 { 56 } else { 28 }
 }
 
-fn (mut inspector ActivityInspector) build(width int, height int) ui2.Element {
+fn (mut inspector ActivityInspector) build(width int, height int) ui.Element {
 	if inspector.width != width || inspector.language != desktop_language {
 		inspector.language = desktop_language
 		inspector.width = width
@@ -885,9 +885,9 @@ fn (mut inspector ActivityInspector) build(width int, height int) ui2.Element {
 	inspector.visible_rows = if list_height >= activity_row_height { list_height / activity_row_height } else { 1 }
 	inspector.clamp_scroll()
 	mut children := frame_elements(inspector.visible_rows + 12)
-	children << ui2.label('', tr('activity.inspector.title'), ui2.rect(12, 4, f64(width - 80), 26), ui2.TextStyle{ color: body_heading, size: 13, bold: true })
-	children << ui2.Element{
-		...ui2.button_with_image(activity_inspect_close, '', 'builtin:close', ui2.rect(f64(width - 38), 4, 26, 26), ui2.BoxStyle{ bg: app_surface, radius: 4 }, ui2.TextStyle{ color: body_text })
+	children << ui.label('', tr('activity.inspector.title'), ui.rect(12, 4, f64(width - 80), 26), ui.TextStyle{ color: body_heading, size: 13, bold: true })
+	children << ui.Element{
+		...ui.button_with_image(activity_inspect_close, '', 'builtin:close', ui.rect(f64(width - 38), 4, 26, 26), ui.BoxStyle{ bg: app_surface, radius: 4 }, ui.TextStyle{ color: body_text })
 		tooltip:             tr('activity.inspector.close')
 		accessibility_label: tr('activity.inspector.close')
 	}
@@ -898,14 +898,14 @@ fn (mut inspector ActivityInspector) build(width int, height int) ui2.Element {
 	children << activity_toolbar_button(activity_inspect_io, tr('activity.inspector.io'), 30 + tab_width * 3, 36, tab_width, inspector.tab == .io)
 	children << activity_toolbar_button(activity_inspect_diagnostics, tr(activity_inspect_diagnostics), 36 + tab_width * 4, 36, tab_width, inspector.tab == .diagnostics)
 	for index := inspector.scroll; index < inspector.line_count() && index < inspector.scroll + inspector.visible_rows; index++ {
-		children << ui2.label('', inspector.line_at(index), ui2.rect(12, f64(72 + (index - inspector.scroll) * activity_row_height), f64(width - 36), f64(activity_row_height)),
-			ui2.TextStyle{ color: body_text, size: 11 })
+		children << ui.label('', inspector.line_at(index), ui.rect(12, f64(72 + (index - inspector.scroll) * activity_row_height), f64(width - 36), f64(activity_row_height)),
+			ui.TextStyle{ color: body_text, size: 11 })
 	}
 	if inspector.line_count() > inspector.visible_rows {
 		position, thumb := activity_scroll_thumb(list_height, inspector.visible_rows, inspector.line_count(), inspector.scroll)
 		mut marks := frame_elements(1)
-		marks << ui2.view('', ui2.rect(1, f64(position), 6, f64(thumb)), ui2.BoxStyle{ bg: body_muted, radius: 3 }, [])
-		children << ui2.clickable_view(activity_inspect_scrollbar, ui2.rect(f64(width - 10), 72, 8, f64(list_height)), ui2.BoxStyle{ bg: body_rule, radius: 4 }, marks)
+		marks << ui.view('', ui.rect(1, f64(position), 6, f64(thumb)), ui.BoxStyle{ bg: body_muted, radius: 3 }, [])
+		children << ui.clickable_view(activity_inspect_scrollbar, ui.rect(f64(width - 10), 72, 8, f64(list_height)), ui.BoxStyle{ bg: body_rule, radius: 4 }, marks)
 	}
 	children << activity_toolbar_button(activity_inspect_export, tr('activity.inspector.export'), 12, height - 32, 116, false)
 	mut status_x := 136
@@ -917,7 +917,7 @@ fn (mut inspector ActivityInspector) build(width int, height int) ui2.Element {
 			rates_x, rates_y, 144, inspector.diagnostics.count > 0)
 		status_x = if footer_extra > 0 { 12 } else { 286 }
 	}
-	children << ui2.label('', if inspector.export_status != '' {
+	children << ui.label('', if inspector.export_status != '' {
 		inspector.export_status
 	} else if inspector.exited {
 		tr('activity.inspector.exited')
@@ -927,8 +927,8 @@ fn (mut inspector ActivityInspector) build(width int, height int) ui2.Element {
 		tr('activity.inspector.truncated')
 	} else {
 		''
-	}, ui2.rect(f64(status_x), f64(height - 30 - footer_extra), f64(width - status_x - 12), 26), ui2.TextStyle{ color: body_muted, size: 10 })
-	return ui2.view('activity.inspector', ui2.rect(0, 0, f64(width), f64(height)), ui2.BoxStyle{ bg: body_panel }, children)
+	}, ui.rect(f64(status_x), f64(height - 30 - footer_extra), f64(width - status_x - 12), 26), ui.TextStyle{ color: body_muted, size: 10 })
+	return ui.view('activity.inspector', ui.rect(0, 0, f64(width), f64(height)), ui.BoxStyle{ bg: body_panel }, children)
 }
 
 fn (mut inspector ActivityInspector) key_input(input string) {

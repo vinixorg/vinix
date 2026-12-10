@@ -17,7 +17,7 @@ whose final musl libraries are already pinned.
 ```sh
 v -cc cc -path '@vlib|@vmodules|build-support' \
     run tests/native-desktop-reproducibility/main.v \
-    /path/to/new-state "$PWD" "$revision" /path/to/ui2 "$ui2_revision" \
+    /path/to/new-state "$PWD" "$revision" /path/to/ui "$ui2_revision" \
     amd64 /path/to/sysroot.tar "$sysroot_sha256" \
     /path/to/v-runtime.tar "$v_runtime_sha256" /path/to/llvm/bin /path/to/lld/bin
 ```
@@ -25,7 +25,7 @@ v -cc cc -path '@vlib|@vmodules|build-support' \
 Use `aarch64` and its sysroot to verify AArch64. The V runtime archive contains
 `v`, `v.mod`, `vlib/` and `thirdparty/` at its root. The sysroot and
 compiler archives must match their supplied SHA-256 digests. The fixture
-extracts the requested Vinix and ui2 commits from Git into fresh trees. Each
+extracts the requested Vinix and ui commits from Git into fresh trees. Each
 build uses its own sysroot, build and cache directories and varies the input
 mtimes, time zone and umask. It verifies that an invalid epoch stops each
 builder before staging.
@@ -59,7 +59,7 @@ v -cc cc -path "@vlib|@vmodules|$vinix_repo|$vinix_repo/build-support|$vinix_rep
 
 The tool checks both overlay archives for identical SHA-256 digests and
 compares the four input archives to the proof's `inputs/SHA256SUMS`. The
-receipt identifies the Vinix and ui2 Git archive commits and records each
+receipt identifies the Vinix and ui Git archive commits and records each
 archive's `LICENSE` SHA-256. It records the epoch, sysroot, V runtime, native
 compiler, linker, strip tool, host C compiler and the qualified overlay by
 SHA-256 where applicable. Keep the qualification bundle as the source of the
@@ -81,7 +81,7 @@ Generate receipts from trusted qualification evidence. For a published image,
 verify the release checksum signature to authenticate the image and manifest,
 then verify that the final initramfs matches the embedded receipt. A staged
 receipt from an older build fails this check when any covered file changes.
-Source license hashes describe the Vinix and ui2 source archives. The
+Source license hashes describe the Vinix and ui source archives. The
 qualification procedure controls build inputs for the five native executables.
 [Verify a signed release](release-management.md#verify-a-signed-release)
 
@@ -93,7 +93,7 @@ in small ISO fixtures and retains the receipts and verification logs.
 ```sh
 v -cc cc -path '@vlib|@vmodules|.|build-support|tools/accounts' \
     run tests/native-desktop-release/main.v /path/to/new-state /tmp/vinix-image-manifest \
-    "$PWD" /path/to/ui2 "$(command -v v)" /path/to/amd64-state/proof /path/to/aarch64-state/proof
+    "$PWD" /path/to/ui "$(command -v v)" /path/to/amd64-state/proof /path/to/aarch64-state/proof
 ```
 
 ## Qualification result

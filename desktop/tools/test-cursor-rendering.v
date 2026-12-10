@@ -18,23 +18,23 @@ fn run(command []string) ! {
 fn main() {
 	root := os.real_path(@DIR + '/../..')
 	v := os.getenv_opt('V') or { os.find_abs_path_of_executable('v')! }
-	ui2 := os.getenv_opt('VINIX_UI2_SOURCE') or { if os.is_file(root + '/../ui2/v.mod') {
-		root + '/../ui2'
+	ui2 := os.getenv_opt('VINIX_UI2_SOURCE') or { if os.is_file(root + '/../ui/v.mod') {
+		root + '/../ui'
 	} else {
-		root + '/third_party/ui2'
+		root + '/third_party/ui'
 	} }
 	work := os.join_path(os.temp_dir(), 'vinix-cursor-render-${os.getpid()}')
 	os.mkdir_all(work)!
 	defer { os.rmdir_all(work) or {} }
 	bounds := os.read_file(root + '/desktop/tools/ui2_headless_bounds.v')!.replace('(linux || vinix)', '(linux || vinix || macos)')
 	os.write_file(work + '/headless_bounds.v', bounds)!
-	run([root + '/desktop/tools/stage_ui2', work + '/modules/ui2', ui2, work + '/headless_bounds.v'])!
-	controls := work + '/modules/ui2/ui/control_state.c.v'
+	run([root + '/desktop/tools/stage_ui2', work + '/modules/ui', ui2, work + '/headless_bounds.v'])!
+	controls := work + '/modules/ui/core/control_state.c.v'
 	if os.is_file(controls) {
 		text := os.read_file(controls)!
 		if os.is_link(controls) { os.rm(controls)! }
 		os.write_file(controls, text.replace('$else $if macos {',
-			'$else $if macos && !ui2_headless ? {'))!
+			'$else $if macos && !ui_headless ? {'))!
 	}
 	run([root + '/desktop/tools/stage_app', work + '/ui', root + '/desktop',
 		ui2 + '/examples/calculator'])!
@@ -60,7 +60,7 @@ fn main() {
 		os.cp(root + '/desktop/tools/tests/' + name, work + '/ui/' + name)!
 		println('==> ${suite}')
 		run([v, '-nocache', '-w', '-gc', 'none', '-manualfree', '-enable-globals',
-			'-d', 'ui2_headless', '-path',
+			'-d', 'ui_headless', '-path',
 			'@vlib|' + work + '/modules|@vmodules|' + root + '|' + root + '/third_party|' + root + '/tools/accounts',
 			work + '/ui/' + name])!
 		os.rm(work + '/ui/' + name)!

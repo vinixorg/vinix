@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn (a &SoftwareApp) response_limit() int {
@@ -411,7 +411,7 @@ fn (mut a SoftwareApp) snapshot_paste_input(input string) {
 	a.deployment_paste_input(input)
 }
 
-fn (a &SoftwareApp) build_snapshot_compact(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_snapshot_compact(width int, height int) ui.Element {
 	mut children := frame_elements(9)
 	source_step := a.snapshot_media && a.snapshot_media_source == ''
 	title := if a.snapshot_media { 'Save media lock' } else { 'Save installed' }
@@ -432,7 +432,7 @@ fn (a &SoftwareApp) build_snapshot_compact(width int, height int) ui2.Element {
 			children << software_label(if source_step { 'Wait for offline media.' } else { 'Wait for saving to finish.' }, 14, 46, width - 28, 28, false)
 		}
 		children << software_label(a.status, 14, 78, width - 28, if height > 86 { height - 86 } else { 1 }, false)
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	if !a.snapshot_ready {
 		idle := a.worker == unsafe { nil }
@@ -474,7 +474,7 @@ fn (a &SoftwareApp) build_snapshot_compact(width int, height int) ui2.Element {
 			}
 		}
 		children << software_label(a.status, 14, status_y, width - 28, height - status_y - 8, false)
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	children << software_label(saved_title, 14, 8, width - 28, 28, false)
 	button_width := if width > 202 { 174 } else { width - 28 }
@@ -501,10 +501,10 @@ fn (a &SoftwareApp) build_snapshot_compact(width int, height int) ui2.Element {
 	preferred_y := if height > 230 { height - 98 } else { next_y }
 	y := if preferred_y > next_y { preferred_y } else { next_y }
 	children << software_label(a.status, 14, y, width - 28, if height > y + 8 { height - y - 8 } else { 1 }, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
-fn (a &SoftwareApp) build_media_receipt(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_media_receipt(width int, height int) ui.Element {
 	mut children := frame_elements(12)
 	compact := width < 640 || height < 610
 	idle := a.worker == unsafe { nil }
@@ -534,10 +534,10 @@ fn (a &SoftwareApp) build_media_receipt(width int, height int) ui2.Element {
 		status_y := if progress { 192 } else { 182 }
 		children << software_label(a.status, 14, status_y, width - 28, height - status_y - 8, false)
 	} else { a.add_status_footer(mut children, width, height, progress) }
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
-fn (mut a SoftwareApp) build_deployment_snapshot(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_deployment_snapshot(width int, height int) ui.Element {
 	if a.snapshot_receipt && width >= 320 && height >= 240 { return a.build_media_receipt(width, height) }
 	if width < 640 || height < 610 { return a.build_snapshot_compact(width, height) }
 	mut children := frame_elements(28)
@@ -590,5 +590,5 @@ fn (mut a SoftwareApp) build_deployment_snapshot(width int, height int) ui2.Elem
 	progress := a.repository_worker == .media_import && a.progress_seen
 	if progress { children << a.progress_bar(width, height) }
 	a.add_status_footer(mut children, width, height, progress)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

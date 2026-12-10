@@ -4,7 +4,7 @@ module main
 
 import desktop.sessioncore
 import desktop.sessionipc
-import ui2
+import ui
 import os
 import time
 
@@ -237,7 +237,7 @@ fn (mut d Desktop) handle_shell_dialog_at(action string, now i64) bool {
 	return true
 }
 
-fn (d &Desktop) shell_dialog_contents(width int, height int) []ui2.Element {
+fn (d &Desktop) shell_dialog_contents(width int, height int) []ui.Element {
 	mut out := frame_elements(18)
 	out << body_line(d.hub.dialog.directory.str(), 16, 12, width - 130)
 	out << settings_choice('dialog.up', 'Up', width - 96, 8, 80, false)
@@ -247,7 +247,7 @@ fn (d &Desktop) shell_dialog_contents(width int, height int) []ui2.Element {
 		out << settings_choice(d.hub.dialog.actions[i], d.hub.dialog.entries[i].str(), 16, 48 + slot * 30, width - 32, d.hub.dialog.selected == i)
 	}
 	if d.hub.dialog.kind == 2 {
-		out << ui2.clickable_view('dialog.name', ui2.rect(16, f64(height - 104), f64(width - 32), 28), ui2.BoxStyle{ bg: body_panel }, [ui2.text_field('', 'Filename', d.hub.dialog.filename.str(), ui2.rect(8, 0, f64(width - 48), 28), ui2.BoxStyle{ transparent: true }, ui2.TextStyle{ color: body_text }, 0)])
+		out << ui.clickable_view('dialog.name', ui.rect(16, f64(height - 104), f64(width - 32), 28), ui.BoxStyle{ bg: body_panel }, [ui.text_field('', 'Filename', d.hub.dialog.filename.str(), ui.rect(8, 0, f64(width - 48), 28), ui.BoxStyle{ transparent: true }, ui.TextStyle{ color: body_text }, 0)])
 	}
 	out << muted_line(d.hub.dialog.status.str(), 16, height - 72, width - 32)
 	out << settings_choice('dialog.previous', 'Previous', 16, height - 40, 90, false)

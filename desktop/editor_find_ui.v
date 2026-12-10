@@ -2,13 +2,13 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
-fn editor_edit_button(action string, label string, x int, y int, width int, enabled bool) ui2.Element {
-	return control_button(action, label, ui2.rect(f64(x), f64(y), f64(width), 26), .normal, enabled)
+fn editor_edit_button(action string, label string, x int, y int, width int, enabled bool) ui.Element {
+	return control_button(action, label, ui.rect(f64(x), f64(y), f64(width), 26), .normal, enabled)
 }
 
-fn (a &TextEditorApp) build_edit_toolbar(mut children []ui2.Element) {
+fn (a &TextEditorApp) build_edit_toolbar(mut children []ui.Element) {
 	children << editor_edit_button(editor_action_undo, tr('editor.undo'), editor_padding, 45, 68,
 		a.undo_history.len > 0)
 	children << editor_edit_button(editor_action_redo, tr('editor.redo'), editor_padding + 74, 45, 68,
@@ -24,31 +24,31 @@ fn (a &TextEditorApp) build_edit_toolbar(mut children []ui2.Element) {
 	}
 }
 
-fn editor_find_field(action string, text []u8, x int, y int, width int, focused bool) ui2.Element {
+fn editor_find_field(action string, text []u8, x int, y int, width int, focused bool) ui.Element {
 	mut label := frame_elements(1)
-	label << ui2.label('', editor_bytes_text(text), ui2.rect(5, 0, f64(width - 10), 28), ui2.TextStyle{
+	label << ui.label('', editor_bytes_text(text), ui.rect(5, 0, f64(width - 10), 28), ui.TextStyle{
 		color: body_text
 		font_family: 'mono'
 		size: 13
 	})
-	return ui2.clickable_view(action, ui2.rect(f64(x), f64(y), f64(width), 28), ui2.BoxStyle{
+	return ui.clickable_view(action, ui.rect(f64(x), f64(y), f64(width), 28), ui.BoxStyle{
 		bg:     if focused { editor_path_focus } else { body_panel }
 		radius: 5
 	}, label)
 }
 
-fn (a &TextEditorApp) build_find_panel(mut children []ui2.Element, width int) {
+fn (a &TextEditorApp) build_find_panel(mut children []ui.Element, width int) {
 	// Fields grow with the window while the controls keep room for translation.
 	field_x := 88
 	controls_x := if width > 500 { width - 204 } else { 296 }
 	field_width := controls_x - field_x - 8
 	find_y := editor_toolbar_height + 4
 	replace_y := find_y + 34
-	children << ui2.label('', tr('editor.find'), ui2.rect(10, f64(find_y), 74, 28), ui2.TextStyle{
+	children << ui.label('', tr('editor.find'), ui.rect(10, f64(find_y), 74, 28), ui.TextStyle{
 		color: body_text
 		size:  12
 	})
-	children << ui2.label('', tr('editor.replace'), ui2.rect(10, f64(replace_y), 74, 28), ui2.TextStyle{
+	children << ui.label('', tr('editor.replace'), ui.rect(10, f64(replace_y), 74, 28), ui.TextStyle{
 		color: body_text
 		size:  12
 	})
@@ -66,7 +66,7 @@ fn (a &TextEditorApp) build_find_panel(mut children []ui2.Element, width int) {
 		replace_y + 1, 96, a.query.len > 0)
 }
 
-fn (a &TextEditorApp) build_match_highlight(mut lines []ui2.Element, start int, end int, row int) {
+fn (a &TextEditorApp) build_match_highlight(mut lines []ui.Element, start int, end int, row int) {
 	if a.match_start < 0 || a.match_end <= start || a.match_start > end {
 		return
 	}
@@ -75,8 +75,8 @@ fn (a &TextEditorApp) build_match_highlight(mut lines []ui2.Element, start int, 
 	if right <= left { return }
 	x := editor_padding + editor_columns(a.text, start, left) * editor_character_width
 	width := editor_columns(a.text, left, right) * editor_character_width
-	lines << ui2.view('editor.find.highlight', ui2.rect(f64(x),
-		f64(editor_padding + row * editor_row_height), f64(width), editor_row_height), ui2.BoxStyle{
+	lines << ui.view('editor.find.highlight', ui.rect(f64(x),
+		f64(editor_padding + row * editor_row_height), f64(width), editor_row_height), ui.BoxStyle{
 		bg: editor_path_focus
 	}, [])
 }

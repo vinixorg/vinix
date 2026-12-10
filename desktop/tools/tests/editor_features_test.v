@@ -3,9 +3,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn editor_features_find(element ui2.Element, id string) ?ui2.Element {
+fn editor_features_find(element ui.Element, id string) ?ui.Element {
 	if element.id == id { return element }
 	for child in element.children {
 		if found := editor_features_find(child, id) { return found }
@@ -267,7 +267,7 @@ fn test_editor_replace_refuses_over_limit_without_changing_document_or_history()
 fn test_editor_toolbar_exposes_history_find_and_whole_character_highlight() {
 	mut editor := TextEditorApp{}
 	begin_frame_elements()
-	initial := editor.build(ui2.rect(0, 0, 700, 500))!
+	initial := editor.build(ui.rect(0, 0, 700, 500))!
 	initial_undo := editor_features_find(initial, editor_action_undo) or { panic('missing Undo') }
 	assert !initial_undo.enabled
 	initial_redo := editor_features_find(initial, editor_action_redo) or { panic('missing Redo') }
@@ -277,7 +277,7 @@ fn test_editor_toolbar_exposes_history_find_and_whole_character_highlight() {
 	editor.handle(editor_action_find)!
 	editor.key_input('й€\n')
 	begin_frame_elements()
-	tree := editor.build(ui2.rect(0, 0, 700, 500))!
+	tree := editor.build(ui.rect(0, 0, 700, 500))!
 	undo := editor_features_find(tree, editor_action_undo) or { panic('missing Undo') }
 	assert undo.enabled
 	assert editor_features_find(tree, editor_action_query) != none

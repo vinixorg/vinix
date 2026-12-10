@@ -56,7 +56,7 @@ fn verify_iso(manifest_tool string, state string, payloads map[string][]u8, rece
 	commit := command(['git', 'rev-parse', 'HEAD'])!.trim_space()
 	compiler := os.find_abs_path_of_executable('v')!
 	args := [manifest_tool, 'record', iso, 'aarch64', 'iso-preview-2026-12-03', 'preview',
-		'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui2', compiler]
+		'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui', compiler]
 	content := command(args)!
 	if content != command(args)! { return error('image inventory changed on repeat capture') }
 	image := json2.decode[Manifest](content)!.image

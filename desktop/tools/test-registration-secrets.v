@@ -18,21 +18,21 @@ fn main() {
 		os.cp('${root}/desktop/${name}', '${work}/source/desktop/${name}')!
 	}
 	ui := os.getenv_opt('VINIX_UI2_SOURCE') or {
-		if os.is_file('${root}/../ui2/v.mod') { '${root}/../ui2' } else { '${root}/third_party/ui2' }
+		if os.is_file('${root}/../ui/v.mod') { '${root}/../ui' } else { '${root}/third_party/ui' }
 	}
 	app := '${work}/app'
 	workflowbuild.stage('${work}/source', ui, app, false)!
-	controls := '${app}/modules/ui2/ui/control_state.c.v'
+	controls := '${app}/modules/ui/core/control_state.c.v'
 	if os.is_file(controls) {
 		os.write_file(controls, os.read_file(controls)!.replace('$else $if macos {',
-			'$else $if macos && !ui2_headless ? {'))!
+			'$else $if macos && !ui_headless ? {'))!
 	}
 	os.rm('${app}/main.v')!
 	v := os.getenv_opt('V') or { 'v' }
 	for name in ['registration_secret', 'registration'] {
 		os.cp('${root}/desktop/tools/tests/${name}_test.v', '${app}/${name}_test.v')!
 		workflowbuild.run(v, ['-nocache', '-cc', 'clang', '-gc', 'none',
-			'-manualfree', '-enable-globals', '-d', 'ui2_headless', '-d', 'no_segfault_handler',
+			'-manualfree', '-enable-globals', '-d', 'ui_headless', '-d', 'no_segfault_handler',
 			'-path', '@vlib|${app}/modules|${work}/source|${work}/source/tools/accounts|${work}/source/tools/packages|@vmodules|${root}/third_party',
 			'-o', '${app}/${name}.c', '${app}/${name}_test.v'])!
 		mut source := os.read_file('${app}/${name}.c')!

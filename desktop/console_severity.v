@@ -3,7 +3,7 @@
 // Levels come from explicit leading markers in the retained plain-text log.
 module main
 
-import ui2
+import ui
 
 enum ConsoleSeverity { unmarked error warning info debug }
 enum ConsoleSeverityFilter { all error warning info debug unmarked }
@@ -110,7 +110,7 @@ fn (a &ConsoleApp) severity_log_top(width int) int {
 	return 156 + ((console_severity_actions.len + columns - 1) / columns) * 34 + 8
 }
 
-fn (a &ConsoleApp) build_severity_controls(mut children []ui2.Element, width int) {
+fn (a &ConsoleApp) build_severity_controls(mut children []ui.Element, width int) {
 	columns := console_severity_columns(width)
 	available := if width > 28 { width - 28 } else { 0 }
 	// On one row the levels are a segmented control (controls.v).
@@ -123,7 +123,7 @@ fn (a &ConsoleApp) build_severity_controls(mut children []ui2.Element, width int
 		}
 		control_segment_groove(mut children, 14, 156, available, columns, chosen)
 		for index, action in console_severity_actions {
-			children << ui2.Element{
+			children << ui.Element{
 				...control_segment(action, tr(action), 14, 156, available, columns, index, index == chosen)
 				tooltip: tr('console.severity.help')
 			}
@@ -132,7 +132,7 @@ fn (a &ConsoleApp) build_severity_controls(mut children []ui2.Element, width int
 	}
 	button_width := if available >= (columns - 1) * 6 { (available - (columns - 1) * 6) / columns } else { 0 }
 	for index, action in console_severity_actions {
-		children << ui2.Element{
+		children << ui.Element{
 			...console_button(action, action, 14 + (index % columns) * (button_width + 6),
 				156 + (index / columns) * 34, button_width, a.severity_filter == console_severity_filters[index])
 			tooltip: tr('console.severity.help')

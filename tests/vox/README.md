@@ -1,24 +1,24 @@
 # Vox on the native Vinix desktop
 
 The browser is built from `~/code/vox/main.v`, with its existing DOM, CSS, layout,
-JavaScript, browser tabs and UI2 chrome. The module overlay in
+JavaScript, browser tabs and ui chrome. The module overlay in
 `build-support/vox` supplies a CPU implementation of GG's drawing contract and
-UI2's native desktop embedding API. Frames use Vinix's shared surface protocol;
+ui's native desktop embedding API. Frames use Vinix's shared surface protocol;
 keyboard and pointer events return through the desktop IPC connection.
 
-Browser controls use Vinix UI2 buttons and Vox's PNG navigation icons. Vox's
+Browser controls use Vinix ui buttons and Vox's PNG navigation icons. Vox's
 client title bar owns the window controls; the outer desktop frame is hidden.
 Tab and bookmark favicons are published from Vox's decoded image cache as
 small shared surfaces, preserving
 their alpha against the control background. The desktop never opens arbitrary
 PNG paths from the browser's cache.
 
-Page text is sent as clipped UI2 labels to the same Roboto coverage renderer as
+Page text is sent as clipped ui labels to the same Roboto coverage renderer as
 other Vinix apps. Line-box metrics are generated from `desktop/font_data.v`,
 including its nearest-size and weight selection. Text is placed at the layout
 baseline minus the selected desktop face's ascent, keeping link underlines
 aligned with the glyphs. Default HTML button bezels are sent as clipped native
-UI2 buttons while layout, captions and DOM input stay with Vox. Authored
+ui buttons while layout, captions and DOM input stay with Vox. Authored
 backgrounds, borders, radii, images and `appearance:none` keep their web paint.
 The browser's existing smoke entrypoint checks default/disabled buttons,
 hover/focus transitions, DOM mutation and these CSS overrides under both font
@@ -33,7 +33,7 @@ server or Sokol window is started. A WebGL vendor is not provided by this port.
 ## Build
 
 Run from the repository root on an ARM64 Mac with Homebrew LLVM and LLD, QEMU,
-the adjacent `v` and `ui2` checkouts, and a Vinix musl SDK with Alpine's GCC
+the adjacent `v` and `ui` checkouts, and a Vinix musl SDK with Alpine's GCC
 runtime. The ARM64 default SDK is `build-aarch64-userland/staging`. For an
 amd64 package, run `VINIX_ALPINE_DEVTOOLS=1 ./scripts/build-userland-amd64.sh`,
 set `VINIX_VOX_ARCH=x86_64`, and use `build-amd64-userland/staging`.
@@ -151,7 +151,7 @@ Invalid or overflowing counters stay unavailable. The staged processmetrics
 overlay leaves the shared Vox checkout unchanged; the receipt requires the
 sampler's native test and five live process-counter samples.
 
-Vox calls the Vinix UI2 setting `set_window_decorated(false)` before opening its
+Vox calls the Vinix ui setting `set_window_decorated(false)` before opening its
 window. Its own tab strip supplies native window buttons and the drag target;
 the compositor adds invisible resize targets. Other clients retain decorations.
 The strip preserves Vox's classic curved tab outlines, gray background and

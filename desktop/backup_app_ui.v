@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (mut a BackupApp) focus_field(field int) {
 	if a.active { return }
@@ -97,7 +97,7 @@ fn (mut a BackupApp) key_input(input string) {
 	}
 }
 
-fn (mut a BackupApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a BackupApp) build(size ui.Rect) !ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	a.page_rows = if height > 400 { (height - 386) / 30 } else { 1 }
@@ -107,33 +107,33 @@ fn (mut a BackupApp) build(size ui2.Rect) !ui2.Element {
 		key := match field { 0 { 'backup.source' } 1 { 'backup.store' } else { 'backup.restore_path' } }
 		value := match field { 0 { editor_bytes_text(a.source_input) } 1 { editor_bytes_text(a.store_input) } else { editor_bytes_text(a.restore_input) } }
 		y := 10 + field * 61
-		children << ui2.label('', tr(key), ui2.rect(14, f64(y), f64(width - 28), 20), ui2.TextStyle{color: body_muted, size: 12})
+		children << ui.label('', tr(key), ui.rect(14, f64(y), f64(width - 28), 20), ui.TextStyle{color: body_muted, size: 12})
 		children << console_field(key, value, 14, y + 23, width - 28, a.focus == field && !a.active)
 	}
 	for index, key in ['backup.start', 'backup.refresh', 'backup.restore', 'backup.cancel']! {
 		children << console_button(key, key, 14 + index * 130, 197, 120, a.active && index == 3)
 	}
-	children << ui2.label('', tr('backup.versions'), ui2.rect(14, 239, f64(width - 28), 20), ui2.TextStyle{color: body_text, size: 13})
+	children << ui.label('', tr('backup.versions'), ui.rect(14, 239, f64(width - 28), 20), ui.TextStyle{color: body_text, size: 13})
 	if a.versions.len == 0 {
-		children << ui2.label('', tr('backup.no_versions'), ui2.rect(14, 268, f64(width - 28), 28), ui2.TextStyle{color: body_muted, size: 12})
+		children << ui.label('', tr('backup.no_versions'), ui.rect(14, 268, f64(width - 28), 28), ui.TextStyle{color: body_muted, size: 12})
 	}
 	for row in 0 .. a.page_rows {
 		index := a.scroll + row
 		if index >= a.versions.len { break }
-		children << ui2.button(a.version_ids[index], a.versions[index], ui2.rect(14, f64(266 + row * 30), f64(width - 28), 26),
-			ui2.BoxStyle{bg: if a.selected == index { app_accent } else { body_panel }, radius: 4},
-			ui2.TextStyle{color: if a.selected == index { app_on_accent } else { body_text }, size: 12})
+		children << ui.button(a.version_ids[index], a.versions[index], ui.rect(14, f64(266 + row * 30), f64(width - 28), 26),
+			ui.BoxStyle{bg: if a.selected == index { app_accent } else { body_panel }, radius: 4},
+			ui.TextStyle{color: if a.selected == index { app_on_accent } else { body_text }, size: 12})
 	}
 	footer := height - 110
 	children << console_button('backup.previous', 'backup.previous', 14, footer, 110, false)
 	children << console_button('backup.next', 'backup.next', 132, footer, 90, false)
 	if a.version_limit {
-		children << ui2.label('', tr('backup.version_limit'), ui2.rect(234, f64(footer), f64(width - 248), 28), ui2.TextStyle{color: body_muted, size: 11})
+		children << ui.label('', tr('backup.version_limit'), ui.rect(234, f64(footer), f64(width - 248), 28), ui.TextStyle{color: body_muted, size: 11})
 	}
-	children << ui2.label('', tr(a.status), ui2.rect(14, f64(footer + 33), f64(width - 28), 22), ui2.TextStyle{color: body_text, size: 12})
-	children << ui2.label('', tr('backup.progress'), ui2.rect(14, f64(footer + 58), 245, 20), ui2.TextStyle{color: body_muted, size: 11})
-	children << ui2.label('', a.progress, ui2.rect(263, f64(footer + 58), 150, 20), ui2.TextStyle{color: body_text, size: 11})
-	children << ui2.label('', a.output_path, ui2.rect(423, f64(footer + 58), f64(width - 437), 20), ui2.TextStyle{color: body_muted, size: 11})
-	children << ui2.label('', tr('backup.hint'), ui2.rect(14, f64(footer + 81), f64(width - 28), 22), ui2.TextStyle{color: body_muted, size: 11})
-	return ui2.screen(app_surface, children)
+	children << ui.label('', tr(a.status), ui.rect(14, f64(footer + 33), f64(width - 28), 22), ui.TextStyle{color: body_text, size: 12})
+	children << ui.label('', tr('backup.progress'), ui.rect(14, f64(footer + 58), 245, 20), ui.TextStyle{color: body_muted, size: 11})
+	children << ui.label('', a.progress, ui.rect(263, f64(footer + 58), 150, 20), ui.TextStyle{color: body_text, size: 11})
+	children << ui.label('', a.output_path, ui.rect(423, f64(footer + 58), f64(width - 437), 20), ui.TextStyle{color: body_muted, size: 11})
+	children << ui.label('', tr('backup.hint'), ui.rect(14, f64(footer + 81), f64(width - 28), 22), ui.TextStyle{color: body_muted, size: 11})
+	return ui.screen(app_surface, children)
 }

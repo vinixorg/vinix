@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -72,7 +72,7 @@ fn test_calendar_search_repeated_all_languages_results_resize_and_owned_row_labe
 	saved_language := desktop_language
 	defer { desktop_language = saved_language }
 	app.key_input('\x06cafe office')
-	for size in [ui2.rect(0, 0, 400, 476), ui2.rect(0, 0, 640, 466), ui2.rect(0, 0, 360, 300), ui2.rect(0, 0, 820, 640), ui2.rect(0, 0, 180, 96)]! {
+	for size in [ui.rect(0, 0, 400, 476), ui.rect(0, 0, 640, 466), ui.rect(0, 0, 360, 300), ui.rect(0, 0, 820, 640), ui.rect(0, 0, 180, 96)]! {
 		begin_frame_elements()
 		free_tree(app.build(size)!)
 	}
@@ -80,7 +80,7 @@ fn test_calendar_search_repeated_all_languages_results_resize_and_owned_row_labe
 	for _ in 0 .. 100 {
 		for language in [DesktopLanguage.en, .es, .ru]! {
 			desktop_language = language
-			for size in [ui2.rect(0, 0, 400, 476), ui2.rect(0, 0, 640, 466), ui2.rect(0, 0, 360, 300), ui2.rect(0, 0, 820, 640), ui2.rect(0, 0, 180, 96)]! {
+			for size in [ui.rect(0, 0, 400, 476), ui.rect(0, 0, 640, 466), ui.rect(0, 0, 360, 300), ui.rect(0, 0, 820, 640), ui.rect(0, 0, 180, 96)]! {
 				begin_frame_elements()
 				free_tree(app.build(size)!)
 				app.handle('calendar.search.next')!
@@ -101,13 +101,13 @@ fn test_calendar_search_repeated_init_editor_cancel_and_close_release_all_owned_
 	warm.key_input('\x06cafe')
 	warm.handle(warm.events.actions[0])!
 	begin_frame_elements()
-	free_tree(warm.build(ui2.rect(0, 0, 400, 476))!)
+	free_tree(warm.build(ui.rect(0, 0, 400, 476))!)
 	warm.handle('calendar.event.cancel')!
 	begin_frame_elements()
-	free_tree(warm.build(ui2.rect(0, 0, 400, 476))!)
+	free_tree(warm.build(ui.rect(0, 0, 400, 476))!)
 	warm.clear_search()
 	begin_frame_elements()
-	free_tree(warm.build(ui2.rect(0, 0, 400, 476))!)
+	free_tree(warm.build(ui.rect(0, 0, 400, 476))!)
 	warm.close_app()
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
@@ -119,13 +119,13 @@ fn test_calendar_search_repeated_init_editor_cancel_and_close_release_all_owned_
 		app.key_input('\x01Draft\x06')
 		app.paste_input(' Café Привет')
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 400, 476))!)
+		free_tree(app.build(ui.rect(0, 0, 400, 476))!)
 		app.handle('calendar.event.cancel')!
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 400, 476))!)
+		free_tree(app.build(ui.rect(0, 0, 400, 476))!)
 		app.handle('calendar.search.clear')!
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 400, 476))!)
+		free_tree(app.build(ui.rect(0, 0, 400, 476))!)
 		app.close_app()
 	}
 	assert C.vinix_heap_end() == 0
@@ -138,7 +138,7 @@ fn test_calendar_search_repeated_persist_edit_delete_refilter_and_reload_free_me
 	mut warm := calendar_search_memory_app(home)
 	warm.key_input('\x06')
 	begin_frame_elements()
-	free_tree(warm.build(ui2.rect(0, 0, 400, 476))!)
+	free_tree(warm.build(ui.rect(0, 0, 400, 476))!)
 	warm.close_app()
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
@@ -151,12 +151,12 @@ fn test_calendar_search_repeated_persist_edit_delete_refilter_and_reload_free_me
 		app.save_event()
 		assert !app.editing && app.events.items[0].year == 2024
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 400, 476))!)
+		free_tree(app.build(ui.rect(0, 0, 400, 476))!)
 		assert app.search_count == 1 && app.search_indices[0] == 1
 		app.handle(app.events.actions[1])!
 		app.delete_event()
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 400, 476))!)
+		free_tree(app.build(ui.rect(0, 0, 400, 476))!)
 		assert app.search_count == 0
 		mut reopened := calendar_search_memory_app(home)
 		assert reopened.events.count == 1 && reopened.events.items[0].title == 'Changed'

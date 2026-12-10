@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn software_verify_service_fixture(args []string) bool {
@@ -35,7 +35,7 @@ fn check_software_verify() ! {
 	defer { os.unsetenv('VINIX_SOFTWARE_VERIFY_MODE'); app.close_app() }
 	for mode in ['healthy', 'failed', 'incomplete', 'trailing', 'late-failure', 'oversized'] {
 		os.setenv('VINIX_SOFTWARE_VERIFY_MODE', mode, true)
-		tree := app.build(ui2.rect(0, 0, 640, 610))!
+		tree := app.build(ui.rect(0, 0, 640, 610))!
 		assert tree.children.any(it.id == 'software.verify' && it.text == 'Verify installed')
 		details := tree.children.filter(it.id == 'software.details')[0]
 		verify := tree.children.filter(it.id == 'software.verify')[0]
@@ -62,7 +62,7 @@ fn check_software_verify() ! {
 	}
 	app.begin_review('install', ['editor']); wait_for_software(mut app)
 	assert app.review_ready
-	review := app.build(ui2.rect(0, 0, 640, 610))!; assert !review.children.any(it.id == 'software.verify'); free_window_tree(review)
+	review := app.build(ui.rect(0, 0, 640, 610))!; assert !review.children.any(it.id == 'software.verify'); free_window_tree(review)
 	app.handle('software.verify')!; assert app.worker == unsafe { nil } && app.review_ready
 	app.handle('software.cancel')!
 	os.setenv('VINIX_SOFTWARE_VERIFY_MODE', 'slow', true); app.handle('software.verify')!
@@ -78,7 +78,7 @@ fn check_software_repair() ! {
 		catalog_error: 'catalog expired'.clone(), rows: [SoftwareRow{ id: 'runtime', name: 'Runtime',
 			installed_version: '1.0.0', kind: 'runtime', updatable: true, update_action: 'update' }] }
 	defer { app.close_app() }
-	tree := app.build(ui2.rect(0, 0, 640, 610))!
+	tree := app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.id == 'software.repair' && it.text == 'Repair installed')
 	assert tree.children.any(it.id == 'software.install' && it.text == 'Review updates')
 	assert tree.children.any(it.id == 'software.row.0')
@@ -94,7 +94,7 @@ fn check_software_repair() ! {
 	assert app.review_ready && app.review_snapshot.operation == 'repair' && app.review_snapshot.names.len == 0
 	assert app.review_snapshot.rows.all(it.version == it.installed_version)
 	assert app.status.contains('preserves installed versions')
-	review := app.build(ui2.rect(0, 0, 640, 610))!
+	review := app.build(ui.rect(0, 0, 640, 610))!
 	assert review.children.any(it.id == 'software.row.1' && it.text == 'repair: Runtime')
 	assert !review.children.any(it.id == 'software.repair' || it.id == 'software.install')
 	free_window_tree(review)
@@ -125,7 +125,7 @@ fn check_software_repair_memory() ! {
 				app.review = 'repair'.clone()
 				app.load_review()
 				assert app.review_ready && app.review_snapshot.rows.all(it.version == it.installed_version)
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 				app.clear_review()
 			}
 		}

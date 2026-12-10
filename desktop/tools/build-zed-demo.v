@@ -12,7 +12,7 @@ fn compile_arm(v string, source string, destination string, module_path string, 
 	generated := destination + '.c'
 	workflowbuild.run(v, ['-no-memory-limit', '-os', 'linux', '-arch', 'arm64',
 		'-gc', 'none', '-manualfree', '-enable-globals', '-prod', '-d', 'glibc', '-d',
-		'no_segfault_handler', '-d', 'ui2_headless', '-path', module_path, '-o', generated, source])!
+		'no_segfault_handler', '-d', 'ui_headless', '-path', module_path, '-o', generated, source])!
 	text := os.read_file(generated)!
 	os.write_file(generated, text.replace('\t#endif#define V_MANUAL_STDLIB_HEADERS 1', '\t#endif\n};\n#endif\n#undef V_CRT_STDIO_LINKAGE\n#undef V_CRT_LINKAGE\n#undef V_CRT_CALL\n#define V_MANUAL_STDLIB_HEADERS 1'))!
 	sdk := os.getenv_opt('VINIX_AARCH64_SYSROOT') or { '${root}/build-aarch64-userland/staging' }
@@ -40,7 +40,7 @@ fn main() {
 		os.cp('${root}/desktop/${name}', '${work}/source/desktop/${name}')!
 	}
 	os.cp_all('${root}/desktop/translations', '${work}/source/desktop/translations', true)!
-	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { '${root}/../ui2' }
+	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { '${root}/../ui' }
 	app := '${work}/app'
 	workflowbuild.stage('${work}/source', ui, app, true)!
 	v := os.getenv_opt('V') or { 'v' }

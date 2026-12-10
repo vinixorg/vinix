@@ -5,7 +5,7 @@
 // themselves are in files_quicklook_formats.c.v.
 module main
 
-import ui2
+import ui
 import os
 import desktop.workflowcore
 
@@ -546,29 +546,29 @@ fn (p &FilesQuickLook) open_label() string {
 	}
 }
 
-fn (p &FilesQuickLook) build(size ui2.Rect) ui2.Element {
+fn (p &FilesQuickLook) build(size ui.Rect) ui.Element {
 	x, y, width, height := p.panel(int(size.width), int(size.height))
 	title_height := files_quicklook_title_height
 	open_label := p.open_label()
 	open_width := if p.is_directory { 0 } else { 24 + open_label.len * 7 }
 	mut title := frame_elements(4)
-	title << ui2.button(files_quicklook_close, '×', ui2.rect(8, f64((title_height - 22) / 2), 22, 22),
-		ui2.BoxStyle{ bg: 0xe2e5ea, radius: 11 }, ui2.TextStyle{
+	title << ui.button(files_quicklook_close, '×', ui.rect(8, f64((title_height - 22) / 2), 22, 22),
+		ui.BoxStyle{ bg: 0xe2e5ea, radius: 11 }, ui.TextStyle{
 			color: body_text
 			size:  15
 			align: .center
 		})
 	name_left := if open_width + 12 > 40 { open_width + 12 } else { 40 }
-	title << ui2.label('', file_path_name(p.path), ui2.rect(f64(name_left), 0,
-		f64(width - name_left * 2), f64(title_height)), ui2.TextStyle{
+	title << ui.label('', file_path_name(p.path), ui.rect(f64(name_left), 0,
+		f64(width - name_left * 2), f64(title_height)), ui.TextStyle{
 		color: body_heading
 		size:  13
 		bold:  true
 		align: .center
 	})
 	if open_width > 0 && width > open_width + 120 {
-		title << ui2.button(files_quicklook_open, open_label, ui2.rect(f64(width - open_width - 8),
-			f64((title_height - 24) / 2), f64(open_width), 24), ui2.BoxStyle{
+		title << ui.button(files_quicklook_open, open_label, ui.rect(f64(width - open_width - 8),
+			f64((title_height - 24) / 2), f64(open_width), 24), ui.BoxStyle{
 			bg:     0xffffff
 			radius: 6
 			border_color: 0xcfd4dc
@@ -576,7 +576,7 @@ fn (p &FilesQuickLook) build(size ui2.Rect) ui2.Element {
 			border_top: 1
 			border_right: 1
 			border_bottom: 1
-		}, ui2.TextStyle{
+		}, ui.TextStyle{
 			color: body_text
 			size:  12
 			align: .center
@@ -584,16 +584,16 @@ fn (p &FilesQuickLook) build(size ui2.Rect) ui2.Element {
 	}
 	mut body := frame_elements(7 + p.visible_lines(int(size.height)))
 	// The title bar is rounded at the top only, like the panel.
-	body << ui2.view('', ui2.rect(0, 0, f64(width), f64(title_height)), ui2.BoxStyle{
+	body << ui.view('', ui.rect(0, 0, f64(width), f64(title_height)), ui.BoxStyle{
 		bg:     body_panel
 		radius: 10
 	}, [])
-	body << ui2.view('', ui2.rect(0, 10, f64(width), f64(title_height - 10)), ui2.BoxStyle{ bg: body_panel }, [])
-	body << ui2.view('', ui2.rect(0, 0, f64(width), f64(title_height)), ui2.BoxStyle{ transparent: true }, title)
-	body << ui2.view('', ui2.rect(0, f64(title_height - 1), f64(width), 1), ui2.BoxStyle{ bg: body_rule }, [])
+	body << ui.view('', ui.rect(0, 10, f64(width), f64(title_height - 10)), ui.BoxStyle{ bg: body_panel }, [])
+	body << ui.view('', ui.rect(0, 0, f64(width), f64(title_height)), ui.BoxStyle{ transparent: true }, title)
+	body << ui.view('', ui.rect(0, f64(title_height - 1), f64(width), 1), ui.BoxStyle{ bg: body_rule }, [])
 	content_height := height - title_height
 	if p.message != '' {
-		body << ui2.label('', if p.cannot_preview { tr('files.quicklook.cannot_preview') } else { p.message }, ui2.rect(20, f64(title_height + 24), f64(width - 40), 80), ui2.TextStyle{
+		body << ui.label('', if p.cannot_preview { tr('files.quicklook.cannot_preview') } else { p.message }, ui.rect(20, f64(title_height + 24), f64(width - 40), 80), ui.TextStyle{
 			color: files_error
 			size:  13
 			lines: 4
@@ -604,11 +604,11 @@ fn (p &FilesQuickLook) build(size ui2.Rect) ui2.Element {
 		picture_height := content_height - caption
 		image_width, image_height := files_quicklook_fit(p.image_width, p.image_height,
 			width - files_quicklook_inset * 2, picture_height - files_quicklook_inset * 2)
-		body << ui2.image('', '${vinix_preview_image_prefix}${p.surface_path}', ui2.rect(f64((width - image_width) / 2),
+		body << ui.image('', '${vinix_preview_image_prefix}${p.surface_path}', ui.rect(f64((width - image_width) / 2),
 			f64(title_height + (picture_height - image_height) / 2), f64(image_width), f64(image_height)))
 		if caption > 0 {
-			body << ui2.label('', p.caption, ui2.rect(12, f64(height - caption - 2), f64(width - 24),
-				f64(caption)), ui2.TextStyle{
+			body << ui.label('', p.caption, ui.rect(12, f64(height - caption - 2), f64(width - 24),
+				f64(caption)), ui.TextStyle{
 				color: body_muted
 				size:  12
 				align: .center
@@ -618,27 +618,27 @@ fn (p &FilesQuickLook) build(size ui2.Rect) ui2.Element {
 		p.build_table(mut body, width, int(size.height))
 	} else if p.kind == .generic {
 		icon := 72
-		body << ui2.button_with_image('', '', if p.is_directory { 'builtin:folder' } else { 'builtin:file' },
-			ui2.rect(f64((width - icon) / 2), f64(title_height + 22), f64(icon), f64(icon)),
-			ui2.BoxStyle{ transparent: true }, ui2.TextStyle{
+		body << ui.button_with_image('', '', if p.is_directory { 'builtin:folder' } else { 'builtin:file' },
+			ui.rect(f64((width - icon) / 2), f64(title_height + 22), f64(icon), f64(icon)),
+			ui.BoxStyle{ transparent: true }, ui.TextStyle{
 			color: if p.is_directory { files_folder_icon } else { files_file_icon }
 		})
-		body << ui2.label('', file_path_name(p.path), ui2.rect(16, f64(title_height + 30 + icon),
-			f64(width - 32), 20), ui2.TextStyle{
+		body << ui.label('', file_path_name(p.path), ui.rect(16, f64(title_height + 30 + icon),
+			f64(width - 32), 20), ui.TextStyle{
 			color: body_heading
 			size:  14
 			bold:  true
 			align: .center
 		})
-		body << ui2.label('', p.detail, ui2.rect(16, f64(title_height + 54 + icon), f64(width - 32), 18),
-			ui2.TextStyle{
+		body << ui.label('', p.detail, ui.rect(16, f64(title_height + 54 + icon), f64(width - 32), 18),
+			ui.TextStyle{
 			color: body_muted
 			size:  12
 			align: .center
 		})
 		if p.caption.len > 0 {
-			body << ui2.label('', p.caption, ui2.rect(16, f64(title_height + 74 + icon), f64(width - 32), 18),
-				ui2.TextStyle{
+			body << ui.label('', p.caption, ui.rect(16, f64(title_height + 74 + icon), f64(width - 32), 18),
+				ui.TextStyle{
 				color: body_muted
 				size:  12
 				align: .center
@@ -654,24 +654,24 @@ fn (p &FilesQuickLook) build(size ui2.Rect) ui2.Element {
 		for row := 0; row < visible && !p.highlighted(); row++ {
 			index := p.scroll + row
 			if index >= p.lines.len { break }
-			text_children << ui2.label('', p.lines[index], ui2.rect(0, f64(row * files_quicklook_line_height),
-				f64(width - 40), files_quicklook_line_height), ui2.TextStyle{
+			text_children << ui.label('', p.lines[index], ui.rect(0, f64(row * files_quicklook_line_height),
+				f64(width - 40), files_quicklook_line_height), ui.TextStyle{
 				color:       body_text
 				size:        12
 				font_family: if p.mono { 'mono' } else { '' }
 			})
 		}
-		body << ui2.view('', ui2.rect(20, f64(title_height + 10), f64(width - 40), f64(content_height - 30)),
-			ui2.BoxStyle{ transparent: true }, text_children)
+		body << ui.view('', ui.rect(20, f64(title_height + 10), f64(width - 40), f64(content_height - 30)),
+			ui.BoxStyle{ transparent: true }, text_children)
 		if p.truncated {
-			body << ui2.label('', tr('files.quicklook.truncated'), ui2.rect(20, f64(height - 20),
-				f64(width - 40), 16), ui2.TextStyle{ color: body_muted, size: 11 })
+			body << ui.label('', tr('files.quicklook.truncated'), ui.rect(20, f64(height - 20),
+				f64(width - 40), 16), ui.TextStyle{ color: body_muted, size: 11 })
 		}
 	}
 	// The panel is a hit target of its own, so a click on the picture does not
 	// reach the row under it. The compositor gives it a window's shadow.
-	return ui2.clickable_view(files_quicklook_panel_id, ui2.rect(f64(x), f64(y), f64(width), f64(height)),
-		ui2.BoxStyle{
+	return ui.clickable_view(files_quicklook_panel_id, ui.rect(f64(x), f64(y), f64(width), f64(height)),
+		ui.BoxStyle{
 		bg:     0xffffff
 		radius: 10
 	}, body)
@@ -799,7 +799,7 @@ fn (mut a FilesContextApp) quicklook_key_input(input string) {
 // build_table draws a table preview as Quick Look does: a header row, the
 // rows below it on alternate stripes, and columns sized to their cells. What
 // does not fit on the right is cut off; rows scroll.
-fn (p &FilesQuickLook) build_table(mut body []ui2.Element, width int, window_height int) {
+fn (p &FilesQuickLook) build_table(mut body []ui.Element, width int, window_height int) {
 	if p.rows.len == 0 {
 		return
 	}
@@ -824,16 +824,16 @@ fn (p &FilesQuickLook) build_table(mut body []ui2.Element, width int, window_hei
 		if index >= p.rows.len { break }
 		y := slot * row_height
 		if slot == 0 {
-			cells << ui2.view('', ui2.rect(0, 0, f64(table_width), f64(row_height)), ui2.BoxStyle{ bg: body_panel }, [])
+			cells << ui.view('', ui.rect(0, 0, f64(table_width), f64(row_height)), ui.BoxStyle{ bg: body_panel }, [])
 		} else if slot % 2 == 0 {
-			cells << ui2.view('', ui2.rect(0, f64(y), f64(table_width), f64(row_height)), ui2.BoxStyle{ bg: 0xf6f7f9 }, [])
+			cells << ui.view('', ui.rect(0, f64(y), f64(table_width), f64(row_height)), ui.BoxStyle{ bg: 0xf6f7f9 }, [])
 		}
 		mut x := 0
 		for column in 0 .. shown {
 			column_width := if x + columns[column] > table_width { table_width - x } else { columns[column] }
 			if column < p.rows[index].len && column_width > 12 {
-				cells << ui2.label('', p.rows[index][column], ui2.rect(f64(x + 8), f64(y),
-					f64(column_width - 12), f64(row_height)), ui2.TextStyle{
+				cells << ui.label('', p.rows[index][column], ui.rect(f64(x + 8), f64(y),
+					f64(column_width - 12), f64(row_height)), ui.TextStyle{
 					color: if slot == 0 { body_heading } else { body_text }
 					size:  12
 					bold:  slot == 0
@@ -848,15 +848,15 @@ fn (p &FilesQuickLook) build_table(mut body []ui2.Element, width int, window_hei
 	for column in 0 .. shown - 1 {
 		x += columns[column]
 		if x >= table_width { break }
-		cells << ui2.view('', ui2.rect(f64(x), 0, 1, f64(rows_shown * row_height)), ui2.BoxStyle{ bg: body_rule }, [])
+		cells << ui.view('', ui.rect(f64(x), 0, 1, f64(rows_shown * row_height)), ui.BoxStyle{ bg: body_rule }, [])
 	}
-	cells << ui2.view('', ui2.rect(0, f64(row_height - 1), f64(table_width), 1), ui2.BoxStyle{ bg: 0xd5dae2 }, [])
-	body << ui2.view('', ui2.rect(f64(left), f64(top), f64(table_width), f64((visible + 1) * row_height)),
-		ui2.BoxStyle{ transparent: true }, cells)
+	cells << ui.view('', ui.rect(0, f64(row_height - 1), f64(table_width), 1), ui.BoxStyle{ bg: 0xd5dae2 }, [])
+	body << ui.view('', ui.rect(f64(left), f64(top), f64(table_width), f64((visible + 1) * row_height)),
+		ui.BoxStyle{ transparent: true }, cells)
 	if p.truncated {
 		_, _, _, panel_height := p.panel(1000, window_height)
-		body << ui2.label('', tr('files.quicklook.truncated'), ui2.rect(20, f64(panel_height - 20),
-			f64(width - 40), 16), ui2.TextStyle{ color: body_muted, size: 11 })
+		body << ui.label('', tr('files.quicklook.truncated'), ui.rect(20, f64(panel_height - 20),
+			f64(width - 40), 16), ui.TextStyle{ color: body_muted, size: 11 })
 	}
 }
 
@@ -867,7 +867,7 @@ fn (p &FilesQuickLook) highlighted() bool {
 // highlighted_rows draws the visible lines of coloured code: each token is a
 // label at its column in the fixed-width face, and what runs past the right
 // edge is cut off there.
-fn (p &FilesQuickLook) highlighted_rows(visible int, width int) []ui2.Element {
+fn (p &FilesQuickLook) highlighted_rows(visible int, width int) []ui.Element {
 	columns := width / files_quicklook_mono_advance
 	last := if p.scroll + visible < p.lines.len { p.scroll + visible } else { p.lines.len }
 	first := if p.scroll < last { p.scroll } else { last }
@@ -881,8 +881,8 @@ fn (p &FilesQuickLook) highlighted_rows(visible int, width int) []ui2.Element {
 			}
 			// One column to spare, so a token that fits is never ellipsised.
 			span := columns - token.column
-			rows << ui2.label('', token.text, ui2.rect(f64(token.column * files_quicklook_mono_advance), y,
-				f64(span * files_quicklook_mono_advance), files_quicklook_line_height), ui2.TextStyle{
+			rows << ui.label('', token.text, ui.rect(f64(token.column * files_quicklook_mono_advance), y,
+				f64(span * files_quicklook_mono_advance), files_quicklook_line_height), ui.TextStyle{
 				color:       if token.color == 0 { body_text } else { token.color }
 				size:        12
 				font_family: 'mono'

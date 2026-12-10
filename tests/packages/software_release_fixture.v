@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 import tools.packages.pkgadmin
 import tools.packages.pkgprotocol
 import json2
@@ -111,7 +111,7 @@ fn check_release_catalog_refresh(path string, receipt string, manual bool, addit
 			assert editor_bytes_text(app.deployment_path) == '/kept manual draft.json'
 		}
 		assert os.read_file(receipt)! == 'view\n'
-		for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 180, 220)]! {
+		for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 180, 220)]! {
 			tree := app.build(size)!
 			for id in ['software.release.catalog.offline', 'software.release.catalog.refresh', 'software.release.catalog.back', 'software.status']! {
 				assert tree.children.any(it.id == id)
@@ -257,7 +257,7 @@ fn check_software_release() ! {
 	defer { app.close_app() }
 	app.handle('software.deployment')!
 	assert !app.release_deployment_available
-	mut tree := app.build(ui2.rect(0, 0, 640, 610))!
+	mut tree := app.build(ui.rect(0, 0, 640, 610))!
 	assert !tree.children.any(it.id == 'software.deployment.release')
 	free_window_tree(tree)
 	app.focus = true; app.deployment_paste_input('/kept manual draft.json')
@@ -267,7 +267,7 @@ fn check_software_release() ! {
 	os.write_file(path, '{"format":1,"architecture":"aarch64","packages":["editor"]}\n')!
 	app.handle('software.deployment.back')!; app.handle('software.deployment')!
 	assert app.release_deployment_available
-	tree = app.build(ui2.rect(0, 0, 640, 610))!
+	tree = app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.id == 'software.deployment.release' && it.text == 'Review release apps')
 	assert tree.children.any(it.id == 'software.deployment.release-audit' && it.text == 'Check release apps')
 	assert tree.children.any(it.id == 'software.deployment.release-add' && it.text == 'Add release apps')
@@ -286,7 +286,7 @@ fn check_software_release() ! {
 	assert app.review_snapshot.rows.len == 2 && app.review_snapshot.rows.any(it.kind == 'runtime')
 	software_repository_text(mut app.deployment_path, '/changed form.json')
 	assert app.deployment_pending == path
-	tree = app.build(ui2.rect(0, 0, 640, 610))!
+	tree = app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.id == 'software.confirm')
 	free_window_tree(tree)
 	app.handle('software.cancel')!
@@ -317,14 +317,14 @@ fn check_software_release() ! {
 	wait_for_software(mut app)
 	assert app.audit_ready && app.status.contains('Release coverage differs') && app.failure_pages.len == 0
 	assert app.audit_snapshot.rows.filter(it.status == 'unexpected').len == 0
-	tree = app.build(ui2.rect(0, 0, 320, 240))!
+	tree = app.build(ui.rect(0, 0, 320, 240))!
 	assert tree.children.any(it.text == 'Release coverage')
 	free_window_tree(tree)
 	software_repository_text(mut app.deployment_path, '/unrelated edit.json')
 	app.handle('software.audit.reload')!
 	assert app.worker.args == ['--json', 'deployment-add-audit', path]
 	wait_for_software(mut app)
-	tree = app.build(ui2.rect(0, 0, 640, 610))!
+	tree = app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.id == 'software.audit.review' && it.text == 'Review release additions')
 	free_window_tree(tree)
 	app.handle('software.audit.review')!
@@ -361,8 +361,8 @@ fn check_software_release_memory() ! {
 		for warmup in 0 .. 2 {
 			if warmup == 1 { C.vinix_heap_begin() }
 			for _ in 0 .. 1000 {
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
-				free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
+				free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.handle('software.deployment.back')!
 				app.handle('software.deployment')!
 				app.handle('software.deployment.release')!

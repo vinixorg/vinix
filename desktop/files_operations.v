@@ -4,7 +4,7 @@ module main
 
 import json2
 import os
-import ui2
+import ui
 import desktop.workflowcore
 
 struct FilesTransferReport {
@@ -400,12 +400,12 @@ fn (mut a FilesContextApp) operation_error(message string) {
 	a.operation_open = true
 }
 
-fn (a &FilesContextApp) operation_panel(size ui2.Rect) ui2.Element {
+fn (a &FilesContextApp) operation_panel(size ui.Rect) ui.Element {
 	mut rows := frame_elements(8)
-	rows << ui2.label('', a.operation.label, ui2.rect(8, 2, size.width - 16, 30), ui2.TextStyle{color: body_text, size: 11, lines: 2})
+	rows << ui.label('', a.operation.label, ui.rect(8, 2, size.width - 16, 30), ui.TextStyle{color: body_text, size: 11, lines: 2})
 	for i, pair in [['files.operation.cancel', 'Cancel']!, ['files.operation.retry', 'Retry / Resume']!, ['files.operation.skip', 'Skip']!, ['files.operation.keep_both', 'Keep both']!, ['files.operation.replace', 'Replace']!, ['files.operation.dismiss', 'Dismiss']!]! {
 		button_width := (int(size.width) - 16) / 6
-		rows << ui2.button(pair[0], pair[1], ui2.rect(f64(8 + i * button_width), 34, f64(button_width - 4), 28), ui2.BoxStyle{bg: body_panel}, ui2.TextStyle{color: body_text, size: 11})
+		rows << ui.button(pair[0], pair[1], ui.rect(f64(8 + i * button_width), 34, f64(button_width - 4), 28), ui.BoxStyle{bg: body_panel}, ui.TextStyle{color: body_text, size: 11})
 	}
-	return ui2.view('files.operation.panel', ui2.rect(0, size.height - 100, size.width, 66), ui2.BoxStyle{bg: app_surface}, rows)
+	return ui.view('files.operation.panel', ui.rect(0, size.height - 100, size.width, 66), ui.BoxStyle{bg: app_surface}, rows)
 }

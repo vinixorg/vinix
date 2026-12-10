@@ -202,7 +202,7 @@ fn write_desktop_plan(root string, revision string, desktop DesktopQualification
 	if os.read_file(root + source + '/SOURCE_REVISION')!.trim_space() != revision {
 		return error('the desktop SDK source revision must match the requested Git commit')
 	}
-	for name in ['desktop/main.v', 'desktop/gpu-present-soft.c', 'vmodules/ui2/v.mod'] {
+	for name in ['desktop/main.v', 'desktop/gpu-present-soft.c', 'vmodules/ui/v.mod'] {
 		if !os.is_file(root + source + '/' + name) { return error('desktop SDK is missing ' + name) }
 	}
 	mut inputs := [pin(root, '/usr/bin/vinix-build')!, pin(root, '/bin/busybox')!,

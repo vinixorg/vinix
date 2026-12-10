@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 import os
-import ui2
+import ui
 
 fn backup_test_home(name string) string {
 	base := os.real_path(os.temp_dir())
@@ -51,7 +51,7 @@ fn test_backup_copies_real_tree_versions_and_restores_to_new_folder() {
 	app.start_restore()
 	assert app.status == 'backup.exists'
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 760, 560))!
+	tree := app.build(ui.rect(0, 0, 760, 560))!
 	free_tree(tree)
 }
 
@@ -185,7 +185,7 @@ fn test_backup_changed_source_never_publishes_completed_marker() {
 	assert app.versions.len == 0
 }
 
-fn backup_test_element(tree ui2.Element, id string) ?ui2.Element {
+fn backup_test_element(tree ui.Element, id string) ?ui.Element {
 	if tree.id == id { return tree }
 	for child in tree.children { if found := backup_test_element(child, id) { return found } }
 	return none
@@ -216,7 +216,7 @@ fn test_backup_shortened_paths_native_fields_and_clickable_versions() {
 	app.refresh_versions()
 	backup_test_finish(mut app)
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 760, 560))!
+	tree := app.build(ui.rect(0, 0, 760, 560))!
 	version := backup_test_element(tree, 'backup.version.0') or { panic('Missing version button') }
 	assert version.kind == .button
 	mut desktop := Desktop{targets: []HitTarget{cap: 1}}

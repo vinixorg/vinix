@@ -78,7 +78,7 @@ use bounded state and keep allocations out of repeated pointer-motion paths.
 Shake restoration is tracked by a flag on each window and one bounded session
 record per workspace, so it needs no per-gesture window-ID list. Temporary UI
 retains explicit ownership of any allocated resources. Lifetime review also
-checked the generated C for direct `ui2.Element` field transfers of the pooled
+checked the generated C for direct `ui.Element` field transfers of the pooled
 placement and layout trees, avoiding V's deep clones of borrowed element arrays.
 
 The regression cases for these changes cover:

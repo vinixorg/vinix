@@ -61,7 +61,7 @@ pub fn stage_sources(root string, ui2 string, work string) !string {
 		if !os.is_file(path) { return error('cannot stage desktop sources; required host file is missing: ' + path) }
 	}
 	linked := work + '/linked'
-	stagehost.ui_main([linked + '/vmodules/ui2', ui2, root + '/desktop/tools/ui2_headless_bounds.v'])!
+	stagehost.ui_main([linked + '/vmodules/ui', ui2, root + '/desktop/tools/ui2_headless_bounds.v'])!
 	stagehost.app_main([linked + '/desktop', root + '/desktop', ui2 + '/examples/calculator'])!
 	checkpoint()!
 	materialized := work + '/materialized'

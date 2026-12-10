@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 const color_meter_aperture_actions = ['color_meter.aperture.1', 'color_meter.aperture.3',
 	'color_meter.aperture.5', 'color_meter.aperture.9']!
@@ -267,29 +267,29 @@ fn (mut app ColorMeterApp) close_app() {
 	app.report = ColorMeterReport{}
 }
 
-fn (mut app ColorMeterApp) build(size ui2.Rect) !ui2.Element {
+fn (mut app ColorMeterApp) build(size ui.Rect) !ui.Element {
 	app.initialize()
 	if app.language != desktop_language && app.hex_text.len > 0 { app.refresh_texts() }
 	width := int(size.width)
 	height := int(size.height)
 	mut children := frame_elements(32)
-	children << ui2.label('', tr('app.color_meter'), ui2.rect(12, 10, f64(width - 24), 24),
-		ui2.TextStyle{ size: 18, color: body_heading, bold: true })
+	children << ui.label('', tr('app.color_meter'), ui.rect(12, 10, f64(width - 24), 24),
+		ui.TextStyle{ size: 18, color: body_heading, bold: true })
 	if width < 584 || height < 506 {
 		help_height := if height > 124 { 72 } else if height > 52 { height - 52 } else { 0 }
-		children << ui2.label('', tr('color_meter.resize'), ui2.rect(12, 44, f64(width - 24), f64(help_height)),
-			ui2.TextStyle{ size: 12, color: body_muted, lines: 3 })
-		return ui2.screen(app_surface, children)
+		children << ui.label('', tr('color_meter.resize'), ui.rect(12, 44, f64(width - 24), f64(help_height)),
+			ui.TextStyle{ size: 12, color: body_muted, lines: 3 })
+		return ui.screen(app_surface, children)
 	}
 	children << console_button('color_meter.live', 'color_meter.live', 12, 42, 142, app.following)
 	children << console_button('color_meter.freeze', 'color_meter.freeze', 162, 42, 116, !app.following)
 	children << console_button('color_meter.sample', 'color_meter.sample', 286, 42, 112, false)
-	children << ui2.label('', tr('color_meter.x'), ui2.rect(12, 78, 120, 18), ui2.TextStyle{ size: 11, color: body_muted })
-	children << ui2.label('', tr('color_meter.y'), ui2.rect(140, 78, 120, 18), ui2.TextStyle{ size: 11, color: body_muted })
+	children << ui.label('', tr('color_meter.x'), ui.rect(12, 78, 120, 18), ui.TextStyle{ size: 11, color: body_muted })
+	children << ui.label('', tr('color_meter.y'), ui.rect(140, 78, 120, 18), ui.TextStyle{ size: 11, color: body_muted })
 	children << console_field('color_meter.x', editor_bytes_text(app.x_input), 12, 98, 120, app.focus == 0)
 	children << console_field('color_meter.y', editor_bytes_text(app.y_input), 140, 98, 120, app.focus == 1)
-	children << ui2.label('', tr('color_meter.aperture'), ui2.rect(276, 78, f64(width - 288), 18),
-		ui2.TextStyle{ size: 11, color: body_muted })
+	children << ui.label('', tr('color_meter.aperture'), ui.rect(276, 78, f64(width - 288), 18),
+		ui.TextStyle{ size: 11, color: body_muted })
 	mut aperture := -1
 	for index, value in color_meter_aperture_values {
 		if app.aperture == value {
@@ -303,36 +303,36 @@ fn (mut app ColorMeterApp) build(size ui2.Rect) !ui2.Element {
 	}
 	children << console_button('color_meter.lock_x', 'color_meter.lock_x', 12, 136, 120, app.locked_x)
 	children << console_button('color_meter.lock_y', 'color_meter.lock_y', 140, 136, 120, app.locked_y)
-	children << ui2.label('', tr('color_meter.lock_hint'), ui2.rect(276, 134, f64(width - 288), 32),
-		ui2.TextStyle{ size: 10, color: body_muted, lines: 2 })
-	children << ui2.label('', tr('color_meter.magnifier'), ui2.rect(12, 170, 228, 20), ui2.TextStyle{ size: 12, color: body_muted })
+	children << ui.label('', tr('color_meter.lock_hint'), ui.rect(276, 134, f64(width - 288), 32),
+		ui.TextStyle{ size: 10, color: body_muted, lines: 2 })
+	children << ui.label('', tr('color_meter.magnifier'), ui.rect(12, 170, 228, 20), ui.TextStyle{ size: 12, color: body_muted })
 	mut cells := frame_elements(82)
 	for row in 0 .. color_meter_grid_size {
 		for column in 0 .. color_meter_grid_size {
 			index := row * color_meter_grid_size + column
-			cells << ui2.view('', ui2.rect(f64(column * 24), f64(row * 24), 24, 24),
-				ui2.BoxStyle{ bg: if app.report.valid[index] { app.report.grid[index] } else { body_panel } }, [])
+			cells << ui.view('', ui.rect(f64(column * 24), f64(row * 24), 24, 24),
+				ui.BoxStyle{ bg: if app.report.valid[index] { app.report.grid[index] } else { body_panel } }, [])
 		}
 	}
 	radius := app.aperture / 2
-	cells << ui2.view('', ui2.rect(f64((4 - radius) * 24), f64((4 - radius) * 24),
-		f64(app.aperture * 24), f64(app.aperture * 24)), ui2.BoxStyle{
+	cells << ui.view('', ui.rect(f64((4 - radius) * 24), f64((4 - radius) * 24),
+		f64(app.aperture * 24), f64(app.aperture * 24)), ui.BoxStyle{
 			transparent: true, border_color: 0xffffff, border_left: 1, border_right: 1, border_top: 1, border_bottom: 1
 		}, [])
-	children << ui2.view('color_meter.magnifier', ui2.rect(12, 194, 216, 216), ui2.BoxStyle{}, cells)
-	children << ui2.label('', tr('color_meter.value'), ui2.rect(252, 174, f64(width - 264), 24), ui2.TextStyle{ size: 12, color: body_muted })
-	children << ui2.view('color_meter.swatch', ui2.rect(252, 206, 120, 100), ui2.BoxStyle{ bg: if app.report.count > 0 { app.report.rgb } else { body_panel }, radius: 6 }, [])
-	children << ui2.label('', app.hex_text, ui2.rect(384, 212, f64(width - 396), 28), ui2.TextStyle{ size: 20, color: body_text, font_family: 'mono' })
-	children << ui2.label('', app.rgb_text, ui2.rect(384, 252, f64(width - 396), 24), ui2.TextStyle{ size: 12, color: body_text, font_family: 'mono' })
+	children << ui.view('color_meter.magnifier', ui.rect(12, 194, 216, 216), ui.BoxStyle{}, cells)
+	children << ui.label('', tr('color_meter.value'), ui.rect(252, 174, f64(width - 264), 24), ui.TextStyle{ size: 12, color: body_muted })
+	children << ui.view('color_meter.swatch', ui.rect(252, 206, 120, 100), ui.BoxStyle{ bg: if app.report.count > 0 { app.report.rgb } else { body_panel }, radius: 6 }, [])
+	children << ui.label('', app.hex_text, ui.rect(384, 212, f64(width - 396), 28), ui.TextStyle{ size: 20, color: body_text, font_family: 'mono' })
+	children << ui.label('', app.rgb_text, ui.rect(384, 252, f64(width - 396), 24), ui.TextStyle{ size: 12, color: body_text, font_family: 'mono' })
 	children << console_button('color_meter.copy_hex', 'color_meter.copy_hex', 252, 326, 142, false)
 	children << console_button('color_meter.copy_rgb', 'color_meter.copy_rgb', 402, 326, 142, false)
-	children << ui2.label('', app.detail_text, ui2.rect(252, 370, f64(width - 264), 42),
-		ui2.TextStyle{ size: 11, color: body_muted, lines: 2 })
-	children << ui2.label('', tr(app.status), ui2.rect(12, f64(height - 90), f64(width - 24), 28),
-		ui2.TextStyle{ size: 12, color: body_text, lines: 2 })
-	children << ui2.label('', tr('color_meter.hint'), ui2.rect(12, f64(height - 58), f64(width - 24), 28),
-		ui2.TextStyle{ size: 11, color: body_muted, lines: 2 })
-	children << ui2.label('', tr('color_meter.clipboard_hint'), ui2.rect(12, f64(height - 26), f64(width - 24), 24),
-		ui2.TextStyle{ size: 10, color: body_muted, lines: 2 })
-	return ui2.screen(app_surface, children)
+	children << ui.label('', app.detail_text, ui.rect(252, 370, f64(width - 264), 42),
+		ui.TextStyle{ size: 11, color: body_muted, lines: 2 })
+	children << ui.label('', tr(app.status), ui.rect(12, f64(height - 90), f64(width - 24), 28),
+		ui.TextStyle{ size: 12, color: body_text, lines: 2 })
+	children << ui.label('', tr('color_meter.hint'), ui.rect(12, f64(height - 58), f64(width - 24), 28),
+		ui.TextStyle{ size: 11, color: body_muted, lines: 2 })
+	children << ui.label('', tr('color_meter.clipboard_hint'), ui.rect(12, f64(height - 26), f64(width - 24), 24),
+		ui.TextStyle{ size: 10, color: body_muted, lines: 2 })
+	return ui.screen(app_surface, children)
 }

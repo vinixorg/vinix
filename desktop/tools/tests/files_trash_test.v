@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn trash_test_home(suffix string) string {
 	base := os.real_path(os.temp_dir())
@@ -18,7 +18,7 @@ fn trash_test_home(suffix string) string {
 	return path
 }
 
-fn trash_test_action(tree ui2.Element, action string) bool {
+fn trash_test_action(tree ui.Element, action string) bool {
 	if tree.id == action { return true }
 	for child in tree.children { if trash_test_action(child, action) { return true } }
 	return false
@@ -304,13 +304,13 @@ fn test_trash_parser_bounds_and_paged_view_keep_last_item_reachable() {
 		unsafe { path.free() }
 	}
 	begin_frame_elements()
-	first := trash.build(ui2.rect(0, 0, 700, 376))
+	first := trash.build(ui.rect(0, 0, 700, 376))
 	assert trash_test_action(first, 'files.trash.restore') && trash_test_action(first, 'files.trash.empty')
 	assert trash_test_action(first, trash.entries[0].action)
 	free_tree(first)
 	for _ in 0 .. 100 { trash.key('\x1b[6~') }
 	begin_frame_elements()
-	last := trash.build(ui2.rect(0, 0, 700, 376))
+	last := trash.build(ui.rect(0, 0, 700, 376))
 	assert trash_test_action(last, trash.entries[7].action)
 	free_tree(last)
 	trash.key('\x1b[5~')
@@ -367,7 +367,7 @@ fn test_trash_files_handler_moves_instead_of_deleting_and_exposes_trash_actions(
 	assert !os.exists(path) && app.trash.entries.len == 1
 	assert app.trash.status == 'files.trash.moved' && app.context_path.len == 0
 	begin_frame_elements()
-	files := app.build(ui2.rect(0, 0, 700, 400))!
+	files := app.build(ui.rect(0, 0, 700, 400))!
 	assert trash_test_action(files, 'files.trash.open')
 	free_tree(files)
 	app.handle('files.trash.open')!

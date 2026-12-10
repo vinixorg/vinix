@@ -3,7 +3,7 @@ module main
 
 import os
 import io.util
-import ui2
+import ui
 
 const activity_startup_filename = '.vinix-startup-apps'
 const activity_startup_limit = 16384
@@ -237,7 +237,7 @@ fn (mut model ActivityStartup) handle(action string) bool {
 	return true
 }
 
-fn (mut model ActivityStartup) build(width int, height int) ui2.Element {
+fn (mut model ActivityStartup) build(width int, height int) ui.Element {
 	model.load()
 	if model.language != desktop_language { model.refresh_timing_text() }
 	mut children := frame_elements(available_apps.len * 3 + 8)
@@ -246,7 +246,7 @@ fn (mut model ActivityStartup) build(width int, height int) ui2.Element {
 	header_height := if height >= 150 { 54 } else if height >= 110 { 32 } else { 4 }
 	footer_height := if height >= 150 { 48 } else { 30 }
 	if header_height > 4 {
-		children << ui2.label('', tr('activity.startup.description'), ui2.rect(12, 8, f64(width - 24), f64(header_height - 12)), ui2.TextStyle{ color: body_text, size: 12 })
+		children << ui.label('', tr('activity.startup.description'), ui.rect(12, 8, f64(width - 24), f64(header_height - 12)), ui.TextStyle{ color: body_text, size: 12 })
 	}
 	fit := (height - header_height - footer_height) / row_height
 	visible := if fit > 0 { fit } else { 1 }
@@ -257,14 +257,14 @@ fn (mut model ActivityStartup) build(width int, height int) ui2.Element {
 		app := available_apps[index]
 		y := header_height + (index - model.scroll) * row_height
 		title := app_title_text(app.title)
-		children << ui2.Element{
-			...ui2.label('', title, ui2.rect(16, f64(y), f64(if compact { width - 128 } else { width - 290 }), 24), ui2.TextStyle{ color: body_text, size: 13 })
+		children << ui.Element{
+			...ui.label('', title, ui.rect(16, f64(y), f64(if compact { width - 128 } else { width - 290 }), 24), ui.TextStyle{ color: body_text, size: 13 })
 			tooltip: title
 		}
-		children << ui2.Element{
-			...ui2.label('', model.timing_text[index], if compact {
-				ui2.rect(16, f64(y + 27), f64(width - 32), 18)
-			} else { ui2.rect(f64(width - 264), f64(y), 134, 28) }, ui2.TextStyle{ color: body_muted, size: 11, align: if compact { ui2.Align.left } else { ui2.Align.right } })
+		children << ui.Element{
+			...ui.label('', model.timing_text[index], if compact {
+				ui.rect(16, f64(y + 27), f64(width - 32), 18)
+			} else { ui.rect(f64(width - 264), f64(y), 134, 28) }, ui.TextStyle{ color: body_muted, size: 11, align: if compact { ui.Align.left } else { ui.Align.right } })
 			tooltip: model.timing_text[index]
 		}
 		children << activity_toolbar_button(model.actions[index], if model.enabled[index] {
@@ -274,12 +274,12 @@ fn (mut model ActivityStartup) build(width int, height int) ui2.Element {
 		}, if compact { width - 96 } else { width - 118 }, y, if compact { 84 } else { 100 }, model.enabled[index])
 	}
 	footer_y := height - footer_height
-	children << ui2.Element{
+	children << ui.Element{
 		...activity_toolbar_button('activity.startup.up', '<', width - 64, footer_y, 24, false)
 		tooltip: tr('activity.scroll_up')
 		accessibility_label: tr('activity.scroll_up')
 	}
-	children << ui2.Element{
+	children << ui.Element{
 		...activity_toolbar_button('activity.startup.down', '>', width - 34, footer_y, 24, false)
 		tooltip: tr('activity.scroll_down')
 		accessibility_label: tr('activity.scroll_down')
@@ -289,11 +289,11 @@ fn (mut model ActivityStartup) build(width int, height int) ui2.Element {
 	} else {
 		tr('activity.startup.launch_note')
 	}
-	children << ui2.Element{
-		...ui2.label('', note, ui2.rect(12, f64(footer_y), f64(width - 86), f64(footer_height - 4)), ui2.TextStyle{ color: body_text, size: 11 })
+	children << ui.Element{
+		...ui.label('', note, ui.rect(12, f64(footer_y), f64(width - 86), f64(footer_height - 4)), ui.TextStyle{ color: body_text, size: 11 })
 		tooltip: note
 	}
-	return ui2.view('activity.startup.body', ui2.rect(0, 0, f64(width), f64(height)), ui2.BoxStyle{ bg: app_surface }, children)
+	return ui.view('activity.startup.body', ui.rect(0, 0, f64(width), f64(height)), ui.BoxStyle{ bg: app_surface }, children)
 }
 
 fn (mut model ActivityStartup) free() {

@@ -4,7 +4,7 @@ module main
 
 import os
 import math
-import ui2
+import ui
 import desktop.workflowcore
 
 struct FilesIndexedSearch {
@@ -148,13 +148,13 @@ fn (mut a FilesContextApp) index_key(input string) {
 	a.index_query()
 }
 
-fn (a &FilesContextApp) index_panel(size ui2.Rect) ui2.Element {
+fn (a &FilesContextApp) index_panel(size ui.Rect) ui.Element {
 	mut rows := frame_elements(40)
 	for i, pair in [['files.index.close', 'Back']!, ['files.index.rebuild', 'Rebuild index']!, ['files.index.cancel', 'Cancel indexing']!, ['files.index.roots.next', 'More volumes']!]! {
-		rows << ui2.button(pair[0], pair[1], ui2.rect(f64(8 + i * 140), 8, 132, 28), ui2.BoxStyle{bg: body_panel}, ui2.TextStyle{color: body_text, size: 11})
+		rows << ui.button(pair[0], pair[1], ui.rect(f64(8 + i * 140), 8, 132, 28), ui.BoxStyle{bg: body_panel}, ui.TextStyle{color: body_text, size: 11})
 	}
-	rows << ui2.text_field('files.index.query', 'Names, contents, type:txt tag:Work size:1024 after:timestamp', rename_buffer_text(a.index_search.query), ui2.rect(8, 42, size.width - 16, 32), ui2.BoxStyle{bg: body_panel}, ui2.TextStyle{color: body_text, size: 12}, 0)
-	rows << ui2.label('', a.index_search.status, ui2.rect(8, 78, size.width - 16, 28), ui2.TextStyle{color: body_text, size: 11})
+	rows << ui.text_field('files.index.query', 'Names, contents, type:txt tag:Work size:1024 after:timestamp', rename_buffer_text(a.index_search.query), ui.rect(8, 42, size.width - 16, 32), ui.BoxStyle{bg: body_panel}, ui.TextStyle{color: body_text, size: 12}, 0)
+	rows << ui.label('', a.index_search.status, ui.rect(8, 78, size.width - 16, 28), ui.TextStyle{color: body_text, size: 11})
 	for offset in 0 .. 4 {
 		i := a.index_search.root_page * 4 + offset
 		if i >= a.index_search.index.roots.len { break }
@@ -162,8 +162,8 @@ fn (a &FilesContextApp) index_panel(size ui2.Rect) ui2.Element {
 		kind := if root.network { 'Network' } else if root.removable { 'Removable' } else { 'Local' }
 		number := i.str()
 		defer { unsafe { number.free() } }
-		rows << workflow_button('files.index.root.' + number, '${if root.enabled { "✓" } else { "○" }} ${root.path} (${kind})', ui2.rect(8, f64(110 + offset * 30), size.width - 150, 28), true)
-		rows << workflow_button('files.index.contents.' + number, if root.contents { 'Content: on' } else { 'Content: off' }, ui2.rect(size.width - 138, f64(110 + offset * 30), 130, 28), false)
+		rows << workflow_button('files.index.root.' + number, '${if root.enabled { "✓" } else { "○" }} ${root.path} (${kind})', ui.rect(8, f64(110 + offset * 30), size.width - 150, 28), true)
+		rows << workflow_button('files.index.contents.' + number, if root.contents { 'Content: on' } else { 'Content: off' }, ui.rect(size.width - 138, f64(110 + offset * 30), 130, 28), false)
 	}
 	visible := math.max(1, (int(size.height) - 240) / 30)
 	for offset in 0 .. visible {
@@ -171,9 +171,9 @@ fn (a &FilesContextApp) index_panel(size ui2.Rect) ui2.Element {
 		if i >= a.index_search.results.len { break }
 		number := i.str()
 		defer { unsafe { number.free() } }
-		rows << workflow_button('files.index.row.' + number, a.index_search.results[i], ui2.rect(8, f64(240 + offset * 30), size.width - 16, 28), false)
+		rows << workflow_button('files.index.row.' + number, a.index_search.results[i], ui.rect(8, f64(240 + offset * 30), size.width - 16, 28), false)
 	}
-	return ui2.screen(app_surface, rows)
+	return ui.screen(app_surface, rows)
 }
 
 fn (mut search FilesIndexedSearch) close() {

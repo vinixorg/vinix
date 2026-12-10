@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import encoding.utf8
 
 fn terminal_selection_output(mut app TerminalApp, text string) {
@@ -34,7 +34,7 @@ fn terminal_selection_expect(app &TerminalApp, expected string) {
 	assert utf8.validate_str(editor_bytes_text(bytes))
 }
 
-fn terminal_selection_tree_count(tree &ui2.Element, id string) int {
+fn terminal_selection_tree_count(tree &ui.Element, id string) int {
 	mut count := if tree.id == id { 1 } else { 0 }
 	for child in tree.children { count += terminal_selection_tree_count(unsafe { &child }, id) }
 	return count
@@ -105,7 +105,7 @@ fn test_terminal_selection_resets_for_output_geometry_alternate_and_history_chan
 fn test_terminal_selection_build_draws_blank_rows_and_resets_on_pixel_resize() {
 	mut app := TerminalApp{exited: true}
 	defer { app.close_app() }
-	size := ui2.rect(0, 0, 176, 64)
+	size := ui.rect(0, 0, 176, 64)
 	begin_frame_elements()
 	free_tree(app.build(size)!)
 	terminal_selection_output(mut app, 'one\r\n\r\nthree')
@@ -121,7 +121,7 @@ fn test_terminal_selection_build_draws_blank_rows_and_resets_on_pixel_resize() {
 	assert app.has_selection()
 	free_tree(tree)
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 177, 64))!)
+	free_tree(app.build(ui.rect(0, 0, 177, 64))!)
 	assert !app.has_selection() // grid remains the same, pixel geometry changed
 }
 
@@ -583,7 +583,7 @@ fn test_terminal_block_selection_invalidation_preserves_mode_and_toggle_clears_c
 fn test_terminal_block_selection_highlights_full_rectangle_in_blank_cells_and_copy_is_enabled() {
 	mut app := TerminalApp{exited: true}
 	defer { app.close_app() }
-	size := ui2.rect(0, 0, 176, 64)
+	size := ui.rect(0, 0, 176, 64)
 	begin_frame_elements()
 	free_tree(app.build(size)!)
 	terminal_selection_output(mut app, 'aй😀\r\n\r\nb')
@@ -617,7 +617,7 @@ fn test_terminal_context_dismissal_preserves_selection_and_find_returns_input_to
 	assert C.pipe(&pipe[0]) == 0
 	mut app := TerminalApp{terminal: int(pipe[1]), started: true}
 	defer { app.close_app(); desktop_close(pipe[0]) }
-	size := ui2.rect(0, 0, 560, 316)
+	size := ui.rect(0, 0, 560, 316)
 	begin_frame_elements()
 	free_tree(app.build(size)!)
 	assert app.visible_rows == 18
@@ -666,10 +666,10 @@ fn test_terminal_context_menu_and_find_stay_bounded_in_all_languages() {
 					app.search_open = search
 					app.selection_block = block
 					begin_frame_elements()
-					free_tree(app.build(ui2.rect(0, 0, f64(width), 196))!)
+					free_tree(app.build(ui.rect(0, 0, f64(width), 196))!)
 					app.pointer_event(.down, .right, 0, width - 1, 195, width, 196)
 					begin_frame_elements()
-					tree := app.build(ui2.rect(0, 0, f64(width), 196))!
+					tree := app.build(ui.rect(0, 0, f64(width), 196))!
 					mut last_edge := f64(0)
 					mut mode_found := false
 					mut copy_found := false

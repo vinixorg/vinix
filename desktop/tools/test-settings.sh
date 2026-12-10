@@ -7,10 +7,10 @@ v=${V:-v}
 # The ui2 the desktop is built with, chosen as build-desktop-aarch64.sh does.
 if [ -n "${VINIX_UI2_SOURCE:-}" ]; then
     ui2=$VINIX_UI2_SOURCE
-elif [ -f "$root/../ui2/v.mod" ]; then
-    ui2=$root/../ui2
+elif [ -f "$root/../ui/v.mod" ]; then
+    ui2=$root/../ui
 else
-    ui2=$root/third_party/ui2
+    ui2=$root/third_party/ui
 fi
 command -v "$v" >/dev/null 2>&1 || { echo 'ERROR: V is required.' >&2; exit 1; }
 work=$(mktemp -d)
@@ -31,10 +31,10 @@ for name in backlight_client battery_client wifi_client power_client idle_timer 
 done
 if [ "${CLIENTS_ONLY:-0}" = 1 ]; then exit 0; fi
 [ -f "$ui2/v.mod" ] || {
-    echo 'ERROR: Settings UI tests require ui2 (VINIX_UI2_SOURCE, ../ui2 or third_party/ui2).' >&2; exit 1;
+    echo 'ERROR: Settings UI tests require ui (VINIX_UI2_SOURCE, ../ui or third_party/ui).' >&2; exit 1;
 }
 "$root/desktop/tools/stage_ui2" \
-    "$work/modules/ui2" "$ui2" \
+    "$work/modules/ui" "$ui2" \
     "$root/desktop/tools/ui2_headless_bounds.v"
 # Settings is a category of the whole desktop application now, so the UI tests
 # build against the real thing rather than a hand-picked subset.
@@ -63,10 +63,10 @@ cp "$root/desktop/tools/tests/memory_test.v" "$work/ui/"
 cp "$root/desktop/tools/tests/i18n_test.v" "$work/ui/"
 cp "$root/desktop/tools/tests/heap_tracker.h" "$work/ui/"
 # Both sets share fixture_app and element_named in one translation unit.
-sed '1,/^import ui2$/d' "$root/desktop/tools/tests/battery_test.v" >> "$work/ui/settings_test.v"
+sed '1,/^import ui$/d' "$root/desktop/tools/tests/battery_test.v" >> "$work/ui/settings_test.v"
 printf "Module { name: 'settings_tests' }\n" > "$work/ui/v.mod"
 for name in settings settings_search switcher settings_persistence clock_settings keyboard_layout power_session settings_power settings_sidebar pointer_speed renderer i18n; do
-    "$v" -nocache -gc none -manualfree -enable-globals -stats -d ui2_headless \
+    "$v" -nocache -gc none -manualfree -enable-globals -stats -d ui_headless \
         -path "@vlib|@vmodules|$work/modules|$root|$root/third_party|$root/tools/accounts" "$work/ui/${name}_test.v"
 done
 # Each area's translated text, beside i18n_test.v's checks that
@@ -74,25 +74,25 @@ done
 for test in "$root"/desktop/tools/tests/i18n_*_test.v; do
     case "$test" in *_memory_test.v) continue ;; esac
     cp "$test" "$work/ui/"
-    "$v" -nocache -gc none -manualfree -enable-globals -stats -d ui2_headless \
+    "$v" -nocache -gc none -manualfree -enable-globals -stats -d ui_headless \
         -path "@vlib|@vmodules|$work/modules|$root|$root/third_party|$root/tools/accounts" "$work/ui/$(basename "$test")"
 done
-"$v" -nocache -gc none -manualfree -enable-globals -stats -d ui2_headless -d track_heap \
+"$v" -nocache -gc none -manualfree -enable-globals -stats -d ui_headless -d track_heap \
     -path "@vlib|@vmodules|$work/modules|$root|$root/third_party|$root/tools/accounts" "$work/ui/memory_test.v"
 
-"$v" -nocache -cc clang -gc none -manualfree -enable-globals -stats -d ui2_headless -d track_heap \
+"$v" -nocache -cc clang -gc none -manualfree -enable-globals -stats -d ui_headless -d track_heap \
     -path "@vlib|@vmodules|$work/modules|$root|$root/third_party|$root/tools/accounts" "$work/ui/settings_search_memory_test.v"
 
 cp "$root/desktop/tools/tests/i18n_japanese_memory_test.v" "$work/ui/"
-"$v" -nocache -cc clang -gc none -manualfree -enable-globals -stats -d ui2_headless -d track_heap \
+"$v" -nocache -cc clang -gc none -manualfree -enable-globals -stats -d ui_headless -d track_heap \
     -path "@vlib|@vmodules|$work/modules|$root|$root/third_party|$root/tools/accounts" "$work/ui/i18n_japanese_memory_test.v"
 
 # What the desktop does for power for as long as it runs keeps nothing.
 cp "$root/desktop/tools/tests/power_memory_test.v" "$work/ui/"
 cp "$root/desktop/tools/tests/renderer_memory_test.v" "$work/ui/"
-"$v" -nocache -cc clang -gc none -manualfree -enable-globals -stats -d ui2_headless -d track_heap \
+"$v" -nocache -cc clang -gc none -manualfree -enable-globals -stats -d ui_headless -d track_heap \
     -path "@vlib|@vmodules|$work/modules|$root|$root/third_party|$root/tools/accounts" "$work/ui/power_memory_test.v"
 
 # Nor does a frame recorded for a GPU, or a look at the Graphics page.
-"$v" -nocache -cc clang -gc none -manualfree -enable-globals -stats -d ui2_headless -d track_heap \
+"$v" -nocache -cc clang -gc none -manualfree -enable-globals -stats -d ui_headless -d track_heap \
     -path "@vlib|@vmodules|$work/modules|$root|$root/third_party|$root/tools/accounts" "$work/ui/renderer_memory_test.v"

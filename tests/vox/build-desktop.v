@@ -22,18 +22,18 @@ fn main() {
 		os.cp(root + '/desktop/' + name, work + '/desktop-source/desktop/' + name)!
 	}
 	host_tests := '--host-tests' in os.args
-	workflowbuild.stage(work + '/desktop-source', root + '/../ui2', work + '/desktop', !host_tests)!
+	workflowbuild.stage(work + '/desktop-source', root + '/../ui', work + '/desktop', !host_tests)!
 	app := work + '/desktop'
 	v := os.getenv('VINIX_DESKTOP_V')
 	if host_tests {
-		controls := app + '/modules/ui2/ui/control_state.c.v'
+		controls := app + '/modules/ui/core/control_state.c.v'
 		os.write_file(controls, os.read_file(controls)!.replace('$else $if macos {',
-			'$else $if macos && !ui2_headless ? {'))!
+			'$else $if macos && !ui_headless ? {'))!
 		os.rm(app + '/main.v')!
 		for name in ['client_frame', 'window_edges', 'window_actions', 'titlebar_click'] {
 			os.cp(root + '/desktop/tools/tests/' + name + '_test.v', app + '/' + name + '_test.v')!
 			workflowbuild.test(v, ['-nocache', '-gc', 'none', '-manualfree',
-				'-enable-globals', '-d', 'ui2_headless', '-d', 'no_segfault_handler', '-path', '@vlib|' + app + '/modules|@vmodules|' +
+				'-enable-globals', '-d', 'ui_headless', '-d', 'no_segfault_handler', '-path', '@vlib|' + app + '/modules|@vmodules|' +
 				work + '/desktop-source|' + root + '|' + root + '/third_party|' + root + '/tools/accounts',
 				app + '/' + name + '_test.v'], app, name)!
 			os.rm(app + '/' + name + '_test.v')!
@@ -42,7 +42,7 @@ fn main() {
 	}
 	workflowbuild.run(v, ['-memory-limit', '10G', '-os', 'linux', '-arch', 'arm64',
 		'-gc', 'none', '-manualfree', '-enable-globals', '-prod', '-d', 'glibc', '-d',
-		'no_segfault_handler', '-d', 'ui2_headless', '-path',
+		'no_segfault_handler', '-d', 'ui_headless', '-path',
 		'@vlib|' + app + '/modules|@vmodules|' + work + '/desktop-source|' + root + '|' + root + '/third_party|' + root + '/tools/accounts',
 		'-o', work + '/desktop.c', app])!
 	sdk := root + '/build-aarch64-userland/staging'

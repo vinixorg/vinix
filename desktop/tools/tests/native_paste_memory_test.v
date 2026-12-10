@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -20,7 +20,7 @@ mut:
 	last_text   string
 }
 
-fn (mut _ NativePasteHeapReceiver) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut _ NativePasteHeapReceiver) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 
 fn (mut _ NativePasteHeapReceiver) handle(_ string) ! {}
 
@@ -39,8 +39,8 @@ mut:
 	last_text  string
 }
 
-fn (mut _ NativeKeyboardFallbackHeapReceiver) build(_ ui2.Rect) !ui2.Element {
-	return ui2.Element{}
+fn (mut _ NativeKeyboardFallbackHeapReceiver) build(_ ui.Rect) !ui.Element {
+	return ui.Element{}
 }
 
 fn (mut _ NativeKeyboardFallbackHeapReceiver) handle(_ string) ! {}

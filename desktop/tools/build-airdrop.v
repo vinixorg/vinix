@@ -21,7 +21,7 @@ fn ui2_source(root string) !string {
 	candidates := if explicit != '' {
 		[explicit]
 	} else {
-		[root + '/../ui2', root + '/third_party/ui2']
+		[root + '/../ui', root + '/third_party/ui']
 	}
 	for candidate in candidates {
 		if os.is_file(candidate + '/v.mod') {
@@ -87,8 +87,8 @@ fn build() ! {
 		} else {
 			os.mkdir_all(modules)!
 			run(root + '/desktop/tools/stage_ui2',
-				[modules + '/ui2', ui2_source(root)!, root + '/desktop/tools/ui2_vinix_backend.v'])!
-			run(compiler, [...flags, '-prod', '-d', 'ui2_headless', '-d', 'vinix_airdrop', client])!
+				[modules + '/ui', ui2_source(root)!, root + '/desktop/tools/ui2_vinix_backend.v'])!
+			run(compiler, [...flags, '-prod', '-d', 'ui_headless', '-d', 'vinix_airdrop', client])!
 			runtime << vroot + '/vlib/fontstash/fontstash_impl.c'
 		}
 		binary := work + '/vinix-airdrop'
@@ -103,7 +103,7 @@ fn build() ! {
 	}
 	$if macos {
 		os.mkdir_all(modules)!
-		os.symlink(ui2_source(root)!, modules + '/ui2')!
+		os.symlink(ui2_source(root)!, modules + '/ui')!
 		os.setenv('V_MACOS_V3_NO_FALLBACK', '1', true)
 		os.mkdir_all(app + '/Contents/MacOS')!
 		os.cp(source + '/client/Info.plist', app + '/Contents/Info.plist')!

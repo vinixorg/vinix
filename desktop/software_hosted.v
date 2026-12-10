@@ -3,7 +3,7 @@ module main
 
 import desktop.packagecore
 import desktop.sessioncore
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn (mut a SoftwareApp) open_hosted_package(request packagecore.Request) ! {
@@ -46,13 +46,13 @@ fn (mut a SoftwareApp) close_hosted_package() {
 	a.hosted_app = unsafe { nil }
 }
 
-fn (mut a SoftwareApp) build_hosted_package(size ui2.Rect) !ui2.Element {
+fn (mut a SoftwareApp) build_hosted_package(size ui.Rect) !ui.Element {
 	if !a.hosted_app.failed { return a.hosted_app.build(size) }
 	view := a.hosted_app.build(size)!
 	mut children := frame_elements(2)
 	children << view
 	children << software_button('software.hosted-back', tr('wine.package.back'), 14, 10, 180)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn (mut a SoftwareApp) pointer_input_enabled() bool {

@@ -12,7 +12,7 @@ fn compile_arm(v string, source string, destination string, module_path string, 
 	generated := destination + '.c'
 	workflowbuild.run(v, ['-no-memory-limit', '-os', 'linux', '-arch', 'arm64',
 		'-gc', 'none', '-manualfree', '-enable-globals', '-prod', '-d', 'glibc', '-d',
-		'no_segfault_handler', '-d', 'ui2_headless', '-path', module_path, '-o', generated, source])!
+		'no_segfault_handler', '-d', 'ui_headless', '-path', module_path, '-o', generated, source])!
 	text := os.read_file(generated)!
 	os.write_file(generated, text.replace('\t#endif#define V_MANUAL_STDLIB_HEADERS 1', '\t#endif\n};\n#endif\n#undef V_CRT_STDIO_LINKAGE\n#undef V_CRT_LINKAGE\n#undef V_CRT_CALL\n#define V_MANUAL_STDLIB_HEADERS 1'))!
 	sdk := os.getenv_opt('VINIX_AARCH64_SYSROOT') or { '${root}/build-aarch64-userland/staging' }
@@ -40,16 +40,16 @@ fn main() {
 		os.cp('${root}/desktop/${name}', '${work}/source/desktop/${name}')!
 	}
 	os.cp_all('${root}/desktop/translations', '${work}/source/desktop/translations', true)!
-	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { '${root}/../ui2' }
+	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { '${root}/../ui' }
 	app := '${work}/app'
 	workflowbuild.stage('${work}/source', ui, app, '--check' !in os.args)!
 	v := os.getenv_opt('V') or { 'v' }
 	module_path := '@vlib|${app}/modules|@vmodules|${work}/source|${root}|${root}/third_party'
 	if '--check' in os.args {
-		controls := '${app}/modules/ui2/ui/control_state.c.v'
+		controls := '${app}/modules/ui/core/control_state.c.v'
 		if os.is_file(controls) {
 			os.write_file(controls, os.read_file(controls)!.replace('$else $if macos {',
-				'$else $if macos && !ui2_headless ? {'))!
+				'$else $if macos && !ui_headless ? {'))!
 		}
 		os.rm('${app}/main.v')!
 		for name in ['utilities', 'start_menu_paging', 'taskbar_pinning'] {
@@ -59,7 +59,7 @@ fn main() {
 			path := '${app}/${name}_test.v'
 			os.cp('${root}/desktop/tools/tests/${name}_test.v', path)!
 			workflowbuild.test(v, ['-nocache', '-cc', 'clang', '-gc', 'none',
-				'-manualfree', '-enable-globals', '-d', 'ui2_headless', '-d', 'no_segfault_handler',
+				'-manualfree', '-enable-globals', '-d', 'ui_headless', '-d', 'no_segfault_handler',
 				'-path', module_path, path], app, name)!
 			os.rm(path)!
 		}

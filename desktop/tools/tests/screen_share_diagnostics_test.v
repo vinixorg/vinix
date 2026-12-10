@@ -7,7 +7,7 @@ import desktop.sessionipc
 import desktop.windowfb
 import json2
 import os
-import ui2
+import ui
 
 $if track_heap ? {
 	#include "@VMODROOT/heap_tracker.h"
@@ -37,7 +37,7 @@ mut:
 	allowed bool
 }
 
-fn (mut _ ScreenShareCloseGuard) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut _ ScreenShareCloseGuard) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 
 fn (mut _ ScreenShareCloseGuard) handle(_ string) ! {}
 
@@ -81,11 +81,11 @@ fn check_screen_share_countdown_frames(desktop &Desktop) {
 	}
 }
 
-fn (d &Desktop) tray_element_fragment_for_share_test() ui2.Element {
+fn (d &Desktop) tray_element_fragment_for_share_test() ui.Element {
 	mut children := frame_elements(13)
 	children << d.screen_share_badge(306, 228, 30)
 	_ = d.screen_share_controls(mut children, 14, 236)
-	return ui2.screen(0, children)
+	return ui.screen(0, children)
 }
 
 fn test_screen_share_journal_records_only_approved_lifecycle_changes() ! {
@@ -322,7 +322,7 @@ fn test_screen_share_journal_records_only_approved_lifecycle_changes() ! {
 
 	desktop.handle_screen_share_action(action_screen_share_allow_audio)
 	assert desktop.screen_share.audio_phase() == .waiting
-	mut controls := []ui2.Element{}
+	mut controls := []ui.Element{}
 	_ = desktop.screen_share_controls(mut controls, 14, 236)
 	assert controls.any(it.text == tr('tray.share.control_revoked'))
 	assert controls.any(it.text == tr('tray.share.audio.waiting'))
@@ -552,7 +552,7 @@ fn test_screen_share_journal_records_only_approved_lifecycle_changes() ! {
 
 	mut timed := invite_screen_share_test_peer(mut desktop)!
 	defer { timed.close() }
-	mut consent_controls := []ui2.Element{}
+	mut consent_controls := []ui.Element{}
 	_ = desktop.screen_share_controls(mut consent_controls, 14, 236)
 	assert consent_controls.any(it.id == action_screen_share_approve_timed)
 	assert consent_controls.any(it.id == action_screen_share_approve)
@@ -568,11 +568,11 @@ fn test_screen_share_journal_records_only_approved_lifecycle_changes() ! {
 	desktop.dirty = false
 	desktop.update_screen_share_countdown(timed_now)
 	assert desktop.dirty && desktop.screen_share_seconds == 900
-	mut timed_controls := []ui2.Element{}
+	mut timed_controls := []ui.Element{}
 	_ = desktop.screen_share_controls(mut timed_controls, 14, 236)
 	assert timed_controls.any(it.id == frame_owned_text_id && it.text.contains('15:00'))
 	assert timed_controls.any(it.id == action_screen_share_pause_video)
-	free_tree(ui2.screen(0, timed_controls))
+	free_tree(ui.screen(0, timed_controls))
 	check_screen_share_countdown_frames(&desktop)
 	desktop.dirty = false
 	desktop.update_screen_share_countdown(timed_now + 1)

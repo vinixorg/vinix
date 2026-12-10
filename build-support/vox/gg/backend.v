@@ -9,7 +9,7 @@ import sokol.sapp
 import sokol.gfx
 import stbi
 import time
-import ui2
+import ui
 import sync.stdatomic as _
 
 #include <sys/mman.h>
@@ -254,11 +254,11 @@ pub fn (mut ctx Context) run() {
 	sapp.set_window_active(true)
 	if ctx.config.init_fn != unsafe { nil } { ctx.config.init_fn(ctx.user_data) }
 	ctx.has_started = true
-	ui2.set_window_decorated(false)
-	ui2.run_window(ctx.config.window_title, ctx.width, ctx.height, native_build, native_action)
+	ui.set_window_decorated(false)
+	ui.run_window(ctx.config.window_title, ctx.width, ctx.height, native_build, native_action)
 	sapp.set_window_active(false)
 	if ctx.config.cleanup_fn != unsafe { nil } { ctx.config.cleanup_fn(ctx.user_data) }
-	ui2.native_release_resources()
+	ui.native_release_resources()
 	for mut image in ctx.image_cache { image.destroy() }
 	$if prealloc {
 		unsafe { prealloc_scope_free_after(ctx.runtime_scope) }
@@ -269,9 +269,9 @@ pub fn (mut ctx Context) run() {
 	os.rm(ctx.path) or {}
 }
 
-fn native_build() ui2.Element {
+fn native_build() ui.Element {
 	mut ctx := vinix_gg_context
-	size := ui2.bounds()
+	size := ui.bounds()
 	ctx.width = int(size.width)
 	ctx.height = int(size.height)
 	ctx.ensure_pixels()
@@ -280,15 +280,15 @@ fn native_build() ui2.Element {
 	// Browser callbacks retain their own state. Recycle only the native UI
 	// tree assembled after those callbacks have finished.
 	native_runtime_begin()
-	ui2.native_reset_targets()
-	mut elements := [ui2.image('vox-document', 'vinix-surface:' + ctx.path, size)]
-	elements << ui2.native_embedded_elements()
-	return ui2.view('vox-native', size, ui2.BoxStyle{ bg: 0xffffff }, elements)
+	ui.native_reset_targets()
+	mut elements := [ui.image('vox-document', 'vinix-surface:' + ctx.path, size)]
+	elements << ui.native_embedded_elements()
+	return ui.view('vox-native', size, ui.BoxStyle{ bg: 0xffffff }, elements)
 }
 
 pub fn native_pixels_changed() bool { return vinix_pixels_changed }
 
-fn native_action(id string) { ui2.native_embedded_action(id) }
+fn native_action(id string) { ui.native_embedded_action(id) }
 
 pub fn native_dispatch_pointer(kind int, button int, scroll int, x f64, y f64) {
 	mut ctx := vinix_gg_context
@@ -347,7 +347,7 @@ pub fn (ctx &Context) begin() {
 
 pub fn (ctx &Context) end() {}
 
-pub fn (ctx &Context) quit() { ui2.native_quit() }
+pub fn (ctx &Context) quit() { ui.native_quit() }
 
 pub fn window_size() Size { return Size{vinix_gg_context.width, vinix_gg_context.height} }
 
@@ -726,14 +726,14 @@ pub fn (ctx &Context) draw_text(x int, y int, text string, cfg TextCfg) {
 	mut owner := unsafe { &Context(ctx) }
 	previous := owner.native_cache_enter()
 	defer { owner.native_cache_leave(previous) }
-	ui2.native_add_text(x, y, text, cfg.size, u32(cfg.color.r) << 16 | u32(cfg.color.g) << 8 | u32(cfg.color.b), cfg.bold, cfg.italic, cfg.mono, ctx.clip)
+	ui.native_add_text(x, y, text, cfg.size, u32(cfg.color.r) << 16 | u32(cfg.color.g) << 8 | u32(cfg.color.b), cfg.bold, cfg.italic, cfg.mono, ctx.clip)
 }
 
 pub fn (ctx &Context) draw_native_button(x f32, y f32, width f32, height f32, enabled bool) {
 	mut owner := unsafe { &Context(ctx) }
 	previous := owner.native_cache_enter()
 	defer { owner.native_cache_leave(previous) }
-	ui2.native_add_document_button(x, y, width, height, enabled, ctx.clip)
+	ui.native_add_document_button(x, y, width, height, enabled, ctx.clip)
 }
 
 @[export: 'gg__gg_event_fn']

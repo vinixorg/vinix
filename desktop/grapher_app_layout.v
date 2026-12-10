@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 // Paging and resize state are inline scalars. A resize never edits fields,
 // invalidates samples or creates an owned label or persistent layout buffer.
@@ -38,15 +38,15 @@ fn (mut app GrapherApp) select_page(page GrapherPage) {
 	}
 }
 
-fn (app &GrapherApp) layout_status(width int, height int) ui2.Element {
+fn (app &GrapherApp) layout_status(width int, height int) ui.Element {
 	status := if app.document_status.len > 0 {
 		app.document_status
 	} else if app.export_status.len > 0 {
 		app.export_status
 	} else { app.status }
-	return ui2.Element{
-		...ui2.label('grapher.status', tr(status), ui2.rect(12, f64(height - 27), f64(width - 24), 22),
-			ui2.TextStyle{ size: 11, color: body_muted })
+	return ui.Element{
+		...ui.label('grapher.status', tr(status), ui.rect(12, f64(height - 27), f64(width - 24), 22),
+			ui.TextStyle{ size: 11, color: body_muted })
 		tooltip: tr(status)
 	}
 }
@@ -54,41 +54,41 @@ fn (app &GrapherApp) layout_status(width int, height int) ui2.Element {
 // The native compositor draws a label as one line. Keep each translated line
 // a borrowed catalog slice instead of allocating split strings or relying on
 // a TextStyle.lines setting the native renderer does not consume.
-fn grapher_compact_help(mut children []ui2.Element, key string, width int, y int, font_size int) {
+fn grapher_compact_help(mut children []ui.Element, key string, width int, y int, font_size int) {
 	text := tr(key)
 	mut start := 0
 	for line in 0 .. 3 {
 		if start >= text.len { return }
 		mut end := start
 		for end < text.len && text[end] != `\n` { end++ }
-		children << ui2.Element{
-			...ui2.label('', unsafe { tos(text.str + start, end - start) },
-				ui2.rect(12, f64(y + line * 14), f64(width - 24), 14),
-				ui2.TextStyle{size: f64(font_size), color: body_muted})
+		children << ui.Element{
+			...ui.label('', unsafe { tos(text.str + start, end - start) },
+				ui.rect(12, f64(y + line * 14), f64(width - 24), 14),
+				ui.TextStyle{size: f64(font_size), color: body_muted})
 			tooltip: text
 		}
 		start = end + 1
 	}
 }
 
-fn (app &GrapherApp) build_compact(width int, height int) ui2.Element {
+fn (app &GrapherApp) build_compact(width int, height int) ui.Element {
 	mut children := frame_elements(34)
-	children << ui2.label('', tr('app.grapher'), ui2.rect(12, 10, f64(width - 24), 26),
-		ui2.TextStyle{ size: 18, bold: true, color: body_heading })
+	children << ui.label('', tr('app.grapher'), ui.rect(12, 10, f64(width - 24), 26),
+		ui.TextStyle{ size: 18, bold: true, color: body_heading })
 	control_segment_groove(mut children, 12, 44, width - 24, 5, int(app.compact_page))
 	for index, key in ['grapher.page.graph', 'grapher.page.document', 'grapher.page.csv',
 		'grapher.page.png', 'grapher.page.svg']! {
 		children << control_segment(key, tr(key), 12, 44, width - 24, 5, index, int(app.compact_page) == index)
 	}
 	if app.compact_page == .graph {
-		children << ui2.label('', tr('grapher.equation_label'), ui2.rect(12, 82, 38, 28), ui2.TextStyle{ size: 12, color: body_text })
+		children << ui.label('', tr('grapher.equation_label'), ui.rect(12, 82, 38, 28), ui.TextStyle{ size: 12, color: body_text })
 		children << app.field(0, 52, 82, width - 168)
 		children << grapher_button('grapher.plot', 'grapher.plot', width - 104, 82, 92)
 		range_column := (width - 24) / 4
 		for index, key in ['grapher.xmin_label', 'grapher.xmax_label', 'grapher.ymin_label',
 			'grapher.ymax_label']! {
-			children << ui2.label('', tr(key), ui2.rect(f64(12 + index * range_column), 115, f64(range_column - 8), 18),
-				ui2.TextStyle{ size: 11, color: body_muted })
+			children << ui.label('', tr(key), ui.rect(f64(12 + index * range_column), 115, f64(range_column - 8), 18),
+				ui.TextStyle{ size: 11, color: body_muted })
 			children << app.field(index + 1, 12 + index * range_column, 134, range_column - 8)
 		}
 		button_width := (width - 40) / 3
@@ -112,7 +112,7 @@ fn (app &GrapherApp) build_compact(width int, height int) ui2.Element {
 			.svg { 8, 'grapher.svg_path', 'grapher.compact.svg' }
 			else { 6, 'grapher.document_path', 'grapher.compact.document' }
 		}
-		children << ui2.label('', tr(label), ui2.rect(12, 84, f64(width - 24), 22), ui2.TextStyle{ size: 12, color: body_text })
+		children << ui.label('', tr(label), ui.rect(12, 84, f64(width - 24), 22), ui.TextStyle{ size: 12, color: body_text })
 		children << app.field(field, 12, 114, width - 24)
 		if app.compact_page == .document {
 			button_width := (width - 32) / 2
@@ -133,26 +133,26 @@ fn (app &GrapherApp) build_compact(width int, height int) ui2.Element {
 		grapher_compact_help(mut children, 'grapher.compact.keyboard', width, if app.compact_page == .document { 250 } else { 244 }, 10)
 	}
 	children << app.layout_status(width, height)
-	return ui2.view('grapher.body', ui2.rect(0, 0, f64(width), f64(height)), ui2.BoxStyle{ bg: app_surface }, children)
+	return ui.view('grapher.body', ui.rect(0, 0, f64(width), f64(height)), ui.BoxStyle{ bg: app_surface }, children)
 }
 
-fn (app &GrapherApp) build_tiny(width int, height int) ui2.Element {
+fn (app &GrapherApp) build_tiny(width int, height int) ui.Element {
 	mut children := frame_elements(4)
 	if width >= 96 && height >= 96 {
-		children << ui2.label('', tr('app.grapher'), ui2.rect(8, 8, f64(width - 16), 22),
-			ui2.TextStyle{ size: 14, bold: true, color: body_heading })
+		children << ui.label('', tr('app.grapher'), ui.rect(8, 8, f64(width - 16), 22),
+			ui.TextStyle{ size: 14, bold: true, color: body_heading })
 		children << grapher_button('grapher.plot', 'grapher.plot', 8, 36, width - 16)
-		children << ui2.Element{
-			...ui2.label('grapher.resize', tr('grapher.resize'), ui2.rect(8, 72, f64(width - 16), f64(height - 80)),
-				ui2.TextStyle{ size: 10, color: body_muted })
+		children << ui.Element{
+			...ui.label('grapher.resize', tr('grapher.resize'), ui.rect(8, 72, f64(width - 16), f64(height - 80)),
+				ui.TextStyle{ size: 10, color: body_muted })
 			tooltip: tr('grapher.resize')
 		}
 	} else if width > 0 && height > 0 {
-		children << ui2.Element{
-			...ui2.label('grapher.resize', tr('grapher.resize'), ui2.rect(0, 0, f64(width), f64(height)),
-				ui2.TextStyle{ size: 10, color: body_muted })
+		children << ui.Element{
+			...ui.label('grapher.resize', tr('grapher.resize'), ui.rect(0, 0, f64(width), f64(height)),
+				ui.TextStyle{ size: 10, color: body_muted })
 			tooltip: tr('grapher.resize')
 		}
 	}
-	return ui2.view('grapher.body', ui2.rect(0, 0, f64(width), f64(height)), ui2.BoxStyle{ bg: app_surface }, children)
+	return ui.view('grapher.body', ui.rect(0, 0, f64(width), f64(height)), ui.BoxStyle{ bg: app_surface }, children)
 }

@@ -8,7 +8,7 @@
 // second and its frame every pass, and the idle timer's look once a pass.
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -214,7 +214,7 @@ fn power_heap_history() BatteryHistory {
 
 fn power_heap_frame(mut app SettingsApp) ! {
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 620, 376))!
+	tree := app.build(ui.rect(0, 0, 620, 376))!
 	free_tree(tree)
 }
 

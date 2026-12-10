@@ -167,7 +167,7 @@ fn stage_installed_proof(root string, guest string) !NativeArtifact {
 
 fn stage_software_image(host hwhost.Host, root string, work string) !NativeArtifact {
 	modules := os.getenv_opt('VINIX_PACKAGE_TEST_UI2') or { host.root + '/build/vmodules' }
-	if !os.is_file(modules + '/ui2/v.mod') { return error('provide VINIX_PACKAGE_TEST_UI2 with a headless ui2 module') }
+	if !os.is_file(modules + '/ui/v.mod') { return error('provide VINIX_PACKAGE_TEST_UI2 with a headless ui module') }
 	source := work + '/software-source'; os.mkdir(source)!
 	for name in os.ls(host.root + '/desktop')! {
 		if name.starts_with('software_') && name.ends_with('.v') { os.cp(host.root + '/desktop/' + name, source + '/' + name)! }
@@ -177,7 +177,7 @@ fn stage_software_image(host hwhost.Host, root string, work string) !NativeArtif
 	os.cp(host.root + '/tests/packages/software_hosted_fixture.v', source + '/hosted_fixture.v')!
 	lookup := '@vlib|' + host.root + '|' + host.root + '/tools/accounts|' + modules + '|@vmodules'
 	binary := hwhost.build_program_with_flags(host, source, work + '/software-build', 'software-image', [],
-		['-manualfree', '-enable-globals', '-d', 'ui2_headless', '-path', lookup, '-cflags', '-I' + host.root + '/desktop'])!
+		['-manualfree', '-enable-globals', '-d', 'ui_headless', '-path', lookup, '-cflags', '-I' + host.root + '/desktop'])!
 	target := root + '/usr/share/package-fixtures/software-image'
 	os.mkdir_all(os.dir(target))!
 	os.cp(binary, target)!; os.chmod(target, 0o755)!

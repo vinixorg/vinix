@@ -7,10 +7,10 @@ v=${V:-v}
 desktop_source=${VINIX_DESKTOP_SOURCE:-"$root/desktop"}
 if [ -n "${VINIX_UI2_SOURCE:-}" ]; then
     ui2=$VINIX_UI2_SOURCE
-elif [ -f "$root/../ui2/v.mod" ]; then
-    ui2=$root/../ui2
+elif [ -f "$root/../ui/v.mod" ]; then
+    ui2=$root/../ui
 else
-    ui2=$root/third_party/ui2
+    ui2=$root/third_party/ui
 fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM
@@ -18,7 +18,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 # Supply the same headless bridge on the macOS host used to run these tests.
 sed 's/(linux || vinix)/(linux || vinix || macos)/' \
     "$root/desktop/tools/ui2_headless_bounds.v" > "$work/headless_bounds.v"
-"$root/desktop/tools/stage_ui2" "$work/modules/ui2" \
+"$root/desktop/tools/stage_ui2" "$work/modules/ui" \
     "$ui2" "$work/headless_bounds.v"
 mkdir "$work/ui"
 "$root/desktop/tools/stage_app" "$work/ui" "$desktop_source" \
@@ -37,7 +37,7 @@ fi
 for suite in $suites; do
     printf '==> Window experience: %s\n' "$suite"
     cp "$root/desktop/tools/tests/${suite}_test.v" "$work/ui/"
-    "$v" -nocache -gc none -manualfree -enable-globals -d ui2_headless \
+    "$v" -nocache -gc none -manualfree -enable-globals -d ui_headless \
         -path "@vlib|$work/modules|@vmodules|$root|$root/third_party|$root/tools/accounts" "$work/ui/${suite}_test.v"
     rm -f "$work/ui/${suite}_test.v"
 done

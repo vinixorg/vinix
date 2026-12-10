@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 fn C.vinix_heap_begin()
@@ -16,7 +16,7 @@ fn test_clock_named_timer_frames_names_and_lifecycle_retain_no_heap() {
 	for language in desktop_languages {
 		set_desktop_language(language)
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 560, 376))!)
+		free_tree(app.build(ui.rect(0, 0, 560, 376))!)
 	}
 	app.close_app()
 	C.vinix_heap_begin()
@@ -39,7 +39,7 @@ fn test_clock_named_timer_frames_names_and_lifecycle_retain_no_heap() {
 		for language in desktop_languages {
 			set_desktop_language(language)
 			app.refresh()
-			for size in [ui2.rect(0, 0, 560, 376), ui2.rect(0, 0, 400, 370), ui2.rect(0, 0, 180, 96)]! {
+			for size in [ui.rect(0, 0, 560, 376), ui.rect(0, 0, 400, 370), ui.rect(0, 0, 180, 96)]! {
 				begin_frame_elements()
 				free_tree(app.build(size)!)
 			}
@@ -61,7 +61,7 @@ fn test_clock_exact_duration_edit_validation_and_frames_retain_no_heap() {
 	app.refresh()
 	app.handle('clock.timer.duration')!
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 560, 376))!)
+	free_tree(app.build(ui.rect(0, 0, 560, 376))!)
 	app.close_app()
 	C.vinix_heap_begin()
 	for _ in 0 .. 200 {
@@ -76,7 +76,7 @@ fn test_clock_exact_duration_edit_validation_and_frames_retain_no_heap() {
 		app.key_input('\x01')
 		app.key_input('00:00:01')
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 400, 370))!)
+		free_tree(app.build(ui.rect(0, 0, 400, 370))!)
 		app.key_input('\r')
 		assert app.timers[0].duration_ms == 1000 && !app.duration_editing
 		app.handle('clock.timer.duration')!

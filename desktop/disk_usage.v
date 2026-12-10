@@ -22,7 +22,7 @@
 // rankings fill in while it runs exactly as they do natively.
 module main
 
-import ui2
+import ui
 
 // How many entries each panel ranks. The window shows seven or eight rows;
 // the rest is what the ranking falls back on when a scan is restarted deeper
@@ -857,31 +857,31 @@ fn (a &DiskUsageApp) status_text() string {
 	}
 }
 
-fn disk_usage_owned_label(text string, frame ui2.Rect, style ui2.TextStyle) ui2.Element {
-	return ui2.label(frame_owned_text_id, text, frame, style)
+fn disk_usage_owned_label(text string, frame ui.Rect, style ui.TextStyle) ui.Element {
+	return ui.label(frame_owned_text_id, text, frame, style)
 }
 
-fn disk_usage_button(action string, title string, x int, y int, width int, enabled bool) ui2.Element {
-	return control_button(action, title, ui2.rect(f64(x), f64(y), f64(width), 24), .normal, enabled)
+fn disk_usage_button(action string, title string, x int, y int, width int, enabled bool) ui.Element {
+	return control_button(action, title, ui.rect(f64(x), f64(y), f64(width), 24), .normal, enabled)
 }
 
-fn disk_usage_metric(title string, value string, x int, y int, width int, accent u32) ui2.Element {
+fn disk_usage_metric(title string, value string, x int, y int, width int, accent u32) ui.Element {
 	mut children := frame_elements(3)
-	children << ui2.view('', ui2.rect(0, 0, 4, f64(disk_usage_metric_height)), ui2.BoxStyle{
+	children << ui.view('', ui.rect(0, 0, 4, f64(disk_usage_metric_height)), ui.BoxStyle{
 		bg:     accent
 		radius: 2
 	}, [])
-	children << ui2.label('', title, ui2.rect(16, 11, f64(width - 26), 14), ui2.TextStyle{
+	children << ui.label('', title, ui.rect(16, 11, f64(width - 26), 14), ui.TextStyle{
 		color: body_muted
 		size:  11
 		bold:  true
 	})
-	children << disk_usage_owned_label(value, ui2.rect(16, 29, f64(width - 26), 24), ui2.TextStyle{
+	children << disk_usage_owned_label(value, ui.rect(16, 29, f64(width - 26), 24), ui.TextStyle{
 		color: body_heading
 		size:  17
 		bold:  true
 	})
-	return ui2.view('', ui2.rect(f64(x), f64(y), f64(width), f64(disk_usage_metric_height)), ui2.BoxStyle{
+	return ui.view('', ui.rect(f64(x), f64(y), f64(width), f64(disk_usage_metric_height)), ui.BoxStyle{
 		bg:            0xffffff
 		radius:        10
 		border_color:  body_rule
@@ -895,7 +895,7 @@ fn disk_usage_metric(title string, value string, x int, y int, width int, accent
 // disk_usage_row is one ranked entry: where it is, how much it holds, and a bar
 // proportional to the largest entry in the same panel. The bar is what turns
 // a column of numbers into a picture of the disk.
-fn disk_usage_row(action string, rank int, entry &DiskUsageEntry, y int, width int, largest u64, accent u32, clickable bool) ui2.Element {
+fn disk_usage_row(action string, rank int, entry &DiskUsageEntry, y int, width int, largest u64, accent u32, clickable bool) ui.Element {
 	number := rank.str()
 	size_text := disk_usage_size_text(entry.bytes)
 	track := width - 50
@@ -907,83 +907,83 @@ fn disk_usage_row(action string, rank int, entry &DiskUsageEntry, y int, width i
 		}
 	}
 	mut children := frame_elements(5)
-	children << disk_usage_owned_label(number, ui2.rect(10, 5, 22, 16), ui2.TextStyle{
+	children << disk_usage_owned_label(number, ui.rect(10, 5, 22, 16), ui.TextStyle{
 		color: body_muted
 		size:  11
 		bold:  true
 		align: .right
 	})
-	children << ui2.label('', entry.name, ui2.rect(40, 3, f64(width - 132), 18), ui2.TextStyle{
+	children << ui.label('', entry.name, ui.rect(40, 3, f64(width - 132), 18), ui.TextStyle{
 		color: body_heading
 		size:  13
 		bold:  true
 	})
-	children << disk_usage_owned_label(size_text, ui2.rect(f64(width - 90), 3, 80, 18), ui2.TextStyle{
+	children << disk_usage_owned_label(size_text, ui.rect(f64(width - 90), 3, 80, 18), ui.TextStyle{
 		color: body_heading
 		size:  13
 		bold:  true
 		align: .right
 	})
-	children << ui2.label('', entry.path, ui2.rect(40, 22, f64(width - 50), 14), ui2.TextStyle{
+	children << ui.label('', entry.path, ui.rect(40, 22, f64(width - 50), 14), ui.TextStyle{
 		color: body_muted
 		size:  11
 	})
 	// Clear of the path by enough that the bar reads as a bar and not as an
 	// underline of the text above it.
-	children << ui2.view('', ui2.rect(40, 41, f64(bar), 3), ui2.BoxStyle{
+	children << ui.view('', ui.rect(40, 41, f64(bar), 3), ui.BoxStyle{
 		bg:     accent
 		radius: 1
 	}, [])
-	frame := ui2.rect(0, f64(y), f64(width), f64(disk_usage_row_height - 2))
-	box := ui2.BoxStyle{
+	frame := ui.rect(0, f64(y), f64(width), f64(disk_usage_row_height - 2))
+	box := ui.BoxStyle{
 		bg:     if rank % 2 == 1 { u32(0xffffff) } else { activity_row_alt }
 		radius: 6
 	}
 	if !clickable {
-		return ui2.view('', frame, box, children)
+		return ui.view('', frame, box, children)
 	}
-	return ui2.clickable_view(action, frame, box, children)
+	return ui.clickable_view(action, frame, box, children)
 }
 
-fn (a &DiskUsageApp) panel(title string, ranking &DiskUsageRanking, page int, rows int, actions []string, back string, next string, x int, y int, width int, height int, accent u32, clickable bool) ui2.Element {
+fn (a &DiskUsageApp) panel(title string, ranking &DiskUsageRanking, page int, rows int, actions []string, back string, next string, x int, y int, width int, height int, accent u32, clickable bool) ui.Element {
 	// The two page buttons live in the header rather than under the rows: the
 	// list is sized to fill the panel, so anything below it would sit on the
 	// last row.
 	paging := ranking.entries.len > rows
 	summary_right := if paging { 60 } else { 14 }
 	mut children := frame_elements(rows + 6)
-	children << ui2.label('', title, ui2.rect(14, 9, f64(width - 200), 18), ui2.TextStyle{
+	children << ui.label('', title, ui.rect(14, 9, f64(width - 200), 18), ui.TextStyle{
 		color: body_heading
 		size:  13
 		bold:  true
 	})
-	summary_frame := ui2.rect(f64(width - 186), 12, f64(186 - summary_right), 14)
-	summary_style := ui2.TextStyle{
+	summary_frame := ui.rect(f64(width - 186), 12, f64(186 - summary_right), 14)
+	summary_style := ui.TextStyle{
 		color: body_muted
 		size:  11
 		align: .right
 	}
 	if ranking.entries.len == 0 {
-		children << ui2.label('', tr('disk_usage.panel.nothing_yet'), summary_frame, summary_style)
+		children << ui.label('', tr('disk_usage.panel.nothing_yet'), summary_frame, summary_style)
 	} else {
 		// A ranking holds at most disk_usage_rank_limit entries, too few to group.
 		children << disk_usage_owned_label(tr_count('disk_usage.panel.ranked', ranking.entries.len),
 			summary_frame, summary_style)
 	}
-	children << ui2.view('', ui2.rect(0, f64(disk_usage_panel_header - 1), f64(width), 1), ui2.BoxStyle{
+	children << ui.view('', ui.rect(0, f64(disk_usage_panel_header - 1), f64(width), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
 
 	if paging {
 		children << control_icon_button(back, tr('dictionary.previous'), 'builtin:toolbar_back', '-',
-			ui2.rect(f64(width - 54), 8, 22, 18), true)
+			ui.rect(f64(width - 54), 8, 22, 18), true)
 		children << control_icon_button(next, tr('dictionary.next'), 'builtin:toolbar_forward', '+',
-			ui2.rect(f64(width - 28), 8, 22, 18), true)
+			ui.rect(f64(width - 28), 8, 22, 18), true)
 	}
 
 	if ranking.entries.len == 0 {
-		children << ui2.label('', tr('disk_usage.panel.empty'), ui2.rect(14,
-			f64(disk_usage_panel_header + 10), f64(width - 28), 18), ui2.TextStyle{
+		children << ui.label('', tr('disk_usage.panel.empty'), ui.rect(14,
+			f64(disk_usage_panel_header + 10), f64(width - 28), 18), ui.TextStyle{
 			color: body_muted
 			size:  11
 		})
@@ -999,7 +999,7 @@ fn (a &DiskUsageApp) panel(title string, ranking &DiskUsageRanking, page int, ro
 		row++
 	}
 
-	return ui2.view('', ui2.rect(f64(x), f64(y), f64(width), f64(height)), ui2.BoxStyle{
+	return ui.view('', ui.rect(f64(x), f64(y), f64(width), f64(height)), ui.BoxStyle{
 		bg:            0xffffff
 		radius:        12
 		border_color:  body_rule
@@ -1010,7 +1010,7 @@ fn (a &DiskUsageApp) panel(title string, ranking &DiskUsageRanking, page int, ro
 	}, children)
 }
 
-fn (mut a DiskUsageApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a DiskUsageApp) build(size ui.Rect) !ui.Element {
 	if a.capacity_view { return a.build_capacity(size) }
 	if a.scanner.phase == .failed && a.scanner.error_language != desktop_language {
 		a.scanner.word_error()
@@ -1034,25 +1034,25 @@ fn (mut a DiskUsageApp) build(size ui2.Rect) !ui2.Element {
 
 	mut children := frame_elements(16)
 
-	children << ui2.label('', 'Disk Usage', ui2.rect(f64(disk_usage_pad), 5, 116, 24), ui2.TextStyle{
+	children << ui.label('', 'Disk Usage', ui.rect(f64(disk_usage_pad), 5, 116, 24), ui.TextStyle{
 		color: body_heading
 		size:  18
 		bold:  true
 	})
-	children << ui2.label('', tr('disk_usage.subtitle'), ui2.rect(f64(disk_usage_pad + 110), 12, 160, 16),
-		ui2.TextStyle{
+	children << ui.label('', tr('disk_usage.subtitle'), ui.rect(f64(disk_usage_pad + 110), 12, 160, 16),
+		ui.TextStyle{
 			color: body_muted
 			size:  11
 		})
 
 	mut badge := frame_elements(1)
-	badge << ui2.label('', a.phase_title(), ui2.rect(6, 4, 92, 14), ui2.TextStyle{
+	badge << ui.label('', a.phase_title(), ui.rect(6, 4, 92, 14), ui.TextStyle{
 		color: a.phase_color()
 		size:  11
 		bold:  true
 		align: .center
 	})
-	children << ui2.view('', ui2.rect(f64(width - disk_usage_pad - 104), 7, 104, 22), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(width - disk_usage_pad - 104), 7, 104, 22), ui.BoxStyle{
 		bg:            0xffffff
 		radius:        11
 		border_color:  a.phase_color()
@@ -1078,14 +1078,14 @@ fn (mut a DiskUsageApp) build(size ui2.Rect) !ui2.Element {
 	children << disk_usage_button(disk_usage_action_rescan, tr('disk_usage.button.rescan'), width - disk_usage_pad -
 		144, 40, 72, !scanning)
 
-	children << ui2.label('', tr('disk_usage.path.root'), ui2.rect(f64(disk_usage_pad), 76, 58, 18),
-		ui2.TextStyle{ color: body_muted, size: 11 })
+	children << ui.label('', tr('disk_usage.path.root'), ui.rect(f64(disk_usage_pad), 76, 58, 18),
+		ui.TextStyle{ color: body_muted, size: 11 })
 	children << disk_usage_path_field(disk_usage_action_root, disk_usage_buffer_text(a.root_input),
 		disk_usage_pad + 62, 72, inner - 148, a.focus == .root)
 	children << disk_usage_button(disk_usage_action_scan_path, tr('disk_usage.button.scan'),
 		width - disk_usage_pad - 78, 72, 78, true)
-	children << ui2.label('', tr('disk_usage.path.report'), ui2.rect(f64(disk_usage_pad), 108, 58, 18),
-		ui2.TextStyle{ color: body_muted, size: 11 })
+	children << ui.label('', tr('disk_usage.path.report'), ui.rect(f64(disk_usage_pad), 108, 58, 18),
+		ui.TextStyle{ color: body_muted, size: 11 })
 	children << disk_usage_path_field(disk_usage_action_report_path, disk_usage_buffer_text(a.report_path),
 		disk_usage_pad + 62, 104, inner - 148, a.focus == .report)
 	children << disk_usage_button(disk_usage_action_export, tr('disk_usage.button.export'),
@@ -1098,17 +1098,17 @@ fn (mut a DiskUsageApp) build(size ui2.Rect) !ui2.Element {
 	if scanning {
 		travel := inner + 160
 		offset := int(a.scanner.elapsed_ms / 4 % u64(travel)) - 160
-		bar << ui2.view('', ui2.rect(f64(offset), 0, 160, 3), ui2.BoxStyle{
+		bar << ui.view('', ui.rect(f64(offset), 0, 160, 3), ui.BoxStyle{
 			bg:     app_accent
 			radius: 1
 		}, [])
 	} else if a.scanner.phase == .complete {
-		bar << ui2.view('', ui2.rect(0, 0, f64(inner), 3), ui2.BoxStyle{
+		bar << ui.view('', ui.rect(0, 0, f64(inner), 3), ui.BoxStyle{
 			bg:     disk_usage_phase_complete
 			radius: 1
 		}, [])
 	}
-	children << ui2.view('', ui2.rect(f64(disk_usage_pad), 150, f64(inner), 3), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(disk_usage_pad), 150, f64(inner), 3), ui.BoxStyle{
 		bg:     body_rule
 		radius: 1
 	}, bar)
@@ -1133,17 +1133,17 @@ fn (mut a DiskUsageApp) build(size ui2.Rect) !ui2.Element {
 			panel_width + gap, panel_y, panel_width, panel_height, disk_usage_files_accent, false)
 
 	mut status := frame_elements(1)
-	status << disk_usage_owned_label(a.status_text(), ui2.rect(10, 5, f64(inner - 20), 14), ui2.TextStyle{
+	status << disk_usage_owned_label(a.status_text(), ui.rect(10, 5, f64(inner - 20), 14), ui.TextStyle{
 		color: body_text
 		size:  11
 	})
-	children << ui2.view('', ui2.rect(f64(disk_usage_pad), f64(height - 28), f64(inner), 22),
-		ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(disk_usage_pad), f64(height - 28), f64(inner), 22),
+		ui.BoxStyle{
 			bg:     body_panel
 			radius: 6
 		}, status)
 
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn disk_usage_clamp_page(page int, rows int, total int) int {
@@ -1159,8 +1159,8 @@ fn disk_usage_buffer_text(bytes []u8) string {
 	return unsafe { tos(bytes.data, bytes.len) }
 }
 
-fn disk_usage_path_field(action string, text string, x int, y int, width int, focused bool) ui2.Element {
-	return ui2.button(action, text, ui2.rect(f64(x), f64(y), f64(width), 24), ui2.BoxStyle{
+fn disk_usage_path_field(action string, text string, x int, y int, width int, focused bool) ui.Element {
+	return ui.button(action, text, ui.rect(f64(x), f64(y), f64(width), 24), ui.BoxStyle{
 		bg:            0xffffff
 		radius:        5
 		border_color:  if focused { app_accent } else { body_rule }
@@ -1168,7 +1168,7 @@ fn disk_usage_path_field(action string, text string, x int, y int, width int, fo
 		border_top:    1
 		border_right:  1
 		border_bottom: 1
-	}, ui2.TextStyle{ color: body_text, size: 11 })
+	}, ui.TextStyle{ color: body_text, size: 11 })
 }
 
 fn (mut a DiskUsageApp) scan_typed_path() {

@@ -4,7 +4,7 @@ module main
 
 import desktop.activitygroupio
 import os
-import ui2
+import ui
 
 fn activity_groups_test_process(proc_root string, pid string, accounting_id string, membership string) ! {
 	path := '${proc_root}/${pid}'
@@ -86,7 +86,7 @@ fn test_activity_groups_match_full_path_and_sample_identity() ! {
 	assert b.tasks_text == '—' && b.task_limit_label() == '—'
 	assert b.task_peak_text == '—' && b.task_denials_text == '—'
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 900, activity_group_height + 160))!
+	tree := app.build(ui.rect(0, 0, 900, activity_group_height + 160))!
 	assert activity_views_element(tree, 'activity.view.groups') != none
 	body := activity_views_element(tree, 'activity.groups') or { panic('missing group summary') }
 	assert body.children.any(it.text == '/team-a/worker')
@@ -273,7 +273,7 @@ fn test_activity_group_rates_follow_verified_identity_and_elapsed_time() ! {
 	assert app.groups.rows[0].disk_read_ops_rate_text == '0.7'
 	assert app.groups.rows[0].disk_write_ops_rate_text == '1.3'
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 460, 560))!
+	tree := app.build(ui.rect(0, 0, 460, 560))!
 	panel := activity_views_element(tree, 'activity.groups') or { panic('missing group summary') }
 	assert panel.children.any(it.text == tr('activity.groups.disk_read_rate') && it.frame.y == f64(activity_group_top + 180))
 	assert panel.children.any(it.text == tr('activity.groups.disk_write_rate') && it.frame.y == f64(activity_group_top + 180))
@@ -485,7 +485,7 @@ fn test_activity_groups_only_use_counters_from_the_bound_directory() ! {
 	assert app.groups.rows[0].disk_limit_devices_text == '2'
 	assert app.groups.rows[0].disk_limit_types_label() == tr('activity.groups.disk_limit_both_rates')
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 900, 460))!
+	tree := app.build(ui.rect(0, 0, 900, 460))!
 	body := activity_views_element(tree, 'activity.groups') or { panic('missing group summary') }
 	assert body.children.any(it.text == tr('activity.groups.live_count'))
 	assert body.children.any(it.text == tr('activity.groups.live_cpu'))
@@ -751,7 +751,7 @@ fn test_activity_groups_only_use_counters_from_the_bound_directory() ! {
 	assert app.groups.rows[0].live?.swap.max_bytes? == max_u64
 	assert app.groups.rows[0].swap_limit_events_text == '0'
 	begin_frame_elements()
-	unlimited_tree := app.build(ui2.rect(0, 0, 900, 460))!
+	unlimited_tree := app.build(ui.rect(0, 0, 900, 460))!
 	unlimited := activity_views_element(unlimited_tree, 'activity.groups') or { panic('missing group summary') }
 	assert unlimited.children.filter(it.text == tr('activity.groups.unlimited')).len == 2
 	free_tree(unlimited_tree)
@@ -986,7 +986,7 @@ fn test_activity_groups_only_use_counters_from_the_bound_directory() ! {
 	assert app.groups.rows[0].live?.cpu_periods_elapsed == none
 	assert app.groups.rows[0].count_text == '12 / 16'
 	begin_frame_elements()
-	sampled_tree := app.build(ui2.rect(0, 0, 900, 460))!
+	sampled_tree := app.build(ui.rect(0, 0, 900, 460))!
 	sampled := activity_views_element(sampled_tree, 'activity.groups') or { panic('missing group summary') }
 	assert sampled.children.any(it.text == tr('activity.groups.sampled_cpu'))
 	assert sampled.children.any(it.text == tr('activity.groups.rss'))
@@ -1009,7 +1009,7 @@ fn test_activity_groups_only_use_counters_from_the_bound_directory() ! {
 	app.groups.sample(&app.monitor, proc_root)
 	assert app.groups.rows[0].live == none
 	begin_frame_elements()
-	fallback_tree := app.build(ui2.rect(0, 0, 900, 460))!
+	fallback_tree := app.build(ui.rect(0, 0, 900, 460))!
 	fallback := activity_views_element(fallback_tree, 'activity.groups') or { panic('missing fallback') }
 	assert fallback.children.any(it.text == tr('activity.groups.sampled_count'))
 	free_tree(fallback_tree)

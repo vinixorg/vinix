@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
 enum ActivityView {
 	processes
@@ -15,10 +15,10 @@ enum ActivityView {
 const activity_view_keys = ['activity.view.processes', 'activity.view.resources', 'activity.view.gpu',
 	'activity.view.energy', 'activity.view.startup', 'activity.view.groups']!
 
-fn (a &ActivityApp) build_view_tabs(mut children []ui2.Element, width int) {
+fn (a &ActivityApp) build_view_tabs(mut children []ui.Element, width int) {
 	if width < 480 {
 		if a.search_focused { return }
-		children << ui2.Element{
+		children << ui.Element{
 			...activity_toolbar_button('activity.view.next', tr(activity_view_keys[int(a.view)]), 112, 36,
 				width - 122, true)
 			tooltip: tr('activity.view.next')
@@ -32,14 +32,14 @@ fn (a &ActivityApp) build_view_tabs(mut children []ui2.Element, width int) {
 	chosen := if a.inspector_open { -1 } else { int(a.view) }
 	control_segment_groove(mut children, left, 35, span, activity_view_keys.len, chosen)
 	for index, key in activity_view_keys {
-		children << ui2.Element{
+		children << ui.Element{
 			...control_segment(key, tr(key), left, 35, span, activity_view_keys.len, index, index == chosen)
 			tooltip: tr(key)
 		}
 	}
 }
 
-fn (mut a ActivityApp) build_view_body(mut children []ui2.Element, width int, height int) {
+fn (mut a ActivityApp) build_view_body(mut children []ui.Element, width int, height int) {
 	top := activity_toolbar_height
 	a.panel_height = if height > top { height - top } else { 1 }
 	minimum := if a.inspector_open { 240 + a.inspector.report_footer_extra(width - 12) } else {
@@ -66,26 +66,26 @@ fn (mut a ActivityApp) build_view_body(mut children []ui2.Element, width int, he
 			.energy { a.energy.build(inner_width, inner_height) }
 			.startup { a.startup.build(inner_width, inner_height) }
 			.groups { a.groups.build(inner_width, inner_height, a.panel_scroll, a.panel_height) }
-			else { ui2.Element{} }
+			else { ui.Element{} }
 		}
 	}
 	if !overflow {
-		children << ui2.Element{ ...body frame: ui2.rect(0, f64(top), body.frame.width, body.frame.height) }
+		children << ui.Element{ ...body frame: ui.rect(0, f64(top), body.frame.width, body.frame.height) }
 		if a.inspector_open { a.controls.build(mut children, &a.monitor, width, height - 66) }
 		return
 	}
 	// The compositor clips view children. A short window gets a viewport over
 	// complete panel content, so scrolling can reach every action and note.
 	mut pane := frame_elements(10)
-	pane << ui2.Element{ ...body frame: ui2.rect(0, -f64(a.panel_scroll), body.frame.width, body.frame.height) }
+	pane << ui.Element{ ...body frame: ui.rect(0, -f64(a.panel_scroll), body.frame.width, body.frame.height) }
 	if a.inspector_open { a.controls.build(mut pane, &a.monitor, inner_width, inner_height - 66 - a.panel_scroll) }
-	children << ui2.view('activity.panel.viewport', ui2.rect(0, f64(top), f64(inner_width), f64(a.panel_height)),
-		ui2.BoxStyle{ bg: app_surface }, pane)
+	children << ui.view('activity.panel.viewport', ui.rect(0, f64(top), f64(inner_width), f64(a.panel_height)),
+		ui.BoxStyle{ bg: app_surface }, pane)
 	position, thumb := activity_scroll_thumb(a.panel_height, a.panel_height, inner_height, a.panel_scroll)
 	mut marks := frame_elements(1)
-	marks << ui2.view('', ui2.rect(1, f64(position), 6, f64(thumb)), ui2.BoxStyle{ bg: body_muted, radius: 3 }, [])
-	children << ui2.clickable_view('activity.panel.scrollbar', ui2.rect(f64(width - 10), f64(top), 8, f64(a.panel_height)),
-		ui2.BoxStyle{ bg: body_rule, radius: 4 }, marks)
+	marks << ui.view('', ui.rect(1, f64(position), 6, f64(thumb)), ui.BoxStyle{ bg: body_muted, radius: 3 }, [])
+	children << ui.clickable_view('activity.panel.scrollbar', ui.rect(f64(width - 10), f64(top), 8, f64(a.panel_height)),
+		ui.BoxStyle{ bg: body_rule, radius: 4 }, marks)
 }
 
 fn (mut a ActivityApp) clamp_panel_scroll() {

@@ -34,7 +34,7 @@ done
 [ -n "$seed" ]
 if [ -n "${VINIX_STORAGE_EXPECT_SYSTEM:-}" ]; then
     [ "$(cat "$seed/root/desktop/main.v")" = edited ]
-    [ "$(cat "$seed/root/vmodules/ui2/v.mod")" = packaged-module ]
+    [ "$(cat "$seed/root/vmodules/ui/v.mod")" = packaged-module ]
     [ "$(cat "$seed/root/notes.txt")" = preserved ]
     [ "$(cat "$seed/usr/bin/saved-package")" = overlay ]
     [ "$(cat "$seed/etc/package-state")" = overlay-wins ]
@@ -54,9 +54,9 @@ vinix_storage_create_ext2 "$work/root.ext2" 8 "$work/seed.tar.gz"
 [ "$(vinix_storage_file_size "$work/root.ext2")" = 8388608 ]
 
 mkdir -p "$work/system-seed/root/desktop" "$work/system-seed/etc" \
-    "$work/system-seed/root/vmodules/ui2" "$work/carried/desktop"
+    "$work/system-seed/root/vmodules/ui" "$work/carried/desktop"
 printf '%s\n' packaged > "$work/system-seed/root/desktop/main.v"
-printf '%s\n' packaged-module > "$work/system-seed/root/vmodules/ui2/v.mod"
+printf '%s\n' packaged-module > "$work/system-seed/root/vmodules/ui/v.mod"
 printf '%s\n' current-generation > "$work/system-seed/root/.vinix-desktop-dev-version"
 printf '%s\n' base > "$work/system-seed/etc/package-state"
 printf '%s\n' edited > "$work/carried/desktop/main.v"

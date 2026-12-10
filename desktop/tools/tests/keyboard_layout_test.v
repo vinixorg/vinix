@@ -5,7 +5,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
 __global (
 	keyboard_test_caps_queries int
@@ -54,7 +54,7 @@ fn keyboard_typed_with_caps(layout KeyboardLayout, keys string) string {
 	return text
 }
 
-fn keyboard_test_element(root ui2.Element, id string) ?ui2.Element {
+fn keyboard_test_element(root ui.Element, id string) ?ui.Element {
 	if root.id == id {
 		return root
 	}
@@ -435,7 +435,7 @@ fn test_keyboard_settings_pane_enables_input_sources() {
 	assert keyboard_index >= 0
 	assert SettingsCategory.keyboard.title() == 'Keyboard'
 
-	root := app.build(ui2.rect(0, 0, 620, 376)) or { panic(err) }
+	root := app.build(ui.rect(0, 0, 620, 376)) or { panic(err) }
 	keyboard_test_element(root, '${settings_action_category}${keyboard_index}') or {
 		panic('missing Keyboard category')
 	}

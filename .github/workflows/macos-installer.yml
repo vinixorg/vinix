@@ -42,12 +42,12 @@ jobs:
       - name: Check out Vinix
         uses: actions/checkout@v6
 
-      - name: Build the latest V compiler and ui2
+      - name: Build the latest V compiler and ui
         run: |
           set -euo pipefail
           git clone --depth 1 https://github.com/vlang/v "$RUNNER_TEMP/v"
           make -C "$RUNNER_TEMP/v"
-          git clone --depth 1 https://github.com/vlang/ui2 third_party/ui2
+          git clone --depth 1 https://github.com/vlang/ui third_party/ui
 
       - name: Test and build the installer app
         env:

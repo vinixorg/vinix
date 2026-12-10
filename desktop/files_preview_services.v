@@ -4,7 +4,7 @@ module main
 
 import os
 import json2
-import ui2
+import ui
 import crypto.sha256
 import desktop.workflowcore
 
@@ -201,7 +201,7 @@ fn (mut a PreviewApp) open_workflow_preview(path string) bool {
 	return true
 }
 
-fn (mut a PreviewApp) workflow_preview_panel(size ui2.Rect) ?ui2.Element {
+fn (mut a PreviewApp) workflow_preview_panel(size ui.Rect) ?ui.Element {
 	if !preview_documents.open { return none }
 	preview_documents.poll_document_preview()
 	return preview_documents.build(size)

@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 const calendar_ics_test_header = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:Vinix tests\r\n'
 const calendar_ics_test_event = 'BEGIN:VEVENT\r\nUID:test-one\r\nDTSTAMP:20261005T120059Z\r\nDTSTART;VALUE=DATE:20261005\r\nSUMMARY:Planning\r\nEND:VEVENT\r\n'
@@ -23,7 +23,7 @@ fn calendar_ics_test_app(home string) CalendarApp {
 	return app
 }
 
-fn calendar_ics_test_element(root ui2.Element, id string) ?ui2.Element {
+fn calendar_ics_test_element(root ui.Element, id string) ?ui.Element {
 	if root.id == id { return root }
 	for child in root.children {
 		found := calendar_ics_test_element(child, id) or { continue }
@@ -32,7 +32,7 @@ fn calendar_ics_test_element(root ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn calendar_ics_assert_explanation(tree ui2.Element, id string, text string, width int, top int, row_height int, maximum_rows int) {
+fn calendar_ics_assert_explanation(tree ui.Element, id string, text string, width int, top int, row_height int, maximum_rows int) {
 	mut at := 0
 	mut rows := 0
 	for child in tree.children {
@@ -385,7 +385,7 @@ fn test_calendar_ics_native_panel_keyboard_paste_resize_and_registered_home_alia
 	mut app := calendar_ics_test_app(alias)
 	defer { app.close_app() }
 	begin_frame_elements()
-	agenda := app.build(ui2.rect(0, 0, 640, 476))!
+	agenda := app.build(ui.rect(0, 0, 640, 476))!
 	assert calendar_ics_test_element(agenda, 'calendar.ics.open') != none
 	free_tree(agenda)
 	app.handle('calendar.ics.open')!
@@ -397,14 +397,14 @@ fn test_calendar_ics_native_panel_keyboard_paste_resize_and_registered_home_alia
 		desktop_language = language
 		for width in [400, 640]! {
 			begin_frame_elements()
-			tree := app.build(ui2.rect(0, 0, f64(width), 476))!
+			tree := app.build(ui.rect(0, 0, f64(width), 476))!
 			calendar_ics_assert_explanation(tree, 'calendar.ics.scope.row', tr('calendar.ics.scope'), width - 36, 48, 13, 4)
 			calendar_ics_assert_explanation(tree, 'calendar.ics.merge.row', tr('calendar.ics.merge'), width - 36, 310, 12, 5)
 			free_tree(tree)
 		}
 	}
 	desktop_language = saved_language
-	for size in [ui2.rect(0, 0, 640, 476), ui2.rect(0, 0, 820, 560), ui2.rect(0, 0, 360, 300)]! {
+	for size in [ui.rect(0, 0, 640, 476), ui.rect(0, 0, 820, 560), ui.rect(0, 0, 360, 300)]! {
 		begin_frame_elements()
 		tree := app.build(size)!
 		assert calendar_ics_test_element(tree, 'calendar.ics.back') != none

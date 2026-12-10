@@ -11,7 +11,7 @@ module main
 
 import math
 import os
-import ui2
+import ui
 
 // Registration leaves this marker in the persistent home before saving the
 // user, so a restart between creating the user and choosing apps still shows
@@ -361,32 +361,32 @@ fn (mut s AppSelectionState) key_input(keys string) {
 
 // Desktop views paint a fill only. A border is therefore an outer fill in the
 // border colour with the content's own fill inset one pixel inside it.
-fn app_selection_bordered(id string, frame ui2.Rect, radius int, border_color u32, bg u32,
-	children []ui2.Element) ui2.Element {
-	inner := ui2.view('', ui2.rect(1, 1, frame.width - 2, frame.height - 2), ui2.BoxStyle{
+fn app_selection_bordered(id string, frame ui.Rect, radius int, border_color u32, bg u32,
+	children []ui.Element) ui.Element {
+	inner := ui.view('', ui.rect(1, 1, frame.width - 2, frame.height - 2), ui.BoxStyle{
 		bg:     bg
 		radius: radius - 1
 	}, children)
-	return ui2.view(id, frame, ui2.BoxStyle{
+	return ui.view(id, frame, ui.BoxStyle{
 		bg:     border_color
 		radius: radius
 	}, frame_child(inner))
 }
 
 // Setup draws its own controls before a desktop theme has been chosen.
-fn app_selection_filter(checked bool, label string, frame ui2.Rect, style ui2.TextStyle) ui2.Element {
+fn app_selection_filter(checked bool, label string, frame ui.Rect, style ui.TextStyle) ui.Element {
 	mut children := frame_elements(2)
 	mut mark := frame_elements(1)
 	if checked {
-		icon := ui2.image('', 'builtin:check', ui2.rect(0, 0, 14, 14))
-		mark << ui2.Element{ ...icon, text_style: ui2.TextStyle{ color: app_on_accent } }
+		icon := ui.image('', 'builtin:check', ui.rect(0, 0, 14, 14))
+		mark << ui.Element{ ...icon, text_style: ui.TextStyle{ color: app_on_accent } }
 	}
-	children << app_selection_bordered('', ui2.rect(0, 5, 16, 16), 4,
+	children << app_selection_bordered('', ui.rect(0, 5, 16, 16), 4,
 		if checked { app_accent } else { body_muted },
 		if checked { app_accent } else { registration_field_bg }, mark)
-	children << ui2.label('', label, ui2.rect(24, 0, frame.width - 24, 26), style)
-	return ui2.Element{
-		...ui2.clickable_view(action_apps_open_source, frame, ui2.BoxStyle{ transparent: true }, children)
+	children << ui.label('', label, ui.rect(24, 0, frame.width - 24, 26), style)
+	return ui.Element{
+		...ui.clickable_view(action_apps_open_source, frame, ui.BoxStyle{ transparent: true }, children)
 		checked: checked
 		accessibility_role: 'checkbox'
 		accessibility_label: label
@@ -394,14 +394,14 @@ fn app_selection_filter(checked bool, label string, frame ui2.Rect, style ui2.Te
 }
 
 fn app_selection_row(app FirstRunApp, installed bool, available bool, selected bool, hovered bool, x int, y int,
-	width int, height int) ui2.Element {
+	width int, height int) ui.Element {
 	// Child coordinates are inside the one-pixel border.
 	mut children := frame_elements(4)
-	icon := ui2.image('', app.icon, ui2.rect(9, f64((height - 28) / 2), 28, 28))
+	icon := ui.image('', app.icon, ui.rect(9, f64((height - 28) / 2), 28, 28))
 	// Bundled artwork ignores the colour; a builtin glyph is drawn in it.
-	children << ui2.Element{
+	children << ui.Element{
 		...icon
-		text_style: ui2.TextStyle{
+		text_style: ui.TextStyle{
 			color: app_accent
 		}
 	}
@@ -409,24 +409,24 @@ fn app_selection_row(app FirstRunApp, installed bool, available bool, selected b
 	compact_installed := installed && width < 240
 	title_width := math.max(0, width - 60 - if installed && !compact_installed { 98 } else { 0 })
 	title_y := if app.package_name == 'ios-runtime' || compact_installed { 0 } else { (height - 22) / 2 }
-	children << ui2.label('', app.title, ui2.rect(47, f64(title_y), f64(title_width), 22),
-		ui2.TextStyle{
+	children << ui.label('', app.title, ui.rect(47, f64(title_y), f64(title_width), 22),
+		ui.TextStyle{
 			color: title_color
 			size:  14
 			bold:  true
 		})
 	if app.package_name == 'ios-runtime' && !compact_installed {
-		children << ui2.label('', app.detail_text(), ui2.rect(47, 20, f64(title_width), 16),
-			ui2.TextStyle{ color: body_muted, size: 10 })
+		children << ui.label('', app.detail_text(), ui.rect(47, 20, f64(title_width), 16),
+			ui.TextStyle{ color: body_muted, size: 10 })
 	}
 	if installed {
 		status_frame := if compact_installed {
-			ui2.rect(47, 22, f64(title_width), 16)
+			ui.rect(47, 22, f64(title_width), 16)
 		} else {
-			ui2.rect(f64(width - 111), f64((height - 20) / 2), 94, 20)
+			ui.rect(f64(width - 111), f64((height - 20) / 2), 94, 20)
 		}
-		children << ui2.label('', tr('app_selection.installed'), status_frame,
-			ui2.TextStyle{
+		children << ui.label('', tr('app_selection.installed'), status_frame,
+			ui.TextStyle{
 				color: body_muted
 				size:  11
 				align: if compact_installed { .left } else { .right }
@@ -438,12 +438,12 @@ fn app_selection_row(app FirstRunApp, installed bool, available bool, selected b
 	} else if selected {
 		background = app_selection_selected_bg
 	}
-	row := app_selection_bordered(app.action, ui2.rect(f64(x), f64(y), f64(width),
+	row := app_selection_bordered(app.action, ui.rect(f64(x), f64(y), f64(width),
 		f64(height)), 8,
 		if selected { app_selection_selected_border } else if hovered { app_accent } else { body_rule },
 		background, children)
 	// The whole row is the hit target, so clicking an app's name or icon picks it.
-	return ui2.Element{
+	return ui.Element{
 		...row
 		clickable: !installed && available
 		enabled:   !installed && available
@@ -564,7 +564,7 @@ fn (s &AppSelectionState) scrollbar_thumb() (int, int) {
 	return if content > height { s.scroll * travel / (content - height) } else { 0 }, thumb
 }
 
-fn (mut s AppSelectionState) element(d &Desktop) ui2.Element {
+fn (mut s AppSelectionState) element(d &Desktop) ui.Element {
 	layout := app_selection_layout(d.canvas.width, d.canvas.height)
 	card_width := layout.width
 	card_height := layout.height
@@ -577,33 +577,33 @@ fn (mut s AppSelectionState) element(d &Desktop) ui2.Element {
 
 	mut card_children := frame_elements(24)
 	filter_label := tr('app_selection.open_source_only')
-	filter_style := ui2.TextStyle{ color: body_heading, size: 13 }
+	filter_style := ui.TextStyle{ color: body_heading, size: 13 }
 	filter_text_width := if d.fonts.len > 0 { d.face_for(filter_style).text_width(filter_label) } else { 332 }
 	filter_width := math.min(inner, filter_text_width + 24)
 	filter_x := card_width - 24 - filter_width
 	filter_y := if layout.list_top == app_selection_row_top { 20 } else { 50 }
 	title_width := if layout.list_top == app_selection_row_top { inner - filter_width - 16 } else { inner }
-	card_children << ui2.label('apps.title', tr('app_selection.intro'), ui2.rect(24, 16, f64(title_width),
-		34), ui2.TextStyle{
+	card_children << ui.label('apps.title', tr('app_selection.intro'), ui.rect(24, 16, f64(title_width),
+		34), ui.TextStyle{
 		color: body_heading
 		size:  24
 		bold:  true
 	})
 	if s.focus == app_selection_filter_focus {
 		card_children << app_selection_bordered('apps.filter.focus',
-			ui2.rect(f64(filter_x - 4), f64(filter_y - 2), f64(filter_width + 8), 30),
-			6, app_accent, registration_card, []ui2.Element{})
+			ui.rect(f64(filter_x - 4), f64(filter_y - 2), f64(filter_width + 8), 30),
+			6, app_accent, registration_card, []ui.Element{})
 	}
 	card_children << app_selection_filter(s.open_source_only, filter_label,
-		ui2.rect(f64(filter_x), f64(filter_y), f64(filter_width), 26),
+		ui.rect(f64(filter_x), f64(filter_y), f64(filter_width), 26),
 		filter_style)
 	mut list_children := frame_elements(first_run_apps.len * 2 + first_run_categories.len)
 	mut y := -s.scroll
 	for category_index, category in first_run_categories {
 		rows := s.category_rows(category, layout.columns)
 		if rows == 0 { continue }
-		list_children << ui2.label(first_run_category_headers[category_index], category.text(),
-			ui2.rect(1, f64(y), f64(grid_width), 18), ui2.TextStyle{
+		list_children << ui.label(first_run_category_headers[category_index], category.text(),
+			ui.rect(1, f64(y), f64(grid_width), 18), ui.TextStyle{
 				color: body_heading
 				size: 14
 				bold: true
@@ -618,21 +618,21 @@ fn (mut s AppSelectionState) element(d &Desktop) ui2.Element {
 			position++
 			if row_y < layout.list_height && row_y + app_selection_row_height > 0 {
 				if s.focus == i {
-					list_children << ui2.view('apps.focus', ui2.rect(f64(x - 1), f64(row_y - 1), f64(cell_width + 2),
-						app_selection_row_height + 2), ui2.BoxStyle{
+					list_children << ui.view('apps.focus', ui.rect(f64(x - 1), f64(row_y - 1), f64(cell_width + 2),
+						app_selection_row_height + 2), ui.BoxStyle{
 							bg: if s.selected[i] { app_selection_selected_border } else { app_accent }
 							radius: 9
-						}, []ui2.Element{})
+						}, []ui.Element{})
 				}
 				// Crop the hit target as well as its pixels at the viewport edges.
 				top := math.max(0, row_y)
 				bottom := math.min(layout.list_height, row_y + app_selection_row_height)
 				row := app_selection_row(app, s.installed[i], s.available[i], s.selected[i],
 					d.hover == app.action, 0, row_y - top, cell_width, app_selection_row_height)
-				content := ui2.Element{ ...row, id: '', clickable: false }
-				list_children << ui2.Element{
-					...ui2.view(app.action, ui2.rect(f64(x), f64(top), f64(cell_width), f64(bottom - top)),
-						ui2.BoxStyle{ transparent: true }, frame_child(content))
+				content := ui.Element{ ...row, id: '', clickable: false }
+				list_children << ui.Element{
+					...ui.view(app.action, ui.rect(f64(x), f64(top), f64(cell_width), f64(bottom - top)),
+						ui.BoxStyle{ transparent: true }, frame_child(content))
 					clickable: row.clickable
 					enabled: row.enabled
 				}
@@ -641,15 +641,15 @@ fn (mut s AppSelectionState) element(d &Desktop) ui2.Element {
 		y += rows * (app_selection_row_height + app_selection_row_gap)
 		y += app_selection_category_gap
 	}
-	card_children << ui2.view('apps.list', ui2.rect(24, f64(layout.list_top), f64(inner),
-		f64(layout.list_height)), ui2.BoxStyle{ bg: registration_card }, list_children)
+	card_children << ui.view('apps.list', ui.rect(24, f64(layout.list_top), f64(inner),
+		f64(layout.list_height)), ui.BoxStyle{ bg: registration_card }, list_children)
 	if s.content_height(s.columns) > layout.list_height {
 		thumb_y, thumb_height := s.scrollbar_thumb()
-		thumb := ui2.view('', ui2.rect(0, f64(thumb_y), 6, f64(thumb_height)),
-			ui2.BoxStyle{ bg: body_muted, radius: 3 }, []ui2.Element{})
-		card_children << ui2.clickable_view(action_apps_scrollbar,
-			ui2.rect(f64(card_width - 30), f64(layout.list_top), 6, f64(layout.list_height)),
-			ui2.BoxStyle{ bg: body_rule, radius: 3 }, frame_child(thumb))
+		thumb := ui.view('', ui.rect(0, f64(thumb_y), 6, f64(thumb_height)),
+			ui.BoxStyle{ bg: body_muted, radius: 3 }, []ui.Element{})
+		card_children << ui.clickable_view(action_apps_scrollbar,
+			ui.rect(f64(card_width - 30), f64(layout.list_top), 6, f64(layout.list_height)),
+			ui.BoxStyle{ bg: body_rule, radius: 3 }, frame_child(thumb))
 	}
 	mut count := s.selected_count()
 	if count >= app_selection_install_labels.len {
@@ -657,17 +657,17 @@ fn (mut s AppSelectionState) element(d &Desktop) ui2.Element {
 	}
 	label := app_selection_install_labels[count].text()
 	button_width := math.min(inner, if count == 0 { 112 } else { 192 })
-	card_children << ui2.label('apps.note', tr('app_selection.note'),
-		ui2.rect(24, f64(card_height - 42), f64(inner - button_width - 16), 20), ui2.TextStyle{
+	card_children << ui.label('apps.note', tr('app_selection.note'),
+		ui.rect(24, f64(card_height - 42), f64(inner - button_width - 16), 20), ui.TextStyle{
 			color: body_muted
 			size:  11
 		})
-	card_children << ui2.button(action_apps_install, label,
-		ui2.rect(f64(card_width - 24 - button_width), f64(card_height - 48), f64(button_width), 32),
-		ui2.BoxStyle{
+	card_children << ui.button(action_apps_install, label,
+		ui.rect(f64(card_width - 24 - button_width), f64(card_height - 48), f64(button_width), 32),
+		ui.BoxStyle{
 			bg:     if d.hover == action_apps_install { u32(0x4a8ee7) } else { app_accent }
 			radius: 6
-		}, ui2.TextStyle{
+		}, ui.TextStyle{
 			color: app_on_accent
 			size:  13
 			bold:  true
@@ -675,8 +675,8 @@ fn (mut s AppSelectionState) element(d &Desktop) ui2.Element {
 		})
 
 	mut screen_children := frame_elements(1)
-	screen_children << ui2.view('apps.window', ui2.rect(f64(card_x), f64(card_y),
-		f64(card_width), f64(card_height)), ui2.BoxStyle{
+	screen_children << ui.view('apps.window', ui.rect(f64(card_x), f64(card_y),
+		f64(card_width), f64(card_height)), ui.BoxStyle{
 		bg:            registration_card
 		radius:        12
 		border_color:  body_rule
@@ -685,7 +685,7 @@ fn (mut s AppSelectionState) element(d &Desktop) ui2.Element {
 		border_right:  1
 		border_bottom: 1
 	}, card_children)
-	return ui2.screen(registration_backdrop, screen_children)
+	return ui.screen(registration_backdrop, screen_children)
 }
 
 fn (mut s AppSelectionState) poll_pointer(mut d Desktop, mut pointer PointerDevice) bool {

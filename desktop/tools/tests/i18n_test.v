@@ -6,17 +6,17 @@
 module main
 
 import os
-import ui2
+import ui
 
 // Functions whose first argument is a translation key.
 const i18n_test_lookups = ['tr', 'tr_fill', 'tr_fill2', 'tr_fill3', 'tr_count', 'tr_count_fill',
 	'tr_plural_form', 'set_status', 'set_file_status']
 
-fn ui2_rect_for_i18n_test() ui2.Rect {
-	return ui2.rect(0, 0, 620, 376)
+fn ui2_rect_for_i18n_test() ui.Rect {
+	return ui.rect(0, 0, 620, 376)
 }
 
-fn i18n_collect_text(el ui2.Element, mut out []string) {
+fn i18n_collect_text(el ui.Element, mut out []string) {
 	if el.text.len > 0 {
 		out << el.text
 	}
@@ -117,7 +117,7 @@ fn test_every_key_the_sources_use_is_defined() {
 // second argument is, after an element id.
 const i18n_text_first = ['settings_heading', 'settings_note', 'heading', 'body_line', 'owned_body_line',
 	'muted_line', 'tray_flyout_heading']
-const i18n_text_second = ['ui2.label', 'ui2.button', 'ui2.button_with_image', 'settings_choice',
+const i18n_text_second = ['ui.label', 'ui.button', 'ui.button_with_image', 'settings_choice',
 	'settings_toggle', 'editor_toolbar_button', 'control_button', 'control_segment',
 	'control_sidebar_row']
 // Names that read the same in every language.

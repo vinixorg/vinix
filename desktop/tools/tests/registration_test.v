@@ -5,9 +5,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn registration_test_element_named(root ui2.Element, name string) ?ui2.Element {
+fn registration_test_element_named(root ui.Element, name string) ?ui.Element {
 	if root.id == name || root.action_id == name {
 		return root
 	}
@@ -19,7 +19,7 @@ fn registration_test_element_named(root ui2.Element, name string) ?ui2.Element {
 	return none
 }
 
-fn registration_test_has_action_prefix(root ui2.Element, prefix string) bool {
+fn registration_test_has_action_prefix(root ui.Element, prefix string) bool {
 	if root.action_id.starts_with(prefix) {
 		return true
 	}

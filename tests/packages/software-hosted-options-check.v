@@ -50,8 +50,8 @@ fn project_sources(root string) ![]string {
 }
 
 fn ui_sources(modules string) []string {
-	mut paths := ['ui2/v.mod']
-	for path in os.walk_ext(modules + '/ui2/ui', '.v') {
+	mut paths := ['ui/v.mod']
+	for path in os.walk_ext(modules + '/ui/core', '.v') {
 		if !path.ends_with('_test.v') { paths << path[modules.len + 1..] }
 	}
 	paths.sort()
@@ -70,7 +70,7 @@ fn qualify() ! {
 	v := os.real_path(os.args[1]); modules := os.real_path(os.args[2]); output := os.abs_path(os.args[3])
 	root := os.real_path(os.join_path(os.dir(@FILE), '../..'))
 	cc := os.real_path('/opt/homebrew/opt/llvm/bin/clang')
-	require(os.is_file(v) && os.is_file(cc) && os.is_file(modules + '/ui2/v.mod')
+	require(os.is_file(v) && os.is_file(cc) && os.is_file(modules + '/ui/v.mod')
 		&& !os.exists(output) && !os.is_link(output) && !output.starts_with(root + '/'),
 		'provide compilers, UI modules and a fresh external output directory')!
 	for key in ['V', 'VEXE', 'V_MACOS_V3_CALLER_VEXE'] { os.setenv(key, v, true) }
@@ -101,10 +101,10 @@ fn qualify() ! {
 	verify(source, paths, hashes)!; verify(ui_original, ui_paths, ui_hashes)!; verify(ui, ui_paths, ui_hashes)!
 	// Match launcher-check.v: native mounted-control helpers need the same
 	// headless exclusion as their omitted platform backend. Preserve originals.
-	control := ui + '/ui2/ui/control_state.c.v'
+	control := ui + '/ui/core/control_state.c.v'
 	if os.is_file(control) {
-		os.write_file(control, os.read_file(control)!.replace('$else $if macos {', '$else $if macos && !ui2_headless ? {')
-			.replace('$else $if windows {', '$else $if windows && !ui2_headless ? {'))!
+		os.write_file(control, os.read_file(control)!.replace('$else $if macos {', '$else $if macos && !ui_headless ? {')
+			.replace('$else $if windows {', '$else $if windows && !ui_headless ? {'))!
 	}
 	mut staged_ui_hashes := map[string]string{}
 	for path in ui_paths { staged_ui_hashes[path] = digest(ui + '/' + path)! }
@@ -140,7 +140,7 @@ fn qualify() ! {
 	os.write_file(output + '/staged-sources.json', json2.encode(generated) + '\n')!
 	for mode in ['normal', 'prod', 'tracked', 'tracked-prod', 'sanitized']! {
 		mut argv := [v, '-backend', 'c', '-keepc', '-nocache', '-no-skip-unused', '-cc', cc,
-			'-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui2_headless',
+			'-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui_headless',
 			'-cflags', '-O1 -Wno-error=incompatible-pointer-types -I' + source + '/desktop', '-path', '@vlib|' + output + '/gate-module|' + source + '|' + source + '/tools/accounts|' + ui + '|@vmodules']
 		if mode == 'prod' || mode == 'tracked-prod' { argv << '-prod' }
 		if mode.starts_with('tracked') { argv << ['-d', 'track_heap'] }

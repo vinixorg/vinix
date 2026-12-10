@@ -2,14 +2,14 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import time
 import gfx
 import os
 
-fn cursor_test_tree(color u32) ui2.Element {
-	return ui2.view('cursor.scene', ui2.rect(0, 0, 160, 100), ui2.BoxStyle{ bg: 0x254769 }, [
-		ui2.view('cursor.patch', ui2.rect(50, 30, 32, 24), ui2.BoxStyle{ bg: color }, []ui2.Element{}),
+fn cursor_test_tree(color u32) ui.Element {
+	return ui.view('cursor.scene', ui.rect(0, 0, 160, 100), ui.BoxStyle{ bg: 0x254769 }, [
+		ui.view('cursor.patch', ui.rect(50, 30, 32, 24), ui.BoxStyle{ bg: color }, []ui.Element{}),
 	])
 }
 
@@ -266,7 +266,7 @@ fn test_partial_presentation_copies_only_damage_on_each_output() {
 fn test_cursor_with_clock_render_cost() {
 	mut d := Desktop{ canvas: new_canvas(1920, 1080), pointer_x: 80, pointer_y: 100 }
 	d.settings.wallpaper_image = -1
-	tree := ui2.view('cursor.bench', ui2.rect(0, 0, 1920, 1080), ui2.BoxStyle{ bg: 0x254769 }, []ui2.Element{})
+	tree := ui.view('cursor.bench', ui.rect(0, 0, 1920, 1080), ui.BoxStyle{ bg: 0x254769 }, []ui.Element{})
 	for previous in [true, false] {
 		d.render_clipped(tree, d.damage_clip(d.canvas_damage()), false)
 		started := time.sys_mono_now()

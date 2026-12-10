@@ -5,7 +5,7 @@ module main
 
 import json2
 import os
-import ui2
+import ui
 import time
 import desktop.packagecore
 import tools.packages.pkgprotocol
@@ -27,7 +27,7 @@ struct Desktop {
 
 interface NativeApp {
 mut:
-	build(ui2.Rect) !ui2.Element
+	build(ui.Rect) !ui.Element
 	handle(string) !
 }
 
@@ -62,11 +62,11 @@ fn console_paste_field(mut bytes []u8, text string, limit int, selected bool) {
 	for byte in text { if bytes.len < limit && byte >= 32 { bytes << byte } }
 }
 
-fn console_field(id string, text string, x int, y int, width int, _ bool) ui2.Element {
-	return ui2.button(id, text, ui2.rect(f64(x), f64(y), f64(width), 28), ui2.BoxStyle{}, ui2.TextStyle{})
+fn console_field(id string, text string, x int, y int, width int, _ bool) ui.Element {
+	return ui.button(id, text, ui.rect(f64(x), f64(y), f64(width), 28), ui.BoxStyle{}, ui.TextStyle{})
 }
 
-fn frame_elements(capacity int) []ui2.Element { return []ui2.Element{cap: capacity} }
+fn frame_elements(capacity int) []ui.Element { return []ui.Element{cap: capacity} }
 
 fn fixture_review(operation string, names []string) pkgprotocol.Review {
 	version := if operation in ['repair', 'remove']! { '1.0.0' } else { '2.0.0' }
@@ -101,7 +101,7 @@ fn check_package_review() {
 	app.handle('software.install') or { panic(err) }
 	assert app.worker_review && !app.review_ready
 	assert app.prepare_close(), 'a read-only review is safe to close'
-	pending := app.build(ui2.rect(0, 0, 900, 660)) or { panic(err) }
+	pending := app.build(ui.rect(0, 0, 900, 660)) or { panic(err) }
 	assert !pending.children.any(it.id == 'software.confirm')
 	app.handle('software.confirm') or { panic(err) }
 	assert app.worker_review
@@ -109,7 +109,7 @@ fn check_package_review() {
 	assert app.review_ready && app.review_snapshot.rows.len == 2
 	app.handle('software.row.1') or { panic(err) }
 	assert app.review_selected == 1 && app.selected == 0
-	tree := app.build(ui2.rect(0, 0, 900, 660)) or { panic(err) }
+	tree := app.build(ui.rect(0, 0, 900, 660)) or { panic(err) }
 	assert tree.children.any(it.id == 'software.row.1' && it.text == 'update: Runtime')
 	assert tree.children.any(it.text.contains('runtime-publisher'))
 	assert tree.children.any(it.text.contains('Permissions: network, process'))
@@ -152,7 +152,7 @@ fn check_package_review() {
 	app.review = 'upgrade'.clone()
 	app.review_snapshot = json2.decode[pkgprotocol.Review](json2.encode(pkgprotocol.Review{ ...a_snapshot, rows: rows })) or { panic(err) }
 	app.review_ready = true
-	app.build(ui2.rect(0, 0, 900, 660)) or { panic(err) }
+	app.build(ui.rect(0, 0, 900, 660)) or { panic(err) }
 	app.handle('software.down') or { panic(err) }
 	assert app.review_scroll > 0
 	app.handle('software.row.0') or { panic(err) }
@@ -193,7 +193,7 @@ fn wait_window_frame(mut app SoftwareApp, sequence u64) ! {
 	return error('native window frame timed out: ' + app.status)
 }
 
-fn free_window_tree(tree ui2.Element) {
+fn free_window_tree(tree ui.Element) {
 	for child in tree.children { free_window_tree(child) }
 	unsafe {
 		if tree.key in [workflow_owned_text_key, workflow_owned_id_text_key]! { tree.text.free() }
@@ -209,7 +209,7 @@ fn check_software_window() ! {
 	app.run_requested()
 	assert app.window_mode && app.worker_run && app.worker.args == ['run-window', 'counter']
 	wait_window_frame(mut app, 1)!
-	tree := app.build(ui2.rect(0, 0, 900, 660))!
+	tree := app.build(ui.rect(0, 0, 900, 660))!
 	assert tree.children.any(it.text == 'Count: 0')
 	assert tree.children.any(it.id == software_window_action + 'increase')
 	assert tree.children.any(it.id == software_window_action + 'software.confirm')
@@ -315,7 +315,7 @@ fn check_software_window_text() ! {
 	wait_window_frame(mut app, 1)!
 	app.key_input('unfocused')
 	assert app.window_input_id == ''
-	tree := app.build(ui2.rect(0, 0, 900, 660))!
+	tree := app.build(ui.rect(0, 0, 900, 660))!
 	assert tree.children.any(it.id == software_window_input_action + '1.software.confirm')
 	assert tree.children.any(it.id == software_window_action + '1.save')
 	free_window_tree(tree)
@@ -569,7 +569,7 @@ fn main() {
 	assert tail.contains('checksum mismatch')
 	assert tail.ends_with('retry from trusted repository')
 	app.selected = 0
-	tree := app.build(ui2.rect(0, 0, 900, 660)) or { panic(err) }
+	tree := app.build(ui.rect(0, 0, 900, 660)) or { panic(err) }
 	assert tree.children.any(it.id == 'software.search')
 	assert tree.children.any(it.id == 'software.remove')
 	assert tree.children.any(it.id == 'software.refresh')
@@ -588,7 +588,7 @@ fn main() {
 	app.handle('software.terminal-back') or { panic(err) }
 	assert app.terminal_app == unsafe { nil }
 	wait_for_software(mut app)
-	compact := app.build(ui2.rect(0, 0, 480, 300)) or { panic(err) }
+	compact := app.build(ui.rect(0, 0, 480, 300)) or { panic(err) }
 	assert compact.children.any(it.id == 'software.reload')
 	assert compact.children.any(it.text == app.status) && !compact.children.any(it.id == 'software.confirm')
 	assert !compact.children.any(it.id == 'software.install')
@@ -674,7 +674,7 @@ fn main() {
 	println('Software UI: catalog, package/trust review, literal confirmation, revocation, URL paging, diagnostics and close guard passed')
 }
 
-fn admin_tree_has_secret(tree ui2.Element) bool {
+fn admin_tree_has_secret(tree ui.Element) bool {
 	if tree.text.contains('fixture secret') { return true }
 	for child in tree.children { if admin_tree_has_secret(child) { return true } }
 	return false
@@ -695,7 +695,7 @@ fn check_software_admin() ! {
 	assert app.admin_password_len == 'fixture secret é'.len && app.admin_prompt
 	app.handle('software.confirm')!
 	assert app.admin_prompt
-	tree := app.build(ui2.rect(0, 0, 900, 660))!
+	tree := app.build(ui.rect(0, 0, 900, 660))!
 	assert !admin_tree_has_secret(tree)
 	free_window_tree(tree)
 	app.key_input('\x7f')
@@ -806,7 +806,7 @@ fn check_software_admin_memory() ! {
 				check_admin_empty_paste(mut app)
 				app.admin_paste_input('fixture secret é')
 				check_admin_empty_paste(mut app)
-				free_window_tree(app.build_admin(ui2.rect(0, 0, 900, 660)))
+				free_window_tree(app.build_admin(ui.rect(0, 0, 900, 660)))
 				app.clear_admin_prompt()
 				for byte in app.admin_password { assert byte == 0 }
 			}
@@ -842,7 +842,7 @@ fn check_window_broker_memory() ! {
 			app.window_key_input('\x01')
 			app.window_paste_input('draft')
 			check_window_empty_paste(mut app)
-			free_window_tree(app.build_window(ui2.rect(0, 0, 900, 660)))
+			free_window_tree(app.build_window(ui.rect(0, 0, 900, 660)))
 			app.window_key_input('\x1b')
 			unsafe { text.free(); line.free(); value.free(); action.free(); (&array(&frame.elements)).free() }
 			sequence++
@@ -927,7 +927,7 @@ fn check_software_mirror() ! {
 	defer { app.close_app() }
 	app.handle('software.mirror')!
 	assert app.mirror_mode && !app.deployment_mode && !app.repository_mode
-	assert app.build(ui2.rect(0, 0, 640, 610))!.children.any(it.id == 'software.mirror.review')
+	assert app.build(ui.rect(0, 0, 640, 610))!.children.any(it.id == 'software.mirror.review')
 	app.handle('software.mirror.path')!
 	app.paste_input('relative')
 	app.handle('software.mirror.review')!
@@ -946,10 +946,10 @@ fn check_software_mirror() ! {
 	wait_for_software(mut app)
 	assert app.review_ready && app.mirror_details && app.mirror_snapshot.destination == mirror_fixture_destination
 	assert app.review_snapshot.rows.len == 2 && app.review_snapshot.rows.all(it.action == 'export')
-	assert !app.build(ui2.rect(0, 0, 640, 610))!.children.any(it.id == 'software.confirm')
+	assert !app.build(ui.rect(0, 0, 640, 610))!.children.any(it.id == 'software.confirm')
 	app.handle('software.mirror.packages')!
 	app.handle('software.row.1')!
-	tree := app.build(ui2.rect(0, 0, 900, 660))!
+	tree := app.build(ui.rect(0, 0, 900, 660))!
 	assert tree.children.any(it.id == 'software.confirm')
 	assert tree.children.any(it.text.contains('runtime-publisher'))
 	assert tree.children.any(it.text.contains('Vendor-EULA (proprietary)') && it.text.contains('firmware'))
@@ -1017,7 +1017,7 @@ fn check_software_locked_mirror() ! {
 	assert app.mirror_all && !app.mirror_locked
 	app.handle('software.mirror.scope')!
 	assert app.mirror_locked && !app.mirror_all
-	assert app.build(ui2.rect(0, 0, 640, 610))!.children.any(it.id == 'software.mirror.lock')
+	assert app.build(ui.rect(0, 0, 640, 610))!.children.any(it.id == 'software.mirror.lock')
 	app.handle('software.mirror.review')!
 	assert app.worker == unsafe { nil } && app.status.contains('absolute organization')
 	app.handle('software.mirror.lock')!
@@ -1061,10 +1061,10 @@ fn check_software_locked_mirror() ! {
 		}
 		assert source_parts == source
 		for app.mirror_seen + 1 < app.mirror_pages.len { app.handle('software.mirror.next')! }
-		assert app.build(ui2.rect(0, 0, 640, 610))!.children.any(it.text == 'e'.repeat(64))
+		assert app.build(ui.rect(0, 0, 640, 610))!.children.any(it.text == 'e'.repeat(64))
 		app.handle('software.mirror.packages')!
 		app.handle('software.row.1')!
-		tree := app.build(ui2.rect(0, 0, 900, 660))!
+		tree := app.build(ui.rect(0, 0, 900, 660))!
 		assert tree.children.any(it.text.contains('runtime-publisher'))
 		assert tree.children.any(it.text.contains('Vendor-EULA (proprietary)') && it.text.contains('firmware'))
 		assert tree.children.any(it.text.contains('Permissions: network, process'))
@@ -1093,7 +1093,7 @@ fn check_software_locked_mirror() ! {
 	assert app.mirror_page_labels.len == 0 && app.mirror_pages.len == 0
 	app.handle('software.mirror.scope')!
 	assert !app.mirror_locked && !app.mirror_all
-	assert !app.build(ui2.rect(0, 0, 640, 610))!.children.any(it.id == 'software.mirror.lock')
+	assert !app.build(ui.rect(0, 0, 640, 610))!.children.any(it.id == 'software.mirror.lock')
 	println('Software locked offline export: exact older runtime, source/digest paging, literal frozen confirmation, invalid responses, stale diagnostics, progress and cancellation passed')
 }
 
@@ -1108,7 +1108,7 @@ fn check_software_launch_options() ! {
 	app.paste_input('/private/tmp/a space; $literal.txt')
 	app.handle('software.launch.add-file')!
 	assert app.launch_documents == ['/private/tmp/a space; $literal.txt'] && app.launch_file.len == 0
-	view := app.build(ui2.rect(0, 0, 900, 660))!
+	view := app.build(ui.rect(0, 0, 900, 660))!
 	assert view.children.any(it.id == 'software.launch.run') && view.children.any(it.id == 'software.launch.terminal')
 	app.handle('software.launch.run')!
 	assert app.worker != unsafe { nil } && app.worker_run
@@ -1170,7 +1170,7 @@ fn check_software_deployment() ! {
 	defer { app.close_app() }
 	app.handle('software.deployment')!
 	assert app.deployment_mode && app.worker == unsafe { nil }
-	form := app.build(ui2.rect(0, 0, 640, 610))!
+	form := app.build(ui.rect(0, 0, 640, 610))!
 	assert form.children.any(it.id == 'software.deployment.review')
 	assert form.children.any(it.text.contains('Empty deployments remove all packages'))
 	app.handle('software.deployment.path')!
@@ -1200,7 +1200,7 @@ fn check_software_deployment() ! {
 	assert app.review_ready && app.review_snapshot.names == ['editor']
 	assert app.review_snapshot.rows.len == 2 && app.status.contains(deployment_fixture_path)
 	app.handle('software.row.1')!
-	tree := app.build(ui2.rect(0, 0, 900, 660))!
+	tree := app.build(ui.rect(0, 0, 900, 660))!
 	assert tree.children.any(it.text.contains('Permissions: network, process'))
 	assert tree.children.any(it.text.contains('Vendor-EULA (proprietary)'))
 	assert tree.children.any(it.id == 'software.confirm')
@@ -1262,7 +1262,7 @@ fn check_software_progress() ! {
 	}
 	assert app.progress_seen && app.progress_snapshot.current == 64 && app.output.len == 0
 	assert app.status.contains('64 / 128 bytes')
-	tree := app.build(ui2.rect(0, 0, 900, 660))!
+	tree := app.build(ui.rect(0, 0, 900, 660))!
 	bar := tree.children.filter(it.id == 'software.progress')[0]
 	assert bar.accessibility_role == 'progressbar' && bar.children[0].frame.width == 436
 	app.operation_output(pkgprotocol.progress_prefix + '{"format":2}\n')
@@ -1402,7 +1402,7 @@ fn check_repository_management() ! {
 	assert app.worker_review
 	wait_for_software(mut app)
 	assert app.repository_review_ready && app.repository_review.public_key == 'b'.repeat(64)
-	tree := app.build(ui2.rect(0, 0, 900, 660))!
+	tree := app.build(ui.rect(0, 0, 900, 660))!
 	assert tree.children.any(it.id == 'software.repository.confirm')
 	assert tree.children.any(it.text.contains('Previous key:') && it.text.contains('a'.repeat(64)))
 	assert tree.children.any(it.text.contains('3 signed catalog entries'))
@@ -1467,7 +1467,7 @@ fn check_repository_management() ! {
 	app.begin_repository_review('enroll')
 	wait_for_software(mut app)
 	assert app.repository_url_pages.len > 1
-	assert !app.build(ui2.rect(0, 0, 640, 610))!.children.any(it.id == 'software.repository.confirm')
+	assert !app.build(ui.rect(0, 0, 640, 610))!.children.any(it.id == 'software.repository.confirm')
 	app.handle('software.repository.confirm')!
 	assert app.worker == unsafe { nil }
 	for app.repository_url_page + 1 < app.repository_url_pages.len { app.handle('software.repository.url-next')! }
@@ -1497,7 +1497,7 @@ fn check_resolved_updates() ! {
 	assert app.matching == [1, 2, 3]
 	for slot in 0 .. 3 {
 		app.handle(software_row_actions[slot])!
-		tree := app.build(ui2.rect(0, 0, 900, 660))!
+		tree := app.build(ui.rect(0, 0, 900, 660))!
 		assert tree.children.any(it.id == 'software.install' && it.text == 'Review updates')
 		assert !tree.children.any(it.id == 'software.run')
 		if slot == 2 { assert tree.children.any(it.text.contains('Removed by Update all')) }
@@ -1509,7 +1509,7 @@ fn check_resolved_updates() ! {
 	}
 	// Repairing an implicit dependency must not silently turn it into a root.
 	app.selected = 4
-	assert !app.build(ui2.rect(0, 0, 900, 660))!.children.any(it.id == 'software.install')
+	assert !app.build(ui.rect(0, 0, 900, 660))!.children.any(it.id == 'software.install')
 	app.handle('software.install')!
 	assert app.review == '' && app.status.contains('complete application set')
 	// A failed full plan is visible on reload and when selecting Updates.

@@ -7,7 +7,7 @@
 // input menu move between.
 module main
 
-import ui2
+import ui
 
 const settings_action_keyboard_enable = 'settings.keyboard.enable.'
 const settings_keyboard_actions = ['settings.keyboard.enable.0', 'settings.keyboard.enable.1',
@@ -15,17 +15,17 @@ const settings_keyboard_actions = ['settings.keyboard.enable.0', 'settings.keybo
 	'settings.keyboard.enable.5']!
 
 // A toggle looks like a choice but can be on beside others.
-fn settings_toggle(id string, label string, x int, y int, width int, on bool) ui2.Element {
-	return ui2.Element{
+fn settings_toggle(id string, label string, x int, y int, width int, on bool) ui.Element {
+	return ui.Element{
 		kind:                .button
 		id:                  id
 		text:                label
-		frame:               ui2.rect(f64(x), f64(y), f64(width), 28)
-		box:                 ui2.BoxStyle{
+		frame:               ui.rect(f64(x), f64(y), f64(width), 28)
+		box:                 ui.BoxStyle{
 			bg:     if on { app_accent } else { settings_choice_bg }
 			radius: 6
 		}
-		text_style:          ui2.TextStyle{
+		text_style:          ui.TextStyle{
 			color: if on { app_on_accent } else { body_text }
 			size:  12
 			align: .center
@@ -51,7 +51,7 @@ fn keyboard_layout_text(layout KeyboardLayout) string {
 	}
 }
 
-fn (a &SettingsApp) keyboard_pane(width int) []ui2.Element {
+fn (a &SettingsApp) keyboard_pane(width int) []ui.Element {
 	settings := a.desktop.settings
 	inner := width - 2 * settings_padding
 	columns := 3

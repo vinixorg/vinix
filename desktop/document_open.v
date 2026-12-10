@@ -4,7 +4,7 @@ module main
 
 import os
 import json2
-import ui2
+import ui
 import desktop.workflowcore
 
 const document_open_magic = u32(0x444f504e)
@@ -112,18 +112,18 @@ fn (mut a FilesContextApp) document_open_action(action string) bool {
 	return true
 }
 
-fn (a &FilesContextApp) document_open_panel(size ui2.Rect) ui2.Element {
+fn (a &FilesContextApp) document_open_panel(size ui.Rect) ui.Element {
 	mut rows := frame_elements(20)
-	rows << ui2.button('files.document.back', 'Back', ui2.rect(8, 8, 100, 28), ui2.BoxStyle{bg: body_panel}, ui2.TextStyle{color: body_text, size: 12})
-	rows << ui2.button('files.document.default', if a.document_default { '✓ Use by default for this type' } else { 'Use by default for this type' }, ui2.rect(116, 8, 300, 28), ui2.BoxStyle{bg: body_panel}, ui2.TextStyle{color: body_text, size: 12})
-	rows << ui2.label('', a.context_path, ui2.rect(8, 44, size.width - 16, 26), ui2.TextStyle{color: body_text, size: 12})
+	rows << ui.button('files.document.back', 'Back', ui.rect(8, 8, 100, 28), ui.BoxStyle{bg: body_panel}, ui.TextStyle{color: body_text, size: 12})
+	rows << ui.button('files.document.default', if a.document_default { '✓ Use by default for this type' } else { 'Use by default for this type' }, ui.rect(116, 8, 300, 28), ui.BoxStyle{bg: body_panel}, ui.TextStyle{color: body_text, size: 12})
+	rows << ui.label('', a.context_path, ui.rect(8, 44, size.width - 16, 26), ui.TextStyle{color: body_text, size: 12})
 	mut row := 0
 	for i, factory in available_apps {
 		if factory.process_name !in ['vinix-editor', 'vinix-preview', 'vinix-archive', 'vinix-files', 'vinix-grapher', 'vinix-notes'] { continue }
 		number := i.str()
 		defer { unsafe { number.free() } }
-		rows << workflow_button('files.document.app.' + number, factory.title, ui2.rect(8, f64(80 + row * 36), size.width - 16, 32), false)
+		rows << workflow_button('files.document.app.' + number, factory.title, ui.rect(8, f64(80 + row * 36), size.width - 16, 32), false)
 		row++
 	}
-	return ui2.screen(app_surface, rows)
+	return ui.screen(app_surface, rows)
 }

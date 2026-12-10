@@ -6,9 +6,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn files_sidebar_find(element ui2.Element, action string) ?ui2.Element {
+fn files_sidebar_find(element ui.Element, action string) ?ui.Element {
 	if element.id == action {
 		return element
 	}
@@ -31,7 +31,7 @@ fn test_files_sidebar_locations_and_navigation_in_both_views() {
 	mut app := FileBrowserApp{}
 	app.browser.read(root.clone())
 	assert app.browser.error == ''
-	list := app.build(ui2.rect(0, 0, 700, 400))!
+	list := app.build(ui.rect(0, 0, 700, 400))!
 	for location in files_locations {
 		assert files_sidebar_find(list, location.action) != none
 	}
@@ -40,7 +40,7 @@ fn test_files_sidebar_locations_and_navigation_in_both_views() {
 	free_tree(list)
 
 	app.set_view_mode(.columns)
-	columns := app.build(ui2.rect(0, 0, 700, 400))!
+	columns := app.build(ui.rect(0, 0, 700, 400))!
 	assert app.viewport_width == 700 - files_sidebar_width()
 	assert app.column_width >= files_column_min_width
 	assert files_sidebar_find(columns, 'files.location.downloads') != none
@@ -55,14 +55,14 @@ fn test_files_sidebar_locations_and_navigation_in_both_views() {
 	app.handle('files.location.computer')!
 	assert app.current_path() == '/'
 	assert app.columns.len == 1
-	selected := app.build(ui2.rect(0, 0, 700, 400))!
+	selected := app.build(ui.rect(0, 0, 700, 400))!
 	computer := files_sidebar_find(selected, 'files.location.computer') or { panic('missing Computer') }
 	assert !computer.box.transparent
 	free_tree(selected)
 
 	app.handle(files_action_view_list)!
 	assert app.browser.path == '/'
-	compact := app.build(ui2.rect(0, 0, 320, 330))!
+	compact := app.build(ui.rect(0, 0, 320, 330))!
 	assert files_sidebar_find(compact, 'files.location.home') == none
 	free_tree(compact)
 	app.browser.free_entries()
@@ -82,7 +82,7 @@ fn test_files_list_draws_last_row_that_fits_above_window_bottom() {
 	app.browser.read(root.clone())
 	assert app.browser.entries.len == 14
 	height := files_header_height() + files_list_header_height() + 14 * files_row_height()
-	tree := app.build(ui2.rect(0, 0, 700, f64(height)))!
+	tree := app.build(ui.rect(0, 0, 700, f64(height)))!
 	last := files_sidebar_find(tree, 'files.row.13') or { panic('last visible file row is missing') }
 	assert app.visible_rows == 14
 	assert int(last.frame.y + last.frame.height) <= height

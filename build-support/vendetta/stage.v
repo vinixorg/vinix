@@ -117,7 +117,7 @@ fn build(arch string, compiler string, clang string, sysroot string, cache strin
 	unpack_packages(arch, cache, dependencies, dev)!
 	checkout('https://gitly.divio.city/me/vendetta', vendetta_revision, source,
 		cache + '/vendetta-' + vendetta_revision + '.git')!
-	checkout('https://github.com/vlang/ui2.git', ui2_revision, os.join_path(modules, 'ui2'),
+	checkout('https://github.com/vlang/ui.git', ui2_revision, os.join_path(modules, 'ui2'),
 		cache + '/ui2-' + ui2_revision + '.git')!
 	support := os.dir(@FILE) + '/backend'
 	install_vinix_backend(@VEXEROOT, modules, source, support)!

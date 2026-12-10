@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 
 const software_launch_pages = ['Arguments', 'Add file', 'Files', 'Folder', 'Run', 'Failure']
 
@@ -16,7 +16,7 @@ fn (mut a SoftwareApp) navigate_launch_page(step int) {
 	a.launch_focus = 0; a.select_all = false
 }
 
-fn (mut a SoftwareApp) build_launch_compact(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_launch_compact(width int, height int) ui.Element {
 	a.launch_compact = true
 	mut children := frame_elements(12)
 	content := if width > 28 { width - 28 } else { 1 }
@@ -26,13 +26,13 @@ fn (mut a SoftwareApp) build_launch_compact(width int, height int) ui2.Element {
 		children << software_label('Launch options', 14, 8, content, 28, false)
 		children << software_label('Close the application before returning.', 14, 46, content, 40, false)
 		children << software_label(a.status, 14, 92, content, if height > 100 { height - 100 } else { 1 }, false)
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	children << software_button('software.launch.back', 'Back', width - 70, 8, 56)
 	if width < 180 || height < 220 {
 		children << software_label('Launch draft is kept.', 14, 46, content, 28, false)
 		if height >= 120 { children << software_button('software.status', 'Status', 14, 84, content) }
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	last := if a.failure_pages.len > 0 { 5 } else { 4 }
 	page := if a.launch_page < 0 { 0 } else if a.launch_page > last { last } else { a.launch_page }
@@ -86,5 +86,5 @@ fn (mut a SoftwareApp) build_launch_compact(width int, height int) ui2.Element {
 	children << software_button('software.launch.page.previous', 'Prev', 14, height - 36, button)
 	children << software_button('software.status', 'Status', 22 + button, height - 36, button)
 	children << software_button('software.launch.page.next', 'Next', width - 14 - button, height - 36, button)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

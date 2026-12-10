@@ -4,7 +4,7 @@ module main
 
 import desktop.activityhistory
 import os
-import ui2
+import ui
 
 fn activity_history_test_sample(cpu u64) ActivityHistorySample {
 	return ActivityHistorySample{
@@ -116,7 +116,7 @@ fn test_activity_resource_history_is_opt_in_and_can_be_cleared_and_disabled() ! 
 	reopened.resources.sample(&ActivityMonitor{ sampled_ns: 82_000 * u64(1_000_000) })
 	assert reopened.resources.cpu_history.count == 3
 	begin_frame_elements()
-	tree := reopened.build(ui2.rect(0, 0, 800, 520))!
+	tree := reopened.build(ui.rect(0, 0, 800, 520))!
 	assert activity_preferences_test_find(tree, activity_action_keep_history) != none
 	free_tree(tree)
 	reopened.handle(activity_action_clear_history)!

@@ -6,9 +6,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn finder_test_find(element ui2.Element, id string) ?ui2.Element {
+fn finder_test_find(element ui.Element, id string) ?ui.Element {
 	if element.id == id {
 		return element
 	}
@@ -45,7 +45,7 @@ fn test_finder_toolbar_leads_the_tree_and_names_the_folder() {
 	files_follow_theme(.macos)
 	mut app := FileBrowserApp{}
 	app.browser.read(root.clone())
-	tree := app.build(ui2.rect(0, 0, 800, 500))!
+	tree := app.build(ui.rect(0, 0, 800, 500))!
 	toolbar := tree.children[0]
 	assert toolbar.id == app_toolbar_id
 	assert int(toolbar.frame.height) == finder_toolbar_height
@@ -66,7 +66,7 @@ fn test_finder_toolbar_leads_the_tree_and_names_the_folder() {
 	free_tree(tree)
 
 	files_follow_theme(.default_)
-	plain := app.build(ui2.rect(0, 0, 800, 500))!
+	plain := app.build(ui.rect(0, 0, 800, 500))!
 	assert plain.children[0].id != app_toolbar_id
 	assert finder_test_find(plain, files_action_up) != none
 	free_tree(plain)
@@ -83,9 +83,9 @@ fn test_finder_back_and_forward_retrace_the_folders_visited() {
 	files_follow_theme(.macos)
 	mut app := FileBrowserApp{}
 	app.browser.read(root.clone())
-	free_tree(app.build(ui2.rect(0, 0, 800, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 800, 500))!)
 	app.navigate_to(documents)
-	tree := app.build(ui2.rect(0, 0, 800, 500))!
+	tree := app.build(ui.rect(0, 0, 800, 500))!
 	back := finder_test_find(tree, files_action_back) or { panic('no Back') }
 	forward := finder_test_find(tree, files_action_forward) or { panic('no Forward') }
 	assert back.enabled && !forward.enabled
@@ -94,23 +94,23 @@ fn test_finder_back_and_forward_retrace_the_folders_visited() {
 
 	app.handle(files_action_back)!
 	assert app.current_path() == root
-	free_tree(app.build(ui2.rect(0, 0, 800, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 800, 500))!)
 	assert app.history_back.len == 0 && app.history_forward.len == 1
 	app.handle(files_action_forward)!
 	assert app.current_path() == documents
-	free_tree(app.build(ui2.rect(0, 0, 800, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 800, 500))!)
 
 	// Moving somewhere new after going back forgets where Forward led.
 	app.handle(files_action_back)!
-	free_tree(app.build(ui2.rect(0, 0, 800, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 800, 500))!)
 	app.navigate_to(music)
-	free_tree(app.build(ui2.rect(0, 0, 800, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 800, 500))!)
 	assert app.history_forward.len == 0
 	assert app.history_back.len == 1 && app.history_back[0] == root
 
 	// Column view keeps the same history: a folder picked in a column is a move.
 	app.set_view_mode(.columns)
-	free_tree(app.build(ui2.rect(0, 0, 900, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 900, 500))!)
 	app.handle(files_action_back)!
 	assert app.current_path() == root
 	assert app.columns.last().browser.path == root
@@ -126,14 +126,14 @@ fn test_finder_columns_have_finder_widths_rows_and_selections() {
 	mut app := FileBrowserApp{}
 	app.browser.read(root.clone())
 	app.set_view_mode(.columns)
-	free_tree(app.build(ui2.rect(0, 0, 1000, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 1000, 500))!)
 	assert app.column_width == finder_column_width + finder_scroller_width
 	home_column := app.columns.len - 1
 	row := app.find_miller_entry(home_column, 'Documents')
 	assert row >= 0
 	action := app.columns[home_column].browser.entries[row].row_action
 	app.handle(action)!
-	tree := app.build(ui2.rect(0, 0, 1000, 500))!
+	tree := app.build(ui.rect(0, 0, 1000, 500))!
 	assert app.columns.last().browser.path == os.join_path(root, 'Documents')
 	// The deepest selection is Finder's blue, one that led to it is grey.
 	selected := finder_test_find(tree, action) or { panic('no Documents row') }
@@ -166,7 +166,7 @@ fn test_finder_search_narrows_the_folder_until_escape_or_a_move() {
 	files_follow_theme(.macos)
 	mut app := FileBrowserApp{}
 	app.browser.read(documents.clone())
-	free_tree(app.build(ui2.rect(0, 0, 800, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 800, 500))!)
 	assert app.browser.entries.len == 3
 	app.search_focused = true
 	app.search_key_input('LI')
@@ -174,7 +174,7 @@ fn test_finder_search_narrows_the_folder_until_escape_or_a_move() {
 	assert app.browser.entries[0].name == 'library'
 	assert app.browser.entries[1].name == 'list.txt'
 	assert app.browser.entries[1].row_action == '${files_action_row}1'
-	tree := app.build(ui2.rect(0, 0, 800, 500))!
+	tree := app.build(ui.rect(0, 0, 800, 500))!
 	field := finder_test_find(tree, files_action_search) or { panic('no search field') }
 	assert field.text == 'LI' && field.focused && field.text_selection.caret == 2
 	free_tree(tree)
@@ -190,20 +190,20 @@ fn test_finder_search_narrows_the_folder_until_escape_or_a_move() {
 	app.search_focused = true
 	app.search_key_input('li')
 	app.navigate_to(root)
-	free_tree(app.build(ui2.rect(0, 0, 800, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 800, 500))!)
 	assert app.search.len == 0 && app.search_column == -2
 	assert app.browser.entries.len == 3
 
 	// In column view the search narrows the last column, and a folder picked
 	// from the narrowed column leaves it whole again, still selected.
 	app.set_view_mode(.columns)
-	free_tree(app.build(ui2.rect(0, 0, 1000, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 1000, 500))!)
 	app.search_focused = true
 	app.search_key_input('doc')
 	home := app.columns.len - 1
 	assert app.columns[home].browser.entries.len == 1
 	app.handle(app.columns[home].browser.entries[0].row_action)!
-	free_tree(app.build(ui2.rect(0, 0, 1000, 500))!)
+	free_tree(app.build(ui.rect(0, 0, 1000, 500))!)
 	assert app.search.len == 0
 	assert app.columns[home].browser.entries.len == 3
 	selected := app.columns[home].selected_row

@@ -2,7 +2,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn startup_index(process string) int {
 	for index, app in available_apps { if app.process_name == process { return index } }
@@ -128,7 +128,7 @@ fn test_activity_startup_does_not_load_symlinked_user_records() {
 	assert !model.timing_known[startup_index('vinix-terminal')]
 }
 
-fn activity_startup_catalog_element(element ui2.Element, id string) ?ui2.Element {
+fn activity_startup_catalog_element(element ui.Element, id string) ?ui.Element {
 	if element.id == id { return element }
 	for child in element.children {
 		if found := activity_startup_catalog_element(child, id) { return found }

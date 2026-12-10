@@ -3,7 +3,7 @@
 module main
 
 import desktop.sessioncore
-import ui2
+import ui
 import desktop.packagecore
 
 fn (mut d Desktop) open_with(path string) {
@@ -34,7 +34,7 @@ fn (d &Desktop) open_with_count() int {
 	return count
 }
 
-fn (d &Desktop) open_with_contents(width int) []ui2.Element {
+fn (d &Desktop) open_with_contents(width int) []ui.Element {
 	mut out := frame_elements(10)
 	out << body_line(d.hub.open_path.str(), 16, 14, width - 32)
 	out << muted_line(sessioncore.mime_for_path(d.hub.open_path.str()), 16, 38, width - 32)

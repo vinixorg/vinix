@@ -16,7 +16,7 @@ const desktop_source_paths = [
 	'build-support/desktop-build-key.v',
 	'desktop',
 	'ui2:v.mod',
-	'ui2:ui',
+	'ui2:core',
 	'ui2:uikit',
 	'ui2:windows',
 	'ui2:linux',

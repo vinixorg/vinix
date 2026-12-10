@@ -50,7 +50,7 @@ fn (b Builder) build_desktop_fixture(ui2 string) !string {
 	modules := desktop + '/vmodules'
 	os.mkdir_all(desktop)!
 	arch := if b.host.arch == 'aarch64' { 'arm64' } else { 'amd64' }
-	b.run([root + '/desktop/tools/stage_ui2', modules + '/ui2', ui2,
+	b.run([root + '/desktop/tools/stage_ui2', modules + '/ui', ui2,
 		root + '/desktop/tools/ui2_headless_bounds.v'])!
 	b.run([root + '/desktop/tools/stage_app', app, root + '/desktop', ui2 + '/examples/calculator'])!
 	os.cp(root + '/tests/wine-host/diagnostics-fixture.v', app + '/main.v')!
@@ -63,7 +63,7 @@ fn (b Builder) build_desktop_fixture(ui2 string) !string {
 	generated := desktop + '/desktop.c'
 	lookup := '@vlib|${modules}|@vmodules|${root}|${root}/third_party|${root}/tools/accounts'
 	b.run([b.host.v, '-no-memory-limit', '-os', 'linux', '-arch', arch, '-gc', 'none', '-manualfree',
-		'-enable-globals', '-prod', '-d', 'glibc', '-d', 'ui2_headless', '-path', lookup, '-o',
+		'-enable-globals', '-prod', '-d', 'glibc', '-d', 'ui_headless', '-path', lookup, '-o',
 		generated, app])!
 	binary := desktop + '/diagnostics-fixture'
 	b.link_static(binary, [generated, desktop + '/execinfo.c', desktop + '/gpu-present-soft.c',

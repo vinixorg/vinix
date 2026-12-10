@@ -135,7 +135,7 @@ the Services tab; changing definitions requires restarting the broker.
 sources independently so unfinished edits from concurrent sessions cannot enter
 the artifact. Build it with the repository's V compiler and the `hosttest` module
 from `tests/linuxkpi`; set `V` to the compiler executable. The driver uses installed
-ui2, falling back to `third_party/ui2`.
+ui, falling back to `third_party/ui`.
 
 ```text
 session-check core          # session state, records, services, alarms, exchange, SNTP

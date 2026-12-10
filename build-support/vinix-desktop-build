@@ -106,8 +106,8 @@ if [ ! -f "$source_dir/main.v" ] && [ "$source_dir" = "$home_dev_dir/desktop" ] 
 	echo "vinix-desktop-build: $source_dir is missing; using the system source copy"
 	source_dir=$system_dev_dir/desktop
 fi
-if [ "$host_source" -eq 0 ] && [ ! -f "$module_dir/ui2/v.mod" ] && [ "$module_dir" = "$home_dev_dir/vmodules" ] \
-	&& [ -f "$system_dev_dir/vmodules/ui2/v.mod" ]; then
+if [ "$host_source" -eq 0 ] && [ ! -f "$module_dir/ui/v.mod" ] && [ "$module_dir" = "$home_dev_dir/vmodules" ] \
+	&& [ -f "$system_dev_dir/vmodules/ui/v.mod" ]; then
 	echo "vinix-desktop-build: $module_dir is incomplete; using the system module copy"
 	module_dir=$system_dev_dir/vmodules
 fi
@@ -117,14 +117,14 @@ fi
 	exit 1
 }
 if [ "$host_source" -eq 1 ]; then
-	[ -f "$module_dir/ui2/v.mod" ] || {
-		echo "vinix-desktop-build: staged host ui2 module not found: $module_dir/ui2" >&2
+	[ -f "$module_dir/ui/v.mod" ] || {
+		echo "vinix-desktop-build: staged host ui module not found: $module_dir/ui" >&2
 		echo "vinix-desktop-build: restart QEMU once to update the host source service" >&2
 		exit 1
 	}
 else
-	[ -f "$module_dir/ui2/v.mod" ] || {
-		echo "vinix-desktop-build: ui2 module not found: $module_dir/ui2" >&2
+	[ -f "$module_dir/ui/v.mod" ] || {
+		echo "vinix-desktop-build: ui module not found: $module_dir/ui" >&2
 		exit 1
 	}
 fi
@@ -308,7 +308,7 @@ fi
 echo "==> Building Vinix desktop with V3 and TCC"
 if ! VFLAGS= "$v_compiler" -no-memory-limit -no-parallel -os linux -arch arm64 -musl -showcc -gc none -manualfree \
 	-enable-globals -no-retry-compilation -cflags -I/usr/include -ldflags "-static $compat_object $presenter_object" \
-	-d ui2_headless -exclude '@vlib/time/timer*.c.v,@vlib/sync/waitgroup*.c.v' \
+	-d ui_headless -exclude '@vlib/time/timer*.c.v,@vlib/sync/waitgroup*.c.v' \
 	-path "@vlib|$module_path|@vmodules|$source_dir" \
 	-o "$build_output" "$source_dir" >"$build_log" 2>&1; then
 	cat "$build_log" >&2

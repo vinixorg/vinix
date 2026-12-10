@@ -13,7 +13,7 @@
 // no X11, toolkit, image library or media process is involved.
 module main
 
-import ui2
+import ui
 
 const capture_app_title = 'Capture'
 
@@ -848,8 +848,8 @@ fn open_capture(mut desktop Desktop) !NativeApp {
 	}
 }
 
-fn capture_choice(id string, text string, x int, y int, width int, selected bool) ui2.Element {
-	return control_button(id, text, ui2.rect(f64(x), f64(y), f64(width), 30), if selected {
+fn capture_choice(id string, text string, x int, y int, width int, selected bool) ui.Element {
+	return control_button(id, text, ui.rect(f64(x), f64(y), f64(width), 30), if selected {
 		.chosen
 	} else {
 		.normal
@@ -858,14 +858,14 @@ fn capture_choice(id string, text string, x int, y int, width int, selected bool
 
 // capture_action_button is the window's main action, red while it would stop
 // a recording or countdown.
-fn capture_action_button(action string, text string, y int, width int, active bool) ui2.Element {
-	button := control_button(action, text, ui2.rect(20, f64(y), f64(width - 40), 38), .primary, true)
+fn capture_action_button(action string, text string, y int, width int, active bool) ui.Element {
+	button := control_button(action, text, ui.rect(20, f64(y), f64(width - 40), 38), .primary, true)
 	if !active {
 		return button
 	}
-	return ui2.Element{
+	return ui.Element{
 		...button
-		box: ui2.BoxStyle{
+		box: ui.BoxStyle{
 			...button.box
 			bg:           clock_stop
 			border_color: clock_stop
@@ -882,8 +882,8 @@ fn capture_delay_chosen(delay int) int {
 	}
 }
 
-fn capture_owned_label(text string, frame ui2.Rect, style ui2.TextStyle) ui2.Element {
-	return ui2.label(frame_owned_text_id, text, frame, style)
+fn capture_owned_label(text string, frame ui.Rect, style ui.TextStyle) ui.Element {
+	return ui.label(frame_owned_text_id, text, frame, style)
 }
 
 fn capture_duration(milliseconds u64) string {
@@ -996,22 +996,22 @@ fn (mut app CaptureApp) poll() bool {
 	return changed
 }
 
-fn (mut app CaptureApp) build(size ui2.Rect) !ui2.Element {
+fn (mut app CaptureApp) build(size ui.Rect) !ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	mut children := frame_elements(24)
 
-	children << ui2.button_with_image('', '', 'builtin:camera', ui2.rect(20, 17, 34, 34), ui2.BoxStyle{
+	children << ui.button_with_image('', '', 'builtin:camera', ui.rect(20, 17, 34, 34), ui.BoxStyle{
 		transparent: true
-	}, ui2.TextStyle{
+	}, ui.TextStyle{
 		color: app_accent
 	})
-	children << ui2.label('', tr('capture.eyebrow'), ui2.rect(64, 14, f64(width - 84), 17), ui2.TextStyle{
+	children << ui.label('', tr('capture.eyebrow'), ui.rect(64, 14, f64(width - 84), 17), ui.TextStyle{
 		color: body_muted
 		size:  11
 		bold:  true
 	})
-	children << ui2.label('', tr('capture.heading'), ui2.rect(64, 29, f64(width - 84), 24), ui2.TextStyle{
+	children << ui.label('', tr('capture.heading'), ui.rect(64, 29, f64(width - 84), 24), ui.TextStyle{
 		color: body_heading
 		size:  17
 		bold:  true
@@ -1023,7 +1023,7 @@ fn (mut app CaptureApp) build(size ui2.Rect) !ui2.Element {
 		2 * tab_width, 2, 0, app.page == .screenshot)
 	children << control_segment(capture_action_video_tab, tr('capture.page.video'), 20, 64, 2 * tab_width,
 		2, 1, app.page == .video)
-	children << ui2.view('', ui2.rect(20, 102, f64(width - 40), 1), ui2.BoxStyle{
+	children << ui.view('', ui.rect(20, 102, f64(width - 40), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
 
@@ -1036,7 +1036,7 @@ fn (mut app CaptureApp) build(size ui2.Rect) !ui2.Element {
 		|| report.phase == .video_countdown
 	cursor_option := app_compositor_features & app_feature_capture_cursor != 0 && width >= 480
 	if cursor_option {
-		children << ui2.Element{
+		children << ui.Element{
 			...capture_choice(capture_action_cursor,
 				tr(if app.hide_cursor { 'capture.cursor.hidden' } else { 'capture.cursor.shown' }),
 				width - 200, 115, 180, !app.hide_cursor)
@@ -1045,12 +1045,12 @@ fn (mut app CaptureApp) build(size ui2.Rect) !ui2.Element {
 		}
 	}
 	if app.page == .screenshot {
-		children << ui2.label('', tr('capture.screenshot.heading'), ui2.rect(20, 119, f64(width - if cursor_option { 228 } else { 40 }), 22), ui2.TextStyle{
+		children << ui.label('', tr('capture.screenshot.heading'), ui.rect(20, 119, f64(width - if cursor_option { 228 } else { 40 }), 22), ui.TextStyle{
 			color: body_heading
 			size:  14
 			bold:  true
 		})
-		children << ui2.label('', tr('capture.screenshot.delay'), ui2.rect(20, 153, 100, 18), ui2.TextStyle{
+		children << ui.label('', tr('capture.screenshot.delay'), ui.rect(20, 153, 100, 18), ui.TextStyle{
 			color: body_muted
 			size:  11
 			bold:  true
@@ -1064,7 +1064,7 @@ fn (mut app CaptureApp) build(size ui2.Rect) !ui2.Element {
 		children << control_segment(capture_action_delay_5, tr('capture.delay.five_seconds'), 20, 175,
 			width - 40, 3, 2, delay == 2)
 		children << capture_owned_label(tr_fill(if app.hide_cursor { 'capture.screenshot.facts.hidden' }
-			else { 'capture.screenshot.facts' }, capture_fact_separator), ui2.rect(20, 218, f64(width - 40), 18), ui2.TextStyle{
+			else { 'capture.screenshot.facts' }, capture_fact_separator), ui.rect(20, 218, f64(width - 40), 18), ui.TextStyle{
 			color: body_muted
 			size:  11
 		})
@@ -1080,12 +1080,12 @@ fn (mut app CaptureApp) build(size ui2.Rect) !ui2.Element {
 		button_action := if active { capture_action_stop } else { capture_action_take_screenshot }
 		children << capture_action_button(button_action, button_text, 250, width, active)
 	} else {
-		children << ui2.label('', tr('capture.video.heading'), ui2.rect(20, 119, f64(width - if cursor_option { 228 } else { 40 }), 22), ui2.TextStyle{
+		children << ui.label('', tr('capture.video.heading'), ui.rect(20, 119, f64(width - if cursor_option { 228 } else { 40 }), 22), ui.TextStyle{
 			color: body_heading
 			size:  14
 			bold:  true
 		})
-		children << ui2.label('', tr('capture.video.frame_rate'), ui2.rect(20, 153, 100, 18), ui2.TextStyle{
+		children << ui.label('', tr('capture.video.frame_rate'), ui.rect(20, 153, 100, 18), ui.TextStyle{
 			color: body_muted
 			size:  11
 			bold:  true
@@ -1097,7 +1097,7 @@ fn (mut app CaptureApp) build(size ui2.Rect) !ui2.Element {
 			2, 1, app.fps == 10)
 		// Recording already honors the request's timer. Expose it on the Video
 		// page so its delay can be chosen without visiting Screenshot first.
-		children << ui2.label('', tr('capture.screenshot.delay'), ui2.rect(20, 220, 60, 18), ui2.TextStyle{
+		children << ui.label('', tr('capture.screenshot.delay'), ui.rect(20, 220, 60, 18), ui.TextStyle{
 			color: body_muted
 			size:  11
 			bold:  true
@@ -1111,7 +1111,7 @@ fn (mut app CaptureApp) build(size ui2.Rect) !ui2.Element {
 		children << control_segment(capture_action_delay_5, tr('capture.delay.five_seconds'), 84, 214,
 			width - 104, 3, 2, delay == 2)
 		children << capture_owned_label(tr_fill(if app.hide_cursor { 'capture.video.facts.hidden' }
-			else { 'capture.video.facts' }, capture_fact_separator), ui2.rect(20, 246, f64(width - 40), 18), ui2.TextStyle{
+			else { 'capture.video.facts' }, capture_fact_separator), ui.rect(20, 246, f64(width - 40), 18), ui.TextStyle{
 			color: body_muted
 			size:  11
 		})
@@ -1130,20 +1130,20 @@ fn (mut app CaptureApp) build(size ui2.Rect) !ui2.Element {
 
 	status_y := height - 76
 	status_title, status_detail := capture_status_text(report)
-	children << ui2.view('', ui2.rect(20, f64(status_y), f64(width - 40), 58), ui2.BoxStyle{
+	children << ui.view('', ui.rect(20, f64(status_y), f64(width - 40), 58), ui.BoxStyle{
 		bg:     if report.phase == .recording { 0xffeeee } else { body_panel }
 		radius: 8
 	}, [])
-	children << capture_owned_label(status_title, ui2.rect(34, f64(status_y + 8), f64(width - 68), 20), ui2.TextStyle{
+	children << capture_owned_label(status_title, ui.rect(34, f64(status_y + 8), f64(width - 68), 20), ui.TextStyle{
 		color: if report.phase == .recording { clock_stop } else { body_heading }
 		size:  12
 		bold:  true
 	})
-	children << capture_owned_label(status_detail, ui2.rect(34, f64(status_y + 30), f64(width - 68), 18), ui2.TextStyle{
+	children << capture_owned_label(status_detail, ui.rect(34, f64(status_y + 30), f64(width - 68), 18), ui.TextStyle{
 		color: body_muted
 		size:  11
 	})
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn (mut app CaptureApp) handle(event_id string) ! {

@@ -77,7 +77,7 @@ fn qualify(manifest_tool string, architecture string, staging string, state stri
 	assembly := command([xorriso, '-as', 'mkisofs', '-o', iso, root])!
 	os.write_file(os.join_path(state, 'assembly.log'), assembly)!
 	args := [manifest_tool, 'record', iso, architecture, 'iso-preview-2026-12-02', 'preview',
-		'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui2', compiler]
+		'https://github.com/vinixorg/vinix', checkout, commit, checkout + '/third_party/ui', compiler]
 	content := command(args)!
 	if content != command(args)! { return error('image inventory changed on repeat capture') }
 	layer := json2.decode[Manifest](content)!.image.alpine_firefox or {

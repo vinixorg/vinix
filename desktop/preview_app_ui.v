@@ -2,32 +2,32 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
-fn preview_button(action string, key string, x int, y int, width int, enabled bool) ui2.Element {
-	return ui2.Element{
-		...control_button(action, tr(key), ui2.rect(f64(x), f64(y), f64(width), control_height),
+fn preview_button(action string, key string, x int, y int, width int, enabled bool) ui.Element {
+	return ui.Element{
+		...control_button(action, tr(key), ui.rect(f64(x), f64(y), f64(width), control_height),
 			.normal, enabled)
 		accessibility_label: tr(key)
 	}
 }
 
 fn preview_path_field(action string, placeholder string, bytes []u8, x int, y int,
-	width int, focused bool, select_all bool) ui2.Element {
+	width int, focused bool, select_all bool) ui.Element {
 	count := files_rune_count(bytes)
-	return ui2.Element{
-		...ui2.text_field(action, tr(placeholder), editor_bytes_text(bytes),
-			ui2.rect(f64(x), f64(y), f64(width), 28), ui2.BoxStyle{ bg: body_panel, radius: 5 },
-			ui2.TextStyle{ color: body_text, size: 12 }, 0)
+	return ui.Element{
+		...ui.text_field(action, tr(placeholder), editor_bytes_text(bytes),
+			ui.rect(f64(x), f64(y), f64(width), 28), ui.BoxStyle{ bg: body_panel, radius: 5 },
+			ui.TextStyle{ color: body_text, size: 12 }, 0)
 		focused:        focused
-		text_selection: ui2.TextSelection{ anchor: if focused && select_all { 0 } else { count }, caret: count }
+		text_selection: ui.TextSelection{ anchor: if focused && select_all { 0 } else { count }, caret: count }
 	}
 }
 
 fn preview_tool_button(action string, key string, x int, width int, enabled bool,
-	selected bool) ui2.Element {
-	return ui2.Element{
-		...control_button(action, tr(key), ui2.rect(f64(x), 114, f64(width), control_height),
+	selected bool) ui.Element {
+	return ui.Element{
+		...control_button(action, tr(key), ui.rect(f64(x), 114, f64(width), control_height),
 			if selected { .chosen } else { .normal }, enabled)
 		accessibility_label: tr(key)
 	}
@@ -41,7 +41,7 @@ fn preview_status_error(key string) bool {
 		'preview.status.resize_invalid', 'preview.status.resize_failed']
 }
 
-fn (mut a PreviewApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a PreviewApp) build(size ui.Rect) !ui.Element {
 	if panel := a.workflow_preview_panel(size) { return panel }
 	width := int(size.width)
 	height := int(size.height)
@@ -69,14 +69,14 @@ fn (mut a PreviewApp) build(size ui2.Rect) !ui2.Element {
 	children << preview_button(preview_action_fit, 'preview.fit', 8, 42, 50, loaded)
 	children << preview_button(preview_action_actual, 'preview.actual', 64, 42, 58, loaded)
 	children << control_icon_button(preview_action_zoom_out, tr('grapher.zoom_out'), 'builtin:toolbar_minus',
-			tr('preview.zoom.out'), ui2.rect(128, 42, 34, control_height), loaded)
+			tr('preview.zoom.out'), ui.rect(128, 42, 34, control_height), loaded)
 	children << control_icon_button(preview_action_zoom_in, tr('grapher.zoom_in'), 'builtin:toolbar_plus',
-			tr('preview.zoom.in'), ui2.rect(168, 42, 34, control_height), loaded)
+			tr('preview.zoom.in'), ui.rect(168, 42, 34, control_height), loaded)
 	children << preview_button(preview_action_rotate_left, 'preview.rotate.left', 208, 42, 90, loaded)
 	children << preview_button(preview_action_rotate_right, 'preview.rotate.right', 304, 42, 90, loaded)
 	children << preview_button(preview_action_export_png, 'preview.export.png', 400, 42, 112, loaded)
 	children << preview_button(preview_action_export_copy, 'preview.export.copy', 518, 42, 140, loaded)
-	children << ui2.label('', tr('preview.export.to'), ui2.rect(8, 78, 78, 28), ui2.TextStyle{
+	children << ui.label('', tr('preview.export.to'), ui.rect(8, 78, 78, 28), ui.TextStyle{
 		color: body_muted
 		size:  12
 	})
@@ -93,52 +93,52 @@ fn (mut a PreviewApp) build(size ui2.Rect) !ui2.Element {
 		a.can_undo_crop())
 	children << preview_button(preview_action_redo_crop, 'preview.redo', 450, 114, 100,
 		a.can_redo_crop())
-	children << ui2.label('', tr(if a.tool == .select { 'preview.status.select' } else { 'preview.status.pan' }),
-		ui2.rect(558, 114, if width > 566 { f64(width - 566) } else { 1 }, 28),
-		ui2.TextStyle{color: body_muted, size: 11})
-	children << ui2.label('', tr('preview.resize.width.label'), ui2.rect(8, 150, 58, 28), ui2.TextStyle{color: body_muted, size: 11})
-	children << ui2.label('', tr('preview.resize.height.label'), ui2.rect(140, 150, 64, 28), ui2.TextStyle{color: body_muted, size: 11})
+	children << ui.label('', tr(if a.tool == .select { 'preview.status.select' } else { 'preview.status.pan' }),
+		ui.rect(558, 114, if width > 566 { f64(width - 566) } else { 1 }, 28),
+		ui.TextStyle{color: body_muted, size: 11})
+	children << ui.label('', tr('preview.resize.width.label'), ui.rect(8, 150, 58, 28), ui.TextStyle{color: body_muted, size: 11})
+	children << ui.label('', tr('preview.resize.height.label'), ui.rect(140, 150, 64, 28), ui.TextStyle{color: body_muted, size: 11})
 	children << preview_dimension_field(preview_action_resize_width, 'preview.resize.width.label',
 		a.resize_width.text(), 70, 150, a.focus == .resize_width, a.select_all)
 	children << preview_dimension_field(preview_action_resize_height, 'preview.resize.height.label',
 		a.resize_height.text(), 208, 150, a.focus == .resize_height, a.select_all)
 	// The aspect lock is a toggle, chosen while it holds the ratio.
-	children << ui2.Element{
-		...control_button(preview_action_resize_lock, tr('preview.resize.lock.label'), ui2.rect(278,
+	children << ui.Element{
+		...control_button(preview_action_resize_lock, tr('preview.resize.lock.label'), ui.rect(278,
 			150, 142, control_height), if loaded && a.resize_locked { .chosen } else { .normal },
 			loaded)
 		accessibility_label: tr('preview.resize.lock.label')
 	}
 	children << preview_button(preview_action_resize, 'preview.resize.apply', 426, 150, 112, a.resize_valid())
-	children << ui2.label('', tr('preview.resize.limit'), ui2.rect(546, 150,
-		if width > 554 { f64(width - 554) } else { 1 }, 28), ui2.TextStyle{color: body_muted, size: 11})
-	children << ui2.view('', ui2.rect(0, preview_toolbar_height - 1, size.width, 1), ui2.BoxStyle{ bg: body_rule }, [])
+	children << ui.label('', tr('preview.resize.limit'), ui.rect(546, 150,
+		if width > 554 { f64(width - 554) } else { 1 }, 28), ui.TextStyle{color: body_muted, size: 11})
+	children << ui.view('', ui.rect(0, preview_toolbar_height - 1, size.width, 1), ui.BoxStyle{ bg: body_rule }, [])
 	mut image := frame_elements(1)
 	if a.surface_image.len > 0 {
-		image << ui2.image('', a.surface_image, ui2.rect(f64((width - a.viewport_width) / 2),
+		image << ui.image('', a.surface_image, ui.rect(f64((width - a.viewport_width) / 2),
 			f64((available_height - a.viewport_height) / 2), f64(a.viewport_width), f64(a.viewport_height)))
 	} else {
-		image << ui2.label('', tr(if loaded {
+		image << ui.label('', tr(if loaded {
 			'preview.status.surface_failed'
 		} else {
 			'preview.status.choose'
 		}),
-			ui2.rect(16, f64(available_height / 2 - 20), f64(width - 32), 40),
-			ui2.TextStyle{ color: body_muted, size: 14, align: .center })
+			ui.rect(16, f64(available_height / 2 - 20), f64(width - 32), 40),
+			ui.TextStyle{ color: body_muted, size: 14, align: .center })
 	}
-	children << ui2.clickable_view(preview_action_image, ui2.rect(0, preview_toolbar_height,
-		size.width, f64(available_height)), ui2.BoxStyle{ bg: body_panel }, image)
+	children << ui.clickable_view(preview_action_image, ui.rect(0, preview_toolbar_height,
+		size.width, f64(available_height)), ui.BoxStyle{ bg: body_panel }, image)
 	status_top := height - preview_status_height
-	children << ui2.view('', ui2.rect(0, f64(status_top), size.width, 1), ui2.BoxStyle{ bg: body_rule }, [])
+	children << ui.view('', ui.rect(0, f64(status_top), size.width, 1), ui.BoxStyle{ bg: body_rule }, [])
 	if loaded {
-		children << ui2.label('', a.details, ui2.rect(8, f64(status_top), 230, preview_status_height),
-			ui2.TextStyle{ color: body_muted, size: 11 })
+		children << ui.label('', a.details, ui.rect(8, f64(status_top), 230, preview_status_height),
+			ui.TextStyle{ color: body_muted, size: 11 })
 	}
 	status_left := if loaded { 246 } else { 8 }
-	children << ui2.Element{
-		...ui2.label('', tr(a.status_key), ui2.rect(f64(status_left), f64(status_top),
+	children << ui.Element{
+		...ui.label('', tr(a.status_key), ui.rect(f64(status_left), f64(status_top),
 			f64(width - status_left - 8), preview_status_height),
-			ui2.TextStyle{
+			ui.TextStyle{
 				color: if preview_status_error(a.status_key) {
 					files_error
 				} else {
@@ -148,16 +148,16 @@ fn (mut a PreviewApp) build(size ui2.Rect) !ui2.Element {
 			})
 		tooltip: tr(a.status_key)
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn preview_dimension_field(action string, key string, text string, x int, y int,
-	focused bool, select_all bool) ui2.Element {
-	return ui2.Element{
-		...ui2.text_field(action, tr(key), text, ui2.rect(f64(x), f64(y), 62, 28),
-			ui2.BoxStyle{bg: body_panel, radius: 5}, ui2.TextStyle{color: body_text, size: 12}, 0)
+	focused bool, select_all bool) ui.Element {
+	return ui.Element{
+		...ui.text_field(action, tr(key), text, ui.rect(f64(x), f64(y), 62, 28),
+			ui.BoxStyle{bg: body_panel, radius: 5}, ui.TextStyle{color: body_text, size: 12}, 0)
 		focused: focused
-		text_selection: ui2.TextSelection{anchor: if focused && select_all { 0 } else { text.len }, caret: text.len}
+		text_selection: ui.TextSelection{anchor: if focused && select_all { 0 } else { text.len }, caret: text.len}
 		accessibility_label: tr(key)
 	}
 }

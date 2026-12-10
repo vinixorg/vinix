@@ -4,7 +4,7 @@ module main
 
 import desktop.packagecore
 import tools.packages.appsdk
-import ui2
+import ui
 
 #include <fcntl.h>
 #include <unistd.h>
@@ -244,7 +244,7 @@ fn (mut a SoftwareApp) window_paste_input(input string) {
 	a.window_input_select_all = false; a.window_input_dirty = true
 }
 
-fn (mut a SoftwareApp) build_window(size ui2.Rect) ui2.Element {
+fn (mut a SoftwareApp) build_window(size ui.Rect) ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	mut children := frame_elements(a.window_frame.elements.len + 4)
@@ -256,32 +256,32 @@ fn (mut a SoftwareApp) build_window(size ui2.Rect) ui2.Element {
 		x_scale := f64(width - 28) / f64(frame.width)
 		y_scale := f64(height - 112) / f64(frame.height)
 		scale := if x_scale < y_scale { x_scale } else { y_scale }
-		children << ui2.view('', ui2.rect(14, 48, f64(frame.width) * scale, f64(frame.height) * scale), ui2.BoxStyle{ bg: frame.background }, [])
+		children << ui.view('', ui.rect(14, 48, f64(frame.width) * scale, f64(frame.height) * scale), ui.BoxStyle{ bg: frame.background }, [])
 		for element in frame.elements {
-			bounds := ui2.rect(14 + f64(element.x) * scale, 48 + f64(element.y) * scale,
+			bounds := ui.rect(14 + f64(element.x) * scale, 48 + f64(element.y) * scale,
 				f64(element.width) * scale, f64(element.height) * scale)
-			style := ui2.TextStyle{ color: element.color, size: 14, lines: 3 }
-			if element.kind == 'rect' { children << ui2.view('', bounds, ui2.BoxStyle{ bg: element.background }, []) }
+			style := ui.TextStyle{ color: element.color, size: 14, lines: 3 }
+			if element.kind == 'rect' { children << ui.view('', bounds, ui.BoxStyle{ bg: element.background }, []) }
 			else if element.kind == 'label' {
-				children << ui2.Element{ ...ui2.label('', element.text.clone(), bounds, style), key: workflow_owned_text_key }
+				children << ui.Element{ ...ui.label('', element.text.clone(), bounds, style), key: workflow_owned_text_key }
 			} else if element.kind == 'button' {
-				children << ui2.Element{ ...ui2.button(software_window_control(frame.format, frame.sequence, element.id), element.text.clone(), bounds,
-					ui2.BoxStyle{ bg: element.background, radius: 4 }, style), key: workflow_owned_id_text_key }
+				children << ui.Element{ ...ui.button(software_window_control(frame.format, frame.sequence, element.id), element.text.clone(), bounds,
+					ui.BoxStyle{ bg: element.background, radius: 4 }, style), key: workflow_owned_id_text_key }
 			} else {
 				focused := a.window_input_id == element.id
 				inset_x := if bounds.width > 12 { f64(6) } else { f64(0) }
 				inset_y := if bounds.height > 4 { f64(2) } else { f64(0) }
 				mut field := frame_elements(1)
-				field << ui2.Element{ ...ui2.label('', if focused { editor_bytes_text(a.window_input).clone() } else { element.text.clone() },
-					ui2.rect(inset_x, inset_y, bounds.width - 2 * inset_x, bounds.height - 2 * inset_y), style), key: workflow_owned_text_key }
+				field << ui.Element{ ...ui.label('', if focused { editor_bytes_text(a.window_input).clone() } else { element.text.clone() },
+					ui.rect(inset_x, inset_y, bounds.width - 2 * inset_x, bounds.height - 2 * inset_y), style), key: workflow_owned_text_key }
 				value := software_window_sequence(frame.sequence)
-				children << ui2.Element{ ...ui2.clickable_view(software_window_input_action + value + element.id, bounds,
-					ui2.BoxStyle{ bg: element.background, border_color: if focused { app_accent } else { body_rule },
+				children << ui.Element{ ...ui.clickable_view(software_window_input_action + value + element.id, bounds,
+					ui.BoxStyle{ bg: element.background, border_color: if focused { app_accent } else { body_rule },
 						border_top: 1, border_bottom: 1, border_left: 1, border_right: 1 }, field), key: workflow_owned_id_text_key }
 				unsafe { value.free() }
 			}
 		}
 	}
 	children << software_label(a.status, 14, height - 48, width - 28, 44, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -11,7 +11,7 @@ fn C.vinix_heap_end() u64
 
 fn settings_search_heap_frame(mut app SettingsApp, width int, height int) ! {
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, f64(width), f64(height)))!
+	tree := app.build(ui.rect(0, 0, f64(width), f64(height)))!
 	free_tree(tree)
 }
 
@@ -22,7 +22,7 @@ fn settings_search_heap_warm() ! {
 		app.key_input('\x06')
 		app.paste_input(query)
 		if query.len == 0 { app.handle('settings.search.clear')! }
-		for size in [ui2.rect(0, 0, 620, 376), ui2.rect(0, 0, 900, 700), ui2.rect(0, 0, 320, 200)]! {
+		for size in [ui.rect(0, 0, 620, 376), ui.rect(0, 0, 900, 700), ui.rect(0, 0, 320, 200)]! {
 			settings_search_heap_frame(mut app, int(size.width), int(size.height))!
 		}
 	}

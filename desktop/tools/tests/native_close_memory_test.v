@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -15,7 +15,7 @@ mut:
 	calls   int
 }
 
-fn (mut _ NativeCloseHeapReceiver) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut _ NativeCloseHeapReceiver) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 
 fn (mut _ NativeCloseHeapReceiver) handle(_ string) ! {}
 
@@ -26,7 +26,7 @@ fn (mut a NativeCloseHeapReceiver) prepare_close() bool {
 
 struct NativeCloseDefaultHeapReceiver {}
 
-fn (mut _ NativeCloseDefaultHeapReceiver) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut _ NativeCloseDefaultHeapReceiver) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 
 fn (mut _ NativeCloseDefaultHeapReceiver) handle(_ string) ! {}
 
@@ -92,9 +92,9 @@ fn test_native_close_remote_round_trips_release_headers_replies_and_dispatch_rec
 }
 
 fn test_native_close_related_tree_decode_reader_and_owned_elements_release_zero_bytes() {
-	root := ui2.screen(0x102030, [
-		ui2.clickable_view('panel', ui2.rect(0, 0, 320, 200), ui2.BoxStyle{ bg: 0xffffff }, [
-			ui2.label('title', 'Native close 日本語 😀', ui2.rect(8, 8, 200, 20), ui2.TextStyle{ color: 0x111111, font_family: 'mono' }),
+	root := ui.screen(0x102030, [
+		ui.clickable_view('panel', ui.rect(0, 0, 320, 200), ui.BoxStyle{ bg: 0xffffff }, [
+			ui.label('title', 'Native close 日本語 😀', ui.rect(8, 8, 200, 20), ui.TextStyle{ color: 0x111111, font_family: 'mono' }),
 		]),
 	])
 	mut encoded := []u8{cap: 4096}

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 #include "@VMODROOT/calculator_heap_test_guard.h"
@@ -21,7 +21,7 @@ fn calculator_memory_random_write(fd int, bits u64) {
 fn test_calculator_random_repeated_entropy_failure_operand_history_and_wire_release_memory() {
 	mut app := new_calculator_app()
 	app.handle('calculator.mode.scientific')!
-	for size in [ui2.rect(0, 0, 540, 430), ui2.rect(0, 0, 620, 566)]! {
+	for size in [ui.rect(0, 0, 540, 430), ui.rect(0, 0, 620, 566)]! {
 		begin_frame_elements()
 		free_tree(app.build(size)!)
 	}
@@ -47,7 +47,7 @@ fn test_calculator_random_repeated_entropy_failure_operand_history_and_wire_rele
 		assert app.scientific_status == 'calculator.random.unavailable'
 		app.handle('calculator.scientific.random')!
 		assert app.scientific_status == ''
-		for size in [ui2.rect(0, 0, 540, 430), ui2.rect(0, 0, 620, 566)]! {
+		for size in [ui.rect(0, 0, 540, 430), ui.rect(0, 0, 620, 566)]! {
 			begin_frame_elements()
 			tree := app.build(size)!
 			mut encoded := []u8{cap: 65536}
@@ -86,7 +86,7 @@ fn test_calculator_random_complete_init_entropy_and_close_release_all_memory() {
 fn test_calculator_ee_root_editing_domains_history_memory_and_wire_release_owned_memory() {
 	mut app := new_calculator_app()
 	app.handle('calculator.mode.scientific')!
-	for size in [ui2.rect(0, 0, 540, 430), ui2.rect(0, 0, 620, 566)]! {
+	for size in [ui.rect(0, 0, 540, 430), ui.rect(0, 0, 620, 566)]! {
 		begin_frame_elements()
 		free_tree(app.build(size)!)
 	}
@@ -128,7 +128,7 @@ fn test_calculator_ee_root_editing_domains_history_memory_and_wire_release_owned
 		app.handle('calculator.scientific.root')!
 		assert app.integer.value == calculator_programmer_max
 		app.handle('calculator.mode.scientific')!
-		for size in [ui2.rect(0, 0, 540, 430), ui2.rect(0, 0, 620, 566)]! {
+		for size in [ui.rect(0, 0, 540, 430), ui.rect(0, 0, 620, 566)]! {
 			begin_frame_elements()
 			tree := app.build(size)!
 			mut encoded := []u8{cap: 65536}
@@ -149,7 +149,7 @@ fn test_calculator_ee_root_editing_domains_history_memory_and_wire_release_owned
 fn test_calculator_ee_root_complete_init_finite_boundary_resize_and_close_release_memory() {
 	mut warm := new_calculator_app()
 	warm.handle('calculator.mode.scientific')!
-	for size in [ui2.rect(0, 0, 540, 430), ui2.rect(0, 0, 620, 566)]! {
+	for size in [ui.rect(0, 0, 540, 430), ui.rect(0, 0, 620, 566)]! {
 		begin_frame_elements()
 		free_tree(warm.build(size)!)
 	}
@@ -168,7 +168,7 @@ fn test_calculator_ee_root_complete_init_finite_boundary_resize_and_close_releas
 		app.handle('calculator.scientific.root')!
 		app.key_input('3=')
 		assert app.calculator.display == '3'
-		for size in [ui2.rect(0, 0, 540, 430), ui2.rect(0, 0, 620, 566)]! {
+		for size in [ui.rect(0, 0, 540, 430), ui.rect(0, 0, 620, 566)]! {
 			begin_frame_elements()
 			free_tree(app.build(size)!)
 		}
@@ -182,7 +182,7 @@ fn test_calculator_ee_root_complete_init_finite_boundary_resize_and_close_releas
 fn test_calculator_interaction_and_history_release_owned_allocations() {
 	mut app := new_calculator_app()
 	begin_frame_elements()
-	warm := app.build(ui2.rect(0, 0, 340, 510))!
+	warm := app.build(ui.rect(0, 0, 340, 510))!
 	free_tree(warm)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
@@ -193,7 +193,7 @@ fn test_calculator_interaction_and_history_release_owned_allocations() {
 		app.key_input('c123\x7f')
 		app.paste_input(' -42.25 ')
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 340, 510))!
+		tree := app.build(ui.rect(0, 0, 340, 510))!
 		free_tree(tree)
 	}
 	app.close_app()
@@ -207,11 +207,11 @@ fn test_calculator_scientific_operations_modes_history_and_errors_release_owned_
 	app.key_input('30')
 	app.handle('calculator.scientific.sin')!
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 620, 576))!)
+	free_tree(app.build(ui.rect(0, 0, 620, 576))!)
 	// The compact view uses a persistent frame pool; warm its slot before
 	// measuring transient layouts, operations, and history strings.
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 340, 510))!)
+	free_tree(app.build(ui.rect(0, 0, 340, 510))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		app.handle('calculator.angle.degrees')!
@@ -236,13 +236,13 @@ fn test_calculator_scientific_operations_modes_history_and_errors_release_owned_
 		app.key_input('/2=')
 		app.handle('calculator.scientific.tan')!
 		assert app.calculator.has_error
-		for size in [ui2.rect(0, 0, 620, 576), ui2.rect(0, 0, 340, 510), ui2.rect(0, 0, 760, 620)]! {
+		for size in [ui.rect(0, 0, 620, 576), ui.rect(0, 0, 340, 510), ui.rect(0, 0, 760, 620)]! {
 			begin_frame_elements()
 			free_tree(app.build(size)!)
 		}
 		app.key_input('\x13')
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 340, 540))!)
+		free_tree(app.build(ui.rect(0, 0, 340, 540))!)
 		app.key_input('\x13\x04')
 	}
 	app.close_app()
@@ -255,10 +255,10 @@ fn test_calculator_scientific_init_resize_and_close_release_all_owned_memory() {
 	for _ in 0 .. 100 {
 		mut app := new_calculator_app()
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 340, 540))!)
+		free_tree(app.build(ui.rect(0, 0, 340, 540))!)
 		app.handle('calculator.mode.scientific')!
 		app.handle('calculator.scientific.pi')!
-		for size in [ui2.rect(0, 0, 620, 576), ui2.rect(0, 0, 760, 620)]! {
+		for size in [ui.rect(0, 0, 620, 576), ui.rect(0, 0, 760, 620)]! {
 			begin_frame_elements()
 			free_tree(app.build(size)!)
 		}
@@ -271,7 +271,7 @@ fn test_calculator_scientific_init_resize_and_close_release_all_owned_memory() {
 fn test_calculator_hyperbolic_boundaries_domains_wire_and_mode_cycles_release_owned_memory() {
 	mut app := new_calculator_app()
 	app.handle('calculator.mode.scientific')!
-	for size in [ui2.rect(0, 0, 540, 430), ui2.rect(0, 0, 620, 566)]! {
+	for size in [ui.rect(0, 0, 540, 430), ui.rect(0, 0, 620, 566)]! {
 		begin_frame_elements()
 		free_tree(app.build(size)!)
 	}
@@ -304,7 +304,7 @@ fn test_calculator_hyperbolic_boundaries_domains_wire_and_mode_cycles_release_ow
 		app.handle('calculator.mode.scientific')!
 		app.handle('calculator.history.0')!
 		app.key_input('+2=')
-		for size in [ui2.rect(0, 0, 540, 430), ui2.rect(0, 0, 620, 566)]! {
+		for size in [ui.rect(0, 0, 540, 430), ui.rect(0, 0, 620, 566)]! {
 			begin_frame_elements()
 			tree := app.build(size)!
 			mut encoded := []u8{cap: 65536}
@@ -325,8 +325,8 @@ fn test_calculator_hyperbolic_boundaries_domains_wire_and_mode_cycles_release_ow
 fn calculator_programmer_bits_memory_warm_frames(mut app CalculatorApp) {
 	calculator_programmer_memory_warm_frames(mut app)
 	app.handle('calculator.programmer.bits') or { panic(err) }
-	for size in [ui2.rect(0, 0, 540, 560), ui2.rect(0, 0, 620, 576),
-		ui2.rect(0, 0, 340, 400), ui2.rect(0, 0, 220, 300), ui2.rect(0, 0, 180, 300), ui2.rect(0, 0, 120, 100), ui2.rect(0, 0, 60, 40)]! {
+	for size in [ui.rect(0, 0, 540, 560), ui.rect(0, 0, 620, 576),
+		ui.rect(0, 0, 340, 400), ui.rect(0, 0, 220, 300), ui.rect(0, 0, 180, 300), ui.rect(0, 0, 120, 100), ui.rect(0, 0, 60, 40)]! {
 		begin_frame_elements()
 		free_tree(app.build(size) or { panic(err) })
 	}
@@ -372,8 +372,8 @@ fn test_calculator_programmer_bits_repeated_operands_pages_copy_history_wire_rel
 			app.handle('calculator.programmer.bits.previous')!
 			for page in 0 .. app.integer.width / 8 {
 				app.integer.bit_page = page
-				for size in [ui2.rect(0, 0, 540, 560), ui2.rect(0, 0, 620, 576),
-					ui2.rect(0, 0, 340, 400), ui2.rect(0, 0, 220, 300), ui2.rect(0, 0, 180, 300), ui2.rect(0, 0, 120, 100), ui2.rect(0, 0, 60, 40)]! {
+				for size in [ui.rect(0, 0, 540, 560), ui.rect(0, 0, 620, 576),
+					ui.rect(0, 0, 340, 400), ui.rect(0, 0, 220, 300), ui.rect(0, 0, 180, 300), ui.rect(0, 0, 120, 100), ui.rect(0, 0, 60, 40)]! {
 					begin_frame_elements()
 					tree := app.build(size)!
 					mut encoded := []u8{cap: 65536}
@@ -430,8 +430,8 @@ fn test_calculator_programmer_bits_init_stale_actions_mode_cycles_and_close_rele
 		app.handle('calculator.programmer.bit.0')!
 		assert app.integer.bits_view && app.integer.value == 129
 		app.handle('calculator.mode.programmer')!
-		for size in [ui2.rect(0, 0, 540, 560), ui2.rect(0, 0, 620, 576),
-			ui2.rect(0, 0, 340, 400), ui2.rect(0, 0, 220, 300), ui2.rect(0, 0, 180, 300), ui2.rect(0, 0, 120, 100), ui2.rect(0, 0, 60, 40)]! {
+		for size in [ui.rect(0, 0, 540, 560), ui.rect(0, 0, 620, 576),
+			ui.rect(0, 0, 340, 400), ui.rect(0, 0, 220, 300), ui.rect(0, 0, 180, 300), ui.rect(0, 0, 120, 100), ui.rect(0, 0, 60, 40)]! {
 			begin_frame_elements()
 			free_tree(app.build(size)!)
 		}
@@ -446,7 +446,7 @@ fn calculator_programmer_memory_warm_frames(mut app CalculatorApp) {
 	app.handle('calculator.mode.programmer') or { panic(err) }
 	app.key_input('1+1=')
 	for _ in 0 .. 24 { app.key_input('=') }
-	for size in [ui2.rect(0, 0, 620, 576), ui2.rect(0, 0, 760, 640), ui2.rect(0, 0, 340, 510)]! {
+	for size in [ui.rect(0, 0, 620, 576), ui.rect(0, 0, 760, 640), ui.rect(0, 0, 340, 510)]! {
 		begin_frame_elements()
 		free_tree(app.build(size) or { panic(err) })
 	}
@@ -475,14 +475,14 @@ fn test_calculator_programmer_operations_all_bases_history_and_frames_release_ow
 		assert app.integer.has_error
 		app.key_input('3+5==')
 		app.handle('calculator.programmer.history.0')!
-		for size in [ui2.rect(0, 0, 620, 576), ui2.rect(0, 0, 760, 640), ui2.rect(0, 0, 340, 510)]! {
+		for size in [ui.rect(0, 0, 620, 576), ui.rect(0, 0, 760, 640), ui.rect(0, 0, 340, 510)]! {
 			begin_frame_elements()
 			free_tree(app.build(size)!)
 		}
 		app.key_input('\x10')
 		app.key_input('c2+3=')
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 620, 576))!)
+		free_tree(app.build(ui.rect(0, 0, 620, 576))!)
 		app.key_input('\x10')
 	}
 	app.close_app()
@@ -515,7 +515,7 @@ fn test_calculator_programmer_invalid_entry_domain_and_parse_paths_release_owned
 		app.handle('calculator.programmer.base.bin')!
 		app.key_input('9')
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 620, 576))!)
+		free_tree(app.build(ui.rect(0, 0, 620, 576))!)
 	}
 	app.close_app()
 	assert C.vinix_heap_end() == 0
@@ -534,7 +534,7 @@ fn test_calculator_programmer_complete_init_mode_switch_resize_close_release_own
 		app.handle('calculator.mode.programmer')!
 		app.paste_input('18446744073709551615')
 		app.key_input('+1=~')
-		for size in [ui2.rect(0, 0, 620, 576), ui2.rect(0, 0, 760, 640), ui2.rect(0, 0, 340, 510)]! {
+		for size in [ui.rect(0, 0, 620, 576), ui.rect(0, 0, 760, 640), ui.rect(0, 0, 340, 510)]! {
 			begin_frame_elements()
 			free_tree(app.build(size)!)
 		}
@@ -568,8 +568,8 @@ fn test_calculator_programmer_width_cycles_history_recall_wire_and_live_masking_
 			app.handle('calculator.programmer.history.0')!
 			assert app.integer.width == calculator_programmer_widths[index]
 			assert app.integer.value == [u64(255), 65535, 4294967295, calculator_programmer_max]![index]
-			for size in [ui2.rect(0, 0, 540, 560), ui2.rect(0, 0, 620, 576),
-				ui2.rect(0, 0, 760, 640), ui2.rect(0, 0, 340, 400)]! {
+			for size in [ui.rect(0, 0, 540, 560), ui.rect(0, 0, 620, 576),
+				ui.rect(0, 0, 760, 640), ui.rect(0, 0, 340, 400)]! {
 				begin_frame_elements()
 				tree := app.build(size)!
 				mut encoded := []u8{cap: 65536}
@@ -640,7 +640,7 @@ fn test_calculator_programmer_width_init_mode_memory_resize_and_close_release_me
 		for action in calculator_programmer_width_actions {
 			app.handle(action)!
 			app.key_input('\x1b~')
-			for size in [ui2.rect(0, 0, 620, 576), ui2.rect(0, 0, 340, 400)]! {
+			for size in [ui.rect(0, 0, 620, 576), ui.rect(0, 0, 340, 400)]! {
 				begin_frame_elements()
 				free_tree(app.build(size)!)
 			}
@@ -668,7 +668,7 @@ fn test_calculator_copy_native_requests_acknowledgements_frames_and_close_releas
 	for mode in ['calculator.mode.basic', 'calculator.mode.scientific', 'calculator.mode.programmer']! {
 		warm.handle(mode)!
 		warm.handle('calculator.copy')!
-		for size in [ui2.rect(0, 0, 620, 566), ui2.rect(0, 0, 340, 510), ui2.rect(0, 0, 340, 400)]! {
+		for size in [ui.rect(0, 0, 620, 566), ui.rect(0, 0, 340, 510), ui.rect(0, 0, 340, 400)]! {
 			begin_frame_elements()
 			free_tree(warm.build(size)!)
 		}
@@ -708,7 +708,7 @@ fn test_calculator_copy_native_requests_acknowledgements_frames_and_close_releas
 			native_app_receive_text_copy(mut native, editor_bytes_text(ok))
 			assert app.copy_client.status_key() == 'clipboard.copy.copied'
 			unsafe { accepted.free() ok.free() }
-			for size in [ui2.rect(0, 0, 620, 566), ui2.rect(0, 0, 340, 510), ui2.rect(0, 0, 340, 400)]! {
+			for size in [ui.rect(0, 0, 620, 566), ui.rect(0, 0, 340, 510), ui.rect(0, 0, 340, 400)]! {
 				begin_frame_elements()
 				free_tree(app.build(size)!)
 			}

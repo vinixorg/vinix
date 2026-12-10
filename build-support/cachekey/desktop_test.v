@@ -30,7 +30,7 @@ fn desktop_fixture(root string) !(string, map[string]string) {
 	}
 	for item in [
 		['desktop/main.v', 'module main\n'],
-		['third_party/ui2/v.mod', "Module { name: 'ui2' }\n"],
+		['third_party/ui/v.mod', "Module { name: 'ui' }\n"],
 		['build-aarch64-x11/staging/usr/lib/libx.so', 'one\n'],
 		['build-aarch64-x11/sysroot/usr/lib/Scrt1.o', 'crt\n'],
 		['build-aarch64-userland/staging/usr/lib/libc.a', 'libc\n'],

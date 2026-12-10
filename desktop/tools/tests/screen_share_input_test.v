@@ -3,7 +3,7 @@
 module main
 
 import desktop.remoteshare
-import ui2
+import ui
 
 struct ShareInputTestApp {
 mut:
@@ -14,8 +14,8 @@ mut:
 	key_count int
 }
 
-fn (mut app ShareInputTestApp) build(_ ui2.Rect) !ui2.Element {
-	return ui2.screen(0, [])
+fn (mut app ShareInputTestApp) build(_ ui.Rect) !ui.Element {
+	return ui.screen(0, [])
 }
 
 fn (mut app ShareInputTestApp) handle(_ string) ! {

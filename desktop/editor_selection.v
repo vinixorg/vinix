@@ -3,7 +3,7 @@
 // UTF-8 document selections and acknowledged guest clipboard operations.
 module main
 
-import ui2
+import ui
 
 const editor_action_select_all = 'editor.selection.all'
 const editor_action_copy = 'editor.selection.copy'
@@ -240,7 +240,7 @@ fn (mut a TextEditorApp) pointer_event(phase AppPointerPhase, button AppPointerB
 	}
 }
 
-fn (a &TextEditorApp) build_selection_highlight(mut lines []ui2.Element, start int, end int, row int, width int) {
+fn (a &TextEditorApp) build_selection_highlight(mut lines []ui.Element, start int, end int, row int, width int) {
 	if !a.has_selection() { return }
 	left, right := a.selection_bounds()
 	if right <= start || left > end { return }
@@ -250,5 +250,5 @@ fn (a &TextEditorApp) build_selection_highlight(mut lines []ui2.Element, start i
 	columns := editor_columns(a.text, first, last) + if right > end && end < a.text.len { 1 } else { 0 }
 	w := editor_clamp(columns * editor_character_width, 0, if width > x { width - x } else { 0 })
 	if w == 0 { return }
-	lines << ui2.view('editor.selection.highlight', ui2.rect(f64(x), f64(editor_padding + row * editor_row_height), f64(w), editor_row_height), ui2.BoxStyle{ bg: editor_path_focus }, [])
+	lines << ui.view('editor.selection.highlight', ui.rect(f64(x), f64(editor_padding + row * editor_row_height), f64(w), editor_row_height), ui.BoxStyle{ bg: editor_path_focus }, [])
 }

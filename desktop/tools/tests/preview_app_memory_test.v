@@ -4,7 +4,7 @@ module main
 
 import encoding.base64
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -100,7 +100,7 @@ fn test_preview_repeated_oriented_jpeg_init_rotate_frame_export_close_releases_m
 	preview_set_field(mut warm.open_path, paths[0])
 	assert warm.open_image()
 	begin_frame_elements()
-	free_tree(warm.build(ui2.rect(0, 0, 420, 220))!)
+	free_tree(warm.build(ui.rect(0, 0, 420, 220))!)
 	warm.close_app()
 	C.vinix_heap_begin()
 	for cycle in 0 .. 100 {
@@ -120,7 +120,7 @@ fn test_preview_repeated_oriented_jpeg_init_rotate_frame_export_close_releases_m
 		}
 		app.fit_image()
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 420, 220))!)
+		free_tree(app.build(ui.rect(0, 0, 420, 220))!)
 		preview_set_field(mut app.export_path, copy_path)
 		assert app.export_image(true)
 		assert desktop_unlink(copy_path) == 0
@@ -157,7 +157,7 @@ fn test_preview_repeated_open_rotate_pan_export_and_frames_release_owned_memory(
 	preview_set_field(mut app.open_path, path)
 	assert app.open_image()
 	begin_frame_elements()
-	free_tree(app.build(ui2.rect(0, 0, 760, 420))!)
+	free_tree(app.build(ui.rect(0, 0, 760, 420))!)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
 		assert app.open_image()
@@ -176,7 +176,7 @@ fn test_preview_repeated_open_rotate_pan_export_and_frames_release_owned_memory(
 		assert app.export_image(true)
 		assert desktop_unlink(export_path) == 0
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 760, 420))!)
+		free_tree(app.build(ui.rect(0, 0, 760, 420))!)
 		app.focus_field(.open_path)
 		app.key_input('\x01')
 		app.paste_input(path)
@@ -237,7 +237,7 @@ fn test_preview_repeated_select_cancel_failed_allocate_crop_export_and_close_rel
 	preview_set_field(mut warm.open_path, path)
 	assert warm.open_image()
 	begin_frame_elements()
-	free_tree(warm.build(ui2.rect(0, 0, 800, 540))!)
+	free_tree(warm.build(ui.rect(0, 0, 800, 540))!)
 	warm.close_app()
 	C.vinix_heap_begin()
 	for cycle in 0 .. 150 {
@@ -292,7 +292,7 @@ fn test_preview_repeated_select_cancel_failed_allocate_crop_export_and_close_rel
 		assert app.export_image(true)
 		assert desktop_unlink(original) == 0
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 800, 540))!)
+		free_tree(app.build(ui.rect(0, 0, 800, 540))!)
 		app.select_image()
 		app.key_input('\x1b')
 		assert !app.selection.active
@@ -350,7 +350,7 @@ fn test_preview_resize_repeated_edit_history_alpha_export_frames_and_close_relea
 	preview_set_field(mut warm.open_path, path)
 	assert warm.open_image()
 	begin_frame_elements()
-	free_tree(warm.build(ui2.rect(0, 0, 760, 480))!)
+	free_tree(warm.build(ui.rect(0, 0, 760, 480))!)
 	warm.close_app()
 	C.vinix_heap_begin()
 	for cycle in 0 .. 150 {
@@ -388,7 +388,7 @@ fn test_preview_resize_repeated_edit_history_alpha_export_frames_and_close_relea
 		preview_set_field(mut app.export_path, output)
 		assert app.export_image(false) && desktop_unlink(output) == 0
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 760, 480))!)
+		free_tree(app.build(ui.rect(0, 0, 760, 480))!)
 		assert app.open_image() && !app.can_undo_crop() && !app.can_redo_crop()
 		app.resize_width.set(3)
 		app.resize_height.set(2)

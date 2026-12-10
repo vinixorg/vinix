@@ -5,7 +5,7 @@ module main
 import encoding.utf8
 import json2
 import os
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn software_failure_fixture_text() string {
@@ -57,7 +57,7 @@ fn check_software_failure_compact() ! {
 	app.handle('software.failure')!; assert app.failure_mode
 	// Traverse every short page through the actual view and navigation handlers.
 	for index in 0 .. app.failure_compact_pages.len {
-		tree := app.build(ui2.rect(0, 0, 320, 240))!
+		tree := app.build(ui.rect(0, 0, 320, 240))!
 		assert app.failure_compact_mode && app.failure_compact_page == index
 		assert app.failure_page == app.failure_compact_pages[index].source_page
 		assert tree.children.any(it.id == 'software.failure.back') && tree.children.any(it.id == 'software.failure.previous')
@@ -83,7 +83,7 @@ fn check_software_failure_compact() ! {
 	for _ in 0 .. 5 { app.key_input('\x1b[C') }
 	short_page := app.failure_compact_page; canonical := app.failure_page
 	assert short_page > 0
-	for size in [ui2.rect(0, 0, 900, 660), ui2.rect(0, 0, 180, 200), ui2.rect(0, 0, 180, 96), ui2.rect(0, 0, 160, 240), ui2.rect(0, 0, 320, 240)]! {
+	for size in [ui.rect(0, 0, 900, 660), ui.rect(0, 0, 180, 200), ui.rect(0, 0, 180, 96), ui.rect(0, 0, 160, 240), ui.rect(0, 0, 320, 240)]! {
 		tree := app.build(size)!
 		assert app.failure_compact_page == short_page && app.failure_page == canonical
 		for element in tree.children {
@@ -97,12 +97,12 @@ fn check_software_failure_compact() ! {
 		assert tree.children.any(it.id == 'software.failure.back')
 		free_window_tree(tree)
 	}
-	full := app.build(ui2.rect(0, 0, 640, 610))!
+	full := app.build(ui.rect(0, 0, 640, 610))!
 	assert full.children.filter(it.text_style.font_family == 'mono').len <= 14
 	assert full.children.filter(it.text_style.font_family == 'mono').len > 3
 	free_window_tree(full)
 	app.handle('software.failure.next')!; assert app.failure_page == canonical + 1
-	compact := app.build(ui2.rect(0, 0, 320, 240))!
+	compact := app.build(ui.rect(0, 0, 320, 240))!
 	assert app.failure_compact_pages[app.failure_compact_page].source_page == canonical + 1
 	assert app.failure_compact_page == 0 || app.failure_compact_pages[app.failure_compact_page - 1].source_page != canonical + 1
 	free_window_tree(compact)
@@ -134,7 +134,7 @@ fn check_software_failure() ! {
 	expected := software_failure_fixture_text().replace('\n', '')
 	assert joined == expected && !joined.contains(pkgprotocol.progress_prefix)
 	unsafe { joined.free(); expected.free() }
-	tree := app.build(ui2.rect(0, 0, 640, 610))!
+	tree := app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.id == 'software.failure')
 	free_window_tree(tree)
 	app.handle('software.failure')!
@@ -143,14 +143,14 @@ fn check_software_failure() ! {
 	assert app.failure_page == 0
 	for _ in 0 .. app.failure_pages.len + 2 { app.handle('software.failure.next')! }
 	assert app.failure_page == app.failure_pages.len - 1
-	page := app.build(ui2.rect(0, 0, 640, 610))!
+	page := app.build(ui.rect(0, 0, 640, 610))!
 	assert page.children.any(it.id == 'software.failure.back')
 	assert !page.children.any(it.id == 'software.confirm' || it.id == 'software.install')
 	free_window_tree(page)
 	for action in ['software.confirm', 'software.remove', 'software.refresh', 'software.reload', 'software.failure'] { app.handle(action)! }
 	app.key_input('typed text'); app.paste_input('pasted text')
 	assert app.worker == unsafe { nil } && app.failure_mode && app.query.len == 0
-	small := app.build(ui2.rect(0, 0, 320, 240))!
+	small := app.build(ui.rect(0, 0, 320, 240))!
 	assert small.children.any(it.id == 'software.failure.back')
 	free_window_tree(small)
 	app.key_input('\x1b')
@@ -166,7 +166,7 @@ fn check_software_failure() ! {
 		mut children := frame_elements(2)
 		app.add_status_footer(mut children, 640, 610, false)
 		assert children.any(it.id == 'software.failure')
-		free_window_tree(ui2.screen(u32(0), children))
+		free_window_tree(ui.screen(u32(0), children))
 		app.handle('software.failure')!
 		assert app.failure_mode
 		app.handle('software.failure.back')!
@@ -192,7 +192,7 @@ fn check_software_failure_bounds() ! {
 	for page in app.failure_pages { assert utf8.validate_str(page.text) }
 	for page in app.failure_compact_pages { assert utf8.validate_str(page.text) }
 	app.handle('software.failure')!
-	compact := app.build(ui2.rect(0, 0, 320, 240))!
+	compact := app.build(ui.rect(0, 0, 320, 240))!
 	assert compact.children.any(it.text == 'Earlier output omitted.')
 	free_window_tree(compact); app.handle('software.failure.back')!
 	clean := software_failure_text('é🚀\r\n\t\x1b\x00\x7f\xc2\x80\xff\xe2')
@@ -210,7 +210,7 @@ fn check_software_failure_bounds() ! {
 		assert app.failure_compact_pages.any(it.source_page == index)
 	}
 	app.failure_page = app.failure_pages.len - 1
-	blank := app.build_failure(ui2.rect(0, 0, 320, 240))
+	blank := app.build_failure(ui.rect(0, 0, 320, 240))
 	assert app.failure_compact_pages[app.failure_compact_page].source_page == app.failure_page
 	free_window_tree(blank)
 	app.operation_output('x'.repeat(pkgprotocol.progress_limit + 1))
@@ -231,17 +231,17 @@ fn check_software_failure_memory() ! {
 			for _ in 0 .. 1000 {
 				app.capture_failure(arguments, 27)
 				app.handle('software.failure')!
-				free_window_tree(app.build_failure(ui2.rect(0, 0, 640, 610)))
+				free_window_tree(app.build_failure(ui.rect(0, 0, 640, 610)))
 				app.handle('software.failure.next')!
-				free_window_tree(app.build_failure(ui2.rect(0, 0, 640, 610)))
+				free_window_tree(app.build_failure(ui.rect(0, 0, 640, 610)))
 				app.handle('software.failure.previous')!
 				for _ in 0 .. app.failure_compact_pages.len {
-					free_window_tree(app.build_failure(ui2.rect(0, 0, 320, 240)))
+					free_window_tree(app.build_failure(ui.rect(0, 0, 320, 240)))
 					app.key_input('\x1b[6~')
 				}
 				short_page := app.failure_compact_page; canonical := app.failure_page
-				free_window_tree(app.build_failure(ui2.rect(0, 0, 900, 660)))
-				free_window_tree(app.build_failure(ui2.rect(0, 0, 180, 200)))
+				free_window_tree(app.build_failure(ui.rect(0, 0, 900, 660)))
+				free_window_tree(app.build_failure(ui.rect(0, 0, 180, 200)))
 				assert app.failure_compact_page == short_page && app.failure_page == canonical
 				app.paste_input('\x1b'); assert app.failure_mode
 				app.handle('software.failure.back')!
@@ -262,11 +262,11 @@ fn status_reader_cycle(mut app SoftwareApp) ! {
 	status := app.status; focus := app.focus; selection := app.select_all; query := editor_bytes_text(app.query)
 	failure := app.failure_pages.data; heading := app.failure_heading; report := app.details_pages.data
 	app.handle('software.status')!; assert app.status_reader.mode && app.status_reader.pages.len > 0
-	for size in [ui2.rect(0, 0, 180, 200), ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+	for size in [ui.rect(0, 0, 180, 200), ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 		free_window_tree(app.build(size)!)
 		app.key_input('\x1b[C')
 	}
-	free_window_tree(app.build(ui2.rect(0, 0, 180, 200))!)
+	free_window_tree(app.build(ui.rect(0, 0, 180, 200))!)
 	for action in ['software.confirm', 'software.cancel', 'software.failure.clear', 'software.report.read', 'software.catalog.filter',
 		'software.snapshot.save', 'software.launch.run', 'software.reload', 'software.refresh', 'software.install', 'software.run',
 		'software.launch:{"id":"editor"}']! { app.handle(action)! }
@@ -301,14 +301,14 @@ fn check_software_status_reader() ! {
 		mut footer := frame_elements(3)
 		app.add_status_footer(mut footer, 640, 610, false)
 		assert footer.any(it.id == 'software.status') && footer.any(it.id == 'software.failure')
-		free_window_tree(ui2.screen(u32(0), footer))
+		free_window_tree(ui.screen(u32(0), footer))
 		status_reader_cycle(mut app)!
 		assert app.details_pages.data == prepared && app.review_snapshot.fingerprint == fingerprint && app.review_ready
 	}
 	app.repository_mode = false; app.deployment_mode = false; app.mirror_mode = false; app.policy_mode = false; app.data_mode = false
 	app.launch_mode = false; app.health_mode = false; app.cleanup_mode = false; app.audit_mode = false; app.snapshot_mode = false; app.catalog_browser_mode = false
 	app.clear_review(); app.set_status(text)
-	for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+	for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 		tree := app.build(size)!
 		assert tree.children.any(it.id == 'software.status') && tree.children.any(it.id == 'software.failure')
 		free_window_tree(tree)
@@ -321,7 +321,7 @@ fn check_software_status_reader() ! {
 	unsafe { full.free(); short.free(); safe.free(); expected.free() }
 	assert app.status_reader.short_pages.len > app.status_reader.pages.len
 	for i in 0 .. app.status_reader.short_pages.len {
-		for size in [ui2.rect(0, 0, 180, 200), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 180, 200), ui.rect(0, 0, 320, 240)]! {
 			tree := app.build(size)!
 			assert app.status_reader.short_page == i && app.status_reader.page == app.status_reader.short_pages[i].source_page
 			details_fixture_rendered_lines(&tree, app.status_reader.short_pages[i].text, 14, 110, int(size.width) - 28, 16, 12)
@@ -335,14 +335,14 @@ fn check_software_status_reader() ! {
 	}
 	last := app.status_reader.short_page; canonical := app.status_reader.page
 	app.handle('software.status.next')!; assert app.status_reader.short_page == last
-	for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 160, 180), ui2.rect(0, 0, 180, 200)]! {
+	for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 160, 180), ui.rect(0, 0, 180, 200)]! {
 		free_window_tree(app.build(size)!); assert app.status_reader.short_page == last && app.status_reader.page == canonical
 	}
 	for _ in 0 .. app.status_reader.short_pages.len + 2 { app.key_input('\x1b[5~') }
 	assert app.status_reader.page == 0 && app.status_reader.short_page == 0
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	app.key_input('\x1b[C'); assert app.status_reader.page == 1
-	free_window_tree(app.build(ui2.rect(0, 0, 180, 200))!)
+	free_window_tree(app.build(ui.rect(0, 0, 180, 200))!)
 	assert app.status_reader.short_pages[app.status_reader.short_page].source_page == 1
 	app.handle('software.status.back')!; assert !app.status_reader.mode
 	for bounded in ['x'.repeat(8192), 'prefix' + '界'.repeat(2731) + '\xff'] {

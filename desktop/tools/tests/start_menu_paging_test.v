@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
-fn start_paging_element(element ui2.Element, id string) ?ui2.Element {
+fn start_paging_element(element ui.Element, id string) ?ui.Element {
 	if element.id == id { return element }
 	for child in element.children {
 		if found := start_paging_element(child, id) { return found }
@@ -12,7 +12,7 @@ fn start_paging_element(element ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn start_paging_assert_readable_rows(tree ui2.Element) int {
+fn start_paging_assert_readable_rows(tree ui.Element) int {
 	pane := start_paging_element(tree, 'start.programs') or { panic('missing programs') }
 	search := start_paging_element(pane, action_start_search) or { panic('missing search') }
 	mut count := 0

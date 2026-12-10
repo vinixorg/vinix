@@ -226,7 +226,7 @@ fn package(root string, work string, staging string) ! {
 	os.mkdir_all(fonts)!
 	for name in ['Roboto-Regular.ttf', 'Roboto-Bold.ttf', 'Roboto-Italic.ttf', 'Roboto-BoldItalic.ttf',
 		'RobotoMono-Regular.ttf', 'RobotoMono-Bold.ttf', 'Roboto-OFL.txt', 'RobotoMono-OFL.txt'] {
-		voxruntime.copy_file(root + '/third_party/ui2/assets/fonts/' + name, fonts + '/' + name)!
+		voxruntime.copy_file(root + '/third_party/ui/assets/fonts/' + name, fonts + '/' + name)!
 	}
 	voxruntime.copy_file(root + '/build-support/vox/fonts.conf', private + '/etc/fonts/vox.conf')!
 }

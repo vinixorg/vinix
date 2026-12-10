@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
-fn chinese_has_text(root ui2.Element, text string) bool {
+fn chinese_has_text(root ui.Element, text string) bool {
 	if root.text == text {
 		return true
 	}
@@ -16,14 +16,14 @@ fn test_chinese_language_picker_switches_and_preserves_native_names() {
 	mut desktop := Desktop{}
 	mut app := SettingsApp{ desktop: &desktop, category: .language }
 	begin_frame_elements()
-	english := app.build(ui2.rect(0, 0, 620, 376))!
+	english := app.build(ui.rect(0, 0, 620, 376))!
 	assert chinese_has_text(english, '中文（简体）')
 	free_tree(english)
 	app.handle('${settings_action_language}${desktop_languages.index(DesktopLanguage.zh)}')!
 	assert desktop.settings.language == .zh
 	assert desktop_language == .zh
 	begin_frame_elements()
-	chinese := app.build(ui2.rect(0, 0, 620, 376))!
+	chinese := app.build(ui.rect(0, 0, 620, 376))!
 	assert chinese_has_text(chinese, '系统语言')
 	for language in desktop_languages {
 		assert chinese_has_text(chinese, language.native_name())

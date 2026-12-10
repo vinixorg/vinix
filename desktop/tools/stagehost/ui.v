@@ -17,7 +17,7 @@ pub fn staged_source(name string, source string) !json2.Any {
 		// Its macOS branch asks AppKit views, which a headless build on a Mac
 		// (the desktop's host tests) does not have. Answer as every other
 		// headless platform does.
-		return json2.Any(read(source, '')!.replace('} \$else \$if macos {', '} \$else \$if macos && !ui2_headless ? {').bytes().hex())
+		return json2.Any(read(source, '')!.replace('} \$else \$if macos {', '} \$else \$if macos && !ui_headless ? {').bytes().hex())
 	}
 	if name == 'key_modifiers_default.c.v' {
 		// There is no Sokol input state in a Vinix headless client.
@@ -27,13 +27,13 @@ pub fn staged_source(name string, source string) !json2.Any {
 		// Guest builds may ship the ui2 assets with the editable source tree.
 		// A release binary must look there instead of its host checkout.
 		text := read(source, '')!.replace("os.join_path(@VMODROOT, 'assets', 'fonts')",
-			"'/usr/share/vinix/desktop-dev/vmodules/ui2/assets/fonts'")
+			"'/usr/share/vinix/desktop-dev/vmodules/ui/assets/fonts'")
 		return json2.Any(text.bytes().hex())
 	}
 	if name in ['monitor_linux.v', 'monitor_nix.v'] {
 		// The compositor has fbdev outputs, not an X11 connection. ui2 uses
 		// zero for an unknown refresh rate, including its other headless ports.
-		return json2.Any('module ui2\n$if linux || freebsd || openbsd || netbsd || dragonfly || solaris {\nfn native_monitor_refresh_rate() f64 { return 0 }\n}\n'.bytes().hex())
+		return json2.Any('module ui\n$if linux || freebsd || openbsd || netbsd || dragonfly || solaris {\nfn native_monitor_refresh_rate() f64 { return 0 }\n}\n'.bytes().hex())
 	}
 	if name in ['file_dialog_linux.v', 'message_box_linux.v', 'file_dialog_nix.v', 'message_box_nix.v'] {
 		return json2.Any(read(source, '')!.replace('os.execute(command)', "os.exec(['/bin/sh', '-c', command])").bytes().hex())
@@ -83,11 +83,11 @@ pub fn filter_manifest_subdirs(text string) !string {
 
 pub fn ui_main(arguments []string) ! {
 	if arguments.len != 3 {
-		return failure('stage_ui2.py <output-ui2-dir> <source-ui2-dir> <bridge.v>')
+		return failure('stage_ui2 <output-ui-dir> <source-ui-dir> <bridge.v>')
 	}
 	output, source, bridge := path('abspath', [arguments[0]])!, path('abspath', [arguments[1]])!, path('abspath', [arguments[2]])!
 	manifest := join([source, 'v.mod'])!
-	if !test('isfile', manifest)! { return failure(source + ': ui2 v.mod not found') }
+	if !test('isfile', manifest)! { return failure(source + ': ui v.mod not found') }
 	manifest_text := read(manifest, '')!
 	if test('isdir', output)! { primitive('rmtree', [output])! }
 	mkdir(output, false)!
@@ -99,7 +99,7 @@ pub fn ui_main(arguments []string) ! {
 	for subdir in module_subdirs(manifest_text)! {
 		if subdir in ['appkit', 'linux'] { continue }
 		upstream, staged := join([source, subdir])!, join([output, subdir])!
-		if subdir == 'ui' {
+		if subdir == 'core' {
 			symlink_entries(upstream, staged)!
 			bridge_name := if bridge.ends_with('.c.v') {
 				'vinix_headless_backend.c.v'

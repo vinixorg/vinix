@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 struct SnapAssistPointerTestApp {
 mut:
@@ -10,8 +10,8 @@ mut:
 	releases int
 }
 
-fn (mut app SnapAssistPointerTestApp) build(_ ui2.Rect) !ui2.Element {
-	return ui2.screen(0, [])
+fn (mut app SnapAssistPointerTestApp) build(_ ui.Rect) !ui.Element {
+	return ui.screen(0, [])
 }
 
 fn (mut app SnapAssistPointerTestApp) handle(_ string) ! {}
@@ -30,7 +30,7 @@ fn snap_assist_fixture() Desktop {
 	return Desktop{ canvas: Canvas{ width: 801, height: 601 } }
 }
 
-fn snap_assist_named(element ui2.Element, id string) ?ui2.Element {
+fn snap_assist_named(element ui.Element, id string) ?ui.Element {
 	if element.id == id { return element }
 	for child in element.children {
 		found := snap_assist_named(child, id) or { continue }
@@ -39,7 +39,7 @@ fn snap_assist_named(element ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn snap_assist_has_image(element ui2.Element, path string) bool {
+fn snap_assist_has_image(element ui.Element, path string) bool {
 	if element.image_path == path { return true }
 	for child in element.children {
 		if snap_assist_has_image(child, path) { return true }

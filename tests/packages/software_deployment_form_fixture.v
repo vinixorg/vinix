@@ -3,9 +3,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn deployment_form_geometry(tree ui2.Element, width f64, height f64) {
+fn deployment_form_geometry(tree ui.Element, width f64, height f64) {
 	for child in tree.children {
 		assert child.frame.x >= 0 && child.frame.y >= 0 && child.frame.width > 0 && child.frame.height > 0
 		assert child.frame.x + child.frame.width <= width && child.frame.y + child.frame.height <= height
@@ -14,10 +14,10 @@ fn deployment_form_geometry(tree ui2.Element, width f64, height f64) {
 }
 
 fn deployment_form_select(mut app SoftwareApp, id string) ! {
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	for _ in 0 .. software_deployment_form_actions.len { app.handle('software.deployment.action.previous')! }
 	for _ in 0 .. software_deployment_form_actions.len {
-		tree := app.build(ui2.rect(0, 0, 320, 240))!
+		tree := app.build(ui.rect(0, 0, 320, 240))!
 		found := tree.children.any(it.id == id)
 		free_window_tree(tree)
 		if found { app.handle(id)!; return }
@@ -40,8 +40,8 @@ fn check_software_deployment_form() ! {
 	defer { app.close_app() }
 	app.set_status('Deployment review failed.')
 	app.capture_failure(['deployment-review'], 23)
-	for size in [ui2.rect(0, 0, 319, 240), ui2.rect(0, 0, 320, 239),
-		ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 400, 300)]! {
+	for size in [ui.rect(0, 0, 319, 240), ui.rect(0, 0, 320, 239),
+		ui.rect(0, 0, 320, 240), ui.rect(0, 0, 400, 300)]! {
 		tree := app.build(size)!
 		want_entries := size.width >= 320 && size.height >= 240
 		assert tree.children.any(it.id == 'software.deployment') == want_entries
@@ -52,7 +52,7 @@ fn check_software_deployment_form() ! {
 		free_window_tree(tree)
 	}
 	app.handle('software.mirror')!
-	export_form := app.build(ui2.rect(0, 0, 320, 240))!
+	export_form := app.build(ui.rect(0, 0, 320, 240))!
 	assert export_form.children.any(it.id == 'software.mirror.path')
 	assert export_form.children.any(it.id == 'software.mirror.review')
 	assert !export_form.children.any(it.id == 'software.confirm')
@@ -61,7 +61,7 @@ fn check_software_deployment_form() ! {
 	app.handle('software.mirror.back')!
 	assert !app.mirror_mode && app.selected == 0 && app.query.bytestr() == 'kept search' && app.filter == 1
 	app.handle('software.deployment')!
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 639, 609), ui2.rect(0, 0, 640, 240), ui2.rect(0, 0, 320, 610)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 639, 609), ui.rect(0, 0, 640, 240), ui.rect(0, 0, 320, 610)]! {
 		for index in 0 .. software_deployment_form_actions.len {
 			if !app.deployment_form_action_available(index) { continue }
 			app.deployment_action = index
@@ -90,14 +90,14 @@ fn check_software_deployment_form() ! {
 	app.paste_input('\x1b[6~'); assert app.deployment_action == 1 && editor_bytes_text(app.deployment_path) == path
 	app.key_input('\x1b'); assert !app.focus && app.deployment_mode
 	app.handle('software.confirm')!; assert app.worker == unsafe { nil } && app.review == ''
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	assert !app.deployment_form_compact
 	app.key_input('\x1b[C'); assert app.deployment_action == 1
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	// Paging drains a late chooser without changing the draft or launching work.
 	app.deployment_choice_pending = true; app.deployment_choice_current = true
 	app.deployment_action = 0
-	pending := app.build(ui2.rect(0, 0, 320, 240))!
+	pending := app.build(ui.rect(0, 0, 320, 240))!
 	assert pending.children.any(it.text == 'Choosing file…') && !pending.children.any(it.id == 'software.deployment.choose')
 	free_window_tree(pending)
 	app.handle('software.deployment.action.next')!
@@ -109,28 +109,28 @@ fn check_software_deployment_form() ! {
 	deployment_form_select(mut app, 'software.deployment.review')!
 	assert app.worker_review && app.deployment_pending == path && !app.admin_prompt
 	wait_for_software(mut app); assert app.review_ready
-	review := app.build(ui2.rect(0, 0, 320, 240))!
+	review := app.build(ui.rect(0, 0, 320, 240))!
 	assert !app.deployment_form_compact && review.children.any(it.id == 'software.cancel')
 	assert !review.children.any(it.id == 'software.confirm' || it.id == 'software.deployment.path')
 	assert !review.children.any(it.id in ['software.deployment', 'software.mirror']!)
 	free_window_tree(review)
 	app.handle('software.cancel')!
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	deployment_form_select(mut app, 'software.deployment.audit')!
 	wait_for_software(mut app); assert app.audit_ready && !app.admin_prompt
 	app.handle('software.audit.back')!
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	deployment_form_select(mut app, 'software.deployment.snapshot')!
 	assert app.snapshot_mode && app.worker == unsafe { nil }; app.handle('software.snapshot.back')!
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	deployment_form_select(mut app, 'software.policy')!
 	wait_for_software(mut app); assert app.policy_ready && !app.admin_prompt
 	app.handle('software.policy.back')!
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	deployment_form_select(mut app, 'software.deployment.release')!
 	wait_for_software(mut app); assert app.review_ready && app.deployment_pending == path
 	app.handle('software.cancel')!
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	deployment_form_select(mut app, 'software.deployment.release-audit')!
 	wait_for_software(mut app); assert app.audit_ready && app.audit_path == path && !app.admin_prompt
 	app.handle('software.audit.back')!
@@ -138,7 +138,7 @@ fn check_software_deployment_form() ! {
 	app.clear_failure(); os.rm(path)!
 	app.handle('software.deployment.back')!; app.handle('software.deployment')!
 	app.deployment_action = software_deployment_form_actions.index('software.deployment.release-audit')
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	assert app.deployment_action == 0
 	for _ in 0 .. 12 { app.handle('software.deployment.action.next')! }
 	assert software_deployment_form_actions[app.deployment_action] == 'software.deployment.media-save'
@@ -163,7 +163,7 @@ fn check_software_deployment_form_memory() ! {
 				software_repository_text(mut app.deployment_path, '/saved 部署.json')
 				app.handle('software.deployment.digest')!
 				app.paste_input(digest)
-				free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.key_input('\x1b')
 				app.handle('software.deployment.digest')!
 				app.paste_input(digest)
@@ -174,13 +174,13 @@ fn check_software_deployment_form_memory() ! {
 				for index in 0 .. software_deployment_form_actions.len {
 					if !app.deployment_form_action_available(index) { continue }
 					app.deployment_action = index
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 					app.key_input('\x1b[C'); app.key_input('\x1b[D')
 					app.handle('software.deployment.path')!; app.paste_input('/literal 部署; $file.json')
 					app.key_input('\x01'); app.paste_input('bad\xff'); app.paste_input('')
 					app.key_input('\x1b'); app.deployment_path.clear()
-					free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
-					free_window_tree(app.build(ui2.rect(0, 0, 319, 239))!)
+					free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
+					free_window_tree(app.build(ui.rect(0, 0, 319, 239))!)
 				}
 			}
 		}

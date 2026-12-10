@@ -21,7 +21,7 @@ uploads remove their private file. Source snapshots enumerate live Git files and
 configured extras, omit files over 64 MiB, preserve source links and hard links,
 and materialize native staging with stable generated metadata. The maintained
 staging policy is embedded in the service; rebuilding the service picks up policy
-changes. Source and ui2 contents are read again for each request.
+changes. Source and ui contents are read again for each request.
 
 Clipboard reads run only on request, retain UTF-8 text bytes, enforce 64 KiB and a
 two-second deadline, and retire the helper's private process group. Service workers

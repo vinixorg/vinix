@@ -3,7 +3,7 @@
 module main
 
 import math
-import ui2
+import ui
 
 const mobile_taskbar_height = 72
 const mobile_shortcut_height = 102
@@ -74,18 +74,18 @@ fn (d &Desktop) mobile_clock_top() int {
 	return math.max(0, (d.mobile_shortcut_grid().top - mobile_clock_height) / 2)
 }
 
-fn (d &Desktop) mobile_clock_element() ui2.Element {
+fn (d &Desktop) mobile_clock_element() ui.Element {
 	width := f64(d.canvas.width)
-	return ui2.view('desktop.clock', ui2.rect(0, f64(d.mobile_clock_top()), width, mobile_clock_height),
-		ui2.BoxStyle{ transparent: true }, [
-			ui2.label('clock.time', d.taskbar_clock_time, ui2.rect(0, 0, width, 68),
-				ui2.TextStyle{ color: 0xffffff, size: 42, align: .center, shadow: true }),
-			ui2.label('clock.date', d.taskbar_clock_date, ui2.rect(0, 68, width, 27),
-				ui2.TextStyle{ color: 0xffffff, size: 16, align: .center, shadow: true }),
+	return ui.view('desktop.clock', ui.rect(0, f64(d.mobile_clock_top()), width, mobile_clock_height),
+		ui.BoxStyle{ transparent: true }, [
+			ui.label('clock.time', d.taskbar_clock_time, ui.rect(0, 0, width, 68),
+				ui.TextStyle{ color: 0xffffff, size: 42, align: .center, shadow: true }),
+			ui.label('clock.date', d.taskbar_clock_date, ui.rect(0, 68, width, 27),
+				ui.TextStyle{ color: 0xffffff, size: 16, align: .center, shadow: true }),
 		])
 }
 
-fn (d &Desktop) mobile_taskbar_element() ui2.Element {
+fn (d &Desktop) mobile_taskbar_element() ui.Element {
 	width := d.canvas.width
 	theme := d.taskbar_theme()
 	mut children := frame_elements(3)
@@ -99,34 +99,34 @@ fn (d &Desktop) mobile_taskbar_element() ui2.Element {
 		}
 		left := 8 + (width - 16) * index / 3
 		right := 8 + (width - 16) * (index + 1) / 3
-		children << ui2.button_with_image(action, label, icon,
-			ui2.rect(f64(left + 4), 8, f64(math.max(1, right - left - 8)), 56),
-			ui2.BoxStyle{
+		children << ui.button_with_image(action, label, icon,
+			ui.rect(f64(left + 4), 8, f64(math.max(1, right - left - 8)), 56),
+			ui.BoxStyle{
 				bg:     if active || d.hover == action {
 					theme.taskbar_item_hover
 				} else {
 					theme.taskbar_item_bg
 				}
 				radius: 14
-			}, ui2.TextStyle{
+			}, ui.TextStyle{
 				color: theme.taskbar_text_active
 				size:  14
 				align: .center
 			})
 	}
-	return ui2.view(taskbar_id, ui2.rect(0, f64(d.canvas.height - mobile_taskbar_height),
-		f64(width), mobile_taskbar_height), ui2.BoxStyle{ bg: theme.taskbar_bg }, children)
+	return ui.view(taskbar_id, ui.rect(0, f64(d.canvas.height - mobile_taskbar_height),
+		f64(width), mobile_taskbar_height), ui.BoxStyle{ bg: theme.taskbar_bg }, children)
 }
 
 const mobile_start_footer = 62
 
-fn (d &Desktop) mobile_start_menu_rect() ui2.Rect {
+fn (d &Desktop) mobile_start_menu_rect() ui.Rect {
 	height := math.min(680, d.canvas.height - d.taskbar_height() - 12)
-	return ui2.rect(12, f64(d.canvas.height - d.taskbar_height() - height),
+	return ui.rect(12, f64(d.canvas.height - d.taskbar_height() - height),
 		f64(d.canvas.width - 24), f64(height))
 }
 
-fn (mut d Desktop) mobile_start_menu_element() ui2.Element {
+fn (mut d Desktop) mobile_start_menu_element() ui.Element {
 	frame := d.mobile_start_menu_rect()
 	width := int(frame.width)
 	pane_height := int(frame.height) - mobile_start_footer
@@ -149,7 +149,7 @@ fn (mut d Desktop) mobile_start_menu_element() ui2.Element {
 	if d.start_menu_restart_open {
 		d.start_menu_restart_choices(mut children, width, pane_height + 12)
 	}
-	return ui2.clickable_view(action_start_panel, frame, ui2.BoxStyle{
+	return ui.clickable_view(action_start_panel, frame, ui.BoxStyle{
 		bg:     start_menu_shell
 		radius: 14
 	}, children)

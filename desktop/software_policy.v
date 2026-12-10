@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import tools.packages.pkgprotocol
 import tools.packages.pkgadmin
 
@@ -207,7 +207,7 @@ fn (mut a SoftwareApp) policy_key_input(input string) {
 	}
 }
 
-fn (mut a SoftwareApp) build_policy(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_policy(width int, height int) ui.Element {
 	a.policy_compact_mode = false
 	a.initialize_policy_path()
 	mut children := frame_elements(40)
@@ -250,5 +250,5 @@ fn (mut a SoftwareApp) build_policy(width int, height int) ui2.Element {
 	}
 	if a.progress_seen { children << a.progress_bar(width, height) }
 	a.add_status_footer(mut children, width, height, a.progress_seen)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

@@ -2,20 +2,20 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
-fn (a &SettingsApp) search_field(span int) ui2.Element {
+fn (a &SettingsApp) search_field(span int) ui.Element {
 	width := span - 2 * settings_sidebar_inset
 	mut children := frame_elements(2)
 	// The generic renderer does not draw text-field placeholders or borders.
 	// Both themes receive explicit borrowed text and a visible focus ring.
-	children << ui2.view('', ui2.rect(1, 1, f64(width - 2), 28),
-		ui2.BoxStyle{ bg: body_panel, radius: 4 }, [])
-	children << ui2.label('', if a.search.len > 0 { editor_bytes_text(a.search) }
-		else { tr('settings.search.placeholder') }, ui2.rect(7, 0, f64(width - 14), 30),
-		ui2.TextStyle{ color: if a.search.len > 0 { body_text } else { body_muted }, size: 12 })
-	return ui2.clickable_view('settings.search.field', ui2.rect(settings_sidebar_inset, 12, f64(width), 30),
-		ui2.BoxStyle{
+	children << ui.view('', ui.rect(1, 1, f64(width - 2), 28),
+		ui.BoxStyle{ bg: body_panel, radius: 4 }, [])
+	children << ui.label('', if a.search.len > 0 { editor_bytes_text(a.search) }
+		else { tr('settings.search.placeholder') }, ui.rect(7, 0, f64(width - 14), 30),
+		ui.TextStyle{ color: if a.search.len > 0 { body_text } else { body_muted }, size: 12 })
+	return ui.clickable_view('settings.search.field', ui.rect(settings_sidebar_inset, 12, f64(width), 30),
+		ui.BoxStyle{
 			bg:            if a.search_focused { app_accent } else { body_rule }
 			radius:        5
 			border_color:  if a.search_focused { app_accent } else { body_rule }
@@ -26,7 +26,7 @@ fn (a &SettingsApp) search_field(span int) ui2.Element {
 		}, children)
 }
 
-fn (mut a SettingsApp) search_pane(width int, height int) []ui2.Element {
+fn (mut a SettingsApp) search_pane(width int, height int) []ui.Element {
 	inner := if width > 32 { width - 32 } else { 1 }
 	// A result shows its category's icon, where there is room for one.
 	icons := settings_icons_offered() && inner >= 120
@@ -46,9 +46,9 @@ fn (mut a SettingsApp) search_pane(width int, height int) []ui2.Element {
 		out << console_button('settings.search.clear', 'settings.search.clear', width - 92, 12, 76, false)
 	}
 	if a.search_count == 0 {
-		out << ui2.label('settings.search.empty', tr('settings.search.empty'),
-			ui2.rect(16, 76, f64(inner), 48),
-			ui2.TextStyle{ color: body_muted, size: 13, lines: 2 })
+		out << ui.label('settings.search.empty', tr('settings.search.empty'),
+			ui.rect(16, 76, f64(inner), 48),
+			ui.TextStyle{ color: body_muted, size: 13, lines: 2 })
 		return out
 	}
 	for offset in 0 .. rows {
@@ -57,16 +57,16 @@ fn (mut a SettingsApp) search_pane(width int, height int) []ui2.Element {
 		entry := settings_search_entries[a.search_results[index]]
 		mut labels := frame_elements(3)
 		if icons {
-			labels << ui2.image('', entry.category.icon(), ui2.rect(11, 10, settings_icon_size,
+			labels << ui.image('', entry.category.icon(), ui.rect(11, 10, settings_icon_size,
 				settings_icon_size))
 		}
-		labels << ui2.label('', tr(entry.title), ui2.rect(f64(text_x), 2, f64(text_width), 20),
-			ui2.TextStyle{ color: body_text, size: 13, bold: true })
-		labels << ui2.label('', entry.category.title(), ui2.rect(f64(text_x), 22, f64(text_width), 16),
-			ui2.TextStyle{ color: body_muted, size: 11 })
-		out << ui2.clickable_view(settings_search_actions[offset],
-			ui2.rect(16, f64(68 + offset * 44), f64(inner), 40),
-			ui2.BoxStyle{ bg: if index == a.search_selected {
+		labels << ui.label('', tr(entry.title), ui.rect(f64(text_x), 2, f64(text_width), 20),
+			ui.TextStyle{ color: body_text, size: 13, bold: true })
+		labels << ui.label('', entry.category.title(), ui.rect(f64(text_x), 22, f64(text_width), 16),
+			ui.TextStyle{ color: body_muted, size: 11 })
+		out << ui.clickable_view(settings_search_actions[offset],
+			ui.rect(16, f64(68 + offset * 44), f64(inner), 40),
+			ui.BoxStyle{ bg: if index == a.search_selected {
 				settings_category_selected
 			} else {
 				body_panel

@@ -4,7 +4,7 @@
 module main
 
 import desktop.packagecore
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 const terminal_read_chunk = 4096
@@ -23,7 +23,7 @@ fn (mut a TerminalApp) configure_package(request packagecore.Request, service st
 	if request.document.len > 0 { a.argv << request.document.clone() }
 }
 
-fn (mut a TerminalApp) build(_ ui2.Rect) !ui2.Element { return ui2.screen(u32(0), []) }
+fn (mut a TerminalApp) build(_ ui.Rect) !ui.Element { return ui.screen(u32(0), []) }
 
 fn (mut a TerminalApp) configure_package_command(id string, arguments []string, documents []string, data_cwd bool, service string) ! {
 	mut vector := pkgprotocol.command_vector(id, arguments, documents, data_cwd, true)!

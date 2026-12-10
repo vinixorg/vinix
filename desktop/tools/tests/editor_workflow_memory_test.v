@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 fn C.vinix_heap_begin()
@@ -26,7 +26,7 @@ fn editor_workflow_heap_frames(mut app TextEditorApp) {
 		app.pending_action = if mode > 2 { EditorPendingAction.close } else { EditorPendingAction.none_ }
 		app.discard_pending = mode > 2
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 700, 500)) or { panic(err) }
+		tree := app.build(ui.rect(0, 0, 700, 500)) or { panic(err) }
 		free_tree(tree)
 	}
 }

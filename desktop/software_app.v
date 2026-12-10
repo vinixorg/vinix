@@ -4,7 +4,7 @@ module main
 
 import json2
 import os
-import ui2
+import ui
 import desktop.packagecore
 import tools.packages.pkgprotocol
 import tools.packages.appsdk
@@ -1296,7 +1296,7 @@ fn (mut a SoftwareApp) paste_input(input string) {
 	} else { a.search_paste_input(input) }
 }
 
-fn software_label(text string, x int, y int, width int, height int, owned bool) ui2.Element {
+fn software_label(text string, x int, y int, width int, height int, owned bool) ui.Element {
 	if height > 30 {
 		// The native renderer draws one line per label. Borrow slices from the
 		// container's text; free_tree retires children before its owned text.
@@ -1313,24 +1313,24 @@ fn software_label(text string, x int, y int, width int, height int, owned bool) 
 			truncated := row + 1 == rows && next < text.len
 			if truncated { end = software_label_line_end(text, position, columns - 3) }
 			line := unsafe { tos(text.str + position, end - position) }
-			children << ui2.label('', line, ui2.rect(0, f64(row * 18), f64(width), 18),
-				ui2.TextStyle{ color: body_text, size: 12, font_family: 'mono' })
+			children << ui.label('', line, ui.rect(0, f64(row * 18), f64(width), 18),
+				ui.TextStyle{ color: body_text, size: 12, font_family: 'mono' })
 			if truncated {
-				children << ui2.label('', '…', ui2.rect(f64(if width > 16 { width - 16 } else { 0 }), f64(row * 18), 16, 18),
-					ui2.TextStyle{ color: body_text, size: 12, font_family: 'mono' })
+				children << ui.label('', '…', ui.rect(f64(if width > 16 { width - 16 } else { 0 }), f64(row * 18), 16, 18),
+					ui.TextStyle{ color: body_text, size: 12, font_family: 'mono' })
 			}
 			position = next
 		}
-		return ui2.Element{
-			...ui2.view('', ui2.rect(f64(x), f64(y), f64(width), f64(height)), ui2.BoxStyle{ transparent: true }, children)
+		return ui.Element{
+			...ui.view('', ui.rect(f64(x), f64(y), f64(width), f64(height)), ui.BoxStyle{ transparent: true }, children)
 			text: text
 			accessibility_label: text
 			key: if owned { workflow_owned_text_key } else { '' }
 		}
 	}
-	return ui2.Element{
-		...ui2.label('', text, ui2.rect(f64(x), f64(y), f64(width), f64(height)),
-			ui2.TextStyle{ color: body_text, size: 12 })
+	return ui.Element{
+		...ui.label('', text, ui.rect(f64(x), f64(y), f64(width), f64(height)),
+			ui.TextStyle{ color: body_text, size: 12 })
 		key: if owned { workflow_owned_text_key } else { '' }
 	}
 }
@@ -1356,8 +1356,8 @@ fn software_label_line_end(text string, start int, columns int) int {
 	return end
 }
 
-fn software_button(id string, text string, x int, y int, width int) ui2.Element {
-	return control_button(id, text, ui2.rect(f64(x), f64(y), f64(width), control_height), .normal,
+fn software_button(id string, text string, x int, y int, width int) ui.Element {
+	return control_button(id, text, ui.rect(f64(x), f64(y), f64(width), control_height), .normal,
 		true)
 }
 
@@ -1381,7 +1381,7 @@ fn software_review_row(row pkgprotocol.ReviewPackage) SoftwareRow {
 	}
 }
 
-fn (mut a SoftwareApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a SoftwareApp) build(size ui.Rect) !ui.Element {
 	if a.admin_prompt { return a.build_admin(size) }
 	if a.window_mode { return a.build_window(size) }
 	if a.hosted_app != unsafe { nil } { return a.build_hosted_package(size) }
@@ -1413,7 +1413,7 @@ fn (mut a SoftwareApp) build(size ui2.Rect) !ui2.Element {
 		compact << software_label('Software', 14, 8, width - 28, 28, false)
 		compact << software_label('Enlarge this window to view package details and controls.',
 			14, 40, width - 28, 60, false)
-		return ui2.screen(app_surface, compact)
+		return ui.screen(app_surface, compact)
 	}
 	if !a.audit_mode {
 		previous_size := a.page_rows
@@ -1463,15 +1463,15 @@ fn (mut a SoftwareApp) build(size ui2.Rect) !ui2.Element {
 			index := a.review_scroll + slot
 			if !a.review_ready || index >= a.review_snapshot.rows.len { break }
 			row := a.review_snapshot.rows[index]
-			children << ui2.Element{
-				...ui2.button(software_row_actions[slot], '${if a.review == 'repair' && row.action == 'update' { 'repair' } else { row.action }}: ${row.name}',
-					ui2.rect(14, f64(90 + slot * 30), 236, 28),
-					ui2.BoxStyle{ bg: if index == a.review_selected {
+			children << ui.Element{
+				...ui.button(software_row_actions[slot], '${if a.review == 'repair' && row.action == 'update' { 'repair' } else { row.action }}: ${row.name}',
+					ui.rect(14, f64(90 + slot * 30), 236, 28),
+					ui.BoxStyle{ bg: if index == a.review_selected {
 						settings_choice_bg
 					} else {
 						body_panel
 					}, radius: 3 },
-					ui2.TextStyle{ color: body_text, size: 12, align: .left })
+					ui.TextStyle{ color: body_text, size: 12, align: .left })
 				key: workflow_owned_text_key
 			}
 		} else {
@@ -1479,14 +1479,14 @@ fn (mut a SoftwareApp) build(size ui2.Rect) !ui2.Element {
 			if index >= a.matching.len { break }
 			row_index := a.matching[index]
 			row := a.rows[row_index]
-			children << ui2.button(software_row_actions[slot], row.name,
-				ui2.rect(14, f64(90 + slot * 30), 236, 28),
-				ui2.BoxStyle{ bg: if row_index == a.selected {
+			children << ui.button(software_row_actions[slot], row.name,
+				ui.rect(14, f64(90 + slot * 30), 236, 28),
+				ui.BoxStyle{ bg: if row_index == a.selected {
 					settings_choice_bg
 				} else {
 					body_panel
 				}, radius: 3 },
-				ui2.TextStyle{ color: body_text, size: 12, align: .left })
+				ui.TextStyle{ color: body_text, size: 12, align: .left })
 		}
 	}
 	children << software_button('software.up', 'Previous', 14, height - 138, 110)
@@ -1566,7 +1566,7 @@ fn (mut a SoftwareApp) build(size ui2.Rect) !ui2.Element {
 	}
 	if a.progress_seen { children << a.progress_bar(width, height) }
 	a.add_status_footer(mut children, width, height, a.progress_seen)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
 fn (mut a SoftwareApp) prepare_close() bool {

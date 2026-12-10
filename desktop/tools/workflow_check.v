@@ -31,7 +31,7 @@ fn main() {
 	if os.is_dir('${root}/desktop/workflowcore') { os.cp_all('${root}/desktop/workflowcore', '${work}/source/desktop/workflowcore', true) or { panic(err) } }
 	os.cp_all('${root}/desktop/translations', '${work}/source/desktop/translations', true) or { panic(err) }
 	}
-	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { if os.is_file('${root}/../ui2/v.mod') { '${root}/../ui2' } else { '${root}/third_party/ui2' } }
+	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { if os.is_file('${root}/../ui/v.mod') { '${root}/../ui' } else { '${root}/third_party/ui' } }
 	app := '${work}/app'
 	workflowbuild.stage('${work}/source', ui, app, false) or { eprintln(err); exit(1) }
 	os.rm('${app}/main.v') or { panic(err) }
@@ -39,7 +39,7 @@ fn main() {
 	if tests.len == 0 { tests = ['files_trash', 'files_quicklook', 'editor_workflow'] }
 	for name in tests {
 		os.cp('${root}/desktop/tools/tests/${name}_test.v', '${app}/${name}_test.v') or { panic(err) }
-		mut args := ['-nocache', '-cc', 'clang', '-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui2_headless', '-d', 'workflow_test', '-path', '@vlib|${app}/modules|@vmodules|${root}|${root}/third_party']
+		mut args := ['-nocache', '-cc', 'clang', '-gc', 'none', '-manualfree', '-enable-globals', '-d', 'ui_headless', '-d', 'workflow_test', '-path', '@vlib|${app}/modules|@vmodules|${root}|${root}/third_party']
 		if name.ends_with('_memory') {
 			os.cp('${root}/desktop/tools/tests/heap_tracker.h', '${app}/heap_tracker.h') or { panic(err) }
 			args << ['-d', 'track_heap']

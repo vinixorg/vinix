@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import os
 
 #include "@VMODROOT/heap_tracker.h"
@@ -37,7 +37,7 @@ fn test_capture_cursor_ui_and_protocol_requests_retain_no_memory() {
 	for page in [CapturePage.screenshot, .video]! {
 		app.page = page
 		begin_frame_elements()
-		free_tree(app.build(ui2.rect(0, 0, 560, 396))!)
+		free_tree(app.build(ui.rect(0, 0, 560, 396))!)
 	}
 	for count in [100, 200]! {
 		C.vinix_heap_begin()
@@ -50,7 +50,7 @@ fn test_capture_cursor_ui_and_protocol_requests_retain_no_memory() {
 			assert state.capture_request.hide_cursor == app.hide_cursor
 			free_app_payload(payload)
 			begin_frame_elements()
-			tree := app.build(ui2.rect(0, 0, 560, 396))!
+			tree := app.build(ui.rect(0, 0, 560, 396))!
 			free_tree(tree)
 		}
 		live := C.vinix_heap_end()

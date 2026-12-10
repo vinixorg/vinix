@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 const terminal_search_bar_height = 30
 const terminal_action_find = 'term.find'
@@ -119,28 +119,28 @@ fn (mut a TerminalApp) handle_search(action string) bool {
 	return true
 }
 
-fn (a &TerminalApp) build_search_bar(mut children []ui2.Element, width int) {
+fn (a &TerminalApp) build_search_bar(mut children []ui.Element, width int) {
 	if !a.search_open { return }
 	left := if width > 16 { 8 } else { 0 }
 	available := if width > 16 { width - 16 } else if width > 0 { width } else { 1 }
 	gap := if available >= 48 { 8 } else if available >= 24 { 4 } else { 0 }
 	navigation_width := if available >= 3 { terminal_clamp((available - 2 * gap) / 4, 1, 32) } else { 0 }
 	field_width := available - 2 * navigation_width - 2 * gap
-	children << ui2.Element{
-		...ui2.text_field('term.find.field', tr('terminal.find.placeholder'), editor_bytes_text(a.search_query),
-			ui2.rect(f64(left), 3, f64(field_width), 24), ui2.BoxStyle{ bg: terminal_button, radius: 4 },
-			ui2.TextStyle{ color: terminal_text, size: 11 }, 0)
+	children << ui.Element{
+		...ui.text_field('term.find.field', tr('terminal.find.placeholder'), editor_bytes_text(a.search_query),
+			ui.rect(f64(left), 3, f64(field_width), 24), ui.BoxStyle{ bg: terminal_button, radius: 4 },
+			ui.TextStyle{ color: terminal_text, size: 11 }, 0)
 		focused: a.search_focused
 	}
 	if navigation_width == 0 { return }
-	children << ui2.Element{
-		...ui2.button(terminal_action_find_previous, '<', ui2.rect(f64(left + field_width + gap), 3, f64(navigation_width), 24),
-			ui2.BoxStyle{ bg: terminal_button, radius: 4 }, ui2.TextStyle{ color: terminal_text, size: 12, align: .center })
+	children << ui.Element{
+		...ui.button(terminal_action_find_previous, '<', ui.rect(f64(left + field_width + gap), 3, f64(navigation_width), 24),
+			ui.BoxStyle{ bg: terminal_button, radius: 4 }, ui.TextStyle{ color: terminal_text, size: 12, align: .center })
 		tooltip: tr('terminal.find.previous')
 	}
-	children << ui2.Element{
-		...ui2.button(terminal_action_find_next, '>', ui2.rect(f64(left + available - navigation_width), 3, f64(navigation_width), 24),
-			ui2.BoxStyle{ bg: terminal_button, radius: 4 }, ui2.TextStyle{ color: terminal_text, size: 12, align: .center })
+	children << ui.Element{
+		...ui.button(terminal_action_find_next, '>', ui.rect(f64(left + available - navigation_width), 3, f64(navigation_width), 24),
+			ui.BoxStyle{ bg: terminal_button, radius: 4 }, ui.TextStyle{ color: terminal_text, size: 12, align: .center })
 		tooltip: if a.search_query.len > 0 && a.search_match < 0 { tr('terminal.find.no_match') } else { tr('terminal.find.next') }
 	}
 }

@@ -15,7 +15,7 @@ fn check_face(lib &fontnative.Library, root string, face fontnative.BakedFace, c
 	} else {
 		'Roboto-Regular.ttf'
 	}
-	mut primary := lib.open(root + '/third_party/ui2/assets/fonts/' + filename, face.size * face.scale)!
+	mut primary := lib.open(root + '/third_party/ui/assets/fonts/' + filename, face.size * face.scale)!
 	defer { primary.close() }
 	mut cjk := lib.open(os.home_dir() + '/.cache/vinix/fonts/noto-cjk-2.004/NotoSansCJKsc-' + if face.bold {
 		'Bold.otf'

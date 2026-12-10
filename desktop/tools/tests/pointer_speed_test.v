@@ -9,7 +9,7 @@
 @[has_globals]
 module main
 
-import ui2
+import ui
 
 __global (
 	pointer_test_kernel  int
@@ -81,7 +81,7 @@ fn pointer_test_set(percent int) bool {
 	return set_pointer_speed_with(pointer_test_io(), percent)
 }
 
-fn pointer_test_find(root ui2.Element, id string) ?ui2.Element {
+fn pointer_test_find(root ui.Element, id string) ?ui.Element {
 	if root.id == id {
 		return root
 	}
@@ -93,7 +93,7 @@ fn pointer_test_find(root ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn pointer_test_has_text(root ui2.Element, text string) bool {
+fn pointer_test_has_text(root ui.Element, text string) bool {
 	if root.text == text {
 		return true
 	}
@@ -105,8 +105,8 @@ fn pointer_test_has_text(root ui2.Element, text string) bool {
 	return false
 }
 
-fn pointer_test_build(mut app SettingsApp) ui2.Element {
-	return app.build(ui2.rect(0, 0, 620, 376)) or { panic(err) }
+fn pointer_test_build(mut app SettingsApp) ui.Element {
+	return app.build(ui.rect(0, 0, 620, 376)) or { panic(err) }
 }
 
 fn pointer_test_open_pane(mut app SettingsApp) {

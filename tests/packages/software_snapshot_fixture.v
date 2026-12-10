@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 const software_snapshot_fixture_path = '/private/tmp/部署 with spaces; $literal/organization-managed-installed-applications/recovery-records-with-complete-historical-metadata/requested-roots-and-transitive-runtime-data-dependencies/retained-versions-and-publisher-sequence-floors/installed applications and exact historical runtimes.json'
@@ -155,7 +155,7 @@ fn check_software_media_import() ! {
 	defer { app.close_app() }
 	app.handle('software.deployment')!
 	app.handle('software.deployment.media-save')!
-	wide := app.build(ui2.rect(0, 0, 640, 610))!
+	wide := app.build(ui.rect(0, 0, 640, 610))!
 	assert wide.children.any(it.id == 'software.snapshot.import' && it.text == 'Import media')
 	free_window_tree(wide)
 	app.paste_input('relative'); app.handle('software.snapshot.import')!
@@ -177,7 +177,7 @@ fn check_software_media_import() ! {
 		assert editor_bytes_text(app.deployment_path) == software_media_fixture_source
 		if mode == 'incomplete' { assert app.status.contains('without a complete result') }
 		if mode == 'late' { assert app.status.contains('refused publication') }
-		compact := app.build(ui2.rect(0, 0, 320, 240))!
+		compact := app.build(ui.rect(0, 0, 320, 240))!
 		deployment_form_geometry(compact, 320, 240)
 		assert compact.children.any(it.id == 'software.failure') && compact.children.any(it.id == 'software.snapshot.import')
 		free_window_tree(compact)
@@ -193,7 +193,7 @@ fn check_software_media_import() ! {
 	}
 	assert app.worker != unsafe { nil } && app.progress_snapshot.phase == 'complete'
 	assert app.status.contains('waiting for the service to exit') && !app.offline_requested
-	compact := app.build(ui2.rect(0, 0, 320, 240))!
+	compact := app.build(ui.rect(0, 0, 320, 240))!
 	deployment_form_geometry(compact, 320, 240)
 	assert compact.children.any(it.id == 'software.progress')
 	assert !compact.children.any(it.id == 'software.snapshot.save' || it.id == 'software.snapshot.import' || it.id == 'software.snapshot.back')
@@ -250,7 +250,7 @@ fn check_software_reopened_media_lock(work string) ! {
 	assert !app.deployment_digest_mode && app.status.contains('absolute path')
 	app.handle('software.deployment.path')!; app.paste_input(software_import_fixture_lock)
 	deployment_form_select(mut app, 'software.deployment.digest')!
-	for size in [ui2.rect(0, 0, 319, 239), ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+	for size in [ui.rect(0, 0, 319, 239), ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 		tree := app.build(size)!
 		assert tree.children.any(it.id == 'software.deployment.digest.back')
 		assert tree.children.any(it.id == 'software.deployment.digest.input') == (size.width >= 320)
@@ -267,7 +267,7 @@ fn check_software_reopened_media_lock(work string) ! {
 	app.key_input('\x01'); app.paste_input(digest); app.key_input('\r')
 	assert !app.deployment_digest_mode && app.saved_media_deployment_digest() == digest
 	assert app.worker == unsafe { nil } && !app.admin_prompt
-	wide := app.build(ui2.rect(0, 0, 640, 610))!
+	wide := app.build(ui.rect(0, 0, 640, 610))!
 	assert wide.children.any(it.id == 'software.deployment.digest' && it.text == 'Use lock SHA-256…')
 	assert wide.children.any(it.id == 'software.deployment.review' && it.text == 'Review additions')
 	assert wide.children.any(it.id == 'software.deployment.audit' && it.text == 'Check coverage')
@@ -299,12 +299,12 @@ fn check_software_media_receipt_import(mut app SoftwareApp, work string) ! {
 	app.handle('software.snapshot.back')!
 	app.handle('software.deployment.media-save')!
 	app.paste_input(software_media_fixture_source)
-	compact := app.build(ui2.rect(0, 0, 320, 240))!
+	compact := app.build(ui.rect(0, 0, 320, 240))!
 	deployment_form_geometry(compact, 320, 240)
 	assert compact.children.any(it.id == 'software.snapshot.import-receipt' && it.text == 'Import with receipt…')
 	free_window_tree(compact)
 	app.handle('software.snapshot.import-receipt')!
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 		tree := app.build(size)!
 		deployment_form_geometry(tree, size.width, size.height)
 		assert tree.children.any(it.id == 'software.snapshot.receipt-path') && tree.children.any(it.id == 'software.snapshot.sha256')
@@ -354,7 +354,7 @@ fn check_software_media_receipt_import(mut app SoftwareApp, work string) ! {
 	}
 	assert app.worker != unsafe { nil } && app.progress_snapshot.phase == 'complete'
 	assert app.snapshot_import_sha256 == ''
-	busy := app.build(ui2.rect(0, 0, 320, 240))!
+	busy := app.build(ui.rect(0, 0, 320, 240))!
 	deployment_form_geometry(busy, 320, 240)
 	assert busy.children.any(it.id == 'software.progress') && !busy.children.any(it.id == 'software.snapshot.back')
 	free_window_tree(busy)
@@ -373,7 +373,7 @@ fn check_software_media_receipt_import(mut app SoftwareApp, work string) ! {
 	app.paste_input('/different-media')
 	app.handle('software.snapshot.save')!
 	assert app.snapshot_media_source == '/different-media' && app.pinned_media_lock_digest() == ''
-	unbound := app.build(ui2.rect(0, 0, 320, 240))!
+	unbound := app.build(ui.rect(0, 0, 320, 240))!
 	assert unbound.children.any(it.id == 'software.snapshot.sha256')
 	free_window_tree(unbound)
 	app.handle('software.snapshot.back')!
@@ -393,7 +393,7 @@ fn check_software_media_receipt_import(mut app SoftwareApp, work string) ! {
 	app.handle('software.snapshot.save')!
 	assert app.snapshot_media_source == software_media_fixture_source && app.snapshot_media_sha256.len == 0
 	assert app.pinned_media_lock_digest() == 'c'.repeat(64)
-	save := app.build(ui2.rect(0, 0, 320, 240))!
+	save := app.build(ui.rect(0, 0, 320, 240))!
 	deployment_form_geometry(save, 320, 240)
 	assert !save.children.any(it.id == 'software.snapshot.sha256')
 	assert save.children.any(it.text == 'Using the verified deployment SHA-256.')
@@ -418,12 +418,12 @@ fn check_software_media_receipt_import(mut app SoftwareApp, work string) ! {
 	app.handle('software.deployment.back')!
 	app.handle('software.deployment')!
 	assert app.status.contains('review additions for the saved media lock')
-	wide := app.build(ui2.rect(0, 0, 640, 610))!
+	wide := app.build(ui.rect(0, 0, 640, 610))!
 	assert wide.children.any(it.id == 'software.deployment.review' && it.text == 'Review additions')
 	assert wide.children.any(it.id == 'software.deployment.audit' && it.text == 'Check coverage')
 	free_window_tree(wide)
 	app.deployment_action = 1
-	compact_retry := app.build(ui2.rect(0, 0, 320, 240))!
+	compact_retry := app.build(ui.rect(0, 0, 320, 240))!
 	deployment_form_geometry(compact_retry, 320, 240)
 	assert compact_retry.children.any(it.id == 'software.deployment.review' && it.text == 'Review additions')
 	free_window_tree(compact_retry)
@@ -488,13 +488,13 @@ fn check_software_media_save() ! {
 		output: []u8{cap: 8192}, query: 'kept media search'.bytes(), selected: 5 }
 	defer { app.close_app() }
 	app.handle('software.deployment')!
-	wide := app.build(ui2.rect(0, 0, 640, 610))!
+	wide := app.build(ui.rect(0, 0, 640, 610))!
 	assert wide.children.any(it.id == 'software.deployment.media-save')
 	free_window_tree(wide)
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	deployment_form_select(mut app, 'software.deployment.media-save')!
 	assert app.snapshot_mode && app.snapshot_media && app.focus
-	source := app.build(ui2.rect(0, 0, 320, 240))!
+	source := app.build(ui.rect(0, 0, 320, 240))!
 	assert source.children.any(it.id == 'software.snapshot.import' && it.text == 'Import media')
 	assert source.children.any(it.id == 'software.snapshot.save' && it.text == 'Save media lock')
 	deployment_form_geometry(source, 320, 240)
@@ -507,7 +507,7 @@ fn check_software_media_save() ! {
 	app.handle('software.snapshot.save')!
 	assert app.worker == unsafe { nil } && app.status.contains('absolute deployment file')
 	app.paste_input(software_snapshot_fixture_path)
-	save := app.build(ui2.rect(0, 0, 320, 240))!
+	save := app.build(ui.rect(0, 0, 320, 240))!
 	assert save.children.any(it.id == 'software.snapshot.save' && it.text == 'Save media lock')
 	assert save.children.any(it.id == 'software.snapshot.sha256')
 	deployment_form_geometry(save, 320, 240)
@@ -537,7 +537,7 @@ fn check_software_media_save() ! {
 	assert app.snapshot_ready && app.snapshot_media_saved.destination == software_snapshot_fixture_path
 	assert app.snapshot_media_saved.roots == 2 && app.snapshot_media_saved.packages == 7
 	check_software_report_reader(mut app)!
-	compact := app.build(ui2.rect(0, 0, 320, 240))!
+	compact := app.build(ui.rect(0, 0, 320, 240))!
 	assert compact.children.any(it.id == 'software.snapshot.review' && it.text == 'Review additions')
 	assert compact.children.any(it.id == 'software.report.read')
 	assert compact.children.any(it.id == 'software.snapshot.export')
@@ -608,7 +608,7 @@ fn check_software_snapshot_navigation() ! {
 	assert app.snapshot_mode && !app.focus && !app.select_all
 	app.paste_input('\x1b'); app.paste_input('/ignored.json'); app.key_input('ignored')
 	assert app.snapshot_mode && editor_bytes_text(app.deployment_path) == software_snapshot_fixture_path
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 		tree := app.build(size)!
 		assert tree.children.any(it.id == 'software.snapshot.back') && tree.children.any(it.text == app.status)
 		assert tree.children.any(it.id == 'software.deployment.path')
@@ -646,7 +646,7 @@ fn check_software_snapshot_navigation() ! {
 		for input in ['\x1b', '\r', '\x01', '\x08', '/changed.json']! { app.key_input(input); app.paste_input(input) }
 		assert app.worker.pid == pid && app.worker.is_alive() && app.snapshot_mode && !app.snapshot_ready
 		assert app.snapshot_pending == path && editor_bytes_text(app.deployment_path) == path && !app.focus && !app.select_all
-		for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 900, 660)]! {
+		for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 900, 660)]! {
 			tree := app.build(size)!
 			assert tree.children.any(it.text == app.status)
 			assert !tree.children.any(it.id in ['software.snapshot.back', 'software.snapshot.save', 'software.snapshot.audit', 'software.snapshot.review', 'software.snapshot.export', 'software.failure'])
@@ -658,7 +658,7 @@ fn check_software_snapshot_navigation() ! {
 		if path == '/late-failed-save.json' {
 			assert !app.snapshot_ready && app.details_pages.len == 0 && app.failure_pages.len > 0
 			assert app.status.contains('Inspect the destination')
-			compact := app.build(ui2.rect(0, 0, 320, 240))!
+			compact := app.build(ui.rect(0, 0, 320, 240))!
 			assert compact.children.any(it.id == 'software.failure') && compact.children.any(it.text == app.status)
 			for element in compact.children { assert element.frame.y + element.frame.height <= 240 }
 			free_window_tree(compact)
@@ -668,11 +668,11 @@ fn check_software_snapshot_navigation() ! {
 			app.handle('software.snapshot.next')!; page := app.details_page
 			app.paste_input('\x1b'); app.paste_input('/must-not-edit.json')
 			assert app.snapshot_mode && app.snapshot_saved.destination == path
-			compact := app.build(ui2.rect(0, 0, 320, 240))!
+			compact := app.build(ui.rect(0, 0, 320, 240))!
 			assert compact.children.any(it.id == 'software.snapshot.back') && compact.children.any(it.text == app.status)
 			assert !compact.children.any(it.id == 'software.snapshot.review' || it.id == 'software.snapshot.export')
 			free_window_tree(compact)
-			full := app.build(ui2.rect(0, 0, 900, 660))!; free_window_tree(full)
+			full := app.build(ui.rect(0, 0, 900, 660))!; free_window_tree(full)
 			assert app.details_page == page && app.snapshot_pending == path
 		}
 		app.key_input('\x1b'); assert !app.snapshot_mode && app.deployment_mode
@@ -690,7 +690,7 @@ fn check_software_snapshot() ! {
 	defer { app.close_app() }
 	app.query << 'kept search'.bytes()
 	app.handle('software.deployment')!
-	form := app.build(ui2.rect(0, 0, 640, 610))!
+	form := app.build(ui.rect(0, 0, 640, 610))!
 	assert form.children.any(it.id == 'software.deployment.snapshot')
 	software_repository_text(mut app.deployment_path, '/existing-lock.json')
 	app.handle('software.deployment.snapshot')!
@@ -718,7 +718,7 @@ fn check_software_snapshot() ! {
 	facts := app.details_pages.map(it.text).join('\n').replace('\n  ', '')
 	assert facts.contains(software_snapshot_fixture_path) && facts.contains('d'.repeat(64)) && facts.contains('Installed generation: 7')
 	assert facts.contains('Requested applications: 2') && facts.contains('Packages including runtimes: 5')
-	wide := app.build(ui2.rect(0, 0, 900, 660))!
+	wide := app.build(ui.rect(0, 0, 900, 660))!
 	assert wide.children.any(it.id == 'software.snapshot.audit') && wide.children.any(it.id == 'software.snapshot.review')
 	app.handle('software.snapshot.next')!; assert app.details_page == 1
 	app.handle('software.snapshot.previous')!; assert app.details_page == 0
@@ -759,7 +759,7 @@ fn check_software_snapshot() ! {
 		app.handle('software.snapshot.review')!; assert app.review == '' && app.worker == unsafe { nil }
 		app.handle('software.failure')!; assert app.failure_mode
 		app.key_input('\x1b'); assert !app.failure_mode && app.snapshot_mode
-		compact := app.build(ui2.rect(0, 0, 480, 340))!
+		compact := app.build(ui.rect(0, 0, 480, 340))!
 		assert compact.children.any(it.id == 'software.snapshot.back') && compact.children.any(it.id == 'software.failure')
 		app.key_input('\x1b'); assert !app.snapshot_mode && app.deployment_mode && app.snapshot_pending == ''
 	}
@@ -767,7 +767,7 @@ fn check_software_snapshot() ! {
 	app.handle('software.snapshot.save')!
 	for _ in 0 .. 50 { app.poll(); if app.output.len > 0 { break }; time.sleep(time.millisecond) }
 	assert app.worker != unsafe { nil } && !app.snapshot_ready && !app.prepare_close()
-	compact := app.build(ui2.rect(0, 0, 480, 340))!
+	compact := app.build(ui.rect(0, 0, 480, 340))!
 	assert !compact.children.any(it.id == 'software.snapshot.back' || it.id == 'software.snapshot.save')
 	app.handle('software.snapshot.back')!; app.handle('software.deployment.back')!
 	app.paste_input('/must-not-edit.json')
@@ -792,14 +792,14 @@ fn check_software_snapshot_memory() ! {
 				media_mode := i % 2 == 1
 				app.begin_deployment_snapshot_mode(media_mode)
 				if media_mode {
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
-					free_window_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 900, 660))!)
 					app.paste_input(software_media_fixture_source)
 					app.handle_deployment_snapshot('software.snapshot.import-receipt')
 					app.paste_input(software_import_fixture_receipt)
 					app.key_input('\t'); app.paste_input('abc')
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
-					free_window_tree(app.build(ui2.rect(0, 0, 900, 660))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 900, 660))!)
 					app.handle_deployment_snapshot('software.snapshot.back')
 					app.save_deployment_snapshot()
 					app.handle_deployment_snapshot('software.snapshot.sha256')
@@ -815,16 +815,16 @@ fn check_software_snapshot_memory() ! {
 				}
 				app.key_input('\x1b'); assert app.snapshot_mode && !app.focus && !app.select_all
 				app.paste_input('\x1b'); assert app.snapshot_mode
-				free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.snapshot_pending = software_snapshot_fixture_path.clone()
 				app.output.clear(); for byte in if media_mode { media } else { text } { app.output << byte }
 				assert app.load_deployment_snapshot()
 				report_reader_cycle(mut app)!
-				tree := app.build(ui2.rect(0, 0, 900, 660))!
+				tree := app.build(ui.rect(0, 0, 900, 660))!
 				free_window_tree(tree)
 				app.handle_deployment_snapshot('software.snapshot.next')
 				page := app.details_page
-				free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				assert app.details_page == page
 				app.handle_deployment_snapshot('software.snapshot.previous')
 				app.handle_deployment_snapshot('software.snapshot.back')
@@ -840,7 +840,7 @@ fn check_software_snapshot_memory() ! {
 					assert editor_bytes_text(app.deployment_path) == software_media_fixture_source
 					app.save_deployment_snapshot()
 					assert app.pinned_media_lock_digest() == app.snapshot_import_sha256
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 					app.handle_deployment_snapshot('software.snapshot.back')
 					assert app.snapshot_import_sha256.len == 64
 					app.clear_imported_media_pin()

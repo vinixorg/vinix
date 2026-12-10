@@ -4,7 +4,7 @@
 module main
 
 import encoding.base64
-import ui2
+import ui
 import os
 import desktop.workflowcore
 
@@ -301,8 +301,8 @@ fn test_tables_parse_quotes_and_separators() {
 	preview.close()
 }
 
-fn ui2_rect(width int, height int) ui2.Rect {
-	return ui2.rect(0, 0, f64(width), f64(height))
+fn ui2_rect(width int, height int) ui.Rect {
+	return ui.rect(0, 0, f64(width), f64(height))
 }
 
 fn test_html_reads_as_text() {

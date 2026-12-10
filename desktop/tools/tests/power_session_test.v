@@ -11,7 +11,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 __global (
 	power_test_now        u64
@@ -95,7 +95,7 @@ fn power_test_idle(mut d Desktop, ms u64) {
 	}
 }
 
-fn power_test_element(element ui2.Element, id string) ?ui2.Element {
+fn power_test_element(element ui.Element, id string) ?ui.Element {
 	if element.id == id {
 		return element
 	}
@@ -107,7 +107,7 @@ fn power_test_element(element ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn power_test_menu(mut d Desktop) ui2.Element {
+fn power_test_menu(mut d Desktop) ui.Element {
 	if !d.start_menu_open {
 		d.toggle_start_menu()
 	}
@@ -221,8 +221,8 @@ mut:
 	asked   int
 }
 
-fn (mut _ PowerTestGuard) build(_ ui2.Rect) !ui2.Element {
-	return ui2.Element{}
+fn (mut _ PowerTestGuard) build(_ ui.Rect) !ui.Element {
+	return ui.Element{}
 }
 
 fn (mut _ PowerTestGuard) handle(_ string) ! {}

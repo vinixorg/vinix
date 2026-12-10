@@ -4,7 +4,7 @@
 // WindowSnap states, including the four quarters of the usable desktop.
 module main
 
-import ui2
+import ui
 
 const window_placement_corner_extent = 64
 const window_placement_preview_id = 'desktop.window-placement'
@@ -152,7 +152,7 @@ fn (mut d Desktop) finish_window_placement(x int, y int) {
 	}
 }
 
-fn (d &Desktop) window_placement_element() ?ui2.Element {
+fn (d &Desktop) window_placement_element() ?ui.Element {
 	if d.drag.kind != .move || !d.drag.moved || d.buttons & button_left == 0 {
 		return none
 	}
@@ -166,13 +166,13 @@ fn (d &Desktop) window_placement_element() ?ui2.Element {
 	}
 	// A plain view paints glass but contributes no hit target. Its ID and
 	// style are literals, and it needs no per-frame child array or strings.
-	return ui2.Element{
+	return ui.Element{
 		kind:  .view
 		id:    window_placement_preview_id
-		frame: ui2.rect(f64(frame.x + window_placement_preview_inset),
+		frame: ui.rect(f64(frame.x + window_placement_preview_inset),
 			f64(frame.y + window_placement_preview_inset),
 			f64(frame.w - 2 * window_placement_preview_inset),
 			f64(frame.h - 2 * window_placement_preview_inset))
-		box:   ui2.BoxStyle{ bg: app_accent, radius: 8 }
+		box:   ui.BoxStyle{ bg: app_accent, radius: 8 }
 	}
 }

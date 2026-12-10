@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -58,7 +58,7 @@ fn test_archive_full_workflows_and_frames_release_owned_memory() {
 	assert warm.browse_archive()
 	archive_memory_finish(mut warm)
 	begin_frame_elements()
-	warm_tree := warm.build(ui2.rect(0, 0, 800, 680))!
+	warm_tree := warm.build(ui.rect(0, 0, 800, 680))!
 	free_tree(warm_tree)
 	warm.close_app()
 	assert C.unlinkat(rootfd, c'output.tar', 0) == 0
@@ -83,7 +83,7 @@ fn test_archive_full_workflows_and_frames_release_owned_memory() {
 		app.paste_input('/日本語/😀.tar')
 		app.key_input('\x7f')
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 800, 680))!
+		tree := app.build(ui.rect(0, 0, 800, 680))!
 		free_tree(tree)
 		app.close_app()
 		app.close_app()
@@ -125,7 +125,7 @@ fn test_archive_cancel_rejection_and_entry_array_growth_release_owned_memory() {
 	assert warm.browse_archive()
 	archive_memory_finish(mut warm)
 	begin_frame_elements()
-	warm_tree := warm.build(ui2.rect(0, 0, 800, 680))!
+	warm_tree := warm.build(ui.rect(0, 0, 800, 680))!
 	free_tree(warm_tree)
 	warm.close_app()
 	C.vinix_heap_begin()
@@ -141,7 +141,7 @@ fn test_archive_cancel_rejection_and_entry_array_growth_release_owned_memory() {
 		assert app.entries.len == 300
 		app.key_input('\x1b[6~')
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 800, 680))!
+		tree := app.build(ui.rect(0, 0, 800, 680))!
 		free_tree(tree)
 		app.close_app()
 	}
@@ -231,7 +231,7 @@ fn test_archive_selection_repeated_frames_wire_extract_cancel_refresh_and_reject
 	assert warm.browse_archive()
 	archive_memory_finish(mut warm)
 	begin_frame_elements()
-	warm_tree := warm.build(ui2.rect(0, 0, 800, 680))!
+	warm_tree := warm.build(ui.rect(0, 0, 800, 680))!
 	free_tree(warm_tree)
 	warm.close_app()
 	before := archive_memory_fd_count()
@@ -247,7 +247,7 @@ fn test_archive_selection_repeated_frames_wire_extract_cancel_refresh_and_reject
 		assert app.entries[1].selected && app.entries[2].selected && !app.entries[3].selected
 		for _ in 0 .. 3 {
 			begin_frame_elements()
-			tree := app.build(ui2.rect(0, 0, 800, 680))!
+			tree := app.build(ui.rect(0, 0, 800, 680))!
 			mut encoded := []u8{cap: 4096}
 			unsafe { encoded.flags |= .noslices }
 			encode_app_element(tree, mut encoded)!

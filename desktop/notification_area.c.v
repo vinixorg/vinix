@@ -10,7 +10,7 @@
 // an idle rebuild allocates nothing.
 module main
 
-import ui2
+import ui
 
 #include "network_status.h"
 
@@ -539,32 +539,32 @@ fn (d &Desktop) tray_width() int {
 }
 
 fn (d &Desktop) tray_icon_element(id string, glyph string, x int, y int, width int, height int,
-	open bool) ui2.Element {
+	open bool) ui.Element {
 	theme := d.taskbar_theme()
 	hovered := d.hover == id
-	return ui2.button_with_image(id, '', glyph, ui2.rect(f64(x), f64(y), f64(width), f64(height)),
-		ui2.BoxStyle{
+	return ui.button_with_image(id, '', glyph, ui.rect(f64(x), f64(y), f64(width), f64(height)),
+		ui.BoxStyle{
 		bg:          if open { theme.taskbar_item_active } else { theme.taskbar_item_hover }
 		radius:      4
 		transparent: !hovered && !open
-	}, ui2.TextStyle{
+	}, ui.TextStyle{
 		color: theme.taskbar_text_active
 	})
 }
 
 // The overflow panel is light, so its icons are drawn dark on it.
-fn (d &Desktop) tray_overflow_icon_element(id string, glyph string, x int, y int) ui2.Element {
-	return ui2.button_with_image(id, '', glyph, ui2.rect(f64(x), f64(y), f64(tray_icon_width + 6),
-		32), ui2.BoxStyle{
+fn (d &Desktop) tray_overflow_icon_element(id string, glyph string, x int, y int) ui.Element {
+	return ui.button_with_image(id, '', glyph, ui.rect(f64(x), f64(y), f64(tray_icon_width + 6),
+		32), ui.BoxStyle{
 		bg:          tray_flyout_button_hover
 		radius:      4
 		transparent: d.hover != id
-	}, ui2.TextStyle{
+	}, ui.TextStyle{
 		color: tray_flyout_text
 	})
 }
 
-fn (d &Desktop) tray_elements(mut children []ui2.Element, x int, y int, height int) {
+fn (d &Desktop) tray_elements(mut children []ui.Element, x int, y int, height int) {
 	mut at := x
 	if d.screen_share.phase() != .off {
 		children << d.screen_share_badge(at, y, height)
@@ -573,10 +573,10 @@ fn (d &Desktop) tray_elements(mut children []ui2.Element, x int, y int, height i
 	if d.tray.overflow_count() > 0 {
 		if d.taskbar_luna() {
 			// Windows XP's is a round button of its own, which luna.v lights.
-			children << ui2.button_with_image(action_tray_overflow, '', 'builtin:luna_chevron',
-				ui2.rect(f64(at), f64(y), f64(tray_chevron_width), f64(height)), ui2.BoxStyle{
+			children << ui.button_with_image(action_tray_overflow, '', 'builtin:luna_chevron',
+				ui.rect(f64(at), f64(y), f64(tray_chevron_width), f64(height)), ui.BoxStyle{
 				transparent: true
-			}, ui2.TextStyle{
+			}, ui.TextStyle{
 				color: d.taskbar_theme().taskbar_text_active
 			})
 		} else {
@@ -796,33 +796,33 @@ fn (mut d Desktop) capture_from_window(window_id int, action string) {
 	d.dirty = true
 }
 
-fn (d &Desktop) tray_flyout_button(id string, title string, x int, y int, width int) ui2.Element {
-	return ui2.button(id, title, ui2.rect(f64(x), f64(y), f64(width), 28), ui2.BoxStyle{
+fn (d &Desktop) tray_flyout_button(id string, title string, x int, y int, width int) ui.Element {
+	return ui.button(id, title, ui.rect(f64(x), f64(y), f64(width), 28), ui.BoxStyle{
 		bg:     if d.hover == id { tray_flyout_button_hover } else { tray_flyout_button }
 		radius: 5
-	}, ui2.TextStyle{
+	}, ui.TextStyle{
 		color: tray_flyout_text
 		size:  12
 		align: .center
 	})
 }
 
-fn tray_flyout_heading(text string, x int, y int, width int) ui2.Element {
-	return ui2.label('', text, ui2.rect(f64(x), f64(y), f64(width), 20), ui2.TextStyle{
+fn tray_flyout_heading(text string, x int, y int, width int) ui.Element {
+	return ui.label('', text, ui.rect(f64(x), f64(y), f64(width), 20), ui.TextStyle{
 		color: tray_flyout_text
 		size:  13
 		bold:  true
 	})
 }
 
-fn tray_flyout_line(text string, x int, y int, width int, muted bool) ui2.Element {
-	return ui2.label('', text, ui2.rect(f64(x), f64(y), f64(width), 18), ui2.TextStyle{
+fn tray_flyout_line(text string, x int, y int, width int, muted bool) ui.Element {
+	return ui.label('', text, ui.rect(f64(x), f64(y), f64(width), 18), ui.TextStyle{
 		color: if muted { tray_flyout_muted } else { tray_flyout_text }
 		size:  12
 	})
 }
 
-fn (mut d Desktop) tray_flyout_element() ?ui2.Element {
+fn (mut d Desktop) tray_flyout_element() ?ui.Element {
 	if d.tray.flyout == .none_ {
 		return none
 	}
@@ -834,10 +834,10 @@ fn (mut d Desktop) tray_flyout_element() ?ui2.Element {
 	match d.tray.flyout {
 		.network {
 			children << tray_flyout_heading(tr('tray.network.heading'), pad, 12, inner)
-			children << ui2.button_with_image('', '', d.tray_glyph(.network), ui2.rect(f64(pad), 40,
-				28, 28), ui2.BoxStyle{
+			children << ui.button_with_image('', '', d.tray_glyph(.network), ui.rect(f64(pad), 40,
+				28, 28), ui.BoxStyle{
 				transparent: true
-			}, ui2.TextStyle{
+			}, ui.TextStyle{
 				color: files_folder_icon
 			})
 			children << tray_flyout_line(d.tray.ethernet_line, pad + 38, 38, inner - 38, false)
@@ -853,8 +853,8 @@ fn (mut d Desktop) tray_flyout_element() ?ui2.Element {
 		}
 		.battery {
 			children << tray_flyout_heading(tr('tray.battery.heading'), pad, 12, inner)
-			children << ui2.label('', battery_percentage_text(d.tray.sample.battery), ui2.rect(f64(pad),
-				36, f64(inner), 34), ui2.TextStyle{
+			children << ui.label('', battery_percentage_text(d.tray.sample.battery), ui.rect(f64(pad),
+				36, f64(inner), 34), ui.TextStyle{
 				color: tray_flyout_text
 				size:  26
 				bold:  true
@@ -918,7 +918,7 @@ fn (mut d Desktop) tray_flyout_element() ?ui2.Element {
 				count++
 			}
 			hint := tr('tray.overflow.hint')
-			hint_style := ui2.TextStyle{
+			hint_style := ui.TextStyle{
 				color: tray_flyout_muted
 				size:  11
 			}
@@ -934,7 +934,7 @@ fn (mut d Desktop) tray_flyout_element() ?ui2.Element {
 			if width < least {
 				width = least
 			}
-			children << ui2.label('', hint, ui2.rect(10, 44, f64(width - 20), 16), hint_style)
+			children << ui.label('', hint, ui.rect(10, 44, f64(width - 20), 16), hint_style)
 			height = 68
 		}
 		.input {
@@ -964,8 +964,8 @@ fn (mut d Desktop) tray_flyout_element() ?ui2.Element {
 	d.tray.flyout_y = y
 	d.tray.flyout_width = width
 	d.tray.flyout_height = height
-	return ui2.clickable_view(action_tray_flyout, ui2.rect(f64(x), f64(y), f64(width),
-		f64(height)), ui2.BoxStyle{
+	return ui.clickable_view(action_tray_flyout, ui.rect(f64(x), f64(y), f64(width),
+		f64(height)), ui.BoxStyle{
 		bg:     app_surface
 		radius: 8
 	}, children)

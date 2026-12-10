@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 #include "@VMODROOT/notes_heap_test_guard.h"
@@ -38,7 +38,7 @@ fn test_notes_repeated_model_saves_filter_build_poll_and_exports_release_all_own
 	a.new_note()
 	assert a.save()
 	begin_frame_elements()
-	warm := a.build(ui2.rect(0, 0, 820, 576))!
+	warm := a.build(ui.rect(0, 0, 820, 576))!
 	free_tree(warm)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
@@ -58,7 +58,7 @@ fn test_notes_repeated_model_saves_filter_build_poll_and_exports_release_all_own
 		assert notes_export(export_path, editor_bytes_text(a.title), editor_bytes_text(a.body)) == 'notes.export_saved'
 		assert desktop_unlink(export_path) == 0
 		begin_frame_elements()
-		tree := a.build(ui2.rect(0, 0, 820, 576))!
+		tree := a.build(ui.rect(0, 0, 820, 576))!
 		free_tree(tree)
 		a.reload()
 		assert !a.dirty
@@ -144,7 +144,7 @@ fn test_notes_maximum_text_wrapping_and_oversize_store_releases_buffers() {
 	for _ in 0 .. 10 {
 		assert !a.save() && a.status == 'notes.limit'
 		begin_frame_elements()
-		tree := a.build(ui2.rect(0, 0, 820, 576))!
+		tree := a.build(ui.rect(0, 0, 820, 576))!
 		free_tree(tree)
 		assert a.wrap_count > 50
 	}
@@ -164,17 +164,17 @@ fn test_notes_repeated_denied_close_confirmation_editing_frames_and_cleanup_keep
 	a.focus_field(1)
 	a.key_input('\x01\x7f')
 	begin_frame_elements()
-	warm := a.build(ui2.rect(0, 0, 820, 576))!
+	warm := a.build(ui.rect(0, 0, 820, 576))!
 	free_tree(warm)
 	// The close panel reserves fewer text rows and uses another arena bucket.
 	// Warm both persistent frame capacities before measuring repeated frames.
 	assert !a.prepare_close()
 	a.handle('notes.discard')!
 	begin_frame_elements()
-	close_warm := a.build(ui2.rect(0, 0, 820, 576))!
+	close_warm := a.build(ui.rect(0, 0, 820, 576))!
 	free_tree(close_warm)
 	begin_frame_elements()
-	small_warm := a.build(ui2.rect(0, 0, 180, 96))!
+	small_warm := a.build(ui.rect(0, 0, 180, 96))!
 	free_tree(small_warm)
 	a.handle('notes.keep_editing')!
 	C.vinix_heap_begin()
@@ -182,11 +182,11 @@ fn test_notes_repeated_denied_close_confirmation_editing_frames_and_cleanup_keep
 		assert !a.prepare_close() && a.close_requested
 		a.handle('notes.discard')!
 		begin_frame_elements()
-		tree := a.build(ui2.rect(0, 0, 820, 576))!
+		tree := a.build(ui.rect(0, 0, 820, 576))!
 		free_tree(tree)
 		a.handle('notes.confirm_discard')!
 		begin_frame_elements()
-		small := a.build(ui2.rect(0, 0, 180, 96))!
+		small := a.build(ui.rect(0, 0, 180, 96))!
 		free_tree(small)
 		assert a.prepare_close() && a.discard_allowed
 		a.focus_field(2)
@@ -243,7 +243,7 @@ fn test_notes_history_repeated_undo_redo_autosave_and_successful_scope_changes_r
 	a.focus_field(2)
 	a.paste_input('日😀\nfirst')
 	assert a.save()
-	for size in [ui2.rect(0, 0, 820, 576), ui2.rect(0, 0, 500, 300), ui2.rect(0, 0, 180, 96)]! {
+	for size in [ui.rect(0, 0, 820, 576), ui.rect(0, 0, 500, 300), ui.rect(0, 0, 180, 96)]! {
 		begin_frame_elements()
 		warm := a.build(size)!
 		free_tree(warm)
@@ -279,7 +279,7 @@ fn test_notes_history_repeated_undo_redo_autosave_and_successful_scope_changes_r
 		a.delete_note()
 		assert a.history_count == 0 && a.count == 1
 		begin_frame_elements()
-		tree := a.build(ui2.rect(0, 0, 820, 576))!
+		tree := a.build(ui.rect(0, 0, 820, 576))!
 		free_tree(tree)
 	}
 	a.close_app()
@@ -368,10 +368,10 @@ fn test_notes_failed_imports_and_modal_frames_keep_draft_history_and_zero_owned_
  app.open_import()
  app.paste_input(source)
  begin_frame_elements()
- warm := app.build(ui2.rect(0, 0, 820, 576))!
+ warm := app.build(ui.rect(0, 0, 820, 576))!
  free_tree(warm)
  begin_frame_elements()
- small := app.build(ui2.rect(0, 0, 180, 96))!
+ small := app.build(ui.rect(0, 0, 180, 96))!
  free_tree(small)
  history := app.history_count
  C.vinix_heap_begin()
@@ -380,10 +380,10 @@ fn test_notes_failed_imports_and_modal_frames_keep_draft_history_and_zero_owned_
   assert app.import_status == 'notes.invalid_text' && app.count == 1 && app.dirty
   assert editor_bytes_text(app.body) == 'Draft 日😀' && app.history_count == history
   begin_frame_elements()
-  tree := app.build(ui2.rect(0, 0, 820, 576))!
+  tree := app.build(ui.rect(0, 0, 820, 576))!
   free_tree(tree)
   begin_frame_elements()
-  tiny := app.build(ui2.rect(0, 0, 180, 96))!
+  tiny := app.build(ui.rect(0, 0, 180, 96))!
   free_tree(tiny)
   app.cancel_import()
   app.open_import()

@@ -2,9 +2,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn files_list_find_id(tree ui2.Element, id string) ?ui2.Element {
+fn files_list_find_id(tree ui.Element, id string) ?ui.Element {
 	if tree.id == id { return tree }
 	for child in tree.children {
 		if found := files_list_find_id(child, id) { return found }
@@ -12,7 +12,7 @@ fn files_list_find_id(tree ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn files_list_has_text(tree ui2.Element, text string) bool {
+fn files_list_has_text(tree ui.Element, text string) bool {
 	if tree.text == text { return true }
 	for child in tree.children {
 		if files_list_has_text(child, text) { return true }
@@ -63,7 +63,7 @@ fn test_files_list_reads_metadata_and_draws_responsive_columns() ! {
 	folder := files_list_entry(&app.browser, 'folder') or { panic('missing folder') }
 	assert folder.kind_text == 'Folder'
 
-	wide := app.build(ui2.rect(0, 0, 1000, 360))!
+	wide := app.build(ui.rect(0, 0, 1000, 360))!
 	assert app.rows_top == files_header_height() + files_list_header_height()
 	name := files_list_find_id(wide, 'files.list.header.name') or { panic('missing Name header') }
 	modified := files_list_find_id(wide, 'files.list.header.modified') or {
@@ -78,7 +78,7 @@ fn test_files_list_reads_metadata_and_draws_responsive_columns() ! {
 	assert files_list_has_text(wide, 'PNG image')
 	free_tree(wide)
 
-	narrow := app.build(ui2.rect(0, 0, 420, 360))!
+	narrow := app.build(ui.rect(0, 0, 420, 360))!
 	assert files_list_find_id(narrow, 'files.list.header.name') != none
 	assert files_list_find_id(narrow, 'files.list.header.size') != none
 	assert files_list_find_id(narrow, 'files.list.header.modified') == none
@@ -86,7 +86,7 @@ fn test_files_list_reads_metadata_and_draws_responsive_columns() ! {
 	free_tree(narrow)
 
 	app.set_view_mode(.columns)
-	columns := app.build(ui2.rect(0, 0, 1000, 360))!
+	columns := app.build(ui.rect(0, 0, 1000, 360))!
 	assert app.rows_top == files_header_height()
 	assert files_list_find_id(columns, 'files.list.header.name') == none
 	free_tree(columns)
@@ -115,7 +115,7 @@ fn test_files_list_header_clicks_sort_and_keep_row_actions_in_sync() ! {
 	}
 	app.browser.selected_row = 4
 	app.browser.hover_row = 3
-	tree := app.build(ui2.rect(0, 0, 1000, 350))!
+	tree := app.build(ui.rect(0, 0, 1000, 350))!
 	header := files_list_find_id(tree, files_action_sort_size) or { panic('Size title is not clickable') }
 	assert header.clickable
 	assert header.accessibility_label == 'Sort by Size'
@@ -129,7 +129,7 @@ fn test_files_list_header_clicks_sort_and_keep_row_actions_in_sync() ! {
 	for index, entry in app.browser.entries {
 		assert entry.row_action == '${files_action_row}${index}'
 	}
-	ascending := app.build(ui2.rect(0, 0, 1000, 350))!
+	ascending := app.build(ui.rect(0, 0, 1000, 350))!
 	ascending_title := files_list_find_id(ascending, files_action_sort_size) or {
 		panic('missing Size title')
 	}
@@ -138,7 +138,7 @@ fn test_files_list_header_clicks_sort_and_keep_row_actions_in_sync() ! {
 	app.handle(files_action_sort_size)!
 	assert app.browser.sort_descending
 	assert files_list_names(&app.browser) == ['adir', 'zdir', 'beta.png', 'gamma.txt', 'alpha.txt']
-	descending := app.build(ui2.rect(0, 0, 1000, 350))!
+	descending := app.build(ui.rect(0, 0, 1000, 350))!
 	descending_title := files_list_find_id(descending, files_action_sort_size) or {
 		panic('missing Size title')
 	}

@@ -3,7 +3,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -28,7 +28,7 @@ fn test_console_refresh_filter_export_and_frames_release_owned_allocations() {
 	os.write_file(path, 'INFO ready\nERROR 日本語\nERROR 😀\n')!
 	mut app := new_console_app(path, export_path)
 	begin_frame_elements()
-	warm := app.build(ui2.rect(0, 0, 800, 560))!
+	warm := app.build(ui.rect(0, 0, 800, 560))!
 	free_tree(warm)
 	C.vinix_heap_begin()
 	for _ in 0 .. 100 {
@@ -41,7 +41,7 @@ fn test_console_refresh_filter_export_and_frames_release_owned_allocations() {
 		assert desktop_unlink(export_path) == 0
 		app.key_input('\x01日本語\x7f')
 		begin_frame_elements()
-		tree := app.build(ui2.rect(0, 0, 800, 560))!
+		tree := app.build(ui.rect(0, 0, 800, 560))!
 		free_tree(tree)
 	}
 	app.close_app()
@@ -111,7 +111,7 @@ fn test_console_severity_filters_frames_exports_and_compact_guidance_release_all
 	mut app := new_console_app(path, export_path)
 	for width in [800, 380, 240]! {
 		begin_frame_elements()
-		warm := app.build(ui2.rect(0, 0, f64(width), 400))!
+		warm := app.build(ui.rect(0, 0, f64(width), 400))!
 		free_tree(warm)
 	}
 	C.vinix_heap_begin()
@@ -126,7 +126,7 @@ fn test_console_severity_filters_frames_exports_and_compact_guidance_release_all
 			app.paste_input('caf\xc3\xa9')
 			for width in [800, 380, 240]! {
 				begin_frame_elements()
-				tree := app.build(ui2.rect(0, 0, f64(width), 400))!
+				tree := app.build(ui.rect(0, 0, f64(width), 400))!
 				free_tree(tree)
 			}
 		}

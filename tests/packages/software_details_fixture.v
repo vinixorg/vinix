@@ -5,13 +5,13 @@ module main
 import encoding.utf8
 import json2
 import os
-import ui2
+import ui
 import desktop.packagecore
 import tools.packages.pkgprotocol
 
 // Read the labels the native renderer actually draws, not the container's
 // complete accessibility/ownership text. All line slices must borrow that text.
-fn software_paragraph_fixture_text(element &ui2.Element, truncated bool) string {
+fn software_paragraph_fixture_text(element &ui.Element, truncated bool) string {
 	assert element.kind == .view && element.accessibility_label == element.text
 	mut bytes := []u8{cap: element.text.len}
 	defer { unsafe { bytes.free() } }
@@ -40,7 +40,7 @@ fn software_paragraph_fixture_text(element &ui2.Element, truncated bool) string 
 	return bytes.bytestr()
 }
 
-fn software_paragraph_fixture_check(tree &ui2.Element, prefix string) {
+fn software_paragraph_fixture_check(tree &ui.Element, prefix string) {
 	for element in tree.children {
 		if !element.text.starts_with(prefix) { continue }
 		text := software_paragraph_fixture_text(&element, false)
@@ -73,7 +73,7 @@ fn check_software_paragraphs() ! {
 		status: 'Enter your own administrator password to approve this package change.'.clone() }
 	defer { app.close_app() }
 	app.admin_prompt = true
-	for size in [ui2.rect(0, 0, 320, 280), ui2.rect(0, 0, 640, 610)]! {
+	for size in [ui.rect(0, 0, 320, 280), ui.rect(0, 0, 640, 610)]! {
 		tree := app.build(size)!
 		software_paragraph_fixture_check(&tree, 'This package change needs an administrator.')
 		software_paragraph_fixture_check(&tree, app.status)
@@ -84,27 +84,27 @@ fn check_software_paragraphs() ! {
 		free_window_tree(tree)
 	}
 	app.clear_admin_prompt(); app.cleanup_mode = true
-	cleanup := app.build(ui2.rect(0, 0, 640, 610))!
+	cleanup := app.build(ui.rect(0, 0, 640, 610))!
 	software_paragraph_fixture_check(&cleanup, 'Deletion is permanent')
 	free_window_tree(cleanup); app.cleanup_mode = false
 	app.data_mode = true; app.data_pending = 'removed-app'.clone()
-	data := app.build(ui2.rect(0, 0, 640, 610))!
+	data := app.build(ui.rect(0, 0, 640, 610))!
 	software_paragraph_fixture_check(&data, 'Only this signed-in account')
 	software_paragraph_fixture_check(&data, 'This cannot be undone.')
 	assert data.children.any(it.id == 'software.data.confirm')
 	free_window_tree(data); app.clear_personal_data()
 	app.data_mode = true; app.data_ready = true; app.data_status = fixture_personal_data_status(); app.data_selected = 1
-	data_row := app.build(ui2.rect(0, 0, 640, 610))!
+	data_row := app.build(ui.rect(0, 0, 640, 610))!
 	software_paragraph_fixture_check(&data_row, 'Location: ~/.local/share/vinix-apps/ID')
 	free_window_tree(data_row); app.clear_personal_data(); app.data_mode = false
 	app.repository_mode = true
-	repository := app.build(ui2.rect(0, 0, 640, 610))!
+	repository := app.build(ui.rect(0, 0, 640, 610))!
 	software_paragraph_fixture_check(&repository, 'Obtain the publisher key')
 	free_window_tree(repository); app.repository_mode = false
 	app.launch_mode = true
 	for private_data in [false, true]! {
 		app.launch_data_cwd = private_data
-		launch := app.build(ui2.rect(0, 0, 640, 610))!
+		launch := app.build(ui.rect(0, 0, 640, 610))!
 		software_paragraph_fixture_check(&launch, 'Quotes group values')
 		software_paragraph_fixture_check(&launch, if private_data { 'Relative output files' } else { 'Installed files are read-only.' })
 		software_paragraph_fixture_check(&launch, 'This application has no document-file permission.')
@@ -112,22 +112,22 @@ fn check_software_paragraphs() ! {
 	}
 	app.launch_mode = false
 	app.snapshot_mode = true
-	snapshot := app.build(ui2.rect(0, 0, 640, 610))!
+	snapshot := app.build(ui.rect(0, 0, 640, 610))!
 	software_paragraph_fixture_check(&snapshot, 'Save all installed applications')
 	software_paragraph_fixture_check(&snapshot, 'This saves metadata')
 	free_window_tree(snapshot); app.snapshot_mode = false
 	app.deployment_mode = true
-	deployment := app.build(ui2.rect(0, 0, 640, 610))!
+	deployment := app.build(ui.rect(0, 0, 640, 610))!
 	software_paragraph_fixture_check(&deployment, 'Use a deployment file supplied by your organization.')
 	software_paragraph_fixture_check(&deployment, 'The review includes installs')
 	free_window_tree(deployment); app.deployment_mode = false
 	app.mirror_mode = true
-	mirror := app.build(ui2.rect(0, 0, 640, 610))!
+	mirror := app.build(ui.rect(0, 0, 640, 610))!
 	software_paragraph_fixture_check(&mirror, 'Exports current authenticated catalog versions')
 	free_window_tree(mirror); app.mirror_mode = false
 	app.rows = [SoftwareRow{ id: 'editor', name: 'Editor', public_key: 'a'.repeat(64), permissions: ['files', 'network'] }]
 	app.matching = [0]; app.selected = 0
-	catalog := app.build(ui2.rect(0, 0, 640, 610))!
+	catalog := app.build(ui.rect(0, 0, 640, 610))!
 	software_paragraph_fixture_check(&catalog, 'Publisher key: ')
 	software_paragraph_fixture_check(&catalog, 'Permissions: ')
 	free_window_tree(catalog)
@@ -175,7 +175,7 @@ fn details_fixture_values(app &SoftwareApp, section int) []string {
 	return values
 }
 
-fn details_fixture_rendered_lines(tree &ui2.Element, text string, x int, y int, width int, line_height int, byte_limit int) {
+fn details_fixture_rendered_lines(tree &ui.Element, text string, x int, y int, width int, line_height int, byte_limit int) {
 	mut lines := text.split('\n')
 	defer { software_policy_free_lines(mut lines) }
 	assert lines.len <= 14
@@ -196,7 +196,7 @@ fn details_fixture_check_all_pages(mut app SoftwareApp) ! {
 	page := app.details_page; section := app.details_section
 	for index, value in app.details_pages {
 		app.details_page = index; app.details_section = value.section
-		for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 900, 660)]! {
+		for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 900, 660)]! {
 			tree := app.build(size)!
 			details_fixture_rendered_lines(&tree, value.text, 14, 174, int(size.width) - 28, 20, 52)
 			assert !tree.children.any(it.id == 'software.confirm')
@@ -233,7 +233,7 @@ fn details_fixture_check_compact(mut app SoftwareApp) ! {
 		if canonical.section != app.details_section {
 			app.key_input('\x1b[B'); assert app.details_section == canonical.section
 		}
-		for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240)]! {
 			tree := app.build(size)!
 			assert app.details_compact_mode && app.details_compact_page == index && app.details_page == short.source_page
 			details_fixture_rendered_lines(&tree, short.text, 14, 118, int(size.width) - 28, 18, 12)
@@ -266,8 +266,8 @@ fn details_fixture_check_compact(mut app SoftwareApp) ! {
 	for _ in 0 .. 3 { app.key_input('\x1b[C') }
 	anchor := app.details_compact_page; canonical := app.details_page
 	assert anchor > 0
-	for size in [ui2.rect(0, 0, 900, 660), ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 180, 96),
-		ui2.rect(0, 0, 160, 240), ui2.rect(0, 0, 320, 240)]! {
+	for size in [ui.rect(0, 0, 900, 660), ui.rect(0, 0, 180, 220), ui.rect(0, 0, 180, 96),
+		ui.rect(0, 0, 160, 240), ui.rect(0, 0, 320, 240)]! {
 		tree := app.build(size)!
 		assert app.details_compact_page == anchor && app.details_page == canonical && app.details_section == 1
 		assert tree.children.any(it.id == 'software.details.back')
@@ -281,11 +281,11 @@ fn details_fixture_check_compact(mut app SoftwareApp) ! {
 		}
 		free_window_tree(tree)
 	}
-	full := app.build(ui2.rect(0, 0, 640, 610))!; free_window_tree(full)
+	full := app.build(ui.rect(0, 0, 640, 610))!; free_window_tree(full)
 	app.key_input('\x1b[6~')
 	// Small reviews may have only one canonical description page.
 	assert app.details_page == canonical || app.details_page == canonical + 1
-	compact := app.build(ui2.rect(0, 0, 320, 240))!; free_window_tree(compact)
+	compact := app.build(ui.rect(0, 0, 320, 240))!; free_window_tree(compact)
 	assert app.details_compact_pages[app.details_compact_page].source_page == app.details_page
 	if app.details_page != canonical {
 		assert app.details_compact_page == 0 || app.details_compact_pages[app.details_compact_page - 1].source_page != app.details_page
@@ -307,7 +307,7 @@ fn check_software_report_page_lines() ! {
 	metadata_fixture_output(mut app, health); app.health_mode = true; assert app.load_health()
 	for index, page in app.details_pages {
 		app.details_page = index
-		tree := app.build(ui2.rect(0, 0, 640, 610))!
+		tree := app.build(ui.rect(0, 0, 640, 610))!
 		details_fixture_rendered_lines(&tree, page.text, 274, 128, 352, 18, 28)
 		assert tree.children.any(it.id == 'software.health.repair')
 		free_window_tree(tree)
@@ -320,7 +320,7 @@ fn check_software_report_page_lines() ! {
 	app.audit_path = software_snapshot_fixture_path.clone(); assert app.load_deployment_audit(3)
 	for index, page in app.details_pages {
 		app.details_page = index
-		tree := app.build(ui2.rect(0, 0, 640, 610))!
+		tree := app.build(ui.rect(0, 0, 640, 610))!
 		details_fixture_rendered_lines(&tree, page.text, 274, 128, 352, 18, 28)
 		assert tree.children.any(it.id == 'software.audit.review')
 		free_window_tree(tree)
@@ -333,7 +333,7 @@ fn check_software_report_page_lines() ! {
 	app.snapshot_pending = software_snapshot_fixture_path.clone(); assert app.load_deployment_snapshot()
 	for index, page in app.details_pages {
 		app.details_page = index
-		tree := app.build(ui2.rect(0, 0, 640, 610))!
+		tree := app.build(ui.rect(0, 0, 640, 610))!
 		details_fixture_rendered_lines(&tree, page.text, 14, 94, 612, 20, 52)
 		assert tree.children.any(it.id == 'software.snapshot.export')
 		free_window_tree(tree)
@@ -350,7 +350,7 @@ fn check_software_report_page_lines() ! {
 		}
 		for index, page in app.policy_pages {
 			app.policy_page = index; app.policy_section = page.section
-			tree := app.build(ui2.rect(0, 0, 640, 610))!
+			tree := app.build(ui.rect(0, 0, 640, 610))!
 			details_fixture_rendered_lines(&tree, page.text, 14, 174, 612, 20, 52)
 			assert tree.children.any(it.id == 'software.policy.confirm') == reviewing
 			free_window_tree(tree)
@@ -369,7 +369,7 @@ fn check_software_details() ! {
 	mut app := SoftwareApp{ rows: [row], matching: [0], selected: 0, query: []u8{cap: 256}, output: []u8{cap: 8192},
 		catalog_error: 'Catalog error é🚀 '.repeat(100), update_error: 'Update error é🚀 '.repeat(100) }
 	defer { app.close_app() }
-	tree := app.build(ui2.rect(0, 0, 640, 610))!
+	tree := app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.id == 'software.details')
 	for element in tree.children {
 		if element.id.starts_with('software.row.') { assert element.frame.y + element.frame.height <= 434 }
@@ -418,7 +418,7 @@ fn check_software_details() ! {
 	for _ in 0 .. app.details_pages.len { app.handle('software.details.next')! }
 	last := app.details_page; app.handle('software.details.next')!; assert app.details_page == last
 	app.handle('software.details.previous')!; assert app.details_page < last
-	details := app.build(ui2.rect(0, 0, 640, 610))!
+	details := app.build(ui.rect(0, 0, 640, 610))!
 	assert details.children.any(it.id == 'software.details.back') && !details.children.any(it.id == 'software.confirm')
 	free_window_tree(details)
 	app.handle('software.details.back')!

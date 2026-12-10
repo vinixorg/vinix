@@ -6,7 +6,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn test_terminal_rebuild_message_reports_elapsed_after_relaunch() {
 	assert terminal_rebuild_message('42 1000.00\n', 42, 1_001_890) ==
@@ -17,7 +17,7 @@ fn test_terminal_rebuild_message_reports_elapsed_after_relaunch() {
 	assert terminal_rebuild_message('42 invalid\n', 42, 1_001_890) == ''
 }
 
-fn utility_tree_has_text(element ui2.Element, text string) bool {
+fn utility_tree_has_text(element ui.Element, text string) bool {
 	if element.text == text {
 		return true
 	}
@@ -29,7 +29,7 @@ fn utility_tree_has_text(element ui2.Element, text string) bool {
 	return false
 }
 
-fn utility_element_named(element ui2.Element, id string) ?ui2.Element {
+fn utility_element_named(element ui.Element, id string) ?ui.Element {
 	if element.id == id {
 		return element
 	}
@@ -40,7 +40,7 @@ fn utility_element_named(element ui2.Element, id string) ?ui2.Element {
 	return none
 }
 
-fn utility_button_with_text(element ui2.Element, text string) ?ui2.Element {
+fn utility_button_with_text(element ui.Element, text string) ?ui.Element {
 	if element.kind == .button && element.text == text {
 		return element
 	}
@@ -354,8 +354,8 @@ fn test_native_vinix_surface_validates_claims_and_draws_active_buffer() {
 
 struct PointerFocusTestApp {}
 
-fn (mut app PointerFocusTestApp) build(size ui2.Rect) !ui2.Element {
-	return ui2.screen(0, [])
+fn (mut app PointerFocusTestApp) build(size ui.Rect) !ui.Element {
+	return ui.screen(0, [])
 }
 
 fn (mut app PointerFocusTestApp) handle(_ string) ! {}
@@ -372,8 +372,8 @@ mut:
 	call_count   int
 }
 
-fn (mut app SelectorRoutingTestApp) build(_ ui2.Rect) !ui2.Element {
-	return ui2.screen(0, [])
+fn (mut app SelectorRoutingTestApp) build(_ ui.Rect) !ui.Element {
+	return ui.screen(0, [])
 }
 
 fn (mut app SelectorRoutingTestApp) handle(action string) ! {
@@ -543,7 +543,7 @@ fn test_capture_ui_issues_compositor_requests() {
 	assert desktop.capture.request.fps == 5
 	assert desktop.capture.request.sequence == 2
 	begin_frame_elements()
-	tree := app.build(ui2.rect(0, 0, 560, 396))!
+	tree := app.build(ui.rect(0, 0, 560, 396))!
 	assert utility_tree_has_text(tree, 'Record the desktop')
 	assert utility_tree_has_text(tree, 'Smooth  10 fps')
 	free_tree(tree)
@@ -553,7 +553,7 @@ fn test_native_calculator_matches_the_example_layout_and_actions() {
 	mut calculator := new_calculator_app()
 	defer { calculator.close_app() }
 	begin_frame_elements()
-	tree := calculator.build(ui2.rect(0, 0, window_width, window_height))!
+	tree := calculator.build(ui.rect(0, 0, window_width, window_height))!
 	panel := utility_element_named(tree, 'calculator') or { panic('missing calculator panel') }
 	display := utility_element_named(tree, 'display') or {
 		panic('missing calculator display')
@@ -581,7 +581,7 @@ fn test_native_calculator_matches_the_example_layout_and_actions() {
 	calculator.handle(equals.action_id)!
 	assert calculator.calculator.display == '5'
 	free_tree(tree)
-	updated := calculator.build(ui2.rect(0, 0, window_width, window_height))!
+	updated := calculator.build(ui.rect(0, 0, window_width, window_height))!
 	updated_display := utility_element_named(updated, 'display') or {
 		panic('missing updated calculator display')
 	}
@@ -592,7 +592,7 @@ fn test_native_calculator_matches_the_example_layout_and_actions() {
 	// Repeated interaction must not grow it while each compile-time VML tree is
 	// released with its frame.
 	begin_frame_elements()
-	warm := calculator.build(ui2.rect(0, 0, window_width, window_height))!
+	warm := calculator.build(ui.rect(0, 0, window_width, window_height))!
 	free_tree(warm)
 	mut warmed_slots := 0
 	for bucket in 0 .. frame_element_pool_buckets {
@@ -600,7 +600,7 @@ fn test_native_calculator_matches_the_example_layout_and_actions() {
 	}
 	for _ in 0 .. 100 {
 		begin_frame_elements()
-		frame := calculator.build(ui2.rect(0, 0, window_width, window_height))!
+		frame := calculator.build(ui.rect(0, 0, window_width, window_height))!
 		free_tree(frame)
 	}
 	mut final_slots := 0
@@ -1443,7 +1443,7 @@ fn test_hit_target_owns_remote_action_past_tree_lifetime() {
 	mut desktop := Desktop{}
 	action := editor_action_document.clone()
 	source_pointer := action.str
-	element := ui2.Element{
+	element := ui.Element{
 		kind:      .view
 		id:        action
 		key:       remote_owned_element_key
@@ -1476,7 +1476,7 @@ fn test_remote_selectors_cannot_become_desktop_commands() {
 	desktop.windows[0].app_index = 0
 	for spoofed in ['win.${id}.close', action_start_toggle, 'shortcut.0',
 		capture_action_take_screenshot] {
-		element := ui2.Element{
+		element := ui.Element{
 			kind:      .button
 			action_id: spoofed.clone()
 			key:       remote_owned_element_key
@@ -1499,7 +1499,7 @@ fn test_remote_selectors_cannot_become_desktop_commands() {
 		desktop.clear_hit_targets()
 	}
 
-	titlebar := ui2.Element{
+	titlebar := ui.Element{
 		kind:      .button
 		action_id: 'win.${id}.titlebar'
 		key:       remote_owned_element_key
@@ -1526,7 +1526,7 @@ fn test_capture_selector_bridge_belongs_to_capture_window() {
 	desktop.apps << app
 	id := desktop.spawn(capture_app_title, .app, 100, 80, 400, 260)
 	desktop.windows[0].app_index = 0
-	element := ui2.Element{
+	element := ui.Element{
 		kind:      .button
 		action_id: capture_action_take_screenshot.clone()
 		key:       remote_owned_element_key
@@ -1551,7 +1551,7 @@ fn test_app_selector_cannot_execute_compositor_context_menu_action() {
 	}
 	for spoofed in [file_context_delete, create_context_panel] {
 		desktop.set_create_context_menu(.files, -1, true, '', 100, 100)
-		element := ui2.Element{
+		element := ui.Element{
 			kind:      .button
 			action_id: spoofed.clone()
 			key:       remote_owned_element_key
@@ -1685,7 +1685,7 @@ fn test_external_display_handoff_redraws_and_reports_failures() {
 
 fn test_activity_monitor_uses_only_real_process_rows() {
 	mut app := ActivityApp{}
-	tree := app.build(ui2.rect(0, 0, 520, 360))!
+	tree := app.build(ui.rect(0, 0, 520, 360))!
 	assert utility_tree_has_text(tree, 'MB')
 	free_tree(tree)
 	app.monitor.free_rows()
@@ -1732,7 +1732,7 @@ fn test_activity_monitor_sorts_by_the_clicked_heading() {
 
 	// The busiest process first, until a heading says otherwise.
 	assert utility_activity_pids(&app) == [2, 3, 7]
-	tree := app.build(ui2.rect(0, 0, 520, 360))!
+	tree := app.build(ui.rect(0, 0, 520, 360))!
 	// The headings are the controls; the buttons that used to sort are gone.
 	assert !utility_tree_has_text(tree, 'CPU') && !utility_tree_has_text(tree, 'RAM')
 	for text in ['Name', 'PID', '% CPU', 'Memory'] {
@@ -1761,7 +1761,7 @@ fn test_activity_monitor_sorts_by_the_clicked_heading() {
 	assert utility_activity_pids(&app) == [7, 2, 3]
 	app.handle(activity_action_name)!
 	assert utility_activity_pids(&app) == [3, 2, 7]
-	reversed := app.build(ui2.rect(0, 0, 520, 360))!
+	reversed := app.build(ui.rect(0, 0, 520, 360))!
 	name := utility_element_named(reversed, activity_action_name) or { panic('missing Name heading') }
 	assert name.accessibility_value == 'descending'
 	free_tree(reversed)
@@ -1785,8 +1785,8 @@ fn test_native_process_names_are_presented_as_app_names() {
 }
 
 fn test_application_tree_protocol_round_trip() {
-	child := ui2.Element{
-		...ui2.button_with_image('save', 'Save', 'builtin:editor', ui2.rect(7, 9, 80, 24), ui2.BoxStyle{
+	child := ui.Element{
+		...ui.button_with_image('save', 'Save', 'builtin:editor', ui.rect(7, 9, 80, 24), ui.BoxStyle{
 			bg:            0x123456
 			radius:        6
 			border_color:  0x654321
@@ -1794,7 +1794,7 @@ fn test_application_tree_protocol_round_trip() {
 			border_top:    2
 			border_right:  3
 			border_bottom: 4
-		}, ui2.TextStyle{
+		}, ui.TextStyle{
 			color:            0xfefefe
 			background_color: 0x010203
 			size:             13
@@ -1821,15 +1821,15 @@ fn test_application_tree_protocol_round_trip() {
 		padding:      9
 		value_track:  true
 		toggle_group: 'format'
-		menu:         [ui2.MenuEntry{ id: 'one', title: 'One' }]
-		slider_style: ui2.SliderStyle{
+		menu:         [ui.MenuEntry{ id: 'one', title: 'One' }]
+		slider_style: ui.SliderStyle{
 			track_color:       0x111111
 			value_track_color: 0x222222
 			thumb_color:       0x333333
 			track_width:       3
 			thumb_size:        17
 		}
-		switch_style: ui2.SwitchStyle{
+		switch_style: ui.SwitchStyle{
 			inactive_track_color: 0x444444
 			active_track_color:   0x555555
 			thumb_color:          0x666666
@@ -1837,7 +1837,7 @@ fn test_application_tree_protocol_round_trip() {
 			disabled_thumb_color: 0x888888
 		}
 	}
-	root := ui2.screen(0xabcdef, [child])
+	root := ui.screen(0xabcdef, [child])
 	mut encoded := []u8{}
 	encode_app_element(root, mut encoded)!
 	decoded := decode_app_tree(encoded)!
@@ -1974,7 +1974,7 @@ fn test_disk_usage_reports_an_unreadable_root_instead_of_failing() {
 	app.scan('/vinix-disk-usage-does-not-exist')
 	assert app.scanner.phase == .failed
 	assert app.scanner.error == 'cannot open /vinix-disk-usage-does-not-exist'
-	tree := app.build(ui2.rect(0, 0, 880, 546)) or { panic(err) }
+	tree := app.build(ui.rect(0, 0, 880, 546)) or { panic(err) }
 	assert utility_tree_has_text(tree, 'UNREADABLE')
 	assert utility_tree_has_text(tree, 'cannot open /vinix-disk-usage-does-not-exist')
 }
@@ -1990,7 +1990,7 @@ fn test_disk_usage_window_ranks_folders_and_descends_into_one() {
 	}
 	disk_usage_scan_to_completion(mut app, root)
 
-	tree := app.build(ui2.rect(0, 0, 880, 546)) or { panic(err) }
+	tree := app.build(ui.rect(0, 0, 880, 546)) or { panic(err) }
 	assert utility_tree_has_text(tree, 'Disk Usage')
 	assert utility_tree_has_text(tree, 'Largest folders')
 	assert utility_tree_has_text(tree, 'Largest files')

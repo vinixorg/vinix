@@ -270,7 +270,7 @@ fn build(options map[string]string) ! {
 	work := os.abs_path(options['--out'] or { return error('--out is required') })
 	if os.exists(work) { return error('output directory must be new') }
 	dependencies := os.real_path(options['--dependencies'] or { root })
-	ui := os.real_path(options['--ui'] or { root + '/../ui2' })
+	ui := os.real_path(options['--ui'] or { root + '/../ui' })
 	compiler := os.real_path(os.getenv_opt('V') or { return error('set V to the selected compiler') })
 	llvm := os.getenv_opt('LLVM_BIN') or { '/opt/homebrew/opt/llvm/bin' }
 	clang := os.real_path(llvm + '/clang')
@@ -313,7 +313,7 @@ fn build(options map[string]string) ! {
 		os.cp_all(root + '/build-support/xorg-server/winehost', source + '/build-support/xorg-server/winehost', true)!
 		os.cp(root + '/build-support/xorg-server/wine-host-v-abi.h', source + '/build-support/xorg-server/wine-host-v-abi.h')!
 	}
-	for name in ['ui', 'linux', 'uikit', 'windows', 'assets', 'examples/calculator'] {
+	for name in ['core', 'linux', 'uikit', 'windows', 'assets', 'examples/calculator'] {
 		os.mkdir_all(os.dir(source + '/ui2/' + name))!
 		os.cp_all(ui + '/' + name, source + '/ui2/' + name, true)!
 	}
@@ -347,7 +347,7 @@ fn build(options map[string]string) ! {
 		}
 		hosttest.emit_module_header(source + '/desktop/gpucore', app + '/presenter.c', app + '/gpu_present.h')!
 		capture([compiler, '-nocache', '-w', '-prod', '-os', 'linux', '-arch', version,
-			'-gc', 'none', '-manualfree', '-enable-globals', '-d', 'no_segfault_handler', '-d', 'ui2_headless',
+			'-gc', 'none', '-manualfree', '-enable-globals', '-d', 'no_segfault_handler', '-d', 'ui_headless',
 			'-path', '@vlib|' + app + '/modules|' + source + '|' + source + '/tools/accounts|@vmodules',
 			'-o', app + '/desktop.c', app], arch_work + '/generate-command.log')!
 		mut generated := map[string]string{}
@@ -376,7 +376,7 @@ fn build(options map[string]string) ! {
 				os.cp(source + '/tests/packages/' + name, image + '/' + if name == 'software_image_fixture.v' { 'main.v' } else { name })!
 			}
 			capture([compiler, '-nocache', '-w', '-prod', '-os', 'linux', '-arch', version,
-				'-gc', 'none', '-manualfree', '-enable-globals', '-d', 'no_segfault_handler', '-d', 'ui2_headless',
+				'-gc', 'none', '-manualfree', '-enable-globals', '-d', 'no_segfault_handler', '-d', 'ui_headless',
 				'-path', '@vlib|' + app + '/modules|' + source + '|' + source + '/tools/accounts|@vmodules',
 				'-o', image + '/software-image.c', image], arch_work + '/image-generate-command.log')!
 			mut image_link := link_args.clone()

@@ -3,7 +3,7 @@
 module main
 
 import gfx
-import ui2
+import ui
 
 fn glass_test_desktop(scale int) Desktop {
 	mut desktop := Desktop{
@@ -63,7 +63,7 @@ fn glass_test_same(desktop &Desktop, partial []u32, full []u32) {
 	}
 }
 
-fn glass_test_child(frame &ui2.Element, suffix string) ui2.Element {
+fn glass_test_child(frame &ui.Element, suffix string) ui.Element {
 	for child in frame.children {
 		if child.id.ends_with(suffix) {
 			return child

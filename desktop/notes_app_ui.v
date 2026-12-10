@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (mut a NotesApp) rewrap() {
 	a.wrap_count = 1
@@ -369,7 +369,7 @@ fn (mut a NotesApp) pointer_event(phase AppPointerPhase, button AppPointerButton
 	}
 }
 
-fn (mut a NotesApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a NotesApp) build(size ui.Rect) !ui.Element {
 	if a.importing && !a.close_requested { return a.build_import(size) }
 	width := int(size.width)
 	height := int(size.height)
@@ -384,12 +384,12 @@ fn (mut a NotesApp) build(size ui2.Rect) !ui2.Element {
 			if a.discard_pending {
 				small << notes_small_close_button('notes.confirm_discard', 12, 66, width - 24, true)
 			} else {
-				small << ui2.label('', tr(a.status), ui2.rect(12, 66, f64(width - 24), 22), ui2.TextStyle{ size: 9, color: app_accent })
+				small << ui.label('', tr(a.status), ui.rect(12, 66, f64(width - 24), 22), ui.TextStyle{ size: 9, color: app_accent })
 			}
 		} else {
-			small << ui2.label('', tr('notes.enlarge'), ui2.rect(12, 46, f64(if width > 24 { width - 24 } else { 1 }), 32), ui2.TextStyle{ size: 11, color: body_muted })
+			small << ui.label('', tr('notes.enlarge'), ui.rect(12, 46, f64(if width > 24 { width - 24 } else { 1 }), 32), ui.TextStyle{ size: 11, color: body_muted })
 		}
-		return ui2.screen(app_surface, small)
+		return ui.screen(app_surface, small)
 	}
 	close_height := if a.close_requested { 64 } else { 0 }
 	a.page_rows = if height > 250 { (height - 213) / 30 } else { 1 }
@@ -409,21 +409,21 @@ fn (mut a NotesApp) build(size ui2.Rect) !ui2.Element {
 	children << console_button('notes.import', 'notes.import', 12 + 6 * (button_width + 8), 10, button_width, false)
 	children << console_field('notes.search', editor_bytes_text(a.query), 12, 58, 216, a.focus == 0)
 	if a.delete_pending {
-		children << ui2.button('notes.cancel_delete', tr('notes.cancel_delete'), ui2.rect(12, 91, 216, 18), ui2.BoxStyle{ bg: body_panel, radius: 4 }, ui2.TextStyle{ size: 11, color: body_text })
+		children << ui.button('notes.cancel_delete', tr('notes.cancel_delete'), ui.rect(12, 91, 216, 18), ui.BoxStyle{ bg: body_panel, radius: 4 }, ui.TextStyle{ size: 11, color: body_text })
 	} else {
-		children << ui2.label('', tr('notes.search_hint'), ui2.rect(12, 91, 216, 18), ui2.TextStyle{ size: 11, color: body_muted })
+		children << ui.label('', tr('notes.search_hint'), ui.rect(12, 91, 216, 18), ui.TextStyle{ size: 11, color: body_muted })
 	}
 	for row in 0 .. a.page_rows {
 		match_index := a.list_scroll + row
 		if match_index >= a.matched { break }
 		index := a.matches[match_index]
 		title := if index == a.selected { editor_bytes_text(a.title) } else { a.items[index].title }
-		children << ui2.button(a.actions[index], title, ui2.rect(12, f64(114 + row * 30), 216, 26),
-			ui2.BoxStyle{ bg: if index == a.selected { app_accent } else { body_panel }, radius: 4 },
-			ui2.TextStyle{ color: if index == a.selected { app_on_accent } else { body_text }, size: 12 })
+		children << ui.button(a.actions[index], title, ui.rect(12, f64(114 + row * 30), 216, 26),
+			ui.BoxStyle{ bg: if index == a.selected { app_accent } else { body_panel }, radius: 4 },
+			ui.TextStyle{ color: if index == a.selected { app_on_accent } else { body_text }, size: 12 })
 	}
 	if a.matched == 0 {
-		children << ui2.label('', tr('notes.empty'), ui2.rect(12, 118, 216, 50), ui2.TextStyle{ size: 12, color: body_muted })
+		children << ui.label('', tr('notes.empty'), ui.rect(12, 118, 216, 50), ui.TextStyle{ size: 12, color: body_muted })
 	}
 	children << console_button('notes.previous', 'notes.previous', 12, height - 75, 104, false)
 	children << console_button('notes.next', 'notes.next', 124, height - 75, 104, false)
@@ -434,19 +434,19 @@ fn (mut a NotesApp) build(size ui2.Rect) !ui2.Element {
 		if row >= a.wrap_count { break }
 		start := a.wrap_starts[row]
 		end := a.wrapped_end(row)
-		lines << ui2.label('', editor_slice_text(a.body, start, end - start), ui2.rect(8, f64(visible * 18 + 6), f64(width - 276), 18), ui2.TextStyle{ color: body_text, size: 13, font_family: 'mono' })
+		lines << ui.label('', editor_slice_text(a.body, start, end - start), ui.rect(8, f64(visible * 18 + 6), f64(width - 276), 18), ui.TextStyle{ color: body_text, size: 13, font_family: 'mono' })
 	}
 	if a.focus == 2 && a.selected >= 0 {
 		row := a.cursor_row()
 		if row >= a.body_scroll && row < a.body_scroll + a.text_rows {
 			column := editor_columns(a.body, a.wrap_starts[row], a.cursor)
-			lines << ui2.view('', ui2.rect(f64(8 + column * 8), f64(6 + (row - a.body_scroll) * 18), 1, 17), ui2.BoxStyle{ bg: app_accent }, [])
+			lines << ui.view('', ui.rect(f64(8 + column * 8), f64(6 + (row - a.body_scroll) * 18), 1, 17), ui.BoxStyle{ bg: app_accent }, [])
 		}
 	}
-	children << ui2.clickable_view('notes.body', ui2.rect(240, 95, f64(width - 252), f64(height - close_height - 213)), ui2.BoxStyle{ bg: body_panel, radius: 4 }, lines)
+	children << ui.clickable_view('notes.body', ui.rect(240, 95, f64(width - 252), f64(height - close_height - 213)), ui.BoxStyle{ bg: body_panel, radius: 4 }, lines)
 	if a.close_requested {
 		key := if a.discard_pending { 'notes.confirm_discard_hint' } else { 'notes.close_required' }
-		children << ui2.label('', tr(key), ui2.rect(240, f64(height - 178), f64(width - 252), 22), ui2.TextStyle{ color: app_accent, size: 11 })
+		children << ui.label('', tr(key), ui.rect(240, f64(height - 178), f64(width - 252), 22), ui.TextStyle{ color: app_accent, size: 11 })
 		children << console_button('notes.keep_editing', 'notes.keep_editing', 240, height - 150, 146, false)
 		children << console_button('notes.discard', 'notes.discard', 394, height - 150, 140, false)
 		if a.discard_pending {
@@ -455,7 +455,7 @@ fn (mut a NotesApp) build(size ui2.Rect) !ui2.Element {
 	}
 	children << console_field('notes.export_path', editor_bytes_text(a.export_path), 240, height - 108, width - 360, a.focus == 3)
 	children << console_button('notes.export', 'notes.export', width - 112, height - 108, 100, false)
-	children << ui2.label('', tr(if a.export_status.len > 0 { a.export_status } else { a.status }), ui2.rect(240, f64(height - 73), f64(width - 252), 28), ui2.TextStyle{
+	children << ui.label('', tr(if a.export_status.len > 0 { a.export_status } else { a.status }), ui.rect(240, f64(height - 73), f64(width - 252), 28), ui.TextStyle{
 		color: if a.dirty || a.read_failed {
 			app_accent
 		} else {
@@ -464,27 +464,27 @@ fn (mut a NotesApp) build(size ui2.Rect) !ui2.Element {
 		size:  12
 	})
 	a.document_buttons(mut children, width, height)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
-fn notes_history_button(key string, x int, y int, width int, enabled bool) ui2.Element {
-	return ui2.Element{
+fn notes_history_button(key string, x int, y int, width int, enabled bool) ui.Element {
+	return ui.Element{
 		...console_button(key, key, x, y, width, false)
 		enabled: enabled
-		text_style: ui2.TextStyle{ color: if enabled { body_text } else { body_muted }, size: 12, align: .center }
+		text_style: ui.TextStyle{ color: if enabled { body_text } else { body_muted }, size: 12, align: .center }
 		accessibility_label: tr(key)
 	}
 }
 
-fn notes_small_close_button(key string, x int, y int, width int, active bool) ui2.Element {
-	button := control_button(key, tr(key), ui2.rect(f64(x), f64(y), f64(width), 20), if active {
+fn notes_small_close_button(key string, x int, y int, width int, active bool) ui.Element {
+	button := control_button(key, tr(key), ui.rect(f64(x), f64(y), f64(width), 20), if active {
 		.primary
 	} else {
 		.normal
 	}, true)
-	return ui2.Element{
+	return ui.Element{
 		...button
-		text_style: ui2.TextStyle{
+		text_style: ui.TextStyle{
 			...button.text_style
 			size: 9
 		}

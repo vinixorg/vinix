@@ -3,7 +3,7 @@
 module main
 
 import gg
-import ui2
+import ui
 import encoding.base64
 import os
 import processmetrics
@@ -69,7 +69,7 @@ fn test_ui2_window_decoration_setting_is_sent_in_the_initial_handshake() {
 	defer {
 		os.setenv('VINIX_REQUEST_FD', old_request, true)
 		os.setenv('VINIX_RESPONSE_FD', old_response, true)
-		ui2.set_window_decorated(true)
+		ui.set_window_decorated(true)
 	}
 	for decorated in [true, false] {
 		mut request := os.pipe() or { panic(err) }
@@ -77,7 +77,7 @@ fn test_ui2_window_decoration_setting_is_sent_in_the_initial_handshake() {
 		defer { request.close(); response.close() }
 		os.setenv('VINIX_REQUEST_FD', request.read_fd.str(), true)
 		os.setenv('VINIX_RESPONSE_FD', response.write_fd.str(), true)
-		ui2.set_window_decorated(decorated)
+		ui.set_window_decorated(decorated)
 		// Queue a close request so run_window can return after its hello.
 		mut header := []u8{len: 152}
 		header[0] = 0x50
@@ -87,8 +87,8 @@ fn test_ui2_window_decoration_setting_is_sent_in_the_initial_handshake() {
 		header[4] = 11
 		header[5] = 6
 		assert request.write(header) or { panic(err) } == header.len
-		ui2.run_window('Test', 20, 20, fn () ui2.Element {
-			return ui2.view('test', ui2.rect(0, 0, 20, 20), ui2.BoxStyle{}, [])
+		ui.run_window('Test', 20, 20, fn () ui.Element {
+			return ui.view('test', ui.rect(0, 0, 20, 20), ui.BoxStyle{}, [])
 		}, fn (_ string) {})
 		// The server owns and closes these pipe ends.
 		request.read_fd = -1
@@ -107,7 +107,7 @@ fn test_ui2_window_decoration_setting_is_sent_in_the_initial_handshake() {
 __global poll_fixture_builds = 0
 
 fn test_native_poll_only_sends_a_frame_after_a_visible_change() {
-	ui2.native_release_resources()
+	ui.native_release_resources()
 	poll_fixture_builds = 0
 	mut request := os.pipe() or { panic(err) }
 	mut response := os.pipe() or { panic(err) }
@@ -118,7 +118,7 @@ fn test_native_poll_only_sends_a_frame_after_a_visible_change() {
 		response.close()
 		os.setenv('VINIX_REQUEST_FD', old_request, true)
 		os.setenv('VINIX_RESPONSE_FD', old_response, true)
-		ui2.set_window_decorated(true)
+		ui.set_window_decorated(true)
 	}
 	os.setenv('VINIX_REQUEST_FD', request.read_fd.str(), true)
 	os.setenv('VINIX_RESPONSE_FD', response.write_fd.str(), true)
@@ -136,7 +136,7 @@ fn test_native_poll_only_sends_a_frame_after_a_visible_change() {
 		frame_fn: fn (_ voidptr) {
 			poll_fixture_builds++
 			message := if poll_fixture_builds < 3 { 'Waiting' } else { 'Timer update' }
-			ui2.native_add_text(0, 0, message, 12, 0, false, false, false, gg.Rect{ width: 64, height: 64 })
+			ui.native_add_text(0, 0, message, 12, 0, false, false, false, gg.Rect{ width: 64, height: 64 })
 		}
 	)
 	context.run()
@@ -213,13 +213,13 @@ fn test_native_frame_storage_and_cached_text_survive_request_recycling() {
 		context.begin()
 		context.draw_rect_filled(0, 0, 8, 8, gg.red)
 		context.draw_text(0, 0, 'persistent text', gg.TextCfg{})
-		elements := ui2.native_embedded_elements()
+		elements := ui.native_embedded_elements()
 		gg.native_runtime_end()
 		assert elements.len > 0 && elements[0].children[0].text == 'persistent text'
 		assert context.pixels.data == buffer
 		assert context.pixels[..4] == [u8(0), 0, 255, 255]
 	}
-	ui2.native_release_resources()
+	ui.native_release_resources()
 	$if prealloc {
 		unsafe {
 			prealloc_scope_free_after(context.runtime_scope)
@@ -345,29 +345,29 @@ fn test_native_text_survives_the_document_frame_arena() {
 	$if prealloc {
 		unsafe { prealloc_scope_end(scope) }
 	}
-	elements := ui2.native_embedded_elements()
+	elements := ui.native_embedded_elements()
 	assert elements.len > 0 && elements[0].children[0].text == 'temporary frame text'
 	assert elements[0].children[0].frame.x == 2 && elements[0].children[0].frame.y == 3
-	ui2.native_release_resources()
+	ui.native_release_resources()
 	$if prealloc {
 		unsafe { prealloc_scope_free_after(context.host_scope) }
 	}
 }
 
 fn test_memory_samples_update_the_cached_status_bar() {
-	ui2.native_release_resources()
-	defer { ui2.native_release_resources() }
+	ui.native_release_resources()
+	defer { ui.native_release_resources() }
 	mut context := gg.new_context(width: 320, height: 200)
-	ui2.draw_embedded_elements(context, [
-		ui2.view('status-bar', ui2.rect(0, 0, 320, 24), ui2.BoxStyle{}, [
-			ui2.label('footer', 'Hacker News', ui2.rect(0, 0, 192, 24), ui2.TextStyle{}),
-			ui2.label('memory', 'RAM: 80 MB', ui2.rect(192, 0, 128, 24), ui2.TextStyle{}),
+	ui.draw_embedded_elements(context, [
+		ui.view('status-bar', ui.rect(0, 0, 320, 24), ui.BoxStyle{}, [
+			ui.label('footer', 'Hacker News', ui.rect(0, 0, 192, 24), ui.TextStyle{}),
+			ui.label('memory', 'RAM: 80 MB', ui.rect(192, 0, 128, 24), ui.TextStyle{}),
 		]),
 	], map[string]int{}, fn (_ string) {})
-	before := ui2.native_embedded_elements()[0].children
+	before := ui.native_embedded_elements()[0].children
 	for label in ['RAM: 81 MB', 'RAM: 82 MB', 'RAM: unavailable'] {
-		ui2.update_native_memory_label(label)
-		after := ui2.native_embedded_elements()[0].children
+		ui.update_native_memory_label(label)
+		after := ui.native_embedded_elements()[0].children
 		assert after.data == before.data
 		assert after[0].text == 'Hacker News'
 		assert after[1].text == label
@@ -375,8 +375,8 @@ fn test_memory_samples_update_the_cached_status_bar() {
 }
 
 fn test_native_chrome_keeps_favicon_pixels_and_uses_native_buttons() {
-	ui2.native_release_resources()
-	defer { ui2.native_release_resources() }
+	ui.native_release_resources()
+	defer { ui.native_release_resources() }
 	mut context := gg.new_context(width: 320, height: 200)
 	mut pixels := [u8(255), 0, 0, 128, 0, 255, 0, 255]
 	id := context.new_streaming_image(2, 1, 4, gg.StreamingImageConfig{})
@@ -384,16 +384,16 @@ fn test_native_chrome_keeps_favicon_pixels_and_uses_native_buttons() {
 	defer { context.remove_cached_image_by_idx(id) }
 	path := '/root/.cache/vox/favicon.png'
 	elements := [
-		ui2.image('tab-icon-0', path, ui2.rect(0, 0, 16, 16)),
-		ui2.button_with_image('bookmark-open:0', 'Example', path, ui2.rect(0, 20, 120, 24), ui2.BoxStyle{ transparent: true }, ui2.TextStyle{}),
-		ui2.button('back', '‹', ui2.rect(0, 50, 22, 22), ui2.BoxStyle{ transparent: true }, ui2.TextStyle{}),
-		ui2.button('window-close', '', ui2.rect(0, 0, 12, 12), ui2.BoxStyle{ bg: 0xff5f57, radius: 6 }, ui2.TextStyle{}),
+		ui.image('tab-icon-0', path, ui.rect(0, 0, 16, 16)),
+		ui.button_with_image('bookmark-open:0', 'Example', path, ui.rect(0, 20, 120, 24), ui.BoxStyle{ transparent: true }, ui.TextStyle{}),
+		ui.button('back', '‹', ui.rect(0, 50, 22, 22), ui.BoxStyle{ transparent: true }, ui.TextStyle{}),
+		ui.button('window-close', '', ui.rect(0, 0, 12, 12), ui.BoxStyle{ bg: 0xff5f57, radius: 6 }, ui.TextStyle{}),
 	]
 	for _ in 0 .. 2 {
-		ui2.draw_embedded_elements(context, elements, {
+		ui.draw_embedded_elements(context, elements, {
 			path: id
 		}, fn (_ string) {})
-		tree := ui2.native_embedded_elements()
+		tree := ui.native_embedded_elements()
 		assert tree[0].image_path.starts_with('vinix-surface:')
 		bytes := os.read_bytes(tree[0].image_path.all_after('vinix-surface:')) or { panic(err) }
 		active := int(bytes[28])
@@ -406,43 +406,43 @@ fn test_native_chrome_keeps_favicon_pixels_and_uses_native_buttons() {
 		assert tree[1].children[1].frame.x > tree[1].children[0].frame.x
 		assert tree[2].native_style && tree[2].text == ''
 		assert tree[2].children[0].image_path == 'builtin:arrow_left'
-		assert tree[2].children[0].frame == ui2.rect(0, 0, 22, 22)
+		assert tree[2].children[0].frame == ui.rect(0, 0, 22, 22)
 		assert !tree[3].hidden && tree[3].enabled && !tree[3].native_style
-		assert tree[3].action_id == ui2.window_action_close
+		assert tree[3].action_id == ui.window_action_close
 		assert tree[3].box.bg == 0xff5f57 && tree[3].box.radius == 6
 	}
 }
 
 fn test_classic_tabs_keep_shaped_shoulders_gray_strip_and_client_controls() {
-	ui2.native_release_resources()
-	defer { ui2.native_release_resources() }
+	ui.native_release_resources()
+	defer { ui.native_release_resources() }
 	mut context := gg.new_context(width: 180, height: 40)
-	outline := ui2.VectorPath{
-		points: [ui2.VectorPoint{ x: 0, y: 20 }, ui2.VectorPoint{ x: 10, y: 0 },
-			ui2.VectorPoint{ x: 90, y: 0 }, ui2.VectorPoint{ x: 100, y: 20 }]
+	outline := ui.VectorPath{
+		points: [ui.VectorPoint{ x: 0, y: 20 }, ui.VectorPoint{ x: 10, y: 0 },
+			ui.VectorPoint{ x: 90, y: 0 }, ui.VectorPoint{ x: 100, y: 20 }]
 		fill: 0xf7f7f7
 		stroke: 0xadadad
 		stroke_width: 1
 	}
-	tab := ui2.Element{
-		...ui2.view('tab-0', ui2.rect(62, 5, 100, 24), ui2.BoxStyle{ transparent: true }, [
-			ui2.button('tab-close:0', '×', ui2.rect(74, 3, 16, 16), ui2.BoxStyle{ transparent: true }, ui2.TextStyle{}),
+	tab := ui.Element{
+		...ui.view('tab-0', ui.rect(62, 5, 100, 24), ui.BoxStyle{ transparent: true }, [
+			ui.button('tab-close:0', '×', ui.rect(74, 3, 16, 16), ui.BoxStyle{ transparent: true }, ui.TextStyle{}),
 		])
 		vector: outline
 		action_id: 'tabdrag-0'
 		accessibility_role: 'tab'
 	}
-	strip := ui2.view('tab-strip', ui2.rect(0, 0, 180, 29), ui2.BoxStyle{ bg: 0xdbdbdb }, [tab,
-		ui2.button('window-minimize', '', ui2.rect(26, 8, 12, 12), ui2.BoxStyle{ bg: 0xffbd2e, radius: 6 }, ui2.TextStyle{}),
-		ui2.button('window-zoom', '', ui2.rect(42, 8, 12, 12), ui2.BoxStyle{ bg: 0x28c840, radius: 6 }, ui2.TextStyle{}),
+	strip := ui.view('tab-strip', ui.rect(0, 0, 180, 29), ui.BoxStyle{ bg: 0xdbdbdb }, [tab,
+		ui.button('window-minimize', '', ui.rect(26, 8, 12, 12), ui.BoxStyle{ bg: 0xffbd2e, radius: 6 }, ui.TextStyle{}),
+		ui.button('window-zoom', '', ui.rect(42, 8, 12, 12), ui.BoxStyle{ bg: 0x28c840, radius: 6 }, ui.TextStyle{}),
 	])
-	ui2.draw_embedded_elements(context, [strip], map[string]int{}, fn (_ string) {})
-	tree := ui2.native_embedded_elements()[0]
-	assert tree.box.bg == 0xdbdbdb && tree.action_id == ui2.window_action_move
+	ui.draw_embedded_elements(context, [strip], map[string]int{}, fn (_ string) {})
+	tree := ui.native_embedded_elements()[0]
+	assert tree.box.bg == 0xdbdbdb && tree.action_id == ui.window_action_move
 	assert tree.draggable
-	assert tree.children[1].action_id == ui2.window_action_minimize
+	assert tree.children[1].action_id == ui.window_action_minimize
 	assert tree.children[1].box.bg == 0xffbd2e && tree.children[1].box.radius == 6
-	assert tree.children[2].action_id == ui2.window_action_maximize
+	assert tree.children[2].action_id == ui.window_action_maximize
 	assert tree.children[2].box.bg == 0x28c840 && tree.children[2].box.radius == 6
 	rendered := tree.children[0]
 	assert rendered.box.transparent && rendered.action_id == 'tabdrag-0'
@@ -458,14 +458,14 @@ fn test_classic_tabs_keep_shaped_shoulders_gray_strip_and_client_controls() {
 }
 
 fn test_native_document_text_uses_desktop_fonts_and_preserves_clip_and_monospace() {
-	ui2.native_release_resources()
-	defer { ui2.native_release_resources() }
+	ui.native_release_resources()
+	defer { ui.native_release_resources() }
 	mut context := gg.new_context(width: 100, height: 50)
 	context.scissor_rect(5, 6, 80, 30)
 	context.draw_text(2, 3, 'Roboto', gg.TextCfg{ size: 13, bold: true, mono: true })
-	tree := ui2.native_embedded_elements()
+	tree := ui.native_embedded_elements()
 	assert tree.len == 1
-	assert tree[0].frame == ui2.rect(5, 6, 80, 30)
+	assert tree[0].frame == ui.rect(5, 6, 80, 30)
 	label := tree[0].children[0]
 	assert label.text == 'Roboto' && label.text_style.bold
 	assert label.text_style.font_family == 'mono'
@@ -474,41 +474,41 @@ fn test_native_document_text_uses_desktop_fonts_and_preserves_clip_and_monospace
 }
 
 fn test_document_text_baselines_use_the_selected_desktop_face() {
-	ui2.native_release_resources()
-	defer { ui2.native_release_resources() }
+	ui.native_release_resources()
+	defer { ui.native_release_resources() }
 	mut context := gg.new_context(width: 200, height: 100)
 	context.scissor_rect(5, 6, 180, 80)
 	for size in [11, 13, 18, 28] {
 		for bold in [false, true] {
 			for mono in [false, true] {
-				ascent := ui2.native_text_ascent(size, bold, mono)
+				ascent := ui.native_text_ascent(size, bold, mono)
 				assert ascent > 0
 				context.draw_text(10, 40 - ascent, 'Link gyp', gg.TextCfg{size: size, bold: bold, mono: mono})
-				label := ui2.native_embedded_elements()[0].children[0]
+				label := ui.native_embedded_elements()[0].children[0]
 				assert int(label.frame.y) + 6 + ascent == 40
 				assert label.frame.height >= ascent
 			}
 		}
 	}
-	assert ui2.native_text_ascent(13, false, false) == 13
-	assert ui2.native_text_ascent(13, false, true) == 14
+	assert ui.native_text_ascent(13, false, false) == 13
+	assert ui.native_text_ascent(13, false, true) == 14
 }
 
 fn test_document_buttons_use_native_bezels_and_leave_input_to_the_dom() {
-	ui2.native_release_resources()
-	defer { ui2.native_release_resources() }
+	ui.native_release_resources()
+	defer { ui.native_release_resources() }
 	mut context := gg.new_context(width: 200, height: 100)
 	context.scissor_rect(5, 6, 180, 80)
 	mut storage := voidptr(unsafe { nil })
 	for index in 0 .. 64 {
 		enabled := index % 2 == 0
 		context.draw_native_button(2, 3, 100, 24, enabled)
-		tree := ui2.native_embedded_elements()
-		assert tree.len == 1 && tree[0].frame == ui2.rect(5, 6, 180, 80)
+		tree := ui.native_embedded_elements()
+		assert tree.len == 1 && tree[0].frame == ui.rect(5, 6, 180, 80)
 		control := tree[0].children[0]
 		assert control.kind == .button && control.native_style
 		assert control.enabled == enabled && control.box.radius == 4
-		assert control.frame == ui2.rect(-3, -3, 100, 24)
+		assert control.frame == ui.rect(-3, -3, 100, 24)
 		assert control.id == '' && control.action_id == '' && !control.clickable
 		if index == 0 { storage = tree[0].children.data }
 		assert storage == tree[0].children.data
@@ -518,7 +518,7 @@ fn test_document_buttons_use_native_bezels_and_leave_input_to_the_dom() {
 		context.draw_text(10, 7, 'Caption', gg.TextCfg{})
 		context.draw_native_button(2, 35, 100, 24, false)
 		context.draw_text(10, 39, 'Disabled', gg.TextCfg{})
-		tree := ui2.native_embedded_elements()
+		tree := ui.native_embedded_elements()
 		assert tree.len == 4
 		assert tree[0].children[0].kind == .button && tree[1].children[0].kind == .label
 		assert tree[2].children[0].kind == .button && tree[3].children[0].kind == .label

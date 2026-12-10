@@ -6,7 +6,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 
 fn C.vinix_heap_count() u32
 
@@ -43,15 +43,15 @@ fn policy_recovery_service(args []string) !bool {
 	return true
 }
 
-fn policy_recovery_element(tree ui2.Element, id string) !ui2.Element {
+fn policy_recovery_element(tree ui.Element, id string) !ui.Element {
 	for child in tree.children { if child.id == id { return child } }
 	return error('policy recovery element is absent: ' + id)
 }
 
 fn policy_recovery_geometry(mut app SoftwareApp, state string) ! {
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 400, 300), ui2.rect(0, 0, 180, 96),
-		ui2.rect(0, 0, 180, 129), ui2.rect(0, 0, 180, 130), ui2.rect(0, 0, 180, 167),
-		ui2.rect(0, 0, 180, 168), ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 319, 239)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 400, 300), ui.rect(0, 0, 180, 96),
+		ui.rect(0, 0, 180, 129), ui.rect(0, 0, 180, 130), ui.rect(0, 0, 180, 167),
+		ui.rect(0, 0, 180, 168), ui.rect(0, 0, 180, 220), ui.rect(0, 0, 319, 239)]! {
 		tree := app.build(size)!
 		defer { free_window_tree(tree) }
 		for index, child in tree.children {
@@ -111,7 +111,7 @@ fn policy_recovery_wait(mut app SoftwareApp, expected_output int) ! {
 }
 
 fn policy_recovery_activate(mut app SoftwareApp, id string) ! {
-	tree := app.build(ui2.rect(0, 0, 320, 240))!
+	tree := app.build(ui.rect(0, 0, 320, 240))!
 	defer { free_window_tree(tree) }
 	button := policy_recovery_element(tree, id)!
 	app.handle(button.id)!
@@ -185,9 +185,9 @@ fn policy_recovery_functional() ! {
 }
 
 fn policy_recovery_render_cycle(mut app SoftwareApp) ! {
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 400, 300), ui2.rect(0, 0, 180, 96),
-		ui2.rect(0, 0, 180, 129), ui2.rect(0, 0, 180, 130), ui2.rect(0, 0, 180, 167),
-		ui2.rect(0, 0, 180, 168), ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 319, 239)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 400, 300), ui.rect(0, 0, 180, 96),
+		ui.rect(0, 0, 180, 129), ui.rect(0, 0, 180, 130), ui.rect(0, 0, 180, 167),
+		ui.rect(0, 0, 180, 168), ui.rect(0, 0, 180, 220), ui.rect(0, 0, 319, 239)]! {
 		free_window_tree(app.build(size)!)
 	}
 }

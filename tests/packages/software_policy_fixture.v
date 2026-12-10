@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import encoding.utf8
 import desktop.packagecore
 import tools.packages.pkgprotocol
@@ -68,7 +68,7 @@ fn check_software_policy() ! {
 	defer { os.rm(receipt) or {}; os.unsetenv('VINIX_SOFTWARE_POLICY_FIXTURE') }
 	mut app := SoftwareApp{ administration_required: true, service_path: os.executable(), output: []u8{cap: 8192}, query: []u8{cap: 256} }
 	app.handle('software.deployment')!
-	deployment := app.build(ui2.rect(0, 0, 640, 610))!
+	deployment := app.build(ui.rect(0, 0, 640, 610))!
 	assert deployment.children.any(it.id == 'software.policy')
 	free_window_tree(deployment)
 	app.handle('software.policy')!
@@ -102,7 +102,7 @@ fn check_software_policy() ! {
 	assert app.policy_pages[app.policy_page].title.contains('Proposed') && app.policy_pages[app.policy_page].text.contains('No permissions')
 	app.handle('software.policy.previous')!
 	assert app.policy_pages[app.policy_page].title.contains('Previous')
-	tree := app.build(ui2.rect(0, 0, 640, 610))!
+	tree := app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.id == 'software.policy.confirm') && !tree.children.any(it.id == 'software.policy.path')
 	free_window_tree(tree)
 	app.handle('software.policy.cancel')!
@@ -134,7 +134,7 @@ fn check_software_policy() ! {
 		assert !app.policy_review_ready && app.policy_pending == ''
 		if path == '/stale-policy' {
 			assert !app.policy_ready && app.policy_pages.len == 0
-			failed := app.build(ui2.rect(0, 0, 640, 610))!
+			failed := app.build(ui.rect(0, 0, 640, 610))!
 			assert failed.children.any(it.id == 'software.policy.reload') && !failed.children.any(it.id == 'software.policy.confirm')
 			free_window_tree(failed)
 			app.handle('software.policy.reload')!; wait_for_software(mut app)
@@ -201,7 +201,7 @@ fn check_software_policy_reader(mut app SoftwareApp) ! {
 		assert editor_bytes_text(bytes) == expected
 		unsafe { bytes.free(); titled.free(); expected.free() }
 	}
-	home := app.build(ui2.rect(0, 0, 320, 240))!
+	home := app.build(ui.rect(0, 0, 320, 240))!
 	assert home.children.any(it.id == 'software.policy.read')
 	assert home.children.any(it.id == if reviewing { 'software.policy.cancel' } else { 'software.policy.back' })
 	free_window_tree(home)
@@ -210,7 +210,7 @@ fn check_software_policy_reader(mut app SoftwareApp) ! {
 	for index, short in app.policy_compact_pages {
 		canonical := app.policy_pages[short.source_page]
 		if canonical.section != app.policy_section { app.key_input('\t'); assert app.policy_section == canonical.section }
-		for size in [ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240)]! {
 			tree := app.build(size)!
 			assert app.policy_compact_mode && app.policy_compact_page == index && app.policy_page == short.source_page
 			details_fixture_rendered_lines(&tree, short.text, 14, 118, int(size.width) - 28, 18, 12)
@@ -244,8 +244,8 @@ fn check_software_policy_reader(mut app SoftwareApp) ! {
 	app.key_input('\x1b[D'); assert app.policy_compact_page == 0
 	app.key_input('\x1b[C'); app.key_input('\x1b[C')
 	anchor := app.policy_compact_page; canonical := app.policy_page
-	for size in [ui2.rect(0, 0, 900, 660), ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 180, 96),
-		ui2.rect(0, 0, 160, 240), ui2.rect(0, 0, 320, 240)]! {
+	for size in [ui.rect(0, 0, 900, 660), ui.rect(0, 0, 180, 220), ui.rect(0, 0, 180, 96),
+		ui.rect(0, 0, 160, 240), ui.rect(0, 0, 320, 240)]! {
 		tree := app.build(size)!
 		assert app.policy_compact_page == anchor && app.policy_page == canonical && app.policy_section == 0
 		assert tree.children.any(it.id == 'software.policy.reader.back')
@@ -260,9 +260,9 @@ fn check_software_policy_reader(mut app SoftwareApp) ! {
 		}
 		free_window_tree(tree)
 	}
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	app.key_input('\x1b[6~')
-	free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+	free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 	assert app.policy_compact_pages[app.policy_compact_page].source_page == app.policy_page
 	if app.policy_page != canonical {
 		assert app.policy_compact_page == 0 || app.policy_compact_pages[app.policy_compact_page - 1].source_page != app.policy_page

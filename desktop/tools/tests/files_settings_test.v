@@ -2,9 +2,9 @@
 module main
 
 import os
-import ui2
+import ui
 
-fn files_settings_has_id(element ui2.Element, id string) bool {
+fn files_settings_has_id(element ui.Element, id string) bool {
 	if element.id == id { return true }
 	for child in element.children {
 		if files_settings_has_id(child, id) { return true }
@@ -34,7 +34,7 @@ fn test_files_settings_window_updates_files_in_both_views() {
 		settings_only: true
 	}
 	settings_app.files.settings = default_files_settings()
-	tree := settings_app.build(ui2.rect(0, 0, 540, 520)) or { panic(err) }
+	tree := settings_app.build(ui.rect(0, 0, 540, 520)) or { panic(err) }
 	assert files_settings_has_id(tree, files_settings_hidden)
 	assert !files_settings_has_id(tree, files_action_up)
 	free_tree(tree)
@@ -176,12 +176,12 @@ fn test_files_tag_sidebar_opens_tagged_items() {
 	app.settings = default_files_settings()
 	app.settings.toggle_tag(item, 0)
 	app.browser.read(root.clone())
-	list := app.build(ui2.rect(0, 0, 700, 400)) or { panic(err) }
+	list := app.build(ui.rect(0, 0, 700, 400)) or { panic(err) }
 	assert files_settings_has_id(list, '${files_action_tag_prefix}0')
 	free_tree(list)
 	app.handle('${files_action_tag_prefix}0') or { panic(err) }
 	assert app.active_tag_id == 0
-	tagged := app.build(ui2.rect(0, 0, 700, 400)) or { panic(err) }
+	tagged := app.build(ui.rect(0, 0, 700, 400)) or { panic(err) }
 	assert files_settings_has_id(tagged, '${files_action_tag_row}0')
 	free_tree(tagged)
 	app.handle('${files_action_tag_row}0') or { panic(err) }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (c) 2026 Alexander Medvednikov
 module main
-import ui2
+import ui
 import desktop.workflowcore
 
 fn (mut app GrapherApp) prepare_graph_service() bool {
@@ -67,10 +67,10 @@ fn (mut app GrapherApp) graph_document_action(action string) bool {
 	return true
 }
 
-fn (app &GrapherApp) graph_document_buttons(mut children []ui2.Element, width int, y int) {
+fn (app &GrapherApp) graph_document_buttons(mut children []ui.Element, width int, y int) {
 	button_width := (width - 32) / 3
 	for i, pair in [['grapher.document.save', 'Save']!, ['grapher.document.recover', 'Recover draft']!, ['grapher.document.version', 'Previous version']!]! {
-		children << control_button(pair[0], pair[1], ui2.rect(f64(12 + i * (button_width + 4)), f64(y), f64(button_width), 24),
+		children << control_button(pair[0], pair[1], ui.rect(f64(12 + i * (button_width + 4)), f64(y), f64(button_width), 24),
 			.normal, true)
 	}
 }

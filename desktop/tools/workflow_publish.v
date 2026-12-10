@@ -23,11 +23,11 @@ fn main() {
 	workflowbuild.run('git', ['archive', 'HEAD', 'desktop', 'gfx', 'build-support/aarch64-cc-shim', 'build-support/stage-v-runtime.v', 'tools/accounts', 'tools/packages', '-o', '${work}/source.tar']) or { panic(err) }
 	workflowbuild.run('tar', ['-xf', '${work}/source.tar', '-C', '${work}/source']) or { panic(err) }
 	source := '${work}/source'
-	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { if os.is_file('${root}/../ui2/v.mod') { '${root}/../ui2' } else { '${root}/third_party/ui2' } }
+	ui := os.getenv_opt('VINIX_UI2_SOURCE') or { if os.is_file('${root}/../ui/v.mod') { '${root}/../ui' } else { '${root}/third_party/ui' } }
 	appdir := '${work}/app'
 	workflowbuild.stage(source, ui, appdir, true) or { eprintln(err); exit(1) }
 	v := os.getenv_opt('V') or { '/Users/alex/code/v/v' }
-	workflowbuild.run(v, ['-no-memory-limit', '-os', 'linux', '-arch', 'arm64', '-gc', 'none', '-manualfree', '-enable-globals', '-prod', '-d', 'glibc', '-d', 'ui2_headless', '-path', '@vlib|${appdir}/modules|@vmodules|${source}|${root}/third_party|${source}/tools/accounts', '-o', '${appdir}/desktop.c', appdir]) or { eprintln(err); exit(1) }
+	workflowbuild.run(v, ['-no-memory-limit', '-os', 'linux', '-arch', 'arm64', '-gc', 'none', '-manualfree', '-enable-globals', '-prod', '-d', 'glibc', '-d', 'ui_headless', '-path', '@vlib|${appdir}/modules|@vmodules|${source}|${root}/third_party|${source}/tools/accounts', '-o', '${appdir}/desktop.c', appdir]) or { eprintln(err); exit(1) }
 	// What V links with #flag rather than emitting into desktop.c: the segfault
 	// handler, os.execute's capture and ui2's fontstash, from this same compiler.
 	runtime := '${work}/v-runtime'

@@ -6,7 +6,7 @@
 // Battery presentation shared by Settings and the device-backed client.
 module main
 
-import ui2
+import ui
 
 // Static strings survive the element tree and do not allocate on every frame.
 const battery_percentage_labels = [
@@ -238,17 +238,17 @@ fn battery_graph_x(at_ms u64, end_ms u64, width int) int {
 // A 24-hour step graph mirrors what the integer-only battery device actually
 // knows: horizontal segments between observed percentage changes. It does not
 // invent intermediate precision or turn gaps into zero charge.
-fn battery_graph(history &BatteryHistory, x int, y int, width int, height int) ui2.Element {
+fn battery_graph(history &BatteryHistory, x int, y int, width int, height int) ui.Element {
 	mut lines := frame_elements(battery_history_capacity * 2 + 8)
 	for quarter in 1 .. 4 {
 		grid_y := quarter * height / 4
-		lines << ui2.view('', ui2.rect(0, f64(grid_y), f64(width), 1), ui2.BoxStyle{
+		lines << ui.view('', ui.rect(0, f64(grid_y), f64(width), 1), ui.BoxStyle{
 			bg: battery_graph_rule
 		}, [])
 	}
 	for quarter in 1 .. 4 {
 		grid_x := quarter * width / 4
-		lines << ui2.view('', ui2.rect(f64(grid_x), 0, 1, f64(height)), ui2.BoxStyle{
+		lines << ui.view('', ui.rect(f64(grid_x), 0, 1, f64(height)), ui.BoxStyle{
 			bg: battery_graph_rule
 		}, [])
 	}
@@ -280,12 +280,12 @@ fn battery_graph(history &BatteryHistory, x int, y int, width int, height int) u
 			}
 			previous_y := battery_graph_y(previous_percent, height)
 			segment_width := if sample_x > previous_x { sample_x - previous_x + 1 } else { 2 }
-			lines << ui2.view('', ui2.rect(f64(previous_x), f64(previous_y), f64(segment_width), 2), ui2.BoxStyle{ bg: battery_level }, [])
+			lines << ui.view('', ui.rect(f64(previous_x), f64(previous_y), f64(segment_width), 2), ui.BoxStyle{ bg: battery_level }, [])
 			if sample.percent != previous_percent {
 				sample_y := battery_graph_y(sample.percent, height)
 				top := if sample_y < previous_y { sample_y } else { previous_y }
 				bottom := if sample_y > previous_y { sample_y } else { previous_y }
-				lines << ui2.view('', ui2.rect(f64(sample_x), f64(top), 2, f64(bottom - top + 2)), ui2.BoxStyle{ bg: battery_level }, [])
+				lines << ui.view('', ui.rect(f64(sample_x), f64(top), 2, f64(bottom - top + 2)), ui.BoxStyle{ bg: battery_level }, [])
 			}
 			previous_percent = sample.percent
 			previous_x = sample_x
@@ -300,9 +300,9 @@ fn battery_graph(history &BatteryHistory, x int, y int, width int, height int) u
 				} else {
 					2
 				}
-				lines << ui2.view('', ui2.rect(f64(previous_x), f64(previous_y), f64(segment_width), 2), ui2.BoxStyle{ bg: battery_level }, [])
+				lines << ui.view('', ui.rect(f64(previous_x), f64(previous_y), f64(segment_width), 2), ui.BoxStyle{ bg: battery_level }, [])
 				if history.contiguous {
-					lines << ui2.view('settings.battery.graph.current', ui2.rect(f64(width - 5), f64(previous_y - 2), 6, 6), ui2.BoxStyle{
+					lines << ui.view('settings.battery.graph.current', ui.rect(f64(width - 5), f64(previous_y - 2), 6, 6), ui.BoxStyle{
 						bg: battery_level
 						radius: 3
 					}, [])
@@ -310,7 +310,7 @@ fn battery_graph(history &BatteryHistory, x int, y int, width int, height int) u
 			}
 		}
 	}
-	return ui2.view('settings.battery.graph', ui2.rect(f64(x), f64(y), f64(width), f64(height)), ui2.BoxStyle{
+	return ui.view('settings.battery.graph', ui.rect(f64(x), f64(y), f64(width), f64(height)), ui.BoxStyle{
 		bg: body_panel
 		radius: 6
 	}, lines)
@@ -318,8 +318,8 @@ fn battery_graph(history &BatteryHistory, x int, y int, width int, height int) u
 
 // settings_label with a name, for the lines that say different things for
 // different sources.
-fn battery_named_label(id string, text string, x int, y int, width int, color u32) ui2.Element {
-	return ui2.label(id, text, ui2.rect(f64(x), f64(y), f64(width), 22), ui2.TextStyle{
+fn battery_named_label(id string, text string, x int, y int, width int, color u32) ui.Element {
+	return ui.label(id, text, ui.rect(f64(x), f64(y), f64(width), 22), ui.TextStyle{
 		color: color
 		size:  13
 	})
@@ -327,31 +327,31 @@ fn battery_named_label(id string, text string, x int, y int, width int, color u3
 
 // A percentage with nothing else known about it draws as one /dev/battery
 // reported.
-fn battery_settings_elements(percent int, history &BatteryHistory, x int, inner int) []ui2.Element {
+fn battery_settings_elements(percent int, history &BatteryHistory, x int, inner int) []ui.Element {
 	return battery_reading_elements(BatteryReading{
 		percent: percent
 		source:  .device
 	}, history, x, inner)
 }
 
-fn battery_reading_elements(reading BatteryReading, history &BatteryHistory, x int, inner int) []ui2.Element {
+fn battery_reading_elements(reading BatteryReading, history &BatteryHistory, x int, inner int) []ui.Element {
 	percent := reading.percent
 	available := percent >= 0 && percent <= 100
 	outlook := battery_outlook(reading, history)
 	estimate := outlook.estimate
 	stat_width := (inner - 16) / 2
 	mut children := frame_elements(16)
-	children << ui2.label('settings.battery.title', tr('settings.category.battery'), ui2.rect(f64(x), 16, f64(inner), 28), ui2.TextStyle{ color: body_heading, size: 20, bold: true })
+	children << ui.label('settings.battery.title', tr('settings.category.battery'), ui.rect(f64(x), 16, f64(inner), 28), ui.TextStyle{ color: body_heading, size: 20, bold: true })
 	children << settings_label(tr('settings.battery.built_in'), x, 46, inner, body_muted)
-	children << ui2.view('', ui2.rect(f64(x), 76, f64(inner), 1), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(x), 76, f64(inner), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
 	children << settings_label(tr('settings.battery.current_charge'), x, 88, stat_width, body_heading)
-	children << ui2.label('settings.battery.percent', if available {
+	children << ui.label('settings.battery.percent', if available {
 		battery_percentage_text(percent)
 	} else {
 		tr('settings.battery.unavailable')
-	}, ui2.rect(f64(x), 108, f64(stat_width), 34), ui2.TextStyle{
+	}, ui.rect(f64(x), 108, f64(stat_width), 34), ui.TextStyle{
 		color: if available { body_heading } else { body_muted }
 		size: 28
 		bold: true
@@ -363,12 +363,12 @@ fn battery_reading_elements(reading BatteryReading, history &BatteryHistory, x i
 	} else {
 		tr('settings.battery.estimated_remaining')
 	}, x + stat_width + 16, 88, stat_width, body_heading)
-	children << ui2.label('settings.battery.estimate', battery_remaining_text(estimate), ui2.rect(f64(x + stat_width + 16), 110, f64(stat_width), 30), ui2.TextStyle{
+	children << ui.label('settings.battery.estimate', battery_remaining_text(estimate), ui.rect(f64(x + stat_width + 16), 110, f64(stat_width), 30), ui.TextStyle{
 		color: if estimate == battery_estimate_unavailable { body_muted } else { body_heading }
 		size: 19
 		bold: true
 	})
-	children << ui2.view('settings.battery.track', ui2.rect(f64(x), 148, f64(inner), 10), ui2.BoxStyle{ bg: body_rule, radius: 4 }, [])
+	children << ui.view('settings.battery.track', ui.rect(f64(x), 148, f64(inner), 10), ui.BoxStyle{ bg: body_rule, radius: 4 }, [])
 	children << battery_named_label('settings.battery.state', battery_state_text(reading), x, 164, inner, if available {
 		body_muted
 	} else {
@@ -377,10 +377,10 @@ fn battery_reading_elements(reading BatteryReading, history &BatteryHistory, x i
 	children << settings_label(tr('settings.battery.history'), x, 190, inner, body_heading)
 	children << battery_graph(history, x, 214, inner, 76)
 	children << settings_label(tr('settings.battery.day_ago'), x, 294, inner / 2, body_muted)
-	children << ui2.label('', tr('settings.battery.now'), ui2.rect(f64(x + inner / 2), 294, f64(inner / 2), 16), ui2.TextStyle{ color: body_muted, size: 11, align: .right })
-	children << settings_button('settings.refresh', tr('settings.battery.refresh'), ui2.rect(f64(x), 326, 80, 30), true)
+	children << ui.label('', tr('settings.battery.now'), ui.rect(f64(x + inner / 2), 294, f64(inner / 2), 16), ui.TextStyle{ color: body_muted, size: 11, align: .right })
+	children << settings_button('settings.refresh', tr('settings.battery.refresh'), ui.rect(f64(x), 326, 80, 30), true)
 	if available && percent > 0 {
-		children << ui2.view('settings.battery.fill', ui2.rect(f64(x), 148, f64(inner * percent / 100), 10), ui2.BoxStyle{ bg: battery_level, radius: 4 }, [])
+		children << ui.view('settings.battery.fill', ui.rect(f64(x), 148, f64(inner * percent / 100), 10), ui.BoxStyle{ bg: battery_level, radius: 4 }, [])
 	}
 	children << battery_named_label('settings.battery.footer', if reading.source == .supply {
 		tr('settings.battery.footer_supply')

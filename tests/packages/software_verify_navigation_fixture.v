@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import desktop.packagecore
 import tools.packages.pkgprotocol
 
@@ -81,7 +81,7 @@ fn check_software_verify_navigation() ! {
 				assert app.status.contains('waiting for the service to exit') && !app.status.contains('files and launchers verified')
 				assert editor_bytes_text(app.output).contains('files and launchers verified')
 			}
-			for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+			for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 				tree := app.build(size)!
 				assert tree.children.any(it.id == 'software.verify.stop') && tree.children.any(it.text == app.status)
 				assert tree.children.any(it.id == 'software.progress') == (mode != 'partial')
@@ -99,7 +99,7 @@ fn check_software_verify_navigation() ! {
 			assert app.output.len == 0 && !app.output_truncated && !app.poll() && app.status.contains('Verification stopped')
 			assert app.rows.len == 1 && app.selected == 0 && app.filter == 1 && app.matching == [0]
 			assert app.catalog_error == 'catalog expired' && app.update_error == 'publisher revoked'
-			full := app.build(ui2.rect(0, 0, 640, 610))!
+			full := app.build(ui.rect(0, 0, 640, 610))!
 			assert full.children.any(it.id == 'software.verify') && !full.children.any(it.id == 'software.verify.stop')
 			free_window_tree(full)
 		}
@@ -112,7 +112,7 @@ fn check_software_verify_navigation() ! {
 		if mode == 'failed' {
 			assert app.status.contains('Storage read failed') && !app.status.contains('files and launchers verified')
 			assert app.failure_pages.len > 0 && app.failure_heading.contains('exit 24')
-			compact := app.build(ui2.rect(0, 0, 320, 240))!
+			compact := app.build(ui.rect(0, 0, 320, 240))!
 			assert compact.children.any(it.id == 'software.failure'); free_window_tree(compact)
 			app.handle('software.failure')!; app.key_input('\x1b'); assert !app.failure_mode
 		} else {
@@ -131,7 +131,7 @@ fn check_software_verify_navigation() ! {
 		pid := protected.worker.pid
 		wait_for_verify_navigation_output(mut protected, 'protected-' + operation)
 		assert protected.progress_seen && protected.progress_snapshot.phase == 'verify' && !protected.verification_running() && !protected.prepare_close()
-		for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+		for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 			tree := protected.build(size)!
 			assert !tree.children.any(it.id == 'software.verify.stop'); free_window_tree(tree)
 		}
@@ -158,13 +158,13 @@ fn check_software_verify_navigation_memory() ! {
 				// allocation measurement. Functional barriers above use real children.
 				app.worker = os.new_process('/fixture-not-executed'.clone()); app.worker_verify = true
 				app.operation_output(unsafe { tos(live.str, 8) }); app.operation_output(unsafe { tos(live.str + 8, live.len - 8) })
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.operation_output(complete); app.operation_line('Installed package files and launchers verified.')
 				assert app.status.contains('waiting for the service to exit')
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.key_input('\x1b'); assert app.worker == unsafe { nil } && !app.progress_seen && app.output.len == 0
 				app.capture_failure(arguments, 24)
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!); free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				app.clear_failure()
 			}
 		}

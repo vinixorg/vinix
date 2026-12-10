@@ -2,7 +2,7 @@
 // Metadata and table layout for Files' list view.
 module main
 
-import ui2
+import ui
 
 const files_action_sort_name = 'files.list.sort.name'
 const files_action_sort_modified = 'files.list.sort.modified'
@@ -246,31 +246,31 @@ fn (mut a FileBrowserApp) follow_language() {
 	}
 }
 
-fn files_list_separator(x int) ui2.Element {
-	return ui2.view('', ui2.rect(f64(x), files_header_height() + 5, 1,
-		files_list_header_height() - 10), ui2.BoxStyle{ bg: body_rule }, [])
+fn files_list_separator(x int) ui.Element {
+	return ui.view('', ui.rect(f64(x), files_header_height() + 5, 1,
+		files_list_header_height() - 10), ui.BoxStyle{ bg: body_rule }, [])
 }
 
 // label says what clicking does ("Sort by Size"). It belongs to the
 // translation table: the tree is rebuilt for every frame the window is drawn
 // in, and nothing frees the strings it holds. Each column has its own key
 // because languages decline the column's name after "by".
-fn files_list_header_sort_target(mut children []ui2.Element, action string, label string,
+fn files_list_header_sort_target(mut children []ui.Element, action string, label string,
 	x int, width int, selected bool, descending bool) {
 	if selected {
-		children << ui2.Element{
-			...ui2.image('', if descending { 'builtin:arrow_down' } else { 'builtin:arrow_up' },
-				ui2.rect(f64(x + width - 19), files_header_height() + if files_catalina {
+		children << ui.Element{
+			...ui.image('', if descending { 'builtin:arrow_down' } else { 'builtin:arrow_up' },
+				ui.rect(f64(x + width - 19), files_header_height() + if files_catalina {
 				3
 			} else {
 				9
 			}, 11, 11))
-			text_style: ui2.TextStyle{ color: body_heading }
+			text_style: ui.TextStyle{ color: body_heading }
 		}
 	}
-	children << ui2.Element{
-		...ui2.clickable_view(action, ui2.rect(f64(x), files_header_height(), f64(width),
-			files_list_header_height()), ui2.BoxStyle{ transparent: true }, [])
+	children << ui.Element{
+		...ui.clickable_view(action, ui.rect(f64(x), files_header_height(), f64(width),
+			files_list_header_height()), ui.BoxStyle{ transparent: true }, [])
 		tooltip:             label
 		accessibility_label: label
 		accessibility_value: if selected {
@@ -281,35 +281,35 @@ fn files_list_header_sort_target(mut children []ui2.Element, action string, labe
 	}
 }
 
-fn files_list_header(mut children []ui2.Element, x int, width int, layout FilesListLayout,
+fn files_list_header(mut children []ui.Element, x int, width int, layout FilesListLayout,
 	sort_column FilesListSortColumn, descending bool) {
 	y := files_header_height()
-	children << ui2.view('', ui2.rect(f64(x), y, f64(width), files_list_header_height()),
-		ui2.BoxStyle{ bg: body_panel }, [])
-	children << ui2.label('files.list.header.name', tr('files.list.name'), ui2.rect(f64(x + files_padding + 24),
-		y + 2, f64(layout.name_end - files_padding - 32), files_list_header_height() - 4), ui2.TextStyle{
+	children << ui.view('', ui.rect(f64(x), y, f64(width), files_list_header_height()),
+		ui.BoxStyle{ bg: body_panel }, [])
+	children << ui.label('files.list.header.name', tr('files.list.name'), ui.rect(f64(x + files_padding + 24),
+		y + 2, f64(layout.name_end - files_padding - 32), files_list_header_height() - 4), ui.TextStyle{
 		color: if sort_column == .name { body_heading } else { body_muted }
 		size:  12
 		bold:  sort_column == .name
 	})
 	if layout.show_modified {
-		children << ui2.label('files.list.header.modified', tr('files.list.modified'),
-			ui2.rect(f64(x + layout.modified_x + 7), y + 2,
-				f64(layout.modified_width - 12), files_list_header_height() - 4), ui2.TextStyle{
+		children << ui.label('files.list.header.modified', tr('files.list.modified'),
+			ui.rect(f64(x + layout.modified_x + 7), y + 2,
+				f64(layout.modified_width - 12), files_list_header_height() - 4), ui.TextStyle{
 				color: if sort_column == .modified { body_heading } else { body_muted }
 				size:  12
 				bold:  sort_column == .modified
 			})
 	}
-	children << ui2.label('files.list.header.size', tr('files.list.size'), ui2.rect(f64(x + layout.size_x + 6),
-		y + 2, f64(layout.size_width - 10), files_list_header_height() - 4), ui2.TextStyle{
+	children << ui.label('files.list.header.size', tr('files.list.size'), ui.rect(f64(x + layout.size_x + 6),
+		y + 2, f64(layout.size_width - 10), files_list_header_height() - 4), ui.TextStyle{
 		color: if sort_column == .size { body_heading } else { body_muted }
 		size:  12
 		bold:  sort_column == .size
 	})
 	if layout.show_kind {
-		children << ui2.label('files.list.header.kind', tr('files.list.kind'), ui2.rect(f64(x + layout.kind_x + 7),
-			y + 2, f64(layout.kind_width - 10), files_list_header_height() - 4), ui2.TextStyle{
+		children << ui.label('files.list.header.kind', tr('files.list.kind'), ui.rect(f64(x + layout.kind_x + 7),
+			y + 2, f64(layout.kind_width - 10), files_list_header_height() - 4), ui.TextStyle{
 			color: if sort_column == .kind { body_heading } else { body_muted }
 			size:  12
 			bold:  sort_column == .kind
@@ -318,8 +318,8 @@ fn files_list_header(mut children []ui2.Element, x int, width int, layout FilesL
 	children << files_list_separator(x + layout.size_x)
 	if layout.show_modified { children << files_list_separator(x + layout.modified_x) }
 	if layout.show_kind { children << files_list_separator(x + layout.kind_x) }
-	children << ui2.view('', ui2.rect(f64(x), y + files_list_header_height() - 1,
-		f64(width), 1), ui2.BoxStyle{ bg: body_rule }, [])
+	children << ui.view('', ui.rect(f64(x), y + files_list_header_height() - 1,
+		f64(width), 1), ui.BoxStyle{ bg: body_rule }, [])
 	files_list_header_sort_target(mut children, files_action_sort_name, tr('files.list.sort_by_name'), x,
 		layout.name_end, sort_column == .name, descending)
 	if layout.show_modified {
@@ -336,14 +336,14 @@ fn files_list_header(mut children []ui2.Element, x int, width int, layout FilesL
 }
 
 fn files_list_row_children(entry &FileEntry, settings &FilesSettings, tag_color u32,
-	layout FilesListLayout) []ui2.Element {
+	layout FilesListLayout) []ui.Element {
 	mut row := frame_elements(5)
-	row << ui2.button_with_image('', '', if entry.is_dir {
+	row << ui.button_with_image('', '', if entry.is_dir {
 		'builtin:folder'
 	} else {
 		'builtin:file'
 	},
-		ui2.rect(files_padding, 4, 16, 16), ui2.BoxStyle{ transparent: true }, ui2.TextStyle{
+		ui.rect(files_padding, 4, 16, 16), ui.BoxStyle{ transparent: true }, ui.TextStyle{
 			color: if entry.is_dir && settings.tint_folders && tag_color != 0 {
 				tag_color
 			} else if entry.is_dir {
@@ -356,30 +356,30 @@ fn files_list_row_children(entry &FileEntry, settings &FilesSettings, tag_color 
 	mut name_width := layout.name_end - name_x - 8
 	if tag_color != 0 { name_width -= 12 }
 	if name_width < 1 { name_width = 1 }
-	row << ui2.label('', entry.name, ui2.rect(f64(name_x), 0, f64(name_width), files_row_height()),
-		ui2.TextStyle{
+	row << ui.label('', entry.name, ui.rect(f64(name_x), 0, f64(name_width), files_row_height()),
+		ui.TextStyle{
 			color: if entry.is_dir { body_heading } else { body_text }
 			size:  13
 		})
 	if tag_color != 0 {
-		row << ui2.view('', ui2.rect(f64(layout.name_end - 15), 9, 7, 7), ui2.BoxStyle{
+		row << ui.view('', ui.rect(f64(layout.name_end - 15), 9, 7, 7), ui.BoxStyle{
 			bg:     tag_color
 			radius: 4
 		}, [])
 	}
 	if layout.show_modified {
-		row << ui2.label('', entry.modified_text, ui2.rect(f64(layout.modified_x + 7), 0,
-			f64(layout.modified_width - 12), files_row_height()), ui2.TextStyle{
+		row << ui.label('', entry.modified_text, ui.rect(f64(layout.modified_x + 7), 0,
+			f64(layout.modified_width - 12), files_row_height()), ui.TextStyle{
 			color: body_muted
 			size:  11
 		})
 	}
-	row << ui2.label('', if entry.is_dir { '—' } else { entry.size_text },
-		ui2.rect(f64(layout.size_x + 3), 0, f64(layout.size_width - 10), files_row_height()),
-		ui2.TextStyle{ color: body_muted, size: 11, align: .right })
+	row << ui.label('', if entry.is_dir { '—' } else { entry.size_text },
+		ui.rect(f64(layout.size_x + 3), 0, f64(layout.size_width - 10), files_row_height()),
+		ui.TextStyle{ color: body_muted, size: 11, align: .right })
 	if layout.show_kind {
-		row << ui2.label('', entry.kind_text, ui2.rect(f64(layout.kind_x + 7), 0,
-			f64(layout.kind_width - 10), files_row_height()), ui2.TextStyle{
+		row << ui.label('', entry.kind_text, ui.rect(f64(layout.kind_x + 7), 0,
+			f64(layout.kind_width - 10), files_row_height()), ui.TextStyle{
 			color: body_muted
 			size:  11
 		})

@@ -25,7 +25,7 @@ pub fn v_string(text string) string {
 pub fn strip_main(text string, origin string) !string {
 	matches := regex(main_pattern, text, 8)!
 	if matches.len == 0 {
-		return failure(origin + ': no `fn main()` to remove; is this a ui2 example?')
+		return failure(origin + ': no `fn main()` to remove; is this a ui example?')
 	}
 	if matches.len > 1 { return failure(origin + ': more than one `fn main()`') }
 	first := matches[0].as_map()
@@ -48,7 +48,7 @@ pub fn strip_main(text string, origin string) !string {
 			body = body[..row['start']!.int()] + body[row['end']!.int()..]
 		}
 	}
-	if !body.contains('ui2.') { body = body.replace_once('\nimport ui2\n', '\nimport ui2 as _\n') }
+	if !body.contains('ui.') { body = body.replace_once('\nimport ui\n', '\nimport ui as _\n') }
 	return header + body
 }
 
@@ -177,7 +177,7 @@ pub fn stage_example(staging string, example string) ! {
 	main_path := join([example, 'main.v'])!
 	if !test('isfile', main_path)! { return failure(example + ': no main.v') }
 	text := read(main_path, '')!
-	origin := join(['third_party/ui2/examples', name, 'main.v'])!
+	origin := join(['third_party/ui/examples', name, 'main.v'])!
 	// Original open(w) truncates before strip_main can reject an example.
 	destination := join([staging, 'app_' + name + '.v'])!
 	write_after_open(destination, 'strip_main', [text, origin])!

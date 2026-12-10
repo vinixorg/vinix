@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 const software_audit_compact_path = '/private/tmp/部署 with spaces; $literal/audit.json'
@@ -64,7 +64,7 @@ fn check_software_audit_search() ! {
 	wait_for_software(mut app)
 	assert app.audit_ready && app.audit_matching.len == 64 && app.audit_matching[..3] == [2, 32, 63]
 	assert app.audit_selected == 2 && app.audit_results == 'Showing 64 of 64' && app.audit_summary.contains('3 differences')
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	for query, expected in {'APP-10037': [37], 'MISSING': [2], 'CHANGED': [32], 'UNEXPECTED': [63],
 		'1.2.3': [2], '2.5.0': [32], '3.1.4': [63], 'ARCHITECTURE': [32], 'METADATA_SHA256': [32],
 		'PUBLIC_KEY': [32], 'REPOSITORY': [32], 'REQUESTED': [32], 'SEQUENCE': [32], 'VERSION': [32]} {
@@ -77,11 +77,11 @@ fn check_software_audit_search() ! {
 	assert position >= app.audit_scroll && position < app.audit_scroll + app.page_rows
 	app.handle('software.audit.down')!
 	away := app.audit_scroll
-	free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+	free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 	assert app.audit_scroll == away, 'redraw must not undo deliberate paging'
 	app.handle('software.row.1')!
 	assert app.audit_selected == app.audit_matching[away + 1]
-	free_window_tree(app.build(ui2.rect(0, 0, 900, 900))!)
+	free_window_tree(app.build(ui.rect(0, 0, 900, 900))!)
 	resized_position := app.audit_matching.index(app.audit_selected)
 	assert resized_position >= app.audit_scroll && resized_position < app.audit_scroll + app.page_rows
 	app.handle('software.audit.differences')!
@@ -130,12 +130,12 @@ fn check_software_audit_search() ! {
 	facts := app.details_pages.map(it.text).join('\n').replace('\n  ', '')
 	assert facts.contains('Captured lock SHA-256:') && !facts.contains('Package: ')
 	unsafe { facts.free() }
-	tree := app.build(ui2.rect(0, 0, 640, 610))!
+	tree := app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.text == 'No packages match this search and filter.')
 	assert !tree.children.any(it.id.starts_with('software.row.')) && tree.children.any(it.id == 'software.audit.review')
 	free_window_tree(tree)
 	app.handle('software.row.0')!; assert app.audit_selected == -1
-	compact := app.build(ui2.rect(0, 0, 320, 240))!
+	compact := app.build(ui.rect(0, 0, 320, 240))!
 	assert compact.children.any(it.text == 'Showing 0 of 64') && compact.children.any(it.id == 'software.audit.back')
 	free_window_tree(compact)
 	// Empty presentation results cannot narrow reconciliation or change source.
@@ -181,8 +181,8 @@ fn audit_compact_wait(mut app SoftwareApp, held bool) ! {
 }
 
 fn audit_compact_geometry(mut app SoftwareApp) ! {
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 400, 300), ui2.rect(0, 0, 180, 96),
-		ui2.rect(0, 0, 319, 239), ui2.rect(0, 0, 319, 240), ui2.rect(0, 0, 320, 239)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 400, 300), ui.rect(0, 0, 180, 96),
+		ui.rect(0, 0, 319, 239), ui.rect(0, 0, 319, 240), ui.rect(0, 0, 320, 239)]! {
 		tree := app.build(size)!
 		defer { free_window_tree(tree) }
 		for index, child in tree.children {
@@ -261,10 +261,10 @@ fn check_software_audit_compact_recovery() ! {
 		audit_compact_frozen(&app)!; audit_compact_geometry(mut app)!
 		app.handle('software.status')!
 		audit_compact_require(app.status_reader.mode && app.status_reader.pages.any(it.text.contains(diagnostic)), 'compact status reader lost the diagnostic')!
-		free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+		free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 		app.handle('software.status.back')!; app.handle('software.failure')!
 		audit_compact_require(app.failure_mode, 'compact audit failure details did not open')!
-		free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+		free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 		app.handle('software.failure.back')!; audit_compact_frozen(&app)!
 		os.unsetenv('VINIX_SOFTWARE_AUDIT_SEARCH')
 		app.handle('software.audit.reload')!; audit_compact_wait(mut app, false)!
@@ -272,7 +272,7 @@ fn check_software_audit_compact_recovery() ! {
 		audit_compact_frozen(&app)!; audit_compact_geometry(mut app)!
 		app.handle('software.report.read')!
 		audit_compact_require(app.report_reader_mode && app.worker == unsafe { nil } && app.review == '', 'compact report reader started a change')!
-		free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+		free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 		app.handle('software.report.back')!; audit_compact_frozen(&app)!
 	}
 	audit_compact_render_memory(mut app)!
@@ -331,12 +331,12 @@ fn check_software_audit_search_memory() ! {
 				assert app.load_deployment_audit(3)
 				report_reader_cycle(mut app)!
 				software_search_paste_cycle(mut app)
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 				for query in ['APP-10037', '', 'PUBLIC_KEY', 'no matching package', 'é🚀']! {
 					audit_fixture_query(mut app, query)!
 					app.handle_deployment_audit('software.audit.differences')
-					free_window_tree(app.build(ui2.rect(0, 0, 900, 660))!)
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 900, 660))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 				}
 				app.handle_deployment_audit('software.audit.back')
 			}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module main
 
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 const software_launch_text_limit = 4096
@@ -210,7 +210,7 @@ fn (mut a SoftwareApp) launch_paste_input(input string) {
 	a.select_all = false
 }
 
-fn (mut a SoftwareApp) build_launch_options(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_launch_options(width int, height int) ui.Element {
 	a.launch_compact = false
 	mut children := frame_elements(28)
 	busy := a.worker != unsafe { nil }
@@ -229,8 +229,8 @@ fn (mut a SoftwareApp) build_launch_options(width int, height int) ui2.Element {
 		for row in 0 .. software_launch_file_rows {
 			index := a.launch_file_scroll + row
 			if index >= a.launch_documents.len { break }
-			children << ui2.button(software_launch_file_actions[row], a.launch_documents[index], ui2.rect(14, f64(322 + row * 28), f64(width - 202), 26),
-				ui2.BoxStyle{ bg: if index == a.launch_file_selected { settings_choice_bg } else { body_panel }, radius: 3 }, ui2.TextStyle{ color: body_text, size: 12 })
+			children << ui.button(software_launch_file_actions[row], a.launch_documents[index], ui.rect(14, f64(322 + row * 28), f64(width - 202), 26),
+				ui.BoxStyle{ bg: if index == a.launch_file_selected { settings_choice_bg } else { body_panel }, radius: 3 }, ui.TextStyle{ color: body_text, size: 12 })
 		}
 		if !busy && a.launch_file_selected >= 0 { children << software_button('software.launch.remove-file', 'Remove file', width - 174, 322, 160) }
 		if !busy && a.launch_documents.len > software_launch_file_rows {
@@ -244,5 +244,5 @@ fn (mut a SoftwareApp) build_launch_options(width int, height int) ui2.Element {
 		children << software_button('software.report.read', 'Read draft', 298, height - 138, 130)
 	}
 	a.add_status_footer(mut children, width, height, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

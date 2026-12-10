@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 const software_saved_deployment_changed = 'saved deployment changed; save a new snapshot before exporting it'
@@ -347,7 +347,7 @@ fn (mut a SoftwareApp) mirror_field_paste(mut field []u8, input string) {
 	a.select_all = false
 }
 
-fn (a &SoftwareApp) build_mirror_compact(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_mirror_compact(width int, height int) ui.Element {
 	mut children := frame_elements(10)
 	available := a.failure_pages.len > 0 && a.worker == unsafe { nil } && !a.details_mode
 	readable := a.mirror_review_readable() && !a.details_mode
@@ -362,7 +362,7 @@ fn (a &SoftwareApp) build_mirror_compact(width int, height int) ui2.Element {
 			children << software_label('Wait for the export to finish.', 14, 46, width - 28, 28, false)
 		}
 		children << software_label(a.status, 14, 78, width - 28, if height > 86 { height - 86 } else { 1 }, false)
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	if a.worker == unsafe { nil } && a.review == '' {
 		children << software_label('Export offline', 14, 8, width - 98, 28, false)
@@ -387,7 +387,7 @@ fn (a &SoftwareApp) build_mirror_compact(width int, height int) ui2.Element {
 		children << software_button('software.mirror.review', 'Review export', 14, 140, button_width)
 		if available { children << software_button('software.failure', 'Failure details', 26 + button_width, 140, button_width) }
 		children << software_label(a.status, 14, 178, width - 28, height - 186, false)
-		return ui2.screen(app_surface, children)
+		return ui.screen(app_surface, children)
 	}
 	children << software_label('Offline export · enlarge to confirm', 14, 8, width - 28, 28, false)
 	if a.details_mode {
@@ -410,10 +410,10 @@ fn (a &SoftwareApp) build_mirror_compact(width int, height int) ui2.Element {
 	footer := height - if progress { 88 } else { 98 }
 	y := if footer > minimum { footer } else { minimum }
 	children << software_label(a.status, 14, y, width - 28, if height > y + 8 { height - y - 8 } else { 1 }, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }
 
-fn (mut a SoftwareApp) build_mirror(width int, height int) ui2.Element {
+fn (mut a SoftwareApp) build_mirror(width int, height int) ui.Element {
 	a.initialize_mirror_field()
 	mut children := frame_elements(24)
 	children << software_label('Export offline repository', 14, 8, width - 28, 28, false)
@@ -466,5 +466,5 @@ fn (mut a SoftwareApp) build_mirror(width int, height int) ui2.Element {
 	}
 	if a.progress_seen { children << a.progress_bar(width, height) }
 	a.add_status_footer(mut children, width, height, true)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

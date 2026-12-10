@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // A headless ui2 backend for applications hosted by the Vinix compositor.
 // It deliberately lives outside the ui2 checkout: staging adds it to a
-// disposable module overlay, leaving the user's ~/code/ui2 tree untouched.
+// disposable module overlay, leaving the user's ~/code/ui tree untouched.
 @[has_globals]
-module ui2
+module ui
 
 import math.bits
 import os
@@ -423,7 +423,7 @@ fn vinix_runtime_element(element Element, off_x f64, off_y f64) Element {
 	mut slider_value_ := element.value
 	mut focused := element.focused
 	mut text_selection := element.text_selection
-	// ui2.text() also exposes labels and buttons. Several examples use that
+	// ui.text() also exposes labels and buttons. Several examples use that
 	// lookup to verify or coordinate their declarative tree, not only inputs.
 	if element.id.len > 0 && element.kind !in [.text_field, .text_area, .dropdown] {
 		vinix_text_values[element.id] = element.text.clone()
@@ -994,7 +994,7 @@ fn run_window_with_min_size(title string, width int, height int, _min_width int,
 	configure_animation_driver(request_refresh, false)
 	publish_menu_context(event_fn, title, unsafe { nil })
 	request_fd, response_fd := vinix_process_fds() or {
-		eprintln('ui2: this headless application must be launched by Vinix')
+		eprintln('ui: this headless application must be launched by Vinix')
 		return
 	}
 	initial_state := vinix_default_state()

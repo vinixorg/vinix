@@ -6,7 +6,7 @@ libraries live in `/usr/libexec/vinix-emacs/root`; the launcher selects those
 paths explicitly and leaves the system libraries alone. This uses the X11
 build without native compilation.
 
-On an ARM64 macOS host with V, LLVM, QEMU, mtools, ui2 at `../ui2`, the existing
+On an ARM64 macOS host with V, LLVM, QEMU, mtools, ui at `../ui`, the existing
 ARM64 userland/X11 layers and an ARM64 Vinix kernel:
 
 ```sh
@@ -19,7 +19,7 @@ VINIX_EMACS_KERNEL="$PWD/kernel/bin/vinix" build/emacs/controller
 
 `VINIX_AARCH64_SYSROOT` selects the userland **staging** directory for the
 cross-build. `VINIX_USERLAND_STAGING` and `VINIX_X11_STAGING` select guest
-runtime inputs if those layers are elsewhere. `VINIX_UI2_SOURCE` selects ui2.
+runtime inputs if those layers are elsewhere. `VINIX_UI2_SOURCE` selects ui.
 The builder snapshots committed desktop sources and overlays only the Emacs
 changes, avoiding unrelated concurrent edits. `--clients-only` rebuilds the
 launcher and guest init. `--check` runs the utility catalog, Start menu paging and

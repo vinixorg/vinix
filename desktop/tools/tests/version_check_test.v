@@ -6,7 +6,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 fn test_release_tags_are_ordered_by_date_then_same_day_number() {
 	assert release_order('iso-2026-09-29') > 0
@@ -72,7 +72,7 @@ fn outdated_desktop() Desktop {
 	return desktop
 }
 
-fn outdated_texts(el ui2.Element, mut out []string) {
+fn outdated_texts(el ui.Element, mut out []string) {
 	if el.text.len > 0 {
 		out << el.text
 	}
@@ -81,7 +81,7 @@ fn outdated_texts(el ui2.Element, mut out []string) {
 	}
 }
 
-fn outdated_assert_fits(desktop &Desktop, el ui2.Element, context string) {
+fn outdated_assert_fits(desktop &Desktop, el ui.Element, context string) {
 	if el.text.len > 0 && el.kind == .label {
 		face := desktop.face_for(el.text_style)
 		width := face.text_width(el.text)
@@ -105,7 +105,7 @@ fn test_outdated_window_says_what_to_do_and_names_both_releases() {
 	assert window.y >= 0 && window.y + window.height <= desktop.canvas.height
 
 	mut texts := []string{}
-	outdated_texts(ui2.screen(0, window.content(window.width, window.height, &desktop)), mut
+	outdated_texts(ui.screen(0, window.content(window.width, window.height, &desktop)), mut
 		texts)
 	assert 'Your Vinix is out of date' in texts
 	assert 'Please go to vinix-os.org and download the latest ISO.' in texts
@@ -120,7 +120,7 @@ fn test_outdated_window_fits_in_every_language() {
 	for language in desktop_languages {
 		set_desktop_language(language)
 		for width in [outdated_window_width, 440] {
-			root := ui2.screen(0, outdated_page(width, &desktop))
+			root := ui.screen(0, outdated_page(width, &desktop))
 			outdated_assert_fits(&desktop, root, '${language} at ${width}px')
 		}
 	}

@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
-fn (mut c Canvas) draw_terminal_label(face &FontFace, el &ui2.Element, x int, y int, w int, h int) {
+fn (mut c Canvas) draw_terminal_label(face &FontFace, el &ui.Element, x int, y int, w int, h int) {
 	if !c.clip_touches(x, y, w, h) {
 		return
 	}

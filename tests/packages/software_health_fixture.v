@@ -5,7 +5,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import desktop.packagecore
 import tools.packages.pkgprotocol
 
@@ -102,7 +102,7 @@ fn check_software_health_navigation() ! {
 			assert app.worker.args == ['--json', '--progress', 'health']
 			assert !app.health_ready && app.health_snapshot.rows.len == 0 && app.details_pages.len == 0
 			if mode == 'barrier-complete' { assert app.status.contains('waiting for the service to exit') }
-			for size in [ui2.rect(0, 0, 640, 610), ui2.rect(0, 0, 320, 240)]! {
+			for size in [ui.rect(0, 0, 640, 610), ui.rect(0, 0, 320, 240)]! {
 				tree := app.build(size)!
 				assert tree.children.any(it.id == 'software.health.stop') && tree.children.any(it.text == app.status)
 				assert tree.children.any(it.id == 'software.progress') == (mode != 'barrier-partial')
@@ -122,7 +122,7 @@ fn check_software_health_navigation() ! {
 			assert !app.progress_seen && app.progress_pending.len == 0 && !app.progress_skip && app.health_errors.len == 0
 			assert app.output.len == 0 && !app.output_truncated && app.status.contains('Inspection stopped')
 			assert app.health_query.bytestr() == 'APP-02' && app.health_issues_only && app.failure_pages.len > 0
-			compact := app.build(ui2.rect(0, 0, 320, 240))!
+			compact := app.build(ui.rect(0, 0, 320, 240))!
 			assert compact.children.any(it.id == 'software.health.back') && compact.children.any(it.id == 'software.health.reload')
 			assert compact.children.any(it.id == 'software.failure') && compact.children.any(it.text == app.status)
 			for element in compact.children {
@@ -149,12 +149,12 @@ fn check_software_health_navigation() ! {
 		}
 	}
 	health_fixture_query(mut app, '')!; app.handle('software.health.issues')!
-	full := app.build(ui2.rect(0, 0, 640, 610))!; free_window_tree(full)
+	full := app.build(ui.rect(0, 0, 640, 610))!; free_window_tree(full)
 	app.handle('software.health.down')!; app.handle('software.row.2')!; app.handle('software.health.next')!
 	selected := app.health_selected; scroll := app.health_scroll; page := app.details_page
 	assert scroll > 0 && page > 0
 	app.handle('software.health.search')!; app.key_input('\x01')
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 240, 280), ui2.rect(0, 0, 900, 660)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 240, 280), ui.rect(0, 0, 900, 660)]! {
 		tree := app.build(size)!
 		assert tree.children.any(it.text == app.status) && tree.children.any(it.text == app.health_summary)
 		assert tree.children.any(it.id == 'software.health.reload') && tree.children.any(it.id == 'software.failure')
@@ -176,7 +176,7 @@ fn check_software_health_navigation() ! {
 	os.setenv('VINIX_SOFTWARE_HEALTH_MODE', 'empty', true)
 	app.handle('software.health.reload')!; wait_for_software(mut app)
 	assert app.health_ready && app.health_snapshot.rows.len == 0
-	compact := app.build(ui2.rect(0, 0, 320, 240))!
+	compact := app.build(ui.rect(0, 0, 320, 240))!
 	assert compact.children.any(it.text == app.health_summary) && !compact.children.any(it.id == 'software.health.repair')
 	free_window_tree(compact)
 	app.key_input('\x1b'); assert !app.health_mode && app.health_query.len == 0 && app.details_pages.len == 0
@@ -225,7 +225,7 @@ fn check_health_filters(mut app SoftwareApp) ! {
 	assert app.health_matching.len == 0 && app.health_selected == -1 && app.details_pages.len == 0
 	app.handle('software.report.read')!; assert !app.report_reader_mode
 	assert app.health_results == 'Showing 0 of 32' && app.health_summary.contains('3 with issues')
-	empty := app.build(ui2.rect(0, 0, 640, 610))!
+	empty := app.build(ui.rect(0, 0, 640, 610))!
 	assert empty.children.any(it.text == 'No packages match this search and filter.')
 	assert empty.children.any(it.id == 'software.health.repair' && it.text == 'Review all repairs')
 	assert !empty.children.any(it.id.starts_with('software.row.'))
@@ -250,7 +250,7 @@ fn check_health_filters(mut app SoftwareApp) ! {
 	assert app.health_query.len == 0 && app.health_matching.len == 32
 	app.key_input('\x1b'); assert app.health_mode && !app.health_focus
 	app.key_input('unfocused'); app.paste_input('unfocused'); assert app.health_query.len == 0
-	small := app.build(ui2.rect(0, 0, 320, 240))!
+	small := app.build(ui.rect(0, 0, 320, 240))!
 	assert small.children.any(it.id == 'software.health.back')
 	assert !small.children.any(it.id == 'software.health.search' || it.id == 'software.health.repair')
 	for element in small.children { assert element.frame.x >= 0 && element.frame.x + element.frame.width <= 320 }
@@ -259,7 +259,7 @@ fn check_health_filters(mut app SoftwareApp) ! {
 }
 
 fn check_software_compact_maintenance() ! {
-	compact := ui2.rect(0, 0, 320, 240)
+	compact := ui.rect(0, 0, 320, 240)
 	actions := ['software.health', 'software.verify', 'software.upgrade', 'software.rollback',
 		'software.repair', 'software.cleanup', 'software.data']!
 	arguments := [
@@ -275,7 +275,7 @@ fn check_software_compact_maintenance() ! {
 		if index == 0 {
 			app.set_status('Catalog status.')
 			app.capture_failure(['view'], 23)
-			for size in [ui2.rect(0, 0, 319, 240), ui2.rect(0, 0, 320, 239), compact]! {
+			for size in [ui.rect(0, 0, 319, 240), ui.rect(0, 0, 320, 239), compact]! {
 				tree := app.build(size)!
 				assert tree.children.any(it.id == 'software.maintenance') == (size.width >= 320 && size.height >= 240)
 				assert tree.children.any(it.id == 'software.status' && it.text == 'Read status')
@@ -291,7 +291,7 @@ fn check_software_compact_maintenance() ! {
 		repository_recovery_check_frames(menu, compact)!
 		free_window_tree(menu)
 		if index == 0 {
-			small_size := ui2.rect(0, 0, 160, 96)
+			small_size := ui.rect(0, 0, 160, 96)
 			small := app.build(small_size)!
 			assert small.children.any(it.id == 'software.maintenance.back')
 			assert !small.children.any(it.id == 'software.health')
@@ -341,7 +341,7 @@ fn check_software_health() ! {
 		query: 'catalog-search'.bytes(), output: []u8{cap: 8192}, matching: [0], selected: 0, filter: 1,
 		catalog_error: 'catalog unavailable'.clone(), rows: [SoftwareRow{ id: 'editor', name: 'Editor', installed_version: '1.0.0' }] }
 	defer { os.unsetenv('VINIX_SOFTWARE_HEALTH_MODE'); app.close_app() }
-	tree := app.build(ui2.rect(0, 0, 640, 610))!
+	tree := app.build(ui.rect(0, 0, 640, 610))!
 	assert tree.children.any(it.id == 'software.health' && it.text == 'Health report'); free_window_tree(tree)
 	app.handle('software.health')!
 	assert app.health_mode && app.worker_health && app.worker_view && !app.admin_prompt && app.prepare_close()
@@ -358,7 +358,7 @@ fn check_software_health() ! {
 	check_report_return_selection(mut app)!
 	for _ in 0 .. app.details_pages.len + 2 { app.handle('software.health.next')! }
 	assert app.details_page == app.details_pages.len - 1
-	health := app.build(ui2.rect(0, 0, 640, 610))!
+	health := app.build(ui.rect(0, 0, 640, 610))!
 	assert health.children.any(it.id == 'software.health.repair') && !health.children.any(it.id == 'software.confirm')
 	assert health.children.any(it.id == 'software.row.0' && it.text == 'Payload: app-01')
 	assert health.children.any(it.id == 'software.row.2' && it.text == 'Launcher: app-03')
@@ -380,7 +380,7 @@ fn check_software_health() ! {
 		os.setenv('VINIX_SOFTWARE_HEALTH_MODE', mode, true)
 		app.handle('software.health')!; wait_for_software(mut app)
 		assert app.health_mode && !app.health_ready && app.health_snapshot.rows.len == 0
-		failed := app.build(ui2.rect(0, 0, 640, 610))!
+		failed := app.build(ui.rect(0, 0, 640, 610))!
 		assert !failed.children.any(it.id == 'software.health.repair')
 		free_window_tree(failed)
 		assert app.failure_pages.len > 0
@@ -403,11 +403,11 @@ fn check_software_health() ! {
 		app.handle('software.health')!; slow := app.worker.pid
 		for _ in 0 .. 500 { app.poll(); if app.health_progress_packages > 0 { break }; time.sleep(time.millisecond) }
 		assert app.worker != unsafe { nil } && app.progress_seen && app.status.contains('Inspecting app-') && !app.health_ready
-		pending := app.build(ui2.rect(0, 0, 640, 610))!
+		pending := app.build(ui.rect(0, 0, 640, 610))!
 		assert pending.children.any(it.id == 'software.health.stop') && pending.children.any(it.id == 'software.progress')
 		assert !pending.children.any(it.id == 'software.health.repair' || it.id == 'software.health.reload')
 		free_window_tree(pending)
-		compact := app.build(ui2.rect(0, 0, 320, 240))!
+		compact := app.build(ui.rect(0, 0, 320, 240))!
 		assert compact.children.any(it.id == 'software.health.stop'); free_window_tree(compact)
 		if escape { app.key_input('\x1b') } else { app.handle('software.health.stop')! }
 		assert app.health_mode && app.worker == unsafe { nil } && !app.health_ready && !app.progress_seen
@@ -473,8 +473,8 @@ fn check_software_health_progress_memory() ! {
 						app.health_progress_output(oversized)
 						assert app.output_truncated && app.health_errors.len > 0
 					}
-					free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
-					free_window_tree(app.build(ui2.rect(0, 0, 320, 240))!)
+					free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
+					free_window_tree(app.build(ui.rect(0, 0, 320, 240))!)
 					if phase == 'partial' { app.handle('software.health.stop')! }
 					else if phase == 'complete' { app.key_input('\x1b') }
 					else { app.handle('software.cancel')! }
@@ -505,7 +505,7 @@ fn check_software_health_memory() ! {
 				assert app.health_ready && app.health_matching[0] == 1
 				report_reader_cycle(mut app)!
 				software_search_paste_cycle(mut app)
-				free_window_tree(app.build(ui2.rect(0, 0, 640, 610))!)
+				free_window_tree(app.build(ui.rect(0, 0, 640, 610))!)
 				app.handle_health('software.row.1')
 				app.handle_health('software.health.next')
 				selected := app.health_selected; scroll := app.health_scroll; page := app.details_page
@@ -522,10 +522,10 @@ fn check_software_health_memory() ! {
 				free_window_tree(app.build_health_compact(320, 240))
 				app.clear_health()
 				app.handle('software.maintenance')!
-				menu := app.build(ui2.rect(0, 0, 320, 240))!
+				menu := app.build(ui.rect(0, 0, 320, 240))!
 				assert menu.children.any(it.id == 'software.maintenance.back')
 				free_window_tree(menu)
-				free_window_tree(app.build(ui2.rect(0, 0, 160, 96))!)
+				free_window_tree(app.build(ui.rect(0, 0, 160, 96))!)
 				app.handle('software.maintenance.back')!
 			}
 		}

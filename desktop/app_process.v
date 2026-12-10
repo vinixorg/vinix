@@ -17,7 +17,7 @@ module main
 
 import encoding.utf8
 import math.bits
-import ui2
+import ui
 import os
 import desktop.diagnosticlog
 import desktop.sessioncore
@@ -589,7 +589,7 @@ fn wire_take_state_flags(mut reader WireReader, state_flags u8) !AppWireState {
 // Keep every portable control field on the wire: slider values, switch state,
 // dropdown choices and text-input metadata all have to survive the process
 // boundary for the framebuffer backend to behave like the native backends.
-fn encode_app_element(element ui2.Element, mut out []u8) ! {
+fn encode_app_element(element ui.Element, mut out []u8) ! {
 	if out.len > app_protocol_max_payload {
 		return error('application tree is too large')
 	}
@@ -746,7 +746,7 @@ fn encode_app_element(element ui2.Element, mut out []u8) ! {
 	}
 }
 
-fn decode_app_element(mut reader WireReader, depth int) !ui2.Element {
+fn decode_app_element(mut reader WireReader, depth int) !ui.Element {
 	if depth > app_protocol_max_depth || reader.elements >= app_protocol_max_elements {
 		return error('application tree exceeds protocol limits')
 	}
@@ -758,13 +758,13 @@ fn decode_app_element(mut reader WireReader, depth int) !ui2.Element {
 	reader.take_u8()!
 	reader.take_u8()!
 	style_flags := reader.take_u32()!
-	if kind_value < int(ui2.Kind.screen) || kind_value > int(ui2.Kind.toggle_button)
-		|| align_value < int(ui2.Align.left) || align_value > int(ui2.Align.right)
-		|| orientation_value < int(ui2.Orientation.horizontal)
-		|| orientation_value > int(ui2.Orientation.vertical) {
+	if kind_value < int(ui.Kind.screen) || kind_value > int(ui.Kind.toggle_button)
+		|| align_value < int(ui.Align.left) || align_value > int(ui.Align.right)
+		|| orientation_value < int(ui.Orientation.horizontal)
+		|| orientation_value > int(ui.Orientation.vertical) {
 		return error('invalid application element')
 	}
-	frame := ui2.rect(reader.take_f64()!, reader.take_f64()!, reader.take_f64()!, reader.take_f64()!)
+	frame := ui.rect(reader.take_f64()!, reader.take_f64()!, reader.take_f64()!, reader.take_f64()!)
 	box_bg := reader.take_u32()!
 	box_radius := reader.take_f64()!
 	box_border_color := reader.take_u32()!
@@ -820,9 +820,9 @@ fn decode_app_element(mut reader WireReader, depth int) !ui2.Element {
 	if menu_count < 0 || menu_count > app_protocol_max_elements {
 		return error('invalid application menu count')
 	}
-	mut menu := []ui2.MenuEntry{cap: menu_count}
+	mut menu := []ui.MenuEntry{cap: menu_count}
 	for _ in 0 .. menu_count {
-		menu << ui2.MenuEntry{
+		menu << ui.MenuEntry{
 			id:    reader.take_string()!
 			title: reader.take_string()!
 		}
@@ -831,12 +831,12 @@ fn decode_app_element(mut reader WireReader, depth int) !ui2.Element {
 	if child_count < 0 || child_count > app_protocol_max_elements - reader.elements {
 		return error('invalid application child count')
 	}
-	mut children := []ui2.Element{cap: child_count}
+	mut children := []ui.Element{cap: child_count}
 	for _ in 0 .. child_count {
 		children << decode_app_element(mut reader, depth + 1)!
 	}
-	return ui2.Element{
-		kind:                      unsafe { ui2.Kind(kind_value) }
+	return ui.Element{
+		kind:                      unsafe { ui.Kind(kind_value) }
 		id:                        id
 		action_id:                 action_id
 		submit_id:                 submit_id
@@ -847,7 +847,7 @@ fn decode_app_element(mut reader WireReader, depth int) !ui2.Element {
 		placeholder:               placeholder
 		cursor:                    cursor
 		frame:                     frame
-		box:                       ui2.BoxStyle{
+		box:                       ui.BoxStyle{
 			bg:            box_bg
 			radius:        box_radius
 			transparent:   flags & 1 != 0
@@ -857,7 +857,7 @@ fn decode_app_element(mut reader WireReader, depth int) !ui2.Element {
 			border_right:  box_border_right
 			border_bottom: box_border_bottom
 		}
-		text_style:                ui2.TextStyle{
+		text_style:                ui.TextStyle{
 			color:              text_color
 			background_color:   text_background
 			size:               text_size
@@ -868,7 +868,7 @@ fn decode_app_element(mut reader WireReader, depth int) !ui2.Element {
 			underline:          style_flags & (1 << 3) != 0
 			strikethrough:      style_flags & (1 << 4) != 0
 			outline:            style_flags & (1 << 5) != 0
-			align:              unsafe { ui2.Align(align_value) }
+			align:              unsafe { ui.Align(align_value) }
 			vertical_align:     vertical_align
 			link:               link
 			head_indent:        text_head_indent
@@ -900,7 +900,7 @@ fn decode_app_element(mut reader WireReader, depth int) !ui2.Element {
 		} else {
 			''
 		}
-		text_selection:            ui2.TextSelection{
+		text_selection:            ui.TextSelection{
 			anchor: selection_anchor
 			caret:  selection_caret
 		}
@@ -910,28 +910,28 @@ fn decode_app_element(mut reader WireReader, depth int) !ui2.Element {
 		min_value:                 min_value
 		max_value:                 max_value
 		step:                      step
-		orientation:               unsafe { ui2.Orientation(orientation_value) }
+		orientation:               unsafe { ui.Orientation(orientation_value) }
 		padding:                   padding
-		slider_style:              ui2.SliderStyle{
+		slider_style:              ui.SliderStyle{
 			track_color:       slider_track_color
 			value_track_color: slider_value_track_color
 			thumb_color:       slider_thumb_color
 			track_width:       slider_track_width
 			thumb_size:        slider_thumb_size
 		}
-		switch_style:              ui2.SwitchStyle{
+		switch_style:              ui.SwitchStyle{
 			inactive_track_color: switch_inactive_track_color
 			active_track_color:   switch_active_track_color
 			thumb_color:          switch_thumb_color
 			disabled_track_color: switch_disabled_track_color
 			disabled_thumb_color: switch_disabled_thumb_color
 		}
-		toggle_down_box:           ui2.BoxStyle{
+		toggle_down_box:           ui.BoxStyle{
 			bg:           toggle_down_bg
 			radius:       toggle_down_radius
 			border_color: toggle_down_border_color
 		}
-		toggle_down_text_style:    ui2.TextStyle{
+		toggle_down_text_style:    ui.TextStyle{
 			color:            toggle_down_text_color
 			background_color: toggle_down_text_background
 			size:             toggle_down_text_size
@@ -942,7 +942,7 @@ fn decode_app_element(mut reader WireReader, depth int) !ui2.Element {
 	}
 }
 
-fn decode_app_tree(payload []u8) !ui2.Element {
+fn decode_app_tree(payload []u8) !ui.Element {
 	mut reader := &WireReader{ data: payload }
 	defer { unsafe { free(reader) } }
 	tree := decode_app_element(mut reader, 0)!
@@ -1348,7 +1348,7 @@ fn run_app_process(options AppProcessOptions) {
 				// only the compositor's copy was reset previously, so every click
 				// left another set of child-process arrays committed.
 				begin_frame_elements()
-				tree := app.build(ui2.rect(0, 0, f64(width), f64(height))) or {
+				tree := app.build(ui.rect(0, 0, f64(width), f64(height))) or {
 					send_app_error(options.response_fd, app_current_state(desktop), err.msg())
 					free_app_payload(payload)
 					continue
@@ -1702,7 +1702,7 @@ fn (mut a RemoteApp) remember_transport_failure(reason string) {
 	}
 }
 
-fn (mut a RemoteApp) build(size ui2.Rect) !ui2.Element {
+fn (mut a RemoteApp) build(size ui.Rect) !ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	state := if unsafe { a.desktop != nil } {

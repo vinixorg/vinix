@@ -6,7 +6,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 import tools.packages.pkgprotocol
 
 fn C.vinix_heap_count() u32
@@ -138,12 +138,12 @@ fn repository_recovery_service(args []string) !bool {
 	return true
 }
 
-fn repository_recovery_element(tree ui2.Element, id string) !ui2.Element {
+fn repository_recovery_element(tree ui.Element, id string) !ui.Element {
 	for child in tree.children { if child.id == id { return child } }
 	return error('repository recovery element is absent: ' + id)
 }
 
-fn repository_recovery_check_frames(tree ui2.Element, size ui2.Rect) ! {
+fn repository_recovery_check_frames(tree ui.Element, size ui.Rect) ! {
 	for index, child in tree.children {
 		frame := child.frame
 		repository_recovery_require(frame.x >= 0 && frame.y >= 0 && frame.width > 0 && frame.height > 0
@@ -158,9 +158,9 @@ fn repository_recovery_check_frames(tree ui2.Element, size ui2.Rect) ! {
 }
 
 fn repository_recovery_geometry(mut app SoftwareApp, state string) ! {
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 400, 300), ui2.rect(0, 0, 180, 96),
-		ui2.rect(0, 0, 180, 129), ui2.rect(0, 0, 180, 130), ui2.rect(0, 0, 180, 167),
-		ui2.rect(0, 0, 180, 168), ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 319, 239)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 400, 300), ui.rect(0, 0, 180, 96),
+		ui.rect(0, 0, 180, 129), ui.rect(0, 0, 180, 130), ui.rect(0, 0, 180, 167),
+		ui.rect(0, 0, 180, 168), ui.rect(0, 0, 180, 220), ui.rect(0, 0, 319, 239)]! {
 		tree := app.build(size)!
 		defer { free_window_tree(tree) }
 		repository_recovery_check_frames(tree, size)!
@@ -216,7 +216,7 @@ fn repository_recovery_wait(mut app SoftwareApp, expected_output int) ! {
 }
 
 fn repository_recovery_activate(mut app SoftwareApp, id string, width int, height int) ! {
-	tree := app.build(ui2.rect(0, 0, width, height))!
+	tree := app.build(ui.rect(0, 0, width, height))!
 	defer { free_window_tree(tree) }
 	button := repository_recovery_element(tree, id)!
 	app.handle(button.id)!
@@ -329,9 +329,9 @@ fn repository_recovery_functional() ! {
 }
 
 fn repository_recovery_render_cycle(mut app SoftwareApp) ! {
-	for size in [ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 400, 300), ui2.rect(0, 0, 180, 96),
-		ui2.rect(0, 0, 180, 129), ui2.rect(0, 0, 180, 130), ui2.rect(0, 0, 180, 167),
-		ui2.rect(0, 0, 180, 168), ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 319, 239)]! {
+	for size in [ui.rect(0, 0, 320, 240), ui.rect(0, 0, 400, 300), ui.rect(0, 0, 180, 96),
+		ui.rect(0, 0, 180, 129), ui.rect(0, 0, 180, 130), ui.rect(0, 0, 180, 167),
+		ui.rect(0, 0, 180, 168), ui.rect(0, 0, 180, 220), ui.rect(0, 0, 319, 239)]! {
 		free_window_tree(app.build(size)!)
 	}
 }
@@ -389,7 +389,7 @@ fn repository_targeted_refresh() ! {
 		app.handle('software.repository.' + field)!
 		app.key_input('\x01')
 		app.paste_input('draft')
-		tree := app.build(ui2.rect(0, 0, const_width, const_height))!
+		tree := app.build(ui.rect(0, 0, const_width, const_height))!
 		present := tree.children.any(it.id == action)
 		free_window_tree(tree)
 		app.handle(action)!
@@ -444,10 +444,10 @@ fn repository_targeted_refresh() ! {
 
 fn repository_browse_cycle(mut app SoftwareApp) ! {
 	repository_recovery_activate(mut app, 'software.repository.browse', 320, 240)!
-	mut tree := app.build(ui2.rect(0, 0, 180, 220))!
+	mut tree := app.build(ui.rect(0, 0, 180, 220))!
 	free_window_tree(tree)
 	app.handle('software.report.package.next')!
-	tree = app.build(ui2.rect(0, 0, 640, 610))!
+	tree = app.build(ui.rect(0, 0, 640, 610))!
 	free_window_tree(tree)
 	app.handle('software.report.back')!
 }
@@ -457,7 +457,7 @@ fn repository_browse_refresh() ! {
 	mut app := SoftwareApp{ service_path: os.executable(),
 		administration_required: true, offline_requested: true, output: []u8{cap: 8192} }
 	defer { app.close_app() }
-	for size in [ui2.rect(0, 0, 180, 219), ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240)]! {
+	for size in [ui.rect(0, 0, 180, 219), ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240)]! {
 		tree := app.build(size)!
 		defer { free_window_tree(tree) }
 		repository_recovery_check_frames(tree, size)!
@@ -509,7 +509,7 @@ fn repository_browse_refresh() ! {
 	defer { unsafe { literal.free() } }
 	repository_recovery_require(editor_bytes_text(canonical) == literal, 'repository reader lost literal identity bytes')!
 	for page, expected in app.details_compact_pages {
-		size := ui2.rect(0, 0, 180, 220)
+		size := ui.rect(0, 0, 180, 220)
 		tree := app.build(size)!
 		defer { free_window_tree(tree) }
 		repository_recovery_check_frames(tree, size)!
@@ -551,7 +551,7 @@ fn repository_browse_refresh() ! {
 		repository_recovery_require(app.admin_prompt && app.repository_worker == .targeted_refresh
 			&& !app.report_reader_mode && app.worker.args == ['admin', '--progress', '--offline', 'update', 'field',
 				repository_recovery_fingerprint('field')], 'compact refresh did not bind approval to the displayed source')!
-		for size in [ui2.rect(0, 0, 180, 219), ui2.rect(0, 0, 180, 220), ui2.rect(0, 0, 320, 240), ui2.rect(0, 0, 640, 610)]! {
+		for size in [ui.rect(0, 0, 180, 219), ui.rect(0, 0, 180, 220), ui.rect(0, 0, 320, 240), ui.rect(0, 0, 640, 610)]! {
 			tree := app.build(size)!
 			defer { free_window_tree(tree) }
 			repository_recovery_check_frames(tree, size)!

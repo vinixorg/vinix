@@ -5,7 +5,7 @@ the SIL Open Font License 1.1. Copyright notices and the license are in
 `FONT-LICENSE.txt`.
 
 Roboto regular, bold, and Roboto Mono regular come from the existing
-`third_party/ui2/assets/fonts/` checkout. The generator keeps these glyphs and
+`third_party/ui/assets/fonts/` checkout. The generator keeps these glyphs and
 their line metrics for Latin and Cyrillic text.
 
 Japanese-only characters use the existing bundled Noto Sans JP regular and

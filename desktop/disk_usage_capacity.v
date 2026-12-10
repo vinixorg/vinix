@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 // A scan can cross mount points. These figures describe only the filesystem
 // containing its root, independently of the logical bytes in the inventory.
@@ -37,10 +37,10 @@ fn disk_usage_read_capacity(path string) DiskUsageCapacity {
 	return disk_usage_capacity(unit, stats.f_blocks, stats.f_bfree, stats.f_bavail)
 }
 
-fn (a &DiskUsageApp) view_buttons(mut children []ui2.Element, y int) {
+fn (a &DiskUsageApp) view_buttons(mut children []ui.Element, y int) {
 	for index, action in [disk_usage_action_inventory, disk_usage_action_capacity]! {
 		selected := a.capacity_view == (index == 1)
-		children << control_button(action, tr(action), ui2.rect(f64(disk_usage_pad + index * 114),
+		children << control_button(action, tr(action), ui.rect(f64(disk_usage_pad + index * 114),
 			f64(y), if index == 0 { 108 } else { 156 }, 18), if selected { .chosen } else { .normal },
 			true)
 	}
@@ -51,28 +51,28 @@ fn disk_usage_capacity_value(capacity &DiskUsageCapacity, value u64) string {
 		else { tr('disk_usage.capacity.unavailable').clone() }
 }
 
-fn (mut a DiskUsageApp) build_capacity(size ui2.Rect) !ui2.Element {
+fn (mut a DiskUsageApp) build_capacity(size ui.Rect) !ui.Element {
 	width := int(size.width)
 	height := int(size.height)
 	inner := width - disk_usage_pad * 2
 	mut children := frame_elements(18)
 	if width < 360 || height < 250 {
-		children << ui2.label('', 'Disk Usage', ui2.rect(12, 8, f64(inner), 26),
-			ui2.TextStyle{color: body_heading, size: 18, bold: true})
+		children << ui.label('', 'Disk Usage', ui.rect(12, 8, f64(inner), 26),
+			ui.TextStyle{color: body_heading, size: 18, bold: true})
 		children << disk_usage_button(disk_usage_action_inventory, tr('disk_usage.view.inventory'),
 			12, 42, inner, true)
-		children << ui2.label('', tr('disk_usage.capacity.resize'), ui2.rect(12, 72, f64(inner), 18),
-			ui2.TextStyle{color: body_muted, size: 11})
-		return ui2.screen(app_surface, children)
+		children << ui.label('', tr('disk_usage.capacity.resize'), ui.rect(12, 72, f64(inner), 18),
+			ui.TextStyle{color: body_muted, size: 11})
+		return ui.screen(app_surface, children)
 	}
-	children << ui2.label('', 'Disk Usage', ui2.rect(12, 8, 160, 26),
-		ui2.TextStyle{color: body_heading, size: 18, bold: true})
+	children << ui.label('', 'Disk Usage', ui.rect(12, 8, 160, 26),
+		ui.TextStyle{color: body_heading, size: 18, bold: true})
 	children << disk_usage_button(disk_usage_action_rescan, tr('disk_usage.button.rescan'),
 		width - 108, 8, 96, true)
-	children << ui2.label('', tr('disk_usage.capacity.scope'), ui2.rect(12, 42, f64(inner), 18),
-		ui2.TextStyle{color: body_muted, size: 11})
-	children << ui2.label('', a.scanner.root, ui2.rect(12, 64, f64(inner), 18),
-		ui2.TextStyle{color: body_text, size: 12})
+	children << ui.label('', tr('disk_usage.capacity.scope'), ui.rect(12, 42, f64(inner), 18),
+		ui.TextStyle{color: body_muted, size: 11})
+	children << ui.label('', a.scanner.root, ui.rect(12, 64, f64(inner), 18),
+		ui.TextStyle{color: body_text, size: 12})
 	a.view_buttons(mut children, 90)
 	capacity := &a.scanner.capacity
 	keys := ['disk_usage.capacity.total', 'disk_usage.capacity.used',
@@ -90,9 +90,9 @@ fn (mut a DiskUsageApp) build_capacity(size ui2.Rect) !ui2.Element {
 	for index, key in ['disk_usage.capacity.refresh', 'disk_usage.capacity.available_note',
 		'disk_usage.capacity.inventory_note']! {
 		if notes_y + index * 22 + 18 <= height - 12 {
-			children << ui2.label('', tr(key), ui2.rect(12, f64(notes_y + index * 22), f64(inner), 18),
-				ui2.TextStyle{color: body_muted, size: 11})
+			children << ui.label('', tr(key), ui.rect(12, f64(notes_y + index * 22), f64(inner), 18),
+				ui.TextStyle{color: body_muted, size: 11})
 		}
 	}
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

@@ -4,7 +4,7 @@
 module main
 
 import desktop.windowfb
-import ui2
+import ui
 
 struct FramebufferServer {
 mut:
@@ -317,13 +317,13 @@ fn (mut app FramebufferApp) sync_window(w Window, d &Desktop, mut s FramebufferS
 	}
 }
 
-fn (mut app FramebufferApp) build(size ui2.Rect) !ui2.Element {
+fn (mut app FramebufferApp) build(size ui.Rect) !ui.Element {
 	if app.features & windowfb.resize_buffers != 0 {
 		// Keep retained pixels at their native size during the asynchronous
 		// handoff. The window clips them until the replacement frame arrives.
-		return ui2.screen(0, [ui2.image('', app.image, ui2.Rect{ x: size.x, y: size.y, width: f64(app.surface.width), height: f64(app.surface.height) })])
+		return ui.screen(0, [ui.image('', app.image, ui.Rect{ x: size.x, y: size.y, width: f64(app.surface.width), height: f64(app.surface.height) })])
 	}
-	return ui2.screen(0, [ui2.image('', app.image, size)])
+	return ui.screen(0, [ui.image('', app.image, size)])
 }
 
 fn (mut app FramebufferApp) handle(_ string) ! {}

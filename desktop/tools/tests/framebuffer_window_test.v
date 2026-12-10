@@ -4,7 +4,7 @@ module main
 
 import desktop.windowfb
 import os
-import ui2
+import ui
 
 #include "@VMODROOT/heap_tracker.h"
 
@@ -74,7 +74,7 @@ mut:
 	moves int
 }
 
-fn (mut probe PointerRoutingProbe) build(_ ui2.Rect) !ui2.Element { return ui2.Element{} }
+fn (mut probe PointerRoutingProbe) build(_ ui.Rect) !ui.Element { return ui.Element{} }
 fn (mut probe PointerRoutingProbe) handle(_ string) ! {}
 fn (mut probe PointerRoutingProbe) pointer_input_enabled() bool { return true }
 
@@ -103,7 +103,7 @@ fn test_render_live_surface_repeatedly_without_retaining_paths() {
 	path := directory + '/vox-icon.surface'
 	mut surface := windowfb.create_surface(path, 64, 64)!
 	mut desktop := Desktop{ canvas: new_canvas(64, 64) }
-	mut element := ui2.image('', vinix_surface_image_prefix + path, ui2.rect(0, 0, 64, 64))
+	mut element := ui.image('', vinix_surface_image_prefix + path, ui.rect(0, 0, 64, 64))
 	defer {
 		surface.close()
 		free_tree(element)
@@ -124,8 +124,8 @@ fn test_render_live_surface_repeatedly_without_retaining_paths() {
 }
 
 fn test_window_contents_releases_the_remote_root_metadata() {
-	root := ui2.view('vox-native', ui2.rect(0, 0, 64, 64), ui2.BoxStyle{ bg: 0xaabbcc }, [
-		ui2.label('document', 'Page title', ui2.rect(0, 0, 64, 20), ui2.TextStyle{}),
+	root := ui.view('vox-native', ui.rect(0, 0, 64, 64), ui.BoxStyle{ bg: 0xaabbcc }, [
+		ui.label('document', 'Page title', ui.rect(0, 0, 64, 20), ui.TextStyle{}),
 	])
 	mut encoded := []u8{}
 	encode_app_element(root, mut encoded)!

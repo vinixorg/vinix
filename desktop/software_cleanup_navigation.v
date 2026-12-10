@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 fn (a &SoftwareApp) cleanup_review_running() bool {
 	return a.cleanup_mode && a.worker != unsafe { nil } && a.cleanup_worker == .review && a.worker_view
@@ -27,7 +27,7 @@ fn (mut a SoftwareApp) cleanup_key_input(input string) {
 	if a.worker == unsafe { nil } { a.handle_cleanup('software.cleanup.back') }
 }
 
-fn (a &SoftwareApp) build_cleanup_compact(width int, height int) ui2.Element {
+fn (a &SoftwareApp) build_cleanup_compact(width int, height int) ui.Element {
 	mut children := frame_elements(10)
 	children << software_label(if a.cleanup_ready { 'Cleanup review' } else { 'Clean up versions · enlarge for details' }, 14, 8, width - 28, 28, false)
 	button_width := if width > 202 { 174 } else { width - 28 }
@@ -53,5 +53,5 @@ fn (a &SoftwareApp) build_cleanup_compact(width int, height int) ui2.Element {
 	if progress { children << a.progress_bar(width, height) }
 	y := if height - 98 > next_y { height - if progress { 88 } else { 98 } } else { next_y }
 	children << software_label(a.status, 14, y, width - 28, if height > y + 8 { height - y - 8 } else { 1 }, false)
-	return ui2.screen(app_surface, children)
+	return ui.screen(app_surface, children)
 }

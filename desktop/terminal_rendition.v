@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Alexander Medvednikov
 module main
 
-import ui2
+import ui
 
 const terminal_font_family = 'terminal'
 // TextStyle uses zero for a transparent background. Keep RGB black distinct.
@@ -181,9 +181,9 @@ fn (mut row TerminalRenderedRow) update_runs(cells []TerminalCell, start int, en
 	}
 }
 
-fn terminal_run_label(text string, column int, width int, y int, style TerminalCellStyle, background bool) ui2.Element {
-	return ui2.label('', text, ui2.rect(f64(terminal_padding + column * terminal_column_width),
-		f64(y), f64(width * terminal_column_width), terminal_row_height), ui2.TextStyle{
+fn terminal_run_label(text string, column int, width int, y int, style TerminalCellStyle, background bool) ui.Element {
+	return ui.label('', text, ui.rect(f64(terminal_padding + column * terminal_column_width),
+		f64(y), f64(width * terminal_column_width), terminal_row_height), ui.TextStyle{
 		color:            style.foreground
 		background_color: if background && style.background != terminal_bg {
 			style.background | terminal_opaque_background
@@ -198,7 +198,7 @@ fn terminal_run_label(text string, column int, width int, y int, style TerminalC
 	})
 }
 
-fn (row &TerminalRenderedRow) build_backgrounds(mut children []ui2.Element, y int) {
+fn (row &TerminalRenderedRow) build_backgrounds(mut children []ui.Element, y int) {
 	for run in row.runs {
 		if run.style.background != terminal_bg {
 			children << terminal_run_label('', run.column, run.width, y, run.style, true)
@@ -206,7 +206,7 @@ fn (row &TerminalRenderedRow) build_backgrounds(mut children []ui2.Element, y in
 	}
 }
 
-fn (row &TerminalRenderedRow) build_text(mut children []ui2.Element, y int, background bool) {
+fn (row &TerminalRenderedRow) build_text(mut children []ui.Element, y int, background bool) {
 	for run in row.runs {
 		// The cached row owns the UTF-8. The frame borrows each complete span.
 		text := unsafe { tos(row.text.str + run.start_byte, run.end_byte - run.start_byte) }

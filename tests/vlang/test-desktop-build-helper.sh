@@ -8,13 +8,13 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-mkdir -p "$work/home/desktop" "$work/home/vmodules/ui2" \
-	"$work/system/desktop" "$work/system/vmodules/ui2" "$work/bin"
+mkdir -p "$work/home/desktop" "$work/home/vmodules/ui" \
+	"$work/system/desktop" "$work/system/vmodules/ui" "$work/bin"
 printf 'module main\nfn main() {}\n' > "$work/home/desktop/main.v"
-printf 'Module { name: "ui2" }\n' > "$work/home/vmodules/ui2/v.mod"
+printf 'Module { name: "ui" }\n' > "$work/home/vmodules/ui/v.mod"
 printf 'module main\nfn main() {}\n' > "$work/system/desktop/main.v"
 printf 'void vinix_gpu_present_frame(void) {}\n' > "$work/system/desktop/gpu-present-soft.c"
-printf 'Module { name: "ui2" }\n' > "$work/system/vmodules/ui2/v.mod"
+printf 'Module { name: "ui" }\n' > "$work/system/vmodules/ui/v.mod"
 printf '%s\n' old-generation > "$work/home/.vinix-desktop-dev-version"
 printf '%s\n' current-generation > "$work/system/.source-version"
 
@@ -142,7 +142,7 @@ grep -F "$work/home/vmodules" "$work/v-args" >/dev/null
 # materialized trees without invoking Python.
 host="$work/host"
 mkdir -p "$host/desktop" "$host/.vinix-build/desktop" \
-	"$host/.vinix-build/vmodules/ui2" "$host/third_party/ui2"
+	"$host/.vinix-build/vmodules/ui" "$host/third_party/ui"
 cat > "$host/desktop/main.v" <<'EOF'
 // Copyright (c) 2026 Alexander Medvednikov. All rights reserved.
 // Use of this source code is governed by a GPL v2 license
@@ -158,7 +158,7 @@ cat > "$host/.vinix-build/desktop/main.v" <<'EOF'
 module main
 fn main() {}
 EOF
-printf 'Module { name: "ui2" }\n' > "$host/.vinix-build/vmodules/ui2/v.mod"
+printf 'Module { name: "ui" }\n' > "$host/.vinix-build/vmodules/ui/v.mod"
 printf 'host service\n' > "$work/host-source-url"
 PATH="$work/bin:/usr/bin:/bin" \
 VINIX_HOST_SOURCE_URL_FILE="$work/host-source-url" \

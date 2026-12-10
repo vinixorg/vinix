@@ -15,7 +15,7 @@ module main
 
 import desktop.releasenotice
 import os
-import ui2
+import ui
 
 const installed_release_path = '/etc/vinix-release'
 // Written whole by the helper and retained for administrative status reads.
@@ -104,13 +104,13 @@ fn (mut d Desktop) open_outdated_window() {
 	d.clamp_to_screen(index)
 }
 
-fn outdated_page(width int, desktop &Desktop) []ui2.Element {
+fn outdated_page(width int, desktop &Desktop) []ui.Element {
 	pad := 18
 	inner := width - 2 * pad
 	versions := tr_fill2('window.outdated.versions', desktop.version_check.installed,
 		desktop.version_check.latest)
 	mut children := frame_elements(9)
-	children << ui2.view('', ui2.rect(f64(pad), 18, f64(inner), 4), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(pad), 18, f64(inner), 4), ui.BoxStyle{
 		bg:     app_accent
 		radius: 2
 	}, [])
@@ -119,11 +119,11 @@ fn outdated_page(width int, desktop &Desktop) []ui2.Element {
 	children << body_line(tr('window.outdated.line_2'), pad, 88, inner)
 	children << body_line(tr('window.outdated.line_3'), pad, 106, inner)
 	children << body_line(tr('window.outdated.line_4'), pad, 132, inner)
-	children << ui2.view('', ui2.rect(f64(pad), 162, f64(inner), 1), ui2.BoxStyle{
+	children << ui.view('', ui.rect(f64(pad), 162, f64(inner), 1), ui.BoxStyle{
 		bg: body_rule
 	}, [])
-	children << ui2.label(frame_owned_text_id, versions, ui2.rect(f64(pad), 174, f64(inner), 16),
-		ui2.TextStyle{
+	children << ui.label(frame_owned_text_id, versions, ui.rect(f64(pad), 174, f64(inner), 16),
+		ui.TextStyle{
 		color: body_muted
 		size:  11
 	})

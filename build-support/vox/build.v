@@ -212,23 +212,23 @@ fn build() ! {
 		return
 	}
 	modules := work + '/modules'
-	run([repo + '/desktop/tools/stage_ui2', modules + '/ui2', repo + '/../ui2',
+	run([repo + '/desktop/tools/stage_ui2', modules + '/ui', repo + '/../ui',
 		repo + '/desktop/tools/ui2_vinix_backend.v'])!
-	backend := modules + '/ui2/ui/vinix_headless_backend.v'
+	backend := modules + '/ui/core/vinix_headless_backend.v'
 	os.write_file(backend, os.read_file(repo + '/desktop/tools/ui2_vinix_backend.v')!
 		.replace('usize', 'uint').replace('&data.data[done]', '&data[done]'))!
-	control := modules + '/ui2/ui/control_state.c.v'
-	control_text := os.read_file(repo + '/../ui2/ui/control_state.c.v')!
+	control := modules + '/ui/core/control_state.c.v'
+	control_text := os.read_file(repo + '/../ui/core/control_state.c.v')!
 	if os.is_link(control) { os.rm(control)! }
-	os.write_file(control, control_text.replace('$else $if macos {', '$else $if macos && !ui2_headless ? {')
-		.replace('$else $if windows {', '$else $if windows && !ui2_headless ? {'))!
+	os.write_file(control, control_text.replace('$else $if macos {', '$else $if macos && !ui_headless ? {')
+		.replace('$else $if windows {', '$else $if windows && !ui_headless ? {'))!
 	stage_native_host(repo, vox, work, v)!
 	if os.args.len > 1 && os.args[1] == 'stage' { return }
 	compiler := stage_prealloc(v, vox, work)!
 	os.write_file(work + '/runtime-path.txt', os.dir(compiler))!
 	if os.args.len > 1 && os.args[1] == 'host-checks' {
 		println(run_in(os.dir(compiler), [compiler, '-memory-limit', '10G', '-prealloc', '-gc',
-			'none', '-enable-globals', '-d', 'ui2_headless', '-d', 'ui2_custom_rendering', '-path',
+			'none', '-enable-globals', '-d', 'ui_headless', '-d', 'ui_custom_rendering', '-path',
 			modules + '|@vlib|@vmodules', 'test', repo + '/tests/vox/host/host_test.v'])!)
 		return
 	}
@@ -243,7 +243,7 @@ fn build() ! {
 	println(run_in(os.dir(compiler), [compiler, '-b', 'c', '-memory-limit', '10G',
 		'-enable-globals', '-os', 'linux', '-arch', varch, '-gc', 'none', '-prealloc', '-w',
 		'-d', 'vox_packaged_adblock_assets', '-d', 'vox_packaged_intl_data',
-		'-n', '-nocache', '-prod', '-d', 'ui2_headless', '-d', 'no_backtrace', '-d',
+		'-n', '-nocache', '-prod', '-d', 'ui_headless', '-d', 'no_backtrace', '-d',
 		'no_segfault_handler', '-d', 'use_openssl', '-exclude', '@vlib/time/zoneinfo.native.v',
 		'-path', entry + '|' + vox + '|' + modules + '|@vlib|@vmodules', '-o', work + '/vox.c', entry])!)
 	finish_browser_source(vox, entry, work)!
@@ -366,9 +366,9 @@ fn stage_browser_source(vox string, work string) !string {
 	// own lifetime, just as the native renderer's caches do.
 	replay := os.read_file(vox + '/native/replay_scratch.v')!
 	if replay.count('$if macos {') != 1 { return error('unsupported replay arena') }
-	os.write_file(entry + '/native/replay_scratch.v', replay.replace('$if macos {', '$if macos || ui2_headless ? {')
-		.replace('&& app.ctx.native_rendering', '&& (app.ctx.native_rendering || ui2.native_chrome_ready())')
-		.replace('import platform', 'import platform\nimport ui2'))!
+	os.write_file(entry + '/native/replay_scratch.v', replay.replace('$if macos {', '$if macos || ui_headless ? {')
+		.replace('&& app.ctx.native_rendering', '&& (app.ctx.native_rendering || ui.native_chrome_ready())')
+		.replace('import platform', 'import platform\nimport ui'))!
 	main_source := os.read_file(vox + '/main.v')!
 	if main_source.count('import gg\n') != 1 || main_source.count("\t\tprintln('Ladybird V smoke check passed')") != 1 {
 		return error('unsupported browser native checks entrypoint')
@@ -381,11 +381,11 @@ fn stage_browser_source(vox string, work string) !string {
 	if main_source.count(text_raster) != 1 { return error('unsupported portable text replay') }
 	// Native labels are painted by the compositor's Roboto coverage atlas.
 	os.write_file(entry + '/main.v', main_source
-		.replace('import gg\n', 'import gg\nimport ui2\n')
+		.replace('import gg\n', 'import gg\nimport ui\n')
 		.replace("\t\tprintln('Ladybird V smoke check passed')", "\t\tvinix_document_checks()\n\t\tprintln('Ladybird V smoke check passed')")
 		.replace("\t\t'draw_text' {\n\t\t\t{", "\t\t'vinix_button', 'vinix_button_disabled' {\n\t\t\tapp.ctx.draw_native_button(x, y, w, h, command.kind == 'vinix_button')\n\t\t}\n\t\t'draw_text' {\n\t\t\t{")
-		.replace(text_top, text_top.replace('text_y :=', 'mut text_y :=') + '\n\t\t\t\t$if ui2_headless ? {\n\t\t\t\t\t_, baseline_y := paint_screen_point(*command, command.glyph_translation_x, command.glyph_translation_y, page_x, page_y, scroll_y)\n\t\t\t\t\ttext_y = baseline_y - f32(ui2.native_text_ascent(font_size, command.bold, command.mono))\n\t\t\t\t}')
-		.replace(text_raster, text_raster.replace('$if linux {', '$if linux && !ui2_headless ? {')))!
+		.replace(text_top, text_top.replace('text_y :=', 'mut text_y :=') + '\n\t\t\t\t$if ui_headless ? {\n\t\t\t\t\t_, baseline_y := paint_screen_point(*command, command.glyph_translation_x, command.glyph_translation_y, page_x, page_y, scroll_y)\n\t\t\t\t\ttext_y = baseline_y - f32(ui.native_text_ascent(font_size, command.bold, command.mono))\n\t\t\t\t}')
+		.replace(text_raster, text_raster.replace('$if linux {', '$if linux && !ui_headless ? {')))!
 	for name in os.ls(vox + '/browserapp')! {
 		if name == 'browser_chrome_portable.v' { continue }
 		os.symlink(vox + '/browserapp/' + name, entry + '/browserapp/' + name)!
@@ -400,8 +400,8 @@ fn stage_browser_source(vox string, work string) !string {
 		marker)
 		.replace('\t\t\tapp.sync_browser_tab_loading_animation(chrome)',
 			'\t\t\tapp.sync_browser_tab_loading_animation(chrome)\n' +
-			'\t\t\tif !changed && ui2.native_chrome_ready() {\n' +
-			'\t\t\t\tif chrome.memory != previous_memory { ui2.update_native_memory_label(chrome.memory) }\n' +
+			'\t\t\tif !changed && ui.native_chrome_ready() {\n' +
+			'\t\t\t\tif chrome.memory != previous_memory { ui.update_native_memory_label(chrome.memory) }\n' +
 			'\t\t\t\treturn\n\t\t\t}')
 	os.write_file(entry + '/browserapp/browser_chrome_portable.v', patched)!
 	stage_paint(vox, entry)!
@@ -570,9 +570,9 @@ fn stage_native_host(repo string, vox string, work string, v string) ! {
 		enums = enums.replace('C.SAPP_MOUSECURSOR_' + name, index.str())
 	}
 	os.write_file(modules + '/sokol/sapp/enums.v', enums)!
-	os.cp(repo + '/build-support/vox/ui2/embed.v', modules + '/ui2/ui/vox_native_embed.v')!
-	stage_font_metrics(repo, modules + '/ui2/ui/vox_native_font_metrics.v')!
-	backend := modules + '/ui2/ui/vinix_headless_backend.v'
+	os.cp(repo + '/build-support/vox/ui2/embed.v', modules + '/ui/core/vox_native_embed.v')!
+	stage_font_metrics(repo, modules + '/ui/core/vox_native_font_metrics.v')!
+	backend := modules + '/ui/core/vinix_headless_backend.v'
 	source := os.read_file(backend)!
 	build_start := '\t\t\t\tvinix_refresh_requested = false\n\t\t\t\troot :='
 	build_end := '\n\t\t\t}\n\t\t\t.handle {'
@@ -624,7 +624,7 @@ fn stage_font_metrics(repo string, output string) ! {
 		entries << 'NativeFontMetrics{size: ${fields['size']}, bold: ${fields['bold']}, mono: ${fields['mono']}, ascent: ${fields['ascent']}, height: ${fields['ascent'].int() + fields['descent'].int()}}'
 	}
 	if entries.len == 0 { return error('desktop font metrics are missing') }
-	os.write_file(output, 'module ui2\nstruct NativeFontMetrics { size int\n bold bool\n mono bool\n ascent int\n height int }\n' +
+	os.write_file(output, 'module ui\nstruct NativeFontMetrics { size int\n bold bool\n mono bool\n ascent int\n height int }\n' +
 		'const native_font_metrics = [\n' + entries.join(',\n') + '\n]\n' +
 		'fn native_text_metrics(size int, bold bool, mono bool) NativeFontMetrics {\nmut selected := NativeFontMetrics{}\nmut best := 1 << 30\nfor face in native_font_metrics {\nmut score := if face.size > size { face.size - size } else { size - face.size }\nif face.mono != mono { score += 100000 }\nif face.bold != bold { score += 1000 }\nif score < best { best = score\nselected = face }\n}\nreturn selected\n}\n' +
 		'fn native_text_line_height(size int, bold bool, mono bool) int { return native_text_metrics(size, bold, mono).height }\n' +
@@ -655,8 +655,8 @@ fn extras(repo string, vox string, work string, sysroot string, v string, sdk st
 	if os.args.len > 1 && os.args[1] == 'checks' {
 		compiler := stage_prealloc(v, vox, work)!
 		run_in(os.dir(compiler), [compiler, '-memory-limit', '10G', '-os', 'linux', '-arch', varch,
-			'-gc', 'none', '-prealloc', '-enable-globals', '-d', 'ui2_headless', '-d',
-			'ui2_custom_rendering', '-d', 'no_backtrace', '-d', 'no_segfault_handler', '-path',
+			'-gc', 'none', '-prealloc', '-enable-globals', '-d', 'ui_headless', '-d',
+			'ui_custom_rendering', '-d', 'no_backtrace', '-d', 'no_segfault_handler', '-path',
 			work + '/modules|@vlib|@vmodules', '-o', work + '/native-tests.c',
 			repo + '/tests/vox/host/host_test.v'])!
 		run([llvm + '/clang', ...base, '-static', '-fuse-ld=lld', '-O1', work + '/native-tests.c',

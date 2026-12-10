@@ -13,7 +13,7 @@ index c496bfc5..514715fd 100644
 +				'-ldflags', '-Wl,--defsym=__data_start=ADDR(.data)']
  			// Recent Clang versions reject the pointer aliases V emits for
  			// existing C bindings such as FreeType and pollfd.
- 			args << ['-d', 'ui2_headless', '-ldflags', '-static',
+ 			args << ['-d', 'ui_headless', '-ldflags', '-static',
 diff --git a/main_desktop.v b/main_desktop.v
 index 098dcbd2..35e9eb00 100644
 --- a/main_desktop.v
