@@ -533,4 +533,7 @@ pub fn initialise() {
 	hypervisor_device = device
 	fs.devtmpfs_add_device(device, 'hypervisor')
 	println('hypervisor: /dev/hypervisor ready')
+	$if experimental_kvm ? {
+		initialise_kvm()
+	}
 }
