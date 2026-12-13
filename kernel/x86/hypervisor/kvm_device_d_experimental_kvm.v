@@ -164,7 +164,7 @@ fn new_kvm_fd(kind KvmFdKind, vm &KvmResource) ?int {
 		// Like the native session, expose an anonymous seekable mapping
 		// with a known size, not a filesystem-backed or private COW page.
 		res.stat.mode = stat.ifblk | 0o600
-		res.stat.size = page_size
+		res.stat.size = i64(page_size)
 		res.stat.blksize = int(page_size)
 	}
 	box := memory.malloc_packed_fallible(sizeof(resource.Resource))
