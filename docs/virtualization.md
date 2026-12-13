@@ -8,7 +8,7 @@ native Intel VT-x hypervisor. These use different userspace APIs:
 | Run amd64 Vinix under QEMU/KVM on an x86_64 Linux host | Supported by the desktop launcher and ISO boot checks. |
 | Run arm64 Vinix under QEMU/KVM on an AArch64 Linux host | Supported by the ISO boot checks. |
 | Create hardware-accelerated VMs inside amd64 Vinix | Intel VT-x through `/dev/hypervisor`, with one vCPU and at most 4 GiB RAM per VM. The allocator and mapping checks use a device fixture with VM entry disabled. |
-| Use Linux's `/dev/kvm` API inside Vinix | Not implemented on either architecture. |
+| Use Linux's `/dev/kvm` API inside Vinix | Experimental x86-64 descriptor ABI (opt-in); no guest execution. Not implemented on arm64. |
 | Run another arm64 Vinix instance through QEMU inside Vinix | TCG software emulation through `vinix-qemu`. |
 
 ## Run Vinix as a KVM guest
@@ -101,8 +101,10 @@ the [hypervisor checks](../tests/hypervisor/README.md) for validation coverage.
 
 Linux KVM applications expect `/dev/kvm` and `KVM_*` ioctls, as specified in the
 [Linux KVM API](https://docs.kernel.org/virt/kvm/api.html). Vinix's
-`VINIX_HV_*` ioctls are a separate interface, so QEMU `-accel kvm` cannot use
-the native backend. For QEMU running inside arm64 Vinix, follow the
+`VINIX_HV_*` ioctls are a separate interface. An opt-in x86-64 [KVM descriptor
+ABI](kvm.md) provides discovery, VM/vCPU descriptors, register staging and a
+shared run page. Guest memory registration and VM entry remain unsupported,
+so QEMU `-accel kvm` still cannot use the native backend. For QEMU running inside arm64 Vinix, follow the
 [nested QEMU instructions](qemu-nested.md), which use `-accel tcg`.
 
 ## Manage QEMU guests
