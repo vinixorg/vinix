@@ -1,0 +1,38 @@
+name: Test the Vinix build image
+
+on:
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'tools/m1-wifi/get-v.sh'
+      - '.github/workflows/docker.yml'
+      - '.github/workflows/check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the local image
+        run: docker build -t vinix:build .
+      - name: Build the kernel and utilities as the checkout owner
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" vinix:build sh -ec '
+            kernel/get-deps
+            make -C kernel -j2 ARCH=x86_64 V="$(command -v v)"
+            make -C util-vinix V="$(command -v v)" VFLAGS="-os vinix -gc none"
+            test -s kernel/bin/vinix
+            test -s util-vinix/mount/mount
+          '

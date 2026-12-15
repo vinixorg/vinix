@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   check-build-needed:
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -21,6 +22,7 @@ jobs:
         run: test "$(git tag --points-at HEAD)" = ""
 
   vinix-build:
+    timeout-minutes: 180
     needs: check-build-needed
     name: Build ${{ matrix.release_arch }} desktop ISO
     runs-on: ubuntu-latest
@@ -88,6 +90,7 @@ jobs:
           if-no-files-found: error
 
   publish-nightly:
+    timeout-minutes: 60
     needs: vinix-build
     runs-on: ubuntu-latest
     steps:

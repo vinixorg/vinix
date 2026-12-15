@@ -4,6 +4,7 @@
 
 module main
 
+import os
 import ui
 
 fn find_installer_element(element ui.Element, id string) ?ui.Element {
@@ -74,6 +75,26 @@ fn test_shell_quote_handles_spaces_and_apostrophes() {
 	assert shell_quote("/Volumes/Alex's Disk") == '\'/Volumes/Alex\'"\'"\'s Disk\''
 }
 
+fn test_installer_command_exports_the_payload_temp_root() {
+	disk := InstallDisk{ id: 'disk0' }
+	command := installer_launch_command('/tmp/install-vinix.sh', disk, 32, true,
+		'/tmp/vinix-installer-payload-42/payload', true)
+	assert command.starts_with('#!/bin/sh\nexport TMPDIR=' + shell_quote(os.temp_dir()) + '\nexec ')
+	assert command.contains('--disk ' + shell_quote('disk0'))
+	assert command.contains('--space-gb 32 --mode ssd')
+	assert command.contains('--payload ' + shell_quote('/tmp/vinix-installer-payload-42/payload'))
+	assert command.contains('--cleanup-payload')
+}
+
+fn test_installer_command_omits_optional_arguments() {
+	disk := InstallDisk{ id: 'disk4' }
+	command := installer_launch_command('/tmp/install-vinix.sh', disk, 64, false, '', false)
+	assert command.contains('export TMPDIR=' + shell_quote(os.temp_dir()))
+	assert command.contains('--mode initramfs')
+	assert !command.contains('--payload')
+	assert !command.contains('--cleanup-payload')
+}
+
 fn test_download_progress_is_bounded_and_readable() {
 	assert download_percent(0) == 0
 	assert download_percent(payload_download_bytes / 2) > 49.9
@@ -124,4 +145,12 @@ fn test_installer_screen_has_valid_ui2_identity() {
 	assert progress.accessibility_value.ends_with('of 100')
 	assert !install_ready(state)
 	state.downloading = false
+}
+
+fn test_bundle_keeps_light_appearance_for_the_fixed_light_ui() {
+	plist := os.join_path(os.dir(@FILE), 'Info.plist')
+	result := os.exec(['/usr/bin/plutil', '-extract', 'NSRequiresAquaSystemAppearance', 'raw',
+		'-expect', 'bool', '-o', '-', plist])
+	assert result.exit_code == 0, result.output
+	assert result.output.trim_space() == 'true'
 }

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Stage Valve's Linux Steam client and its glibc runtime for Vinix.
 #
 # Stage the 32-bit bootstrap, the Debian libraries Valve's steam-libs packages

@@ -38,7 +38,7 @@ fn test_independent_assertion_failure_retires_context_and_descriptors() ! {
 	broken := parent + '/broken-builder'
 	mkdirs(broken + '/scripts')!
 	mkdirs(broken + '/patches/edk2')!
-	fixturehost.write(broken + '/scripts/build-qemu-ovmf-aarch64.sh', '#!/bin/bash\nexit 0\n')!
+	fixturehost.write(broken + '/scripts/build-qemu-ovmf-aarch64.sh', '#!/usr/bin/env bash\nexit 0\n')!
 	hosttest.module_copy_file(repository() + '/' + patch_path, broken + '/' + patch_path)!
 	os.setenv('VINIX_OVMF_WORK', parent, true)
 	os.setenv('VINIX_OVMF_ROOT', broken, true)

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Stage the ARM64/musl Codex layer and its optional guest smoke test.
 set -euo pipefail
 

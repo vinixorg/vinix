@@ -21,8 +21,10 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          # The host fixtures compare against pinned historical sources.
+          fetch-depth: 0
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y clang lld gcc make git curl
+        run: sudo apt-get update && sudo apt-get install -y clang lld gcc make git curl libarchive-dev
       - name: Bootstrap pinned V compiler
         run: sh tools/m1-wifi/get-v.sh /tmp/vinix-wifi-v
       - name: Compile native packaging and verification tools

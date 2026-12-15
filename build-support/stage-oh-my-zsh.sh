@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Keep the userland staging entrypoint available for both architectures.
 set -euo pipefail
 

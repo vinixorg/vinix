@@ -1,0 +1,5 @@
+# Only the bootstrap script is copied into the build environment.
+**
+!tools/
+!tools/m1-wifi/
+!tools/m1-wifi/get-v.sh

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (c) 2026 Alexander Medvednikov
 // Independent original packet, input and PIO assertions; native V fixture.
+// Keep address-taken fixture state in typed stack slots. Passing the
+// address of a scalar local directly to a callback makes V copy it to
+// the heap, which the freestanding fixture does not provide.
 @[translated]
 @[has_globals]
 module keyboardfixture
@@ -267,58 +270,61 @@ pub fn test_crc() {
 
 pub fn test_press_release_duplicate() {
 	unsafe {
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	out := [128]u8{}
-	expect(!!(single(&d, 100, 0, 0, 4, &out[0]) == 1 && out[0] == `a`), 63, c"single(&d, 100, 0, 0, 4, out) == 1 && out[0] == 'a'")
+	expect(!!(single(d, 100, 0, 0, 4, &out[0]) == 1 && out[0] == `a`), 63, c"single(&d, 100, 0, 0, 4, out) == 1 && out[0] == 'a'")
 	repeat := d.repeat_at
-	expect(!!(single(&d, 200, 0, 0, 4, &out[0]) == 0 && d.repeat_at == repeat), 65, c'single(&d, 200, 0, 0, 4, out) == 0 && d.repeat_at == repeat')
-	expect(!!(single(&d, 300, 0, 0, 0, &out[0]) == 0 && d.repeat_key == 0), 66, c'single(&d, 300, 0, 0, 0, out) == 0 && d.repeat_key == 0')
-	expect(!!(single(&d, 400, 0, 0, 4, &out[0]) == 1 && out[0] == `a`), 67, c"single(&d, 400, 0, 0, 4, out) == 1 && out[0] == 'a'")
+	expect(!!(single(d, 200, 0, 0, 4, &out[0]) == 0 && d.repeat_at == repeat), 65, c'single(&d, 200, 0, 0, 4, out) == 0 && d.repeat_at == repeat')
+	expect(!!(single(d, 300, 0, 0, 0, &out[0]) == 0 && d.repeat_key == 0), 66, c'single(&d, 300, 0, 0, 0, out) == 0 && d.repeat_key == 0')
+	expect(!!(single(d, 400, 0, 0, 4, &out[0]) == 1 && out[0] == `a`), 67, c"single(&d, 400, 0, 0, 4, out) == 1 && out[0] == 'a'")
 
 	}
 }
 
 pub fn test_six_keys_reordering() {
 	unsafe {
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	out := [128]u8{}
 	a := [u8(4), u8(5), u8(6), u8(7), u8(8), u8(9)]!
 
 	b := [u8(9), u8(7), u8(8), u8(5), u8(4), u8(6)]!
 
-	expect(!!(feed(&d, 1, 0, 0,  &a[0] , &out[0]) == 6 && !C.memcmp(voidptr( &out[0] ), voidptr(c'abcdef'), 6)), 73, c'feed(&d, 1, 0, 0, a, out) == 6 && !memcmp(out, \"abcdef\", 6)')
-	expect(!!(feed(&d, 2, 0, 0,  &b[0] , &out[0]) == 0), 74, c'feed(&d, 2, 0, 0, b, out) == 0')
-	C.memset(voidptr(&d), 0, sizeof(d))
+	expect(!!(feed(d, 1, 0, 0,  &a[0] , &out[0]) == 6 && !C.memcmp(voidptr( &out[0] ), voidptr(c'abcdef'), 6)), 73, c'feed(&d, 1, 0, 0, a, out) == 6 && !memcmp(out, \"abcdef\", 6)')
+	expect(!!(feed(d, 2, 0, 0,  &b[0] , &out[0]) == 0), 74, c'feed(&d, 2, 0, 0, b, out) == 0')
+	C.memset(voidptr(d), 0, sizeof(C.decoder))
 	duplicates := [u8(4), u8(4), u8(4), u8(5), u8(5), u8(4)]!
 
-	expect(!!(feed(&d, 3, 0, 0,  &duplicates[0] , &out[0]) == 2 && !C.memcmp(voidptr( &out[0] ), voidptr(c'ab'), 2)), 77, c'feed(&d, 3, 0, 0, duplicates, out) == 2 && !memcmp(out, \"ab\", 2)')
+	expect(!!(feed(d, 3, 0, 0,  &duplicates[0] , &out[0]) == 2 && !C.memcmp(voidptr( &out[0] ), voidptr(c'ab'), 2)), 77, c'feed(&d, 3, 0, 0, duplicates, out) == 2 && !memcmp(out, \"ab\", 2)')
 
 	}
 }
 
 pub fn test_modifiers_and_caps() {
 	unsafe {
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	out := [128]u8{}
-	expect(!!(single(&d, 1, 34, 0, 4, &out[0]) == 1 && out[0] == `A`), 82, c"single(&d, 1, 0x22, 0, 4, out) == 1 && out[0] == 'A'")
-	expect(!!(single(&d, 2, 32, 0, 0, &out[0]) == 0), 83, c'single(&d, 2, 0x20, 0, 0, out) == 0')
+	expect(!!(single(d, 1, 34, 0, 4, &out[0]) == 1 && out[0] == `A`), 82, c"single(&d, 1, 0x22, 0, 4, out) == 1 && out[0] == 'A'")
+	expect(!!(single(d, 2, 32, 0, 0, &out[0]) == 0), 83, c'single(&d, 2, 0x20, 0, 0, out) == 0')
 	// release only left Shift
 
-	expect(!!(single(&d, 3, 32, 0, 5, &out[0]) == 1 && out[0] == `B`), 84, c"single(&d, 3, 0x20, 0, 5, out) == 1 && out[0] == 'B'")
-	single(&d, 4, 0, 0, 0, &out[0])
-	expect(!!(single(&d, 5, 0, 0, 57, &out[0]) == 0 && d.caps), 86, c'single(&d, 5, 0, 0, 57, out) == 0 && d.caps')
-	expect(!!(single(&d, 6, 0, 0, 57, &out[0]) == 0 && d.caps), 87, c'single(&d, 6, 0, 0, 57, out) == 0 && d.caps')
-	single(&d, 7, 0, 0, 0, &out[0])
-	expect(!!(single(&d, 8, 0, 0, 4, &out[0]) == 1 && out[0] == `A`), 89, c"single(&d, 8, 0, 0, 4, out) == 1 && out[0] == 'A'")
-	single(&d, 9, 0, 0, 0, &out[0])
-	expect(!!(single(&d, 10, 2, 0, 4, &out[0]) == 1 && out[0] == `a`), 91, c"single(&d, 10, 2, 0, 4, out) == 1 && out[0] == 'a'")
-	single(&d, 11, 0, 0, 0, &out[0])
-	expect(!!(single(&d, 12, 0, 0, 30, &out[0]) == 1 && out[0] == `1`), 93, c"single(&d, 12, 0, 0, 30, out) == 1 && out[0] == '1'")
-	single(&d, 13, 0, 0, 0, &out[0])
-	expect(!!(single(&d, 14, 0, 0, 57, &out[0]) == 0 && !d.caps), 95, c'single(&d, 14, 0, 0, 57, out) == 0 && !d.caps')
+	expect(!!(single(d, 3, 32, 0, 5, &out[0]) == 1 && out[0] == `B`), 84, c"single(&d, 3, 0x20, 0, 5, out) == 1 && out[0] == 'B'")
+	single(d, 4, 0, 0, 0, &out[0])
+	expect(!!(single(d, 5, 0, 0, 57, &out[0]) == 0 && d.caps), 86, c'single(&d, 5, 0, 0, 57, out) == 0 && d.caps')
+	expect(!!(single(d, 6, 0, 0, 57, &out[0]) == 0 && d.caps), 87, c'single(&d, 6, 0, 0, 57, out) == 0 && d.caps')
+	single(d, 7, 0, 0, 0, &out[0])
+	expect(!!(single(d, 8, 0, 0, 4, &out[0]) == 1 && out[0] == `A`), 89, c"single(&d, 8, 0, 0, 4, out) == 1 && out[0] == 'A'")
+	single(d, 9, 0, 0, 0, &out[0])
+	expect(!!(single(d, 10, 2, 0, 4, &out[0]) == 1 && out[0] == `a`), 91, c"single(&d, 10, 2, 0, 4, out) == 1 && out[0] == 'a'")
+	single(d, 11, 0, 0, 0, &out[0])
+	expect(!!(single(d, 12, 0, 0, 30, &out[0]) == 1 && out[0] == `1`), 93, c"single(&d, 12, 0, 0, 30, out) == 1 && out[0] == '1'")
+	single(d, 13, 0, 0, 0, &out[0])
+	expect(!!(single(d, 14, 0, 0, 57, &out[0]) == 0 && !d.caps), 95, c'single(&d, 14, 0, 0, 57, out) == 0 && !d.caps')
 
 	}
 }
@@ -385,7 +391,8 @@ pub fn test_navigation_fn_and_function_keys() {
 
 pub fn test_command_tab() {
 	unsafe {
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	out := [128]u8{}
 	expect_bytes(C.vinix_spi_core_encode_key(43, 8, 0, 0, 0), &u8(c'\033[9;9u'), 6)
@@ -398,25 +405,26 @@ pub fn test_command_tab() {
 	// Cmd down alone says nothing; each Tab is one chord; letting Cmd go ends
 	//     *it once, and a Cmd that was never chorded with ends nothing.
 
-	expect(!!(single(&d, 100, 8, 0, 0, &out[0]) == 0), 152, c'single(&d, 100, 0x08, 0, 0, out) == 0')
-	expect(!!(single(&d, 200, 8, 0, 43, &out[0]) == 6 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[9;9u'), 6)), 153, c'single(&d, 200, 0x08, 0, 43, out) == 6 && !memcmp(out, \"\\033[9;9u\", 6)')
-	expect(!!(single(&d, 300, 8, 0, 0, &out[0]) == 0), 154, c'single(&d, 300, 0x08, 0, 0, out) == 0')
-	expect(!!(single(&d, 400, 10, 0, 43, &out[0]) == 7 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[9;10u'), 7)), 155, c'single(&d, 400, 0x0a, 0, 43, out) == 7 && !memcmp(out, \"\\033[9;10u\", 7)')
-	expect(!!(single(&d, 500, 0, 0, 0, &out[0]) == 12 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[57444;1:3u'), 12)), 157, c'single(&d, 500, 0, 0, 0, out) == 12 && !memcmp(out, \"\\033[57444;1:3u\", 12)')
-	expect(!!(single(&d, 600, 0, 0, 0, &out[0]) == 0), 158, c'single(&d, 600, 0, 0, 0, out) == 0')
-	expect(!!(single(&d, 700, 8, 0, 0, &out[0]) == 0), 159, c'single(&d, 700, 0x08, 0, 0, out) == 0')
-	expect(!!(single(&d, 800, 0, 0, 0, &out[0]) == 0), 160, c'single(&d, 800, 0, 0, 0, out) == 0')
+	expect(!!(single(d, 100, 8, 0, 0, &out[0]) == 0), 152, c'single(&d, 100, 0x08, 0, 0, out) == 0')
+	expect(!!(single(d, 200, 8, 0, 43, &out[0]) == 6 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[9;9u'), 6)), 153, c'single(&d, 200, 0x08, 0, 43, out) == 6 && !memcmp(out, \"\\033[9;9u\", 6)')
+	expect(!!(single(d, 300, 8, 0, 0, &out[0]) == 0), 154, c'single(&d, 300, 0x08, 0, 0, out) == 0')
+	expect(!!(single(d, 400, 10, 0, 43, &out[0]) == 7 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[9;10u'), 7)), 155, c'single(&d, 400, 0x0a, 0, 43, out) == 7 && !memcmp(out, \"\\033[9;10u\", 7)')
+	expect(!!(single(d, 500, 0, 0, 0, &out[0]) == 12 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[57444;1:3u'), 12)), 157, c'single(&d, 500, 0, 0, 0, out) == 12 && !memcmp(out, \"\\033[57444;1:3u\", 12)')
+	expect(!!(single(d, 600, 0, 0, 0, &out[0]) == 0), 158, c'single(&d, 600, 0, 0, 0, out) == 0')
+	expect(!!(single(d, 700, 8, 0, 0, &out[0]) == 0), 159, c'single(&d, 700, 0x08, 0, 0, out) == 0')
+	expect(!!(single(d, 800, 0, 0, 0, &out[0]) == 0), 160, c'single(&d, 800, 0, 0, 0, out) == 0')
 	// Held down, Cmd-Tab repeats like any other key: the switcher walks on.
 
-	expect(!!(single(&d, 1000, 8, 0, 43, &out[0]) == 6), 163, c'single(&d, 1000, 0x08, 0, 43, out) == 6')
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 1000 + 500000, 0, &out[0], 128) == 6 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[9;9u'), 6)), 165, c'repeat_key(&d, 1000 + REPEAT_DELAY, 0, out, 128) == 6 && !memcmp(out, \"\\033[9;9u\", 6)')
+	expect(!!(single(d, 1000, 8, 0, 43, &out[0]) == 6), 163, c'single(&d, 1000, 0x08, 0, 43, out) == 6')
+	expect(!!(C.vinix_spi_core_repeat_key(d, 1000 + 500000, 0, &out[0], 128) == 6 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[9;9u'), 6)), 165, c'repeat_key(&d, 1000 + REPEAT_DELAY, 0, out, 128) == 6 && !memcmp(out, \"\\033[9;9u\", 6)')
 
 	}
 }
 
 pub fn test_command_chords() {
 	unsafe {
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	out := [128]u8{}
 	expect_bytes(C.vinix_spi_core_encode_key(20, 8, 0, 0, 0), &u8(c'\033[113;9u'), 8)
@@ -437,15 +445,16 @@ pub fn test_command_chords() {
 	expect_bytes(C.vinix_spi_core_encode_key(31, 10, 0, 0, 0), &u8(c'\033[64;10u'), 8)
 	// Shift-Cmd-2
 
-	expect(!!(single(&d, 100, 8, 0, 20, &out[0]) == 8 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[113;9u'), 8)), 185, c'single(&d, 100, 0x08, 0, 20, out) == 8 && !memcmp(out, \"\\033[113;9u\", 8)')
-	expect(!!(single(&d, 200, 0, 0, 0, &out[0]) == 12 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[57444;1:3u'), 12)), 187, c'single(&d, 200, 0, 0, 0, out) == 12 && !memcmp(out, \"\\033[57444;1:3u\", 12)')
+	expect(!!(single(d, 100, 8, 0, 20, &out[0]) == 8 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[113;9u'), 8)), 185, c'single(&d, 100, 0x08, 0, 20, out) == 8 && !memcmp(out, \"\\033[113;9u\", 8)')
+	expect(!!(single(d, 200, 0, 0, 0, &out[0]) == 12 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[57444;1:3u'), 12)), 187, c'single(&d, 200, 0, 0, 0, out) == 12 && !memcmp(out, \"\\033[57444;1:3u\", 12)')
 
 	}
 }
 
 pub fn test_alt_window_shortcuts() {
 	unsafe {
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	out := [128]u8{}
 	expect_bytes(C.vinix_spi_core_encode_key(43, 4, 0, 0, 0), &u8(c'\033[9;3u'), 6)
@@ -457,77 +466,80 @@ pub fn test_alt_window_shortcuts() {
 	expect_bytes(C.vinix_spi_core_encode_key(4, 4, 0, 0, 0), &u8(c'\033a'), 2)
 	// Both Alt keys may be held: only releasing the last ends switching.
 
-	expect(!!(single(&d, 1, 68, 0, 43, &out[0]) == 6), 201, c'single(&d, 1, 0x44, 0, 43, out) == 6')
+	expect(!!(single(d, 1, 68, 0, 43, &out[0]) == 6), 201, c'single(&d, 1, 0x44, 0, 43, out) == 6')
 	expect(!!(d.alt_tab_chorded), 202, c'd.alt_tab_chorded')
-	expect(!!(single(&d, 2, 64, 0, 0, &out[0]) == 0), 203, c'single(&d, 2, 0x40, 0, 0, out) == 0')
-	expect(!!(single(&d, 3, 0, 0, 0, &out[0]) == 12 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[57443;1:3u'), 12)), 205, c'single(&d, 3, 0, 0, 0, out) == 12 && !memcmp(out, \"\\033[57443;1:3u\", 12)')
+	expect(!!(single(d, 2, 64, 0, 0, &out[0]) == 0), 203, c'single(&d, 2, 0x40, 0, 0, out) == 0')
+	expect(!!(single(d, 3, 0, 0, 0, &out[0]) == 12 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[57443;1:3u'), 12)), 205, c'single(&d, 3, 0, 0, 0, out) == 12 && !memcmp(out, \"\\033[57443;1:3u\", 12)')
 	expect(!!(!d.alt_tab_chorded), 206, c'!d.alt_tab_chorded')
-	expect(!!(single(&d, 4, 0, 0, 0, &out[0]) == 0), 207, c'single(&d, 4, 0, 0, 0, out) == 0')
+	expect(!!(single(d, 4, 0, 0, 0, &out[0]) == 0), 207, c'single(&d, 4, 0, 0, 0, out) == 0')
 	// Ordinary Meta input and Alt-F4 request no unsolicited release.
 
-	expect(!!(single(&d, 5, 4, 0, 4, &out[0]) == 2), 209, c'single(&d, 5, 4, 0, 4, out) == 2')
-	expect(!!(single(&d, 6, 0, 0, 0, &out[0]) == 0), 210, c'single(&d, 6, 0, 0, 0, out) == 0')
-	expect(!!(single(&d, 7, 4, 0, 61, &out[0]) == 6), 211, c'single(&d, 7, 4, 0, 61, out) == 6')
-	expect(!!(single(&d, 8, 0, 0, 0, &out[0]) == 0), 212, c'single(&d, 8, 0, 0, 0, out) == 0')
-	expect(!!(single(&d, 9, 4, 0, 43, &out[0]) == 6), 213, c'single(&d, 9, 4, 0, 43, out) == 6')
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 9 + 500000, 0, &out[0], 128) == 6 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[9;3u'), 6)), 215, c'repeat_key(&d, 9 + REPEAT_DELAY, 0, out, 128) == 6 && !memcmp(out, \"\\033[9;3u\", 6)')
-	C.vinix_spi_core_reset_input(&d)
+	expect(!!(single(d, 5, 4, 0, 4, &out[0]) == 2), 209, c'single(&d, 5, 4, 0, 4, out) == 2')
+	expect(!!(single(d, 6, 0, 0, 0, &out[0]) == 0), 210, c'single(&d, 6, 0, 0, 0, out) == 0')
+	expect(!!(single(d, 7, 4, 0, 61, &out[0]) == 6), 211, c'single(&d, 7, 4, 0, 61, out) == 6')
+	expect(!!(single(d, 8, 0, 0, 0, &out[0]) == 0), 212, c'single(&d, 8, 0, 0, 0, out) == 0')
+	expect(!!(single(d, 9, 4, 0, 43, &out[0]) == 6), 213, c'single(&d, 9, 4, 0, 43, out) == 6')
+	expect(!!(C.vinix_spi_core_repeat_key(d, 9 + 500000, 0, &out[0], 128) == 6 && !C.memcmp(voidptr( &out[0] ), voidptr(c'\033[9;3u'), 6)), 215, c'repeat_key(&d, 9 + REPEAT_DELAY, 0, out, 128) == 6 && !memcmp(out, \"\\033[9;3u\", 6)')
+	C.vinix_spi_core_reset_input(d)
 	expect(!!(!d.alt_tab_chorded), 217, c'!d.alt_tab_chorded')
-	expect(!!(single(&d, 10 + 500000, 0, 0, 0, &out[0]) == 0), 218, c'single(&d, 10 + REPEAT_DELAY, 0, 0, 0, out) == 0')
+	expect(!!(single(d, 10 + 500000, 0, 0, 0, &out[0]) == 0), 218, c'single(&d, 10 + REPEAT_DELAY, 0, 0, 0, out) == 0')
 	// Pressing Alt after Tab is held must also arm the repeated chord.
 
-	expect(!!(single(&d, 20 + 500000, 0, 0, 43, &out[0]) == 1), 220, c'single(&d, 20 + REPEAT_DELAY, 0, 0, 43, out) == 1')
-	expect(!!(single(&d, 21 + 500000, 4, 0, 43, &out[0]) == 0), 221, c'single(&d, 21 + REPEAT_DELAY, 4, 0, 43, out) == 0')
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 20 + 2 * 500000, 0, &out[0], 128) == 6), 222, c'repeat_key(&d, 20 + 2 * REPEAT_DELAY, 0, out, 128) == 6')
+	expect(!!(single(d, 20 + 500000, 0, 0, 43, &out[0]) == 1), 220, c'single(&d, 20 + REPEAT_DELAY, 0, 0, 43, out) == 1')
+	expect(!!(single(d, 21 + 500000, 4, 0, 43, &out[0]) == 0), 221, c'single(&d, 21 + REPEAT_DELAY, 4, 0, 43, out) == 0')
+	expect(!!(C.vinix_spi_core_repeat_key(d, 20 + 2 * 500000, 0, &out[0], 128) == 6), 222, c'repeat_key(&d, 20 + 2 * REPEAT_DELAY, 0, out, 128) == 6')
 	expect(!!(d.alt_tab_chorded), 223, c'd.alt_tab_chorded')
-	expect(!!(single(&d, 21 + 2 * 500000, 0, 0, 0, &out[0]) == 12), 224, c'single(&d, 21 + 2 * REPEAT_DELAY, 0, 0, 0, out) == 12')
+	expect(!!(single(d, 21 + 2 * 500000, 0, 0, 0, &out[0]) == 12), 224, c'single(&d, 21 + 2 * REPEAT_DELAY, 0, 0, 0, out) == 12')
 
 	}
 }
 
 pub fn test_repeat() {
 	unsafe {
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	out := [128]u8{}
-	single(&d, 100, 0, 0, 4, &out[0])
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 100 + 500000 - 1, 0, &out[0], 128) == 0), 231, c'repeat_key(&d, 100 + REPEAT_DELAY - 1, 0, out, 128) == 0')
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 100 + 500000, 0, &out[0], 128) == 1 && out[0] == `a`), 232, c"repeat_key(&d, 100 + REPEAT_DELAY, 0, out, 128) == 1 && out[0] == 'a'")
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 100 + 500000 + 1, 0, &out[0], 128) == 0), 233, c'repeat_key(&d, 100 + REPEAT_DELAY + 1, 0, out, 128) == 0')
-	single(&d, 101 + 500000, 2, 0, 4, &out[0])
+	single(d, 100, 0, 0, 4, &out[0])
+	expect(!!(C.vinix_spi_core_repeat_key(d, 100 + 500000 - 1, 0, &out[0], 128) == 0), 231, c'repeat_key(&d, 100 + REPEAT_DELAY - 1, 0, out, 128) == 0')
+	expect(!!(C.vinix_spi_core_repeat_key(d, 100 + 500000, 0, &out[0], 128) == 1 && out[0] == `a`), 232, c"repeat_key(&d, 100 + REPEAT_DELAY, 0, out, 128) == 1 && out[0] == 'a'")
+	expect(!!(C.vinix_spi_core_repeat_key(d, 100 + 500000 + 1, 0, &out[0], 128) == 0), 233, c'repeat_key(&d, 100 + REPEAT_DELAY + 1, 0, out, 128) == 0')
+	single(d, 101 + 500000, 2, 0, 4, &out[0])
 	// held key, new modifier
 
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 100 + 500000 + 33333, 0, &out[0], 128) == 1 && out[0] == `A`), 235, c"repeat_key(&d, 100 + REPEAT_DELAY + REPEAT_PERIOD, 0, out, 128) == 1 && out[0] == 'A'")
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 9999999999, 0, &out[0], 128) == 1), 236, c'repeat_key(&d, 9999999999ULL, 0, out, 128) == 1')
+	expect(!!(C.vinix_spi_core_repeat_key(d, 100 + 500000 + 33333, 0, &out[0], 128) == 1 && out[0] == `A`), 235, c"repeat_key(&d, 100 + REPEAT_DELAY + REPEAT_PERIOD, 0, out, 128) == 1 && out[0] == 'A'")
+	expect(!!(C.vinix_spi_core_repeat_key(d, 9999999999, 0, &out[0], 128) == 1), 236, c'repeat_key(&d, 9999999999ULL, 0, out, 128) == 1')
 	// one, not a burst
 
-	single(&d, 10000000000, 0, 0, 0, &out[0])
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 10001000000, 0, &out[0], 128) == 0), 238, c'repeat_key(&d, 10001000000ULL, 0, out, 128) == 0')
+	single(d, 10000000000, 0, 0, 0, &out[0])
+	expect(!!(C.vinix_spi_core_repeat_key(d, 10001000000, 0, &out[0], 128) == 0), 238, c'repeat_key(&d, 10001000000ULL, 0, out, 128) == 0')
 
 	}
 }
 
 pub fn test_rollover() {
 	unsafe {
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	out := [128]u8{}
-	single(&d, 1, 0, 0, 4, &out[0])
+	single(d, 1, 0, 0, 4, &out[0])
 	for error := u8(1); error <= 3; error++ {
-		expect(!!(single(&d, 2, 0, 0, error, &out[0]) == 0), 245, c'single(&d, 2, 0, 0, error, out) == 0')
+		expect(!!(single(d, 2, 0, 0, error, &out[0]) == 0), 245, c'single(&d, 2, 0, 0, error, out) == 0')
 		expect(!!(C.vinix_spi_core_has_key( &d.keys[0] , 4)), 246, c'has_key(d.keys, 4)')
-		expect(!!(C.vinix_spi_core_repeat_key(&d, 1000000, 0, &out[0], 128) == 0), 247, c'repeat_key(&d, 1000000, 0, out, 128) == 0')
+		expect(!!(C.vinix_spi_core_repeat_key(d, 1000000, 0, &out[0], 128) == 0), 247, c'repeat_key(&d, 1000000, 0, out, 128) == 0')
 	}
-	expect(!!(single(&d, 1000001, 0, 0, 4, &out[0]) == 0), 249, c'single(&d, 1000001, 0, 0, 4, out) == 0')
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 1500001, 0, &out[0], 128) == 1), 250, c'repeat_key(&d, 1500001, 0, out, 128) == 1')
-	expect(!!(single(&d, 1500002, 0, 0, 0, &out[0]) == 0 && d.repeat_key == 0), 251, c'single(&d, 1500002, 0, 0, 0, out) == 0 && d.repeat_key == 0')
+	expect(!!(single(d, 1000001, 0, 0, 4, &out[0]) == 0), 249, c'single(&d, 1000001, 0, 0, 4, out) == 0')
+	expect(!!(C.vinix_spi_core_repeat_key(d, 1500001, 0, &out[0], 128) == 1), 250, c'repeat_key(&d, 1500001, 0, out, 128) == 1')
+	expect(!!(single(d, 1500002, 0, 0, 0, &out[0]) == 0 && d.repeat_key == 0), 251, c'single(&d, 1500002, 0, 0, 0, out) == 0 && d.repeat_key == 0')
 
 	}
 }
 
 pub fn test_crc_and_identity_rejection() {
 	unsafe {
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	p := [256]u8{}
 	out := [128]u8{}
@@ -535,11 +547,11 @@ pub fn test_crc_and_identity_rejection() {
 
 	packet(&p[0], 0, 0,  &keys[0] )
 	p[11] ^= 1
-	expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 1, 0, &out[0], 128) == 0 && d.reports == 0), 257, c'decode_packet(&d, p, 256, 1, 0, out, 128) == 0 && d.reports == 0')
+	expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 1, 0, &out[0], 128) == 0 && d.reports == 0), 257, c'decode_packet(&d, p, 256, 1, 0, out, 128) == 0 && d.reports == 0')
 	seal_packet(&p[0])
 	// Good packet CRC, bad message CRC.
 
-	expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 2, 0, &out[0], 128) == 0 && d.reports == 0), 259, c'decode_packet(&d, p, 256, 2, 0, out, 128) == 0 && d.reports == 0')
+	expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 2, 0, &out[0], 128) == 0 && d.reports == 0), 259, c'decode_packet(&d, p, 256, 2, 0, out, 128) == 0 && d.reports == 0')
 	for i := u32(0); i < 4; i++ {
 		packet(&p[0], 0, 0,  &keys[0] )
 		if i == 0 {
@@ -556,13 +568,13 @@ pub fn test_crc_and_identity_rejection() {
 		}
 		le16( &p[0]  + 26, C.vinix_spi_core_crc16( &p[0]  + 8, 18))
 		seal_packet(&p[0])
-		expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 3, 0, &out[0], 128) == 0 && d.reports == 0), 267, c'decode_packet(&d, p, 256, 3, 0, out, 128) == 0 && d.reports == 0')
+		expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 3, 0, &out[0], 128) == 0 && d.reports == 0), 267, c'decode_packet(&d, p, 256, 3, 0, out, 128) == 0 && d.reports == 0')
 	}
-	single(&d, 100, 0, 0, 4, &out[0])
+	single(d, 100, 0, 0, 4, &out[0])
 	packet(&p[0], 0, 0,  &keys[0] )
 	p[254] ^= 1
-	C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 101, 0, &out[0], 128)
-	expect(!!(C.vinix_spi_core_repeat_key(&d, 1000000, 0, &out[0], 128) == 0), 272, c'repeat_key(&d, 1000000, 0, out, 128) == 0')
+	C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 101, 0, &out[0], 128)
+	expect(!!(C.vinix_spi_core_repeat_key(d, 1000000, 0, &out[0], 128) == 0), 272, c'repeat_key(&d, 1000000, 0, out, 128) == 0')
 	expect(!!(C.vinix_spi_core_has_key( &d.keys[0] , 4)), 273, c'has_key(d.keys, 4)')
 	// Do not manufacture a release.
 
@@ -578,28 +590,30 @@ pub fn test_fragmentation() {
 
 	message(&m[0], 0, 0,  &keys[0] )
 	for split := u32(1); split < 20; split++ {
-		d := C.decoder{}
+		d_storage := [1]C.decoder{}
+		d := &C.decoder(voidptr(d_storage))
 
 		fragment(&p[0],  &m[0] , 0, split)
-		expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 1, 0, &out[0], 128) == 0), 281, c'decode_packet(&d, p, 256, 1, 0, out, 128) == 0')
+		expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 1, 0, &out[0], 128) == 0), 281, c'decode_packet(&d, p, 256, 1, 0, out, 128) == 0')
 		fragment(&p[0],  &m[0] , split, 20 - split)
-		expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 2, 0, &out[0], 128) == 1 && out[0] == `a`), 283, c"decode_packet(&d, p, 256, 2, 0, out, 128) == 1 && out[0] == 'a'")
+		expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 2, 0, &out[0], 128) == 1 && out[0] == `a`), 283, c"decode_packet(&d, p, 256, 2, 0, out, 128) == 1 && out[0] == 'a'")
 		expect(!!(d.message_used == 0), 284, c'd.message_used == 0')
 	}
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	fragment(&p[0],  &m[0] , 10, 10)
-	expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 1, 0, &out[0], 128) == 0), 288, c'decode_packet(&d, p, 256, 1, 0, out, 128) == 0')
+	expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 1, 0, &out[0], 128) == 0), 288, c'decode_packet(&d, p, 256, 1, 0, out, 128) == 0')
 	fragment(&p[0],  &m[0] , 0, 10)
-	C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 2, 0, &out[0], 128)
+	C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 2, 0, &out[0], 128)
 	fragment(&p[0],  &m[0] , 11, 9)
-	expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 3, 0, &out[0], 128) == 0 && d.message_used == 0), 291, c'decode_packet(&d, p, 256, 3, 0, out, 128) == 0 && d.message_used == 0')
+	expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 3, 0, &out[0], 128) == 0 && d.message_used == 0), 291, c'decode_packet(&d, p, 256, 3, 0, out, 128) == 0 && d.message_used == 0')
 	fragment(&p[0],  &m[0] , 0, 10)
-	C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 4, 0, &out[0], 128)
+	C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 4, 0, &out[0], 128)
 	fragment(&p[0],  &m[0] , 10, 10)
-	expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 4 + 100000, 0, &out[0], 128) == 0), 294, c'decode_packet(&d, p, 256, 4 + FRAGMENT_US, 0, out, 128) == 0')
+	expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 4 + 100000, 0, &out[0], 128) == 0), 294, c'decode_packet(&d, p, 256, 4 + FRAGMENT_US, 0, out, 128) == 0')
 	fragment(&p[0],  &m[0] , 0, 20)
-	expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 5 + 100000, 0, &out[0], 128) == 1), 296, c'decode_packet(&d, p, 256, 5 + FRAGMENT_US, 0, out, 128) == 1')
+	expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 5 + 100000, 0, &out[0], 128) == 1), 296, c'decode_packet(&d, p, 256, 5 + FRAGMENT_US, 0, out, 128) == 1')
 
 	}
 }
@@ -612,19 +626,21 @@ pub fn test_lengths_and_output_bounds() {
 	guarded := [32]u8{}
 
 	for length := usize(0); length <= 256; length++ {
-		d := C.decoder{}
+		d_storage := [1]C.decoder{}
+		d := &C.decoder(voidptr(d_storage))
 
 		packet(&p[0], 4, 0,  &keys[0] )
 		if length != 256 {
-			expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , length, 1, 0, &guarded[0], 32) == 0), 303, c'decode_packet(&d, p, length, 1, 0, guarded, 32) == 0')
+			expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , length, 1, 0, &guarded[0], 32) == 0), 303, c'decode_packet(&d, p, length, 1, 0, guarded, 32) == 0')
 		}
 	}
 	for cap := usize(0); cap <= 16; cap++ {
-		d := C.decoder{}
+		d_storage := [1]C.decoder{}
+		d := &C.decoder(voidptr(d_storage))
 
 		packet(&p[0], 4, 0,  &keys[0] )
 		C.memset(voidptr( &guarded[0] ), 165, 32)
-		n := C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 1, 0,  &guarded[0]  + 4, cap)
+		n := C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 1, 0,  &guarded[0]  + 4, cap)
 		expect(!!(n <= cap && n % 6 == 0), 308, c'n <= cap && n % 6 == 0')
 		for i := usize(0); i < 4; i++ {
 			expect(!!(guarded[i] == 165), 309, c'guarded[i] == 0xa5')
@@ -636,12 +652,13 @@ pub fn test_lengths_and_output_bounds() {
 	bad := [u16(0), u16(21), u16(246), u16(247), u16(255), u16(256), u16(65535)]!
 
 	for i := usize(0); i < 7; i++ {
-		d := C.decoder{}
+		d_storage := [1]C.decoder{}
+		d := &C.decoder(voidptr(d_storage))
 
 		packet(&p[0], 0, 0,  &keys[0] )
 		le16( &p[0]  + 6, bad[i])
 		seal_packet(&p[0])
-		expect(!!(C.vinix_spi_core_decode_packet(&d,  &p[0] , 256, 1, 0, &guarded[0], 32) == 0), 315, c'decode_packet(&d, p, 256, 1, 0, guarded, 32) == 0')
+		expect(!!(C.vinix_spi_core_decode_packet(d,  &p[0] , 256, 1, 0, &guarded[0], 32) == 0), 315, c'decode_packet(&d, p, 256, 1, 0, guarded, 32) == 0')
 	}
 
 	}
@@ -808,9 +825,11 @@ pub fn setup(f &Fake, active_low i32) C.spi_keyboard {
 pub fn test_spi_setup_and_reset() {
 	unsafe {
 	for low := i32(0); low <= 1; low++ {
-		f := Fake{}
-		k := setup(&f, low)
-		expect(!!(C.vinix_spi_core_start_keyboard(&k, 120000000, 8000000)), 398, c'start_keyboard(&k, 120000000, 8000000)')
+		f_storage := [1]Fake{}
+		f := &Fake(voidptr(f_storage))
+		k_storage := [setup(f, low)]!
+		k := &C.spi_keyboard(voidptr(k_storage))
+		expect(!!(C.vinix_spi_core_start_keyboard(k, 120000000, 8000000)), 398, c'start_keyboard(&k, 120000000, 8000000)')
 		expect(!!(k.active && f.enables == 3 && f.now >= 10000), 399, c'k.active && f.enables == 3 && f.now >= 10000')
 		expect(!!(f.regs[48 / 4] == 15 && f.regs[4 / 4] == 32), 400, c'f.regs[SPI_CLKDIV / 4] == 15 && f.regs[SPI_CFG / 4] == 32')
 		expect(!!(f.regs[312 / 4] == 0 && f.regs[304 / 4] == 0), 401, c'f.regs[SPI_IE_FIFO / 4] == 0 && f.regs[SPI_IE_XFER / 4] == 0')
@@ -819,59 +838,65 @@ pub fn test_spi_setup_and_reset() {
 		expect(!!((f.enable_values[2] & 1) == u32((1 ^ low))), 404, c'(f.enable_values[2] & 1) == (uint32_t)(1 ^ low)')
 		expect(!!((f.enable & 110) == 2 && (f.enable & 65280) == 42240), 405, c'(f.enable & 0x6e) == 2 && (f.enable & 0xff00) == 0xa500')
 	}
-	f := Fake{}
-	k := setup(&f, 0)
-	expect(!!(!C.vinix_spi_core_start_keyboard(&k, 0, 8000000) && f.writes == 0), 408, c'!start_keyboard(&k, 0, 8000000) && f.writes == 0')
-	expect(!!(!C.vinix_spi_core_start_keyboard(&k, 120000000, 0) && f.writes == 0), 409, c'!start_keyboard(&k, 120000000, 0) && f.writes == 0')
-	expect(!!(!C.vinix_spi_core_start_keyboard(&k, 120000000, 8000001) && f.writes == 0), 410, c'!start_keyboard(&k, 120000000, 8000001) && f.writes == 0')
-	expect(!!(!C.vinix_spi_core_start_keyboard(&k, 120000000, 1) && f.writes == 0), 411, c'!start_keyboard(&k, 120000000, 1) && f.writes == 0')
+	f_storage := [1]Fake{}
+	f := &Fake(voidptr(f_storage))
+	k_storage := [setup(f, 0)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
+	expect(!!(!C.vinix_spi_core_start_keyboard(k, 0, 8000000) && f.writes == 0), 408, c'!start_keyboard(&k, 0, 8000000) && f.writes == 0')
+	expect(!!(!C.vinix_spi_core_start_keyboard(k, 120000000, 0) && f.writes == 0), 409, c'!start_keyboard(&k, 120000000, 0) && f.writes == 0')
+	expect(!!(!C.vinix_spi_core_start_keyboard(k, 120000000, 8000001) && f.writes == 0), 410, c'!start_keyboard(&k, 120000000, 8000001) && f.writes == 0')
+	expect(!!(!C.vinix_spi_core_start_keyboard(k, 120000000, 1) && f.writes == 0), 411, c'!start_keyboard(&k, 120000000, 1) && f.writes == 0')
 
 	}
 }
 
 pub fn test_spi_end_to_end() {
 	unsafe {
-	f := Fake{}
-	k := setup(&f, 0)
+	f_storage := [1]Fake{}
+	f := &Fake(voidptr(f_storage))
+	k_storage := [setup(f, 0)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
 	keys := [u8(4), u8(0), u8(0), u8(0), u8(0), u8(0)]!
 
-	expect(!!(C.vinix_spi_core_start_keyboard(&k, 120000000, 8000000)), 416, c'start_keyboard(&k, 120000000, 8000000)')
+	expect(!!(C.vinix_spi_core_start_keyboard(k, 120000000, 8000000)), 416, c'start_keyboard(&k, 120000000, 8000000)')
 	packet(&f.incoming[0], 2, 0,  &keys[0] )
 	writes := f.writes
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 0 && f.writes == writes), 418, c'poll_keyboard(&k, out, 128, 0) == 0 && f.writes == writes')
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 0 && f.writes == writes), 418, c'poll_keyboard(&k, out, 128, 0) == 0 && f.writes == writes')
 	// boot delay
 
 	f.now = k.next_poll
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 1 && out[0] == `A`), 420, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'A'")
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 1 && out[0] == `A`), 420, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'A'")
 	expect(!!(f.assertions == 1 && f.releases == 1 && !f.run && f.cursor == 256), 421, c'f.assertions == 1 && f.releases == 1 && !f.run && f.cursor == 256')
 	expect(!!(f.regs[76 / 4] == 256 && f.regs[52 / 4] == 256), 422, c'f.regs[SPI_TXCNT / 4] == 256 && f.regs[SPI_RXCNT / 4] == 256')
 	expect(!!(k.decoder.reports == 1 && f.regs[12 / 4] == 2), 423, c'k.decoder.reports == 1 && f.regs[SPI_PIN / 4] == SPI_CS_HIGH')
 	writes = f.writes
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 0 && f.writes == writes), 425, c'poll_keyboard(&k, out, 128, 0) == 0 && f.writes == writes')
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 0 && f.writes == writes), 425, c'poll_keyboard(&k, out, 128, 0) == 0 && f.writes == writes')
 	f.now = k.next_poll
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 0 && k.decoder.reports == 2), 427, c'poll_keyboard(&k, out, 128, 0) == 0 && k.decoder.reports == 2')
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 0 && k.decoder.reports == 2), 427, c'poll_keyboard(&k, out, 128, 0) == 0 && k.decoder.reports == 2')
 	// held
 
 	C.memset(voidptr( &keys[0] ), 0, 6)
 	packet(&f.incoming[0], 0, 0,  &keys[0] )
 	f.now = k.next_poll
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 0 && k.decoder.repeat_key == 0), 429, c'poll_keyboard(&k, out, 128, 0) == 0 && k.decoder.repeat_key == 0')
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 0 && k.decoder.repeat_key == 0), 429, c'poll_keyboard(&k, out, 128, 0) == 0 && k.decoder.repeat_key == 0')
 
 	}
 }
 
 pub fn test_spi_timeout_backoff_disable() {
 	unsafe {
-	f := Fake{}
-	k := setup(&f, 0)
+	f_storage := [1]Fake{}
+	f := &Fake(voidptr(f_storage))
+	k_storage := [setup(f, 0)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
-	C.vinix_spi_core_start_keyboard(&k, 120000000, 8000000)
+	C.vinix_spi_core_start_keyboard(k, 120000000, 8000000)
 	f.stall = 1
 	for i := u32(1); i <= 3; i++ {
 		f.now = k.next_poll
 		start := f.now
-		expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == (if i == 3 {
+		expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == (if i == 3 {
 			-2
 		} else {
 			-1
@@ -880,13 +905,13 @@ pub fn test_spi_timeout_backoff_disable() {
 		expect(!!(f.regs[12 / 4] == 2 && !f.run && k.errors == i), 440, c'f.regs[SPI_PIN / 4] == SPI_CS_HIGH && !f.run && k.errors == i')
 		expect(!!(f.assertions == f.releases && k.decoder.repeat_at == 0), 441, c'f.assertions == f.releases && k.decoder.repeat_at == 0')
 		writes := f.writes
-		expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 0 && f.writes == writes), 443, c'poll_keyboard(&k, out, 128, 0) == 0 && f.writes == writes')
+		expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 0 && f.writes == writes), 443, c'poll_keyboard(&k, out, 128, 0) == 0 && f.writes == writes')
 	}
 	expect(!!(!k.active), 445, c'!k.active')
 	// Down, and staying down while the cool-off runs.
 
 	reads := f.reads
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 0 && f.reads == reads), 448, c'poll_keyboard(&k, out, 128, 0) == 0 && f.reads == reads')
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 0 && f.reads == reads), 448, c'poll_keyboard(&k, out, 128, 0) == 0 && f.reads == reads')
 	// Past it, brought back rather than left dead for the rest of the boot.
 	//     *Nothing used to clear `active`, so three bad reads cost the machine its
 	//     *keyboard and its touchpad together while the desktop carried on drawing
@@ -894,7 +919,7 @@ pub fn test_spi_timeout_backoff_disable() {
 
 	f.stall = 0
 	f.now += 2000000 + 1
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == -3), 455, c'poll_keyboard(&k, out, 128, 0) == -3')
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == -3), 455, c'poll_keyboard(&k, out, 128, 0) == -3')
 	expect(!!(k.active && k.errors == 0 && k.revive_at == 0), 456, c'k.active && k.errors == 0 && k.revive_at == 0')
 	// And it works afterwards, rather than merely claiming to be up.
 
@@ -902,66 +927,72 @@ pub fn test_spi_timeout_backoff_disable() {
 
 	packet(&f.incoming[0], 0, 0,  &keys[0] )
 	f.now = k.next_poll
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 1 && out[0] == `a`), 461, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'a'")
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 1 && out[0] == `a`), 461, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'a'")
 
 	}
 }
 
 pub fn test_spi_invalid_fifo_and_recovery() {
 	unsafe {
-	f := Fake{}
-	k := setup(&f, 0)
+	f_storage := [1]Fake{}
+	f := &Fake(voidptr(f_storage))
+	k_storage := [setup(f, 0)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
 	keys := [u8(4), u8(0), u8(0), u8(0), u8(0), u8(0)]!
 
-	C.vinix_spi_core_start_keyboard(&k, 120000000, 8000000)
+	C.vinix_spi_core_start_keyboard(k, 120000000, 8000000)
 	f.invalid_fifo = 1
 	f.now = k.next_poll
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == -1 && !f.run), 467, c'poll_keyboard(&k, out, 128, 0) == -1 && !f.run')
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == -1 && !f.run), 467, c'poll_keyboard(&k, out, 128, 0) == -1 && !f.run')
 	f.invalid_fifo = 0
 	packet(&f.incoming[0], 0, 0,  &keys[0] )
 	f.now = k.next_poll
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 1 && out[0] == `a` && k.errors == 0), 469, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'a' && k.errors == 0")
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 1 && out[0] == `a` && k.errors == 0), 469, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'a' && k.errors == 0")
 
 	}
 }
 
 pub fn test_ready_gpio_gates_reads_and_repeat() {
 	unsafe {
-	f := Fake{}
-	k := setup(&f, 0)
+	f_storage := [1]Fake{}
+	f := &Fake(voidptr(f_storage))
+	k_storage := [setup(f, 0)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
 	keys := [u8(4), u8(0), u8(0), u8(0), u8(0), u8(0)]!
 
 	k.ready = 3145728
 	k.ready_low = 1
-	C.vinix_spi_core_start_keyboard(&k, 120000000, 8000000)
+	C.vinix_spi_core_start_keyboard(k, 120000000, 8000000)
 	f.ready = 0
 	packet(&f.incoming[0], 0, 0,  &keys[0] )
 	f.now = k.next_poll
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 1), 477, c'poll_keyboard(&k, out, 128, 0) == 1')
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 1), 477, c'poll_keyboard(&k, out, 128, 0) == 1')
 	f.ready = 1
 	f.now = k.next_poll
 	assertions := f.assertions
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 0 && f.assertions == assertions), 479, c'poll_keyboard(&k, out, 128, 0) == 0 && f.assertions == assertions')
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 0 && f.assertions == assertions), 479, c'poll_keyboard(&k, out, 128, 0) == 0 && f.assertions == assertions')
 	f.now = k.decoder.repeat_at
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 1 && out[0] == `a` && f.assertions == assertions), 482, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'a' && f.assertions == assertions")
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 1 && out[0] == `a` && f.assertions == assertions), 482, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'a' && f.assertions == assertions")
 	// Even after a minute idle, an inactive ready line must not cause an
 	//     *unsolicited transfer.
 
 	f.now += 60000000
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 1 && out[0] == `a` && f.assertions == assertions), 488, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'a' && f.assertions == assertions")
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 1 && out[0] == `a` && f.assertions == assertions), 488, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'a' && f.assertions == assertions")
 
 	}
 }
 
 pub fn test_ready_gpio_invalid_packet_recovery() {
 	unsafe {
-	f := Fake{}
-	k := setup(&f, 0)
+	f_storage := [1]Fake{}
+	f := &Fake(voidptr(f_storage))
+	k_storage := [setup(f, 0)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
 	k.ready = 3145728
-	C.vinix_spi_core_start_keyboard(&k, 120000000, 8000000)
+	C.vinix_spi_core_start_keyboard(k, 120000000, 8000000)
 	f.ready = 1
 	// FIFO progress and the byte count both succeed, but an all-zero response
 	//     *is not an Apple packet and must participate in bounded recovery.
@@ -969,7 +1000,7 @@ pub fn test_ready_gpio_invalid_packet_recovery() {
 	for i := u32(1); i <= 3; i++ {
 		C.memset(f.incoming, 0, sizeof([256]u8))
 		f.now = k.next_poll
-		expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == (if i == 3 {
+		expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == (if i == 3 {
 			-2
 		} else {
 			-1
@@ -978,12 +1009,12 @@ pub fn test_ready_gpio_invalid_packet_recovery() {
 	}
 	expect(!!(!k.active), 504, c'!k.active')
 	f.now += 2000000 + 1
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == -3 && k.active && k.errors == 0), 507, c'poll_keyboard(&k, out, 128, 0) == -3 && k.active && k.errors == 0')
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == -3 && k.active && k.errors == 0), 507, c'poll_keyboard(&k, out, 128, 0) == -3 && k.active && k.errors == 0')
 	keys := [u8(4), u8(0), u8(0), u8(0), u8(0), u8(0)]!
 
 	packet(&f.incoming[0], 0, 0,  &keys[0] )
 	f.now = k.next_poll
-	expect(!!(C.vinix_spi_core_poll_keyboard(&k, &out[0], 128, 0) == 1 && out[0] == `a`), 510, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'a'")
+	expect(!!(C.vinix_spi_core_poll_keyboard(k, &out[0], 128, 0) == 1 && out[0] == `a`), 510, c"poll_keyboard(&k, out, 128, 0) == 1 && out[0] == 'a'")
 
 	}
 }
@@ -1002,7 +1033,8 @@ pub fn random32() u32 {
 
 pub fn test_seeded_mutation_fuzz() {
 	unsafe {
-	d := C.decoder{}
+	d_storage := [1]C.decoder{}
+	d := &C.decoder(voidptr(d_storage))
 
 	p := [320]u8{}
 	out := [128]u8{}
@@ -1022,9 +1054,9 @@ pub fn test_seeded_mutation_fuzz() {
 		}
 		length := if i % 4 { 256 } else { random32() % sizeof([320]u8) }
 		capacity := random32() % sizeof([128]u8)
-		n := C.vinix_spi_core_decode_packet(&d,  &p[0] , length, u64(i) * 4000, i & 1, &out[0], capacity)
+		n := C.vinix_spi_core_decode_packet(d,  &p[0] , length, u64(i) * 4000, i & 1, &out[0], capacity)
 		expect(!!(n <= capacity && d.message_used <= 20), 530, c'n <= capacity && d.message_used <= MESSAGE_SIZE')
-		n = C.vinix_spi_core_repeat_key(&d, u64(i) * 4000, i & 1, &out[0], capacity)
+		n = C.vinix_spi_core_repeat_key(d, u64(i) * 4000, i & 1, &out[0], capacity)
 		expect(!!(n <= capacity), 532, c'n <= capacity')
 	}
 

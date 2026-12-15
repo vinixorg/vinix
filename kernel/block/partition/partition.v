@@ -246,10 +246,12 @@ pub fn ensure_device(disk &fs.VFSNode, index int, first u64, count u64) ?&fs.VFS
 // method resource__Resource.read not implemented".
 pub fn scan_partitions(parent &resource.Resource, prefix string) int {
 	mut parent_device := unsafe { parent }
-	lba_buffer := memory.malloc(u64(parent_device.stat.blksize))
+	sector := u64(parent_device.stat.blksize)
+	if !valid_sector_size(sector) { return -1 }
+	lba_buffer := memory.malloc(sector)
 	defer { memory.free(lba_buffer) }
 
-	parent_device.read(0, lba_buffer, u64(parent_device.stat.blksize), u64(parent_device.stat.blksize)) or {
+	parent_device.read(0, lba_buffer, sector, sector) or {
 		print('block: unable to read from device\n')
 		return -1
 	}
@@ -259,26 +261,24 @@ pub fn scan_partitions(parent &resource.Resource, prefix string) int {
 	if gpt_hdr.identifier == gpt_signature {
 		entry_list_lba := gpt_hdr.partition_array_lba
 		entry_cnt := gpt_hdr.partition_entry_cnt
-		entry_list_size := lib.align_up(sizeof(GPTPartitionEntry) * entry_cnt, u64(parent_device.stat.blksize))
-
-		if gpt_hdr.partition_entry_size != sizeof(GPTPartitionEntry) {
-			print('gpt: fatal parsing error\n')
+		table := gpt_table(sector, u64(parent_device.stat.size), entry_list_lba,
+			gpt_hdr.first_block, entry_cnt, gpt_hdr.partition_entry_size) or {
+			print('gpt: invalid entry array\n')
 			return -1
 		}
 
-		partition_entry_buffer := memory.malloc(entry_list_size)
+		partition_entry_buffer := memory.malloc(table.bytes)
 		defer { memory.free(partition_entry_buffer) }
 
-		parent_device.read(0, partition_entry_buffer, u64(entry_list_lba * parent_device.stat.blksize),
-			entry_list_size) or {
+		parent_device.read(0, partition_entry_buffer, entry_list_lba * sector, table.bytes) or {
 			print('block: unable to read from device\n')
 			return -1
 		}
 
-		partition_entry_list := unsafe { &GPTPartitionEntry(partition_entry_buffer) }
-
 		for i := 0; i < entry_cnt; i++ {
-			partition_entry := unsafe { &GPTPartitionEntry(&partition_entry_list[i]) }
+			partition_entry := unsafe {
+				&GPTPartitionEntry(u64(partition_entry_buffer) + table.entry_offset(i))
+			}
 
 			if partition_entry.partition_type_guid[0] == 0
 				&& partition_entry.partition_type_guid[1] == 0 {

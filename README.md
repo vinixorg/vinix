@@ -209,6 +209,27 @@ sudo yum install -y clang llvm lld make findutils curl git file xz rsync xorriso
 ```bash
 sudo xbps-install -Suv clang llvm lld make findutils curl git file xz rsync xorriso mtools qemu python3
 ```
+
+### Building the kernel and utilities with Docker
+
+On an x86-64 Linux host, start from a clean checkout. The image uses
+the same pinned V compiler as the kernel and utility builds in CI.
+The following commands download the kernel dependencies and write the
+binaries into the mounted checkout under your user ID.
+
+```sh
+docker build -t vinix:build .
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" vinix:build sh -ec '
+  kernel/get-deps
+  make -C kernel -j2 ARCH=x86_64 V="$(command -v v)"
+  make -C util-vinix V="$(command -v v)" VFLAGS="-os vinix -gc none"
+'
+```
+
+The kernel appears at `kernel/bin/vinix`. Each utility appears in its
+own subdirectory under `util-vinix`. The image covers these two builds.
+For a full installation image, follow the distro build instructions below.
+
 ### Building the distro
 
 The build downloads Alpine's pinned minirootfs, builds the kernel directly

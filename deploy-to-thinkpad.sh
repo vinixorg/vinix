@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Deploy the amd64 Vinix ISO alongside Linux on a 64-bit UEFI ThinkPad.
 set -euo pipefail
 

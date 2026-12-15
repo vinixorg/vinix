@@ -15,7 +15,7 @@ fn test_kek_desktop_display_profiles() {
 	setup := os.join_path(work, 'bash-env')
 	os.write_file(setup, 'diskutil() { return 0; }\n')!
 	deploy := os.join_path(repo, 'scripts', 'deploy-m1-efi.sh')
-	os.write_file(deploy, '#!/bin/bash\nprintf "%s\\n" "\$@"\nexit 23\n')!
+	os.write_file(deploy, '#!/usr/bin/env bash\nprintf "%s\\n" "\$@"\nexit 23\n')!
 	os.chmod(deploy, 0o700)!
 	kek := os.real_path(os.join_path(@DIR, '..', '..', 'scripts', 'kek.sh'))
 	for profile in ['', 'desktop', 'desktop-gpu', 'desktop-wifi', 'desktop-brightness', 'studio'] {
