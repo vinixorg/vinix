@@ -55,6 +55,12 @@ each of five VMs; its Darwin ARM variadic entry uses an instruction-only native
 adapter. These model checks complement the native guest checks and do not
 claim physical VMX execution.
 
+## Experimental Linux KVM descriptors
+
+Follow the [descriptor ABI test instructions](../../docs/kvm.md#validation)
+to boot the V fixture with `experimental_kvm` and `hv_memory_fixture`.
+This exercises the Linux ioctl interface with guest entry disabled.
+
 ## Guest memory and session lifetime
 
 Build an isolated x86 kernel and run the V controller:

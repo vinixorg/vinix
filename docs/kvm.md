@@ -35,7 +35,25 @@ does not consume its contents.
 
 ## Validation
 
-Compile the smoke test against standard x86-64 Linux UAPI headers:
+Build in an isolated checkout with kernel dependencies installed. Run
+the native V fixture with QEMU TCG and the non-executing memory fixture.
+The host needs `x86_64-linux-musl-gcc`, QEMU with x86-64 UEFI firmware,
+and the usual amd64 ISO build tools.
+
+```sh
+make -C kernel ARCH=x86_64 VFLAGS='-d experimental_kvm -d hv_memory_fixture'
+sh build-support/run-v-tool.sh tests/native-guest-tools/hv-kvm-main.v kernel
+```
+
+The controller boots a temporary guest and requires the memory fixture
+and descriptor test success markers. The guest checks register staging,
+descriptor ownership, root-only access, shared mappings after close and
+unsupported operations. It compares live slab counts across 100 lifetimes
+after a warm-up and a grace period. The controller removes its temporary
+files on exit. This test needs no host KVM or physical VT-x.
+
+For an independent check against standard x86-64 Linux UAPI headers,
+compile the C smoke test:
 
 ```sh
 cc -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror -O2 \
@@ -57,8 +75,8 @@ not validate Vinix's kernel implementation.
   registers, entry state and exit translation.
 - Implement KVM_RUN and I/O completion semantics, interrupts, CPUID/MSRs,
   and report capabilities only after implementation and validation.
-- Qualify the ABI under the non-executing fixture and on physical or
-  nested VT-x; then test an unmodified QEMU KVM accelerator.
+- Test guest execution on physical or nested VT-x and with an unmodified
+  QEMU KVM accelerator.
 
 See the [Linux KVM API](https://docs.kernel.org/virt/kvm/api.html) and
 [Vinix native hypervisor](hypervisor.md).
