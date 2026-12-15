@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (c) 2026 Alexander Medvednikov
 // Independent original packet, input and PIO assertions; native V fixture.
+// Keep address-taken fixture state in typed stack slots. Passing the
+// address of a scalar local directly to a callback makes V copy it to
+// the heap, which the freestanding fixture does not provide.
 @[translated]
 @[has_globals]
 module touchpadfixture
@@ -280,11 +283,12 @@ pub fn test_mode_wire_packet() {
 	unsafe {
 
 
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 100)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 100)
 	p := [256]u8{}
 	expect(!!(C.vinix_spi_core_tp_crc(&u8(c'123456789'), 9) == 47933), 73, c'tp_crc((const uint8_t *)\"123456789\", 9) == 0xbb3d')
-	C.vinix_spi_core_tp_mode_packet(&t, &p[0], 1000)
+	C.vinix_spi_core_tp_mode_packet(t, &p[0], 1000)
 	expect(!!(!C.memcmp(voidptr( &p[0] ), voidptr( &mode_prefix[0] ), sizeof([20]u8)) && p[254] == 35 && p[255] == 171), 75, c'!memcmp(p, prefix, sizeof(prefix)) && p[254] == 0x23 && p[255] == 0xab')
 	for i := usize(sizeof([20]u8)); i < 254; i++ {
 		expect(!!(p[i] == 0), 76, c'p[i] == 0')
@@ -292,7 +296,7 @@ pub fn test_mode_wire_packet() {
 	expect(!!(C.vinix_spi_core_tp_crc( &p[0] , 256) == 0 && C.vinix_spi_core_tp_crc( &p[0]  + 8, 12) == 0), 77, c'tp_crc(p, 256) == 0 && tp_crc(p + 8, 12) == 0')
 	expect(!!(t.mode_attempts == 1 && t.next_id == 1 && !t.mode_enabled), 78, c't.mode_attempts == 1 && t.next_id == 1 && !t.mode_enabled')
 	t.next_id = 255
-	C.vinix_spi_core_tp_mode_packet(&t, &p[0], 2000)
+	C.vinix_spi_core_tp_mode_packet(t, &p[0], 2000)
 	expect(!!(p[11] == 255 && t.next_id == 0 && C.vinix_spi_core_tp_crc( &p[0] , 256) == 0), 80, c'p[11] == 255 && t.next_id == 0 && tp_crc(p, 256) == 0')
 
 	}
@@ -300,14 +304,15 @@ pub fn test_mode_wire_packet() {
 
 pub fn test_relative_native_motion() {
 	unsafe {
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 0)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 0)
 	x := t.x
 	y := t.y
 
-	finger(&t, -300, 1000, 0, 100)
+	finger(t, -300, 1000, 0, 100)
 	expect(!!(t.x == x && t.y == y && t.tracking && t.mode_enabled), 87, c't.x == x && t.y == y && t.tracking && t.mode_enabled')
-	finger(&t, -290, 1020, 0, 200)
+	finger(t, -290, 1020, 0, 200)
 	expect(!!(t.x == x + 80 && t.y == y - 160), 89, c't.x == x + 80 && t.y == y - 160')
 	m := [536]u8{}
 	n := make_message(&m[0], 1, 1, 0)
@@ -315,7 +320,7 @@ pub fn test_relative_native_motion() {
 	m[8 + 2] = 127
 	m[8 + 3] = 128
 	seal_message(&m[0], n)
-	feed_message(&t,  &m[0] , n, 300)
+	feed_message(t,  &m[0] , n, 300)
 	expect(!!(t.x == x + 80 && t.y == y - 160), 94, c't.x == x + 80 && t.y == y - 160')
 	// no duplicate prefix movement
 
@@ -324,24 +329,25 @@ pub fn test_relative_native_motion() {
 
 pub fn test_lifts_stale_and_jumps() {
 	unsafe {
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 0)
-	finger(&t, 100, 100, 0, 1)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 0)
+	finger(t, 100, 100, 0, 1)
 	x := t.x
 	y := t.y
 
-	lift(&t, 2)
-	finger(&t, -5000, 6000, 0, 3)
+	lift(t, 2)
+	finger(t, -5000, 6000, 0, 3)
 	expect(!!(t.x == x && t.y == y), 101, c't.x == x && t.y == y')
-	finger(&t, -4990, 6000, 0, 4)
+	finger(t, -4990, 6000, 0, 4)
 	expect(!!(t.x == x + 80), 102, c't.x == x + 80')
-	finger(&t, 6000, 100, 0, 5)
+	finger(t, 6000, 100, 0, 5)
 	expect(!!(t.x == x + 80), 103, c't.x == x + 80')
-	finger(&t, 6001, 100, 0, 6)
+	finger(t, 6001, 100, 0, 6)
 	expect(!!(t.x == x + 88), 104, c't.x == x + 88')
-	finger(&t, 6020, 100, 0, 6 + 100000)
+	finger(t, 6020, 100, 0, 6 + 100000)
 	expect(!!(t.x == x + 88), 105, c't.x == x + 88')
-	finger(&t, 6021, 100, 0, 7 + 100000)
+	finger(t, 6021, 100, 0, 7 + 100000)
 	expect(!!(t.x == x + 96), 106, c't.x == x + 96')
 
 	}
@@ -349,29 +355,30 @@ pub fn test_lifts_stale_and_jumps() {
 
 pub fn test_contacts_and_padding() {
 	unsafe {
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 0)
-	finger(&t, 0, 0, 0, 1)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 0)
+	finger(t, 0, 0, 0, 1)
 	x := t.x
 	m := [536]u8{}
 	n := make_message(&m[0], 2, 2, 0)
 	set_finger(&m[0], 0, 100, 0, 20)
 	set_finger(&m[0], 1, 800, 0, 20)
-	feed_message(&t,  &m[0] , n, 2)
+	feed_message(t,  &m[0] , n, 2)
 	expect(!!(!t.tracking && t.x == x), 114, c'!t.tracking && t.x == x')
-	finger(&t, 800, 0, 0, 3)
+	finger(t, 800, 0, 0, 3)
 	expect(!!(t.x == x), 115, c't.x == x')
-	finger(&t, 801, 0, 0, 4)
+	finger(t, 801, 0, 0, 4)
 	expect(!!(t.x == x + 8), 116, c't.x == x + 8')
 	// A zero-area record is not an active finger; advertised slots can be padded.
 
 	n = make_message(&m[0], 3, 2, 0)
 	set_finger(&m[0], 0, 2000, 0, 0)
 	set_finger(&m[0], 1, 802, 0, 20)
-	feed_message(&t,  &m[0] , n, 5)
+	feed_message(t,  &m[0] , n, 5)
 	expect(!!(t.x == x + 16 && t.tracking), 120, c't.x == x + 16 && t.tracking')
 	set_finger(&m[0], 1, 900, 0, 0)
-	feed_message(&t,  &m[0] , n, 6)
+	feed_message(t,  &m[0] , n, 6)
 	expect(!!(!t.tracking && t.x == x + 16), 122, c'!t.tracking && t.x == x + 16')
 
 	}
@@ -484,57 +491,59 @@ fn test_two_finger_drag() {
 
 pub fn test_buttons_and_snapshot() {
 	unsafe {
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 0)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 0)
 	p := [10]i32{}
 	for i := u32(0); i < 10; i++ {
 		p[i] = 305419896
 	}
-	expect(!!(!C.vinix_spi_core_tp_snapshot(&t,  &p[0]  + 1)), 128, c'!tp_snapshot(&t, p + 1)')
-	finger(&t, 0, 0, 1, 1)
-	finger(&t, 0, 0, 0, 2)
-	expect(!!(C.vinix_spi_core_tp_snapshot(&t,  &p[0]  + 1)), 130, c'tp_snapshot(&t, p + 1)')
+	expect(!!(!C.vinix_spi_core_tp_snapshot(t,  &p[0]  + 1)), 128, c'!tp_snapshot(&t, p + 1)')
+	finger(t, 0, 0, 1, 1)
+	finger(t, 0, 0, 0, 2)
+	expect(!!(C.vinix_spi_core_tp_snapshot(t,  &p[0]  + 1)), 130, c'tp_snapshot(&t, p + 1)')
 	expect(!!(p[0] == 305419896 && p[9] == 305419896), 131, c'p[0] == 0x12345678 && p[9] == 0x12345678')
 	expect(!!(p[5] == 0 && p[6] == 1 && p[7] == 1 && p[8] == 0), 132, c'p[5] == 0 && p[6] == 1 && p[7] == 1 && p[8] == 0')
-	expect(!!(C.vinix_spi_core_tp_snapshot(&t,  &p[0]  + 1) && p[6] == 0 && p[7] == 0), 133, c'tp_snapshot(&t, p + 1) && p[6] == 0 && p[7] == 0')
-	finger(&t, 0, 0, 1, 3)
-	C.vinix_spi_core_tp_snapshot(&t,  &p[0]  + 1)
-	C.vinix_spi_core_tp_tick(&t, 99999999)
+	expect(!!(C.vinix_spi_core_tp_snapshot(t,  &p[0]  + 1) && p[6] == 0 && p[7] == 0), 133, c'tp_snapshot(&t, p + 1) && p[6] == 0 && p[7] == 0')
+	finger(t, 0, 0, 1, 3)
+	C.vinix_spi_core_tp_snapshot(t,  &p[0]  + 1)
+	C.vinix_spi_core_tp_tick(t, 99999999)
 	// Quiet stationary click must not be released.
 
 	expect(!!(t.buttons == 1), 136, c't.buttons == 1')
-	C.vinix_spi_core_tp_discontinuity(&t)
-	expect(!!(C.vinix_spi_core_tp_snapshot(&t,  &p[0]  + 1)), 137, c'tp_snapshot(&t, p + 1)')
+	C.vinix_spi_core_tp_discontinuity(t)
+	expect(!!(C.vinix_spi_core_tp_snapshot(t,  &p[0]  + 1)), 137, c'tp_snapshot(&t, p + 1)')
 	expect(!!(p[5] == 0 && p[7] == 1 && t.present), 138, c'p[5] == 0 && p[7] == 1 && t.present')
-	expect(!!(!C.vinix_spi_core_tp_snapshot(&t, (voidptr(0)))), 139, c'!tp_snapshot(&t, NULL)')
+	expect(!!(!C.vinix_spi_core_tp_snapshot(t, (voidptr(0)))), 139, c'!tp_snapshot(&t, NULL)')
 
 	}
 }
 
 pub fn test_boot_mouse_and_clamping() {
 	unsafe {
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 0)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 0)
 	r := [u8(2), u8(7), u8(128), u8(127), u8(0), u8(0), u8(0), u8(0)]!
 
 	x := t.x
 	y := t.y
-	expect(!!(C.vinix_spi_core_tp_report(&t,  &r[0] , sizeof([8]u8), 1)), 146, c'tp_report(&t, r, sizeof(r), 1)')
+	expect(!!(C.vinix_spi_core_tp_report(t,  &r[0] , sizeof([8]u8), 1)), 146, c'tp_report(&t, r, sizeof(r), 1)')
 	expect(!!(t.x == x - 128 * 32 && t.y == y + 127 * 32), 147, c't.x == x - 128 * TP_BOOT_GAIN && t.y == y + 127 * TP_BOOT_GAIN')
 	expect(!!(t.buttons == 7 && !t.mode_enabled && !t.tracking), 148, c't.buttons == 7 && !t.mode_enabled && !t.tracking')
 	t.x = 1
 	t.y = 40959 - 1
-	expect(!!(C.vinix_spi_core_tp_report(&t,  &r[0] , sizeof([8]u8), 2) && t.x == 0 && t.y == 40959), 150, c'tp_report(&t, r, sizeof(r), 2) && t.x == 0 && t.y == TP_MAX_Y')
-	finger(&t, -32768, -32768, 0, 3)
-	finger(&t, -32767, -32767, 0, 4)
+	expect(!!(C.vinix_spi_core_tp_report(t,  &r[0] , sizeof([8]u8), 2) && t.x == 0 && t.y == 40959), 150, c'tp_report(&t, r, sizeof(r), 2) && t.x == 0 && t.y == TP_MAX_Y')
+	finger(t, -32768, -32768, 0, 3)
+	finger(t, -32767, -32767, 0, 4)
 	expect(!!(t.x == 8 && t.y == 40959 - 8), 153, c't.x == TP_GAIN && t.y == TP_MAX_Y - TP_GAIN')
-	finger(&t, 32767, 32767, 0, 5)
+	finger(t, 32767, 32767, 0, 5)
 	expect(!!(t.x == 8 && t.y == 40959 - 8), 155, c't.x == TP_GAIN && t.y == TP_MAX_Y - TP_GAIN')
 	// rebase, no overflow
 
 	t.x = 65535 - 1
 	t.y = 1
-	finger(&t, 32766, 32766, 0, 6)
+	finger(t, 32766, 32766, 0, 6)
 	expect(!!(t.x == 65535 - 1 - 8 && t.y == 1 + 8), 158, c't.x == TP_MAX_X - 1 - TP_GAIN && t.y == 1 + TP_GAIN')
 
 	}
@@ -550,23 +559,25 @@ pub fn test_all_fragment_splits() {
 	n := make_message(&m[0], 1, 1, 1)
 	set_finger(&m[0], 0, 200, 300, 40)
 	for split := usize(1); split < n; split++ {
-		t := C.touchpad{}
-		C.vinix_spi_core_tp_init(&t, 0)
-		d := C.decoder{}
+		t_storage := [1]C.touchpad{}
+		t := &C.touchpad(voidptr(t_storage))
+		C.vinix_spi_core_tp_init(t, 0)
+		d_storage := [1]C.decoder{}
+		d := &C.decoder(voidptr(d_storage))
 
 		make_fragment(&p[0],  &m[0] , n, 0, split)
-		C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 1)
+		C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 1)
 		expect(!!(!t.present && t.used == split), 167, c'!t.present && t.used == split')
 		keyboard_packet(&k[0], 4)
-		C.vinix_spi_core_tp_decode(&t,  &k[0] , 256, 2)
-		expect(!!(C.vinix_spi_core_decode_packet(&d,  &k[0] , 256, 2, 0, &out[0], 128) == 1 && out[0] == `a`), 170, c"decode_packet(&d, k, 256, 2, 0, out, 128) == 1 && out[0] == 'a'")
+		C.vinix_spi_core_tp_decode(t,  &k[0] , 256, 2)
+		expect(!!(C.vinix_spi_core_decode_packet(d,  &k[0] , 256, 2, 0, &out[0], 128) == 1 && out[0] == `a`), 170, c"decode_packet(&d, k, 256, 2, 0, out, 128) == 1 && out[0] == 'a'")
 		k[0] = 64
 		k[1] = 2
 		seal(&k[0])
-		C.vinix_spi_core_tp_decode(&t,  &k[0] , 256, 3)
+		C.vinix_spi_core_tp_decode(t,  &k[0] , 256, 3)
 		expect(!!(t.used == split), 172, c't.used == split')
 		make_fragment(&p[0],  &m[0] , n, split, n - split)
-		C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 4)
+		C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 4)
 		expect(!!(t.present && t.buttons == 1 && t.used == 0 && t.reports == 1), 174, c't.present && t.buttons == 1 && t.used == 0 && t.reports == 1')
 	}
 
@@ -575,15 +586,16 @@ pub fn test_all_fragment_splits() {
 
 pub fn test_max_contacts_three_packets() {
 	unsafe {
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 0)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 0)
 	m := [536]u8{}
 	n := make_message(&m[0], 16, 16, 1)
 	expect(!!(n == 536), 180, c'n == 536')
 	for i := u32(0); i < 16; i++ {
 		set_finger(&m[0], i, i32(i) * 100, 200, 10)
 	}
-	feed_message(&t,  &m[0] , n, 1)
+	feed_message(t,  &m[0] , n, 1)
 	expect(!!(t.native_reports == 1 && !t.tracking && t.buttons == 1 && t.used == 0), 183, c't.native_reports == 1 && !t.tracking && t.buttons == 1 && t.used == 0')
 
 	}
@@ -595,33 +607,34 @@ pub fn test_fragment_order_total_timeout() {
 	p := [256]u8{}
 
 	n := make_message(&m[0], 1, 1, 0)
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 0)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 0)
 	make_fragment(&p[0],  &m[0] , n, 10, n - 10)
-	C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 1)
+	C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 1)
 	expect(!!(!t.used), 189, c'!t.used')
 	make_fragment(&p[0],  &m[0] , n, 0, 10)
-	C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 2)
+	C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 2)
 	make_fragment(&p[0],  &m[0] , n, 11, n - 11)
-	C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 3)
+	C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 3)
 	expect(!!(!t.used), 191, c'!t.used')
 	make_fragment(&p[0],  &m[0] , n, 0, 10)
-	C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 4)
+	C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 4)
 	make_fragment(&p[0],  &m[0] , n, 10, n - 10)
 	C.vinix_spi_core_tp_put16( &p[0]  + 4, 1)
 	seal(&p[0])
-	C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 5)
+	C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 5)
 	expect(!!(!t.used && !t.present), 194, c'!t.used && !t.present')
 	make_fragment(&p[0],  &m[0] , n, 0, 10)
-	C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 6)
+	C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 6)
 	make_fragment(&p[0],  &m[0] , n, 10, n - 10)
-	C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 6 + 100000)
+	C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 6 + 100000)
 	expect(!!(!t.used && !t.present), 197, c'!t.used && !t.present')
 	make_fragment(&p[0],  &m[0] , n, 0, 10)
-	C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 200000)
-	C.vinix_spi_core_tp_tick(&t, 200000 + 100000)
+	C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 200000)
+	C.vinix_spi_core_tp_tick(t, 200000 + 100000)
 	expect(!!(!t.used), 199, c'!t.used')
-	feed_message(&t,  &m[0] , n, 400000)
+	feed_message(t,  &m[0] , n, 400000)
 	expect(!!(t.present && t.reports == 1), 200, c't.present && t.reports == 1')
 
 	}
@@ -640,25 +653,28 @@ pub fn test_bad_crc_lengths_and_identity() {
 			if field != 6 && bad[i] == 0 {
 				continue
 			}
-			t := C.touchpad{}
-			C.vinix_spi_core_tp_init(&t, 0)
+			t_storage := [1]C.touchpad{}
+			t := &C.touchpad(voidptr(t_storage))
+			C.vinix_spi_core_tp_init(t, 0)
 			make_fragment(&p[0],  &m[0] , n, 0, n)
 			C.vinix_spi_core_tp_put16( &p[0]  + field, u16(bad[i]))
 			seal(&p[0])
-			C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 1)
+			C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 1)
 			expect(!!(!t.present), 211, c'!t.present')
 		}
 	}
 	for size := usize(0); size < 256; size++ {
-		t := C.touchpad{}
-		C.vinix_spi_core_tp_init(&t, 0)
+		t_storage := [1]C.touchpad{}
+		t := &C.touchpad(voidptr(t_storage))
+		C.vinix_spi_core_tp_init(t, 0)
 		make_fragment(&p[0],  &m[0] , n, 0, n)
-		C.vinix_spi_core_tp_decode(&t,  &p[0] , size, 1)
+		C.vinix_spi_core_tp_decode(t,  &p[0] , size, 1)
 		expect(!!(!t.present), 216, c'!t.present')
 	}
 	for field := u32(0); field < 7; field++ {
-		t := C.touchpad{}
-		C.vinix_spi_core_tp_init(&t, 0)
+		t_storage := [1]C.touchpad{}
+		t := &C.touchpad(voidptr(t_storage))
+		C.vinix_spi_core_tp_init(t, 0)
 		n = make_message(&m[0], 1, 1, 0)
 		if field == 0 {
 			m[0] = 82
@@ -684,26 +700,27 @@ pub fn test_bad_crc_lengths_and_identity() {
 		}
 		// good outer, bad inner CRC
 
-		feed_message(&t,  &m[0] , n, 1)
+		feed_message(t,  &m[0] , n, 1)
 		expect(!!(!t.present), 228, c'!t.present')
 	}
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 0)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 0)
 	n = make_message(&m[0], 1, 1, 0)
 	make_fragment(&p[0],  &m[0] , n, 0, n)
 	p[254] ^= 1
-	C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 1)
+	C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 1)
 	expect(!!(!t.present), 232, c'!t.present')
 	make_fragment(&p[0],  &m[0] , n, 0, n)
 	p[0] = 64
 	seal(&p[0])
-	C.vinix_spi_core_tp_decode(&t,  &p[0] , 256, 2)
+	C.vinix_spi_core_tp_decode(t,  &p[0] , 256, 2)
 	expect(!!(!t.present), 234, c'!t.present')
 	// A malformed non-integral finger record length is not a valid report.
 
 	C.vinix_spi_core_tp_put16( &m[0]  + 6, u16((n - 11)))
 	seal_message(&m[0], n - 1)
-	feed_message(&t,  &m[0] , n - 1, 3)
+	feed_message(t,  &m[0] , n - 1, 3)
 	expect(!!(!t.present), 237, c'!t.present')
 
 	}
@@ -711,27 +728,28 @@ pub fn test_bad_crc_lengths_and_identity() {
 
 pub fn test_reset_and_retry_state() {
 	unsafe {
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 0)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 0)
 	p := [256]u8{}
 	m := [u8(16), u8(2), u8(0), u8(0), u8(0), u8(0), u8(1), u8(0), u8(96), u8(0), u8(0)]!
 
-	expect(!!(!C.vinix_spi_core_tp_mode_due(&t, 9999999)), 242, c'!tp_mode_due(&t, 9999999)')
+	expect(!!(!C.vinix_spi_core_tp_mode_due(t, 9999999)), 242, c'!tp_mode_due(&t, 9999999)')
 	t.requested = 1
-	expect(!!(!C.vinix_spi_core_tp_mode_due(&t, 19999) && C.vinix_spi_core_tp_mode_due(&t, 20000)), 243, c'!tp_mode_due(&t, 19999) && tp_mode_due(&t, 20000)')
+	expect(!!(!C.vinix_spi_core_tp_mode_due(t, 19999) && C.vinix_spi_core_tp_mode_due(t, 20000)), 243, c'!tp_mode_due(&t, 19999) && tp_mode_due(&t, 20000)')
 	for i := u32(0); i < 3; i++ {
 		now := t.mode_at
-		expect(!!(C.vinix_spi_core_tp_mode_due(&t, now)), 245, c'tp_mode_due(&t, now)')
-		C.vinix_spi_core_tp_mode_packet(&t, &p[0], now)
-		expect(!!(!C.vinix_spi_core_tp_mode_due(&t, now + 1)), 246, c'!tp_mode_due(&t, now + 1)')
+		expect(!!(C.vinix_spi_core_tp_mode_due(t, now)), 245, c'tp_mode_due(&t, now)')
+		C.vinix_spi_core_tp_mode_packet(t, &p[0], now)
+		expect(!!(!C.vinix_spi_core_tp_mode_due(t, now + 1)), 246, c'!tp_mode_due(&t, now + 1)')
 	}
-	expect(!!(!C.vinix_spi_core_tp_mode_due(&t, t.mode_at + 1000000)), 248, c'!tp_mode_due(&t, t.mode_at + TP_RETRY_US)')
-	finger(&t, 0, 0, 1, 5000000)
+	expect(!!(!C.vinix_spi_core_tp_mode_due(t, t.mode_at + 1000000)), 248, c'!tp_mode_due(&t, t.mode_at + TP_RETRY_US)')
+	finger(t, 0, 0, 1, 5000000)
 	expect(!!(t.mode_enabled), 249, c't.mode_enabled')
 	seal_message(&m[0], sizeof([11]u8))
-	feed_message(&t,  &m[0] , sizeof([11]u8), 6000000)
+	feed_message(t,  &m[0] , sizeof([11]u8), 6000000)
 	expect(!!(t.buttons == 0 && t.released == 1 && !t.mode_enabled && t.mode_attempts == 0), 251, c't.buttons == 0 && t.released == 1 && !t.mode_enabled && t.mode_attempts == 0')
-	expect(!!(t.requested && C.vinix_spi_core_tp_mode_due(&t, 6010000)), 252, c't.requested && tp_mode_due(&t, 6010000)')
+	expect(!!(t.requested && C.vinix_spi_core_tp_mode_due(t, 6010000)), 252, c't.requested && tp_mode_due(&t, 6010000)')
 
 	}
 }
@@ -892,7 +910,8 @@ pub fn setup(m &Mock) C.spi_keyboard {
 	m.status[1] = 39
 	m.status[2] = 104
 	m.status[3] = 213
-	k := C.spi_keyboard{}
+	k_storage := [1]C.spi_keyboard{}
+	k := &C.spi_keyboard(voidptr(k_storage))
 
 	k.io = C.io_ops{
 		read32:   C.vsf_touchpad_mock_read
@@ -904,9 +923,9 @@ pub fn setup(m &Mock) C.spi_keyboard {
 	k.cookie = m
 	k.spi = 1048576
 	k.enable = 2097152
-	expect(!!(C.vinix_spi_core_start_keyboard(&k, 120000000, 8000000)), 337, c'start_keyboard(&k, 120000000, 8000000)')
+	expect(!!(C.vinix_spi_core_start_keyboard(k, 120000000, 8000000)), 337, c'start_keyboard(&k, 120000000, 8000000)')
 	k.touchpad.requested = 1
-	return k
+	return *k
 
 	}
 }
@@ -927,11 +946,13 @@ pub fn poll_next(k &C.spi_keyboard, out &u8) i32 {
 
 pub fn test_spi_write_status_cs() {
 	unsafe {
-	m := Mock{}
-	k := setup(&m)
+	m_storage := [1]Mock{}
+	m := &Mock(voidptr(m_storage))
+	k_storage := [setup(m)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
 	m.now = k.touchpad.mode_at
-	expect(!!(poll_next(&k, &out[0]) == 0 && k.active && k.errors == 0), 352, c'poll_next(&k, out) == 0 && k.active && k.errors == 0')
+	expect(!!(poll_next(k, &out[0]) == 0 && k.active && k.errors == 0), 352, c'poll_next(&k, out) == 0 && k.active && k.errors == 0')
 	expect(!!(m.stages == 2 && m.lengths[0] == 256 && m.lengths[1] == 4), 353, c'm.stages == 2 && m.lengths[0] == 256 && m.lengths[1] == 4')
 	expect(!!(m.sent_n[0] == 256 && m.sent_n[1] == 4), 354, c'm.sent_n[0] == 256 && m.sent_n[1] == 4')
 	expect(!!(m.cs_down == 1 && m.cs_up == 1 && !m.selected && !m.run), 355, c'm.cs_down == 1 && m.cs_up == 1 && !m.selected && !m.run')
@@ -947,8 +968,10 @@ pub fn test_spi_write_status_cs() {
 pub fn test_spi_write_failures() {
 	unsafe {
 	for stage := i32(0); stage < 3; stage++ {
-		m := Mock{}
-		k := setup(&m)
+		m_storage := [1]Mock{}
+		m := &Mock(voidptr(m_storage))
+		k_storage := [setup(m)]!
+		k := &C.spi_keyboard(voidptr(k_storage))
 		out := [128]u8{}
 		if stage == 0 {
 			m.status[0] ^= 1
@@ -961,14 +984,14 @@ pub fn test_spi_write_failures() {
 		}
 		m.now = k.touchpad.mode_at
 		start := m.now
-		expect(!!(poll_next(&k, &out[0]) == 0), 368, c'poll_next(&k, out) == 0')
+		expect(!!(poll_next(k, &out[0]) == 0), 368, c'poll_next(&k, out) == 0')
 		expect(!!(m.now - start < 2 * 5000 + 2000), 369, c'm.now - start < 2 * TRANSFER_US + 2000')
 		expect(!!(k.active && !k.errors && k.touchpad.mode_errors == 1), 370, c'k.active && !k.errors && k.touchpad.mode_errors == 1')
 		expect(!!(!m.run && !m.selected && m.cs_down == m.cs_up), 371, c'!m.run && !m.selected && m.cs_down == m.cs_up')
 		expect(!!(m.stages == (if stage == 1 { 1 } else { 2 })), 372, c'm.stages == (stage == 1 ? 1u : 2u)')
 		m.stall_length = 0
 		keyboard_packet(&m.incoming[0], 4)
-		expect(!!(poll_next(&k, &out[0]) == 1 && out[0] == `a`), 374, c"poll_next(&k, out) == 1 && out[0] == 'a'")
+		expect(!!(poll_next(k, &out[0]) == 1 && out[0] == `a`), 374, c"poll_next(&k, out) == 1 && out[0] == 'a'")
 	}
 
 	}
@@ -977,21 +1000,25 @@ pub fn test_spi_write_failures() {
 pub fn test_spi_bad_fifo_and_frozen_clock() {
 	unsafe {
 	for invalid := i32(1); invalid <= 2; invalid++ {
-		m := Mock{}
-		k := setup(&m)
+		m_storage := [1]Mock{}
+		m := &Mock(voidptr(m_storage))
+		k_storage := [setup(m)]!
+		k := &C.spi_keyboard(voidptr(k_storage))
 		out := [128]u8{}
 		m.invalid_fifo = invalid
 		m.now = k.touchpad.mode_at
-		expect(!!(poll_next(&k, &out[0]) == 0 && k.touchpad.mode_errors == 1), 382, c'poll_next(&k, out) == 0 && k.touchpad.mode_errors == 1')
+		expect(!!(poll_next(k, &out[0]) == 0 && k.touchpad.mode_errors == 1), 382, c'poll_next(&k, out) == 0 && k.touchpad.mode_errors == 1')
 		expect(!!(!m.selected && !m.run && k.active), 383, c'!m.selected && !m.run && k.active')
 	}
-	m := Mock{}
-	k := setup(&m)
+	m_storage := [1]Mock{}
+	m := &Mock(voidptr(m_storage))
+	k_storage := [setup(m)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
 	m.now = k.touchpad.mode_at
 	m.frozen = 1
 	m.stall_length = 256
-	expect(!!(poll_next(&k, &out[0]) == 0 && k.touchpad.mode_errors == 1), 387, c'poll_next(&k, out) == 0 && k.touchpad.mode_errors == 1')
+	expect(!!(poll_next(k, &out[0]) == 0 && k.touchpad.mode_errors == 1), 387, c'poll_next(&k, out) == 0 && k.touchpad.mode_errors == 1')
 	expect(!!(m.reads < 250000 && !m.selected && !m.run), 388, c'm.reads < 250000 && !m.selected && !m.run')
 
 	}
@@ -999,26 +1026,28 @@ pub fn test_spi_bad_fifo_and_frozen_clock() {
 
 pub fn test_shared_poll_to_pointer() {
 	unsafe {
-	m := Mock{}
-	k := setup(&m)
+	m_storage := [1]Mock{}
+	m := &Mock(voidptr(m_storage))
+	k_storage := [setup(m)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
 	msg := [536]u8{}
 
 	keyboard_packet(&m.incoming[0], 4)
-	expect(!!(poll_next(&k, &out[0]) == 1 && out[0] == `a`), 394, c"poll_next(&k, out) == 1 && out[0] == 'a'")
+	expect(!!(poll_next(k, &out[0]) == 1 && out[0] == `a`), 394, c"poll_next(&k, out) == 1 && out[0] == 'a'")
 	n := make_message(&msg[0], 1, 1, 1)
 	set_finger(&msg[0], 0, 100, 300, 30)
 	make_fragment(&m.incoming[0],  &msg[0] , n, 0, n)
-	expect(!!(poll_next(&k, &out[0]) == 0 && k.touchpad.native_reports == 1), 397, c'poll_next(&k, out) == 0 && k.touchpad.native_reports == 1')
+	expect(!!(poll_next(k, &out[0]) == 0 && k.touchpad.native_reports == 1), 397, c'poll_next(&k, out) == 0 && k.touchpad.native_reports == 1')
 	set_finger(&msg[0], 0, 110, 320, 30)
 	make_fragment(&m.incoming[0],  &msg[0] , n, 0, n)
-	expect(!!(poll_next(&k, &out[0]) == 0), 399, c'poll_next(&k, out) == 0')
+	expect(!!(poll_next(k, &out[0]) == 0), 399, c'poll_next(&k, out) == 0')
 	p := [8]i32{}
 	expect(!!(C.vinix_spi_core_tp_snapshot(&k.touchpad, &p[0])), 400, c'tp_snapshot(&k.touchpad, p)')
 	expect(!!(p[0] == (65535 + 1) / 2 + 80 && p[1] == (40959 + 1) / 2 - 160), 401, c'p[0] == (TP_MAX_X + 1) / 2 + 80 && p[1] == (TP_MAX_Y + 1) / 2 - 160')
 	expect(!!(p[4] == 1 && p[5] == 1 && k.decoder.reports == 1 && C.vinix_spi_core_has_key( &k.decoder.keys[0] , 4)), 402, c'p[4] == 1 && p[5] == 1 && k.decoder.reports == 1 && has_key(k.decoder.keys, 4)')
 	keyboard_packet(&m.incoming[0], 0)
-	expect(!!(poll_next(&k, &out[0]) == 0), 403, c'poll_next(&k, out) == 0')
+	expect(!!(poll_next(k, &out[0]) == 0), 403, c'poll_next(&k, out) == 0')
 	expect(!!(!k.decoder.repeat_key), 404, c'!k.decoder.repeat_key')
 
 	}
@@ -1026,8 +1055,10 @@ pub fn test_shared_poll_to_pointer() {
 
 pub fn test_feature_waits_for_fragments() {
 	unsafe {
-	m := Mock{}
-	k := setup(&m)
+	m_storage := [1]Mock{}
+	m := &Mock(voidptr(m_storage))
+	k_storage := [setup(m)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
 	msg := [536]u8{}
 
@@ -1038,7 +1069,7 @@ pub fn test_feature_waits_for_fragments() {
 	C.memcpy(k.touchpad.message, voidptr( &msg[0] ), 10)
 	make_fragment(&m.incoming[0],  &msg[0] , n, 10, n - 10)
 	m.now = k.touchpad.mode_at
-	expect(!!(poll_next(&k, &out[0]) == 0 && k.touchpad.reports == 1), 414, c'poll_next(&k, out) == 0 && k.touchpad.reports == 1')
+	expect(!!(poll_next(k, &out[0]) == 0 && k.touchpad.reports == 1), 414, c'poll_next(&k, out) == 0 && k.touchpad.reports == 1')
 	expect(!!(m.sent[0][0] == 0 && k.touchpad.mode_attempts == 0), 415, c'm.sent[0][0] == 0 && k.touchpad.mode_attempts == 0')
 	// Likewise for an incomplete keyboard report: a release is not stolen.
 
@@ -1053,7 +1084,7 @@ pub fn test_feature_waits_for_fragments() {
 	make_fragment(&m.incoming[0],  &key_msg[0] , 20, 10, 10)
 	m.incoming[1] = 1
 	seal(&m.incoming[0])
-	expect(!!(poll_next(&k, &out[0]) == 1 && out[0] == `a`), 423, c"poll_next(&k, out) == 1 && out[0] == 'a'")
+	expect(!!(poll_next(k, &out[0]) == 1 && out[0] == `a`), 423, c"poll_next(&k, out) == 1 && out[0] == 'a'")
 	expect(!!(k.touchpad.mode_attempts == 0), 424, c'k.touchpad.mode_attempts == 0')
 
 	}
@@ -1061,15 +1092,17 @@ pub fn test_feature_waits_for_fragments() {
 
 pub fn test_disable_preserves_release() {
 	unsafe {
-	m := Mock{}
-	k := setup(&m)
+	m_storage := [1]Mock{}
+	m := &Mock(voidptr(m_storage))
+	k_storage := [setup(m)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
 	finger(&k.touchpad, 0, 0, 1, 1)
 	p := [8]i32{}
 	C.vinix_spi_core_tp_snapshot(&k.touchpad, &p[0])
 	m.stall_length = 256
 	for i := u32(1); i <= 3; i++ {
-		expect(!!(poll_next(&k, &out[0]) == (if i == 3 { -2 } else { -1 })), 432, c'poll_next(&k, out) == (i == 3 ? -2 : -1)')
+		expect(!!(poll_next(k, &out[0]) == (if i == 3 { -2 } else { -1 })), 432, c'poll_next(&k, out) == (i == 3 ? -2 : -1)')
 	}
 	expect(!!(!k.active && C.vinix_spi_core_tp_snapshot(&k.touchpad, &p[0]) && p[4] == 0 && p[6] == 1), 433, c'!k.active && tp_snapshot(&k.touchpad, p) && p[4] == 0 && p[6] == 1')
 	expect(!!(C.vinix_spi_core_tp_snapshot(&k.touchpad, &p[0]) && p[6] == 0), 434, c'tp_snapshot(&k.touchpad, p) && p[6] == 0')
@@ -1079,19 +1112,21 @@ pub fn test_disable_preserves_release() {
 
 pub fn test_boot_notification_dispatch() {
 	unsafe {
-	m := Mock{}
-	k := setup(&m)
+	m_storage := [1]Mock{}
+	m := &Mock(voidptr(m_storage))
+	k_storage := [setup(m)]!
+	k := &C.spi_keyboard(voidptr(k_storage))
 	out := [128]u8{}
 	finger(&k.touchpad, 0, 0, 1, 1)
 	keyboard_packet(&m.incoming[0], 4)
-	expect(!!(poll_next(&k, &out[0]) == 1), 440, c'poll_next(&k, out) == 1')
+	expect(!!(poll_next(k, &out[0]) == 1), 440, c'poll_next(&k, out) == 1')
 	C.memset(m.incoming, 0, 256)
 	m.incoming[0] = 32
 	m.incoming[6] = 4
 	m.incoming[8] = 160
 	m.incoming[9] = 128
 	seal(&m.incoming[0])
-	expect(!!(poll_next(&k, &out[0]) == 0), 443, c'poll_next(&k, out) == 0')
+	expect(!!(poll_next(k, &out[0]) == 0), 443, c'poll_next(&k, out) == 0')
 	expect(!!(k.touchpad.resets == 1 && !k.touchpad.buttons && !k.decoder.repeat_key), 444, c'k.touchpad.resets == 1 && !k.touchpad.buttons && !k.decoder.repeat_key')
 	expect(!!(!k.touchpad.mode_enabled && k.touchpad.requested), 445, c'!k.touchpad.mode_enabled && k.touchpad.requested')
 
@@ -1112,8 +1147,9 @@ pub fn random32() u32 {
 
 pub fn test_mutation_fuzz() {
 	unsafe {
-	t := C.touchpad{}
-	C.vinix_spi_core_tp_init(&t, 0)
+	t_storage := [1]C.touchpad{}
+	t := &C.touchpad(voidptr(t_storage))
+	C.vinix_spi_core_tp_init(t, 0)
 	m := [536]u8{}
 	p := [256]u8{}
 
@@ -1141,15 +1177,15 @@ pub fn test_mutation_fuzz() {
 				seal(&p[0])
 			}
 			size := if i % 7 { 256 } else { random32() % 256 }
-			C.vinix_spi_core_tp_decode(&t,  &p[0] , size, u64(i) * 4000)
+			C.vinix_spi_core_tp_decode(t,  &p[0] , size, u64(i) * 4000)
 			expect(!!(t.used <= (10 + 46 + 30 * 16) && t.total <= (10 + 46 + 30 * 16)), 469, c't.used <= TP_MESSAGE_MAX && t.total <= TP_MESSAGE_MAX')
 			expect(!!(t.x >= 0 && t.x <= 65535 && t.y >= 0 && t.y <= 40959), 470, c't.x >= 0 && t.x <= TP_MAX_X && t.y >= 0 && t.y <= TP_MAX_Y')
 			expect(!!(t.buttons <= 7 && t.pressed <= 7 && t.released <= 7), 471, c't.buttons <= 7 && t.pressed <= 7 && t.released <= 7')
 			off += len
 		}
-		C.vinix_spi_core_tp_tick(&t, u64(i) * 4000)
+		C.vinix_spi_core_tp_tick(t, u64(i) * 4000)
 		state := [8]i32{}
-		C.vinix_spi_core_tp_snapshot(&t, &state[0])
+		C.vinix_spi_core_tp_snapshot(t, &state[0])
 	}
 
 	}
