@@ -51,13 +51,13 @@ fn check() ! {
 	fixture = fixture.replace(old, '@[packed]\n' + declaration(source, 'struct EXT2Superblock ')!)
 	fixture = fixture.replace(declaration(fixture, 'struct EXT2Inode ')!,
 		'@[packed]\n' + declaration(source, 'struct EXT2Inode ')!.replace('permissions   u16', 'permissions   u16 = 0x8180'))
-	fixture = fixture.replace('block_size u64\n', 'block_size u64\n\tdescriptor_size u64 = 32\n\tbgd_cnt u64\n')
+	fixture = fixture.replace('block_size u64\n', 'block_size u64\n\tdescriptor_size u64 = 32\n\tbgd_cnt u64\n\text4 bool\n')
 	fixture = fixture.replace('superblock &EXT2Superblock = &EXT2Superblock{}',
 		'superblock &EXT2Superblock = &EXT2Superblock{version_maj: 1}')
 	boundary := fixture.index('\nfn test_') or { return error('Missing sparse tests') }
 	write(work, 'ext2/model.v', fixture[..boundary])!
 	write(work, 'ext2/sparse_test.v', 'module ext2\n' + fixture[boundary..])!
-	for name in ['bitmap.v', 'blocks.v', 'layout.v', 'extents.v'] {
+	for name in ['bitmap.v', 'blocks.v', 'layout.v', 'extents.v', 'read_layout.v'] {
 		write(work, 'ext2/' + name, os.read_file(root + '/kernel/fs/ext2/' + name)!)!
 	}
 	start := source.index('fn (inode &EXT2Inode) fast_symlink_target(') or { return error('Missing inode I/O') }
@@ -72,32 +72,45 @@ fn check() ! {
 	cache := os.read_file(root + '/kernel/fs/ext2/pagecache.v')!
 	write(work, 'ext2/large.v', 'module ext2\n' + declaration(cache, 'fn (mut filesystem EXT2Filesystem) enable_large_files(')!)!
 	write(work, 'ext2/bitmap_test.v', os.read_file(root + '/tests/ext-mount/bitmap_test.v')!)!
-	write(work, 'ext2/mount_test.v', os.read_file(root + '/tests/ext-mount/mount_test.v')!)!
+	mount_tests := os.read_file(root + '/tests/ext-mount/mount_test.v')!
+	if '--synthetic' in os.args {
+		mut synthetic := 'module ext2\n'
+		for function in ['fn put16(', 'fn leaf_inode(', 'fn test_extent_holes_unwritten_maximum_length_and_corruption('] {
+			synthetic += declaration(mount_tests, function)! + '\n'
+		}
+		write(work, 'ext2/mount_test.v', synthetic)!
+	} else {
+		write(work, 'ext2/mount_test.v', mount_tests)!
+	}
+	write(work, 'ext2/read_test.v', os.read_file(root + '/tests/ext-mount/read_test.v')!)!
+	write(work, 'modules/stat/stat.v', os.read_file(root + '/kernel/stat/stat.v')!.replace('import time', 'import ktimetest as time'))!
+	write(work, 'modules/ktimetest/time.v', 'module ktimetest\npub struct TimeSpec { pub mut: tv_sec i64 tv_nsec i64 }\n')!
 	write(work, 'partition/geometry.v', os.read_file(root + '/kernel/block/partition/geometry.v')!)!
 	write(work, 'partition/geometry_test.v', os.read_file(root + '/tests/ext-mount/partition_test.v')!)!
-	write(work, 'modules/errno/errno.v', 'module errno\npub const eio = 5\npub const enomem = 12\npub const einval = 22\npub const efbig = 27\npub const eopnotsupp = 95\npub const euclean = 117\npub fn set(_ int) {}\n')!
+	write(work, 'modules/errno/errno.v', 'module errno\npub const eio = 5\npub const enomem = 12\npub const enodev = 19\npub const einval = 22\npub const efbig = 27\npub const eopnotsupp = 95\npub const euclean = 117\npub fn set(_ int) {}\n')!
 	write(work, 'modules/memory/memory.v', 'module memory\npub fn calloc(a u64, b u64) voidptr { return unsafe { C.calloc(a, b) } }\npub fn free(p voidptr) { unsafe { C.free(p) } }\n')!
 	write(work, 'modules/lib/lib.v', 'module lib\npub fn div_roundup(a u64, b u64) u64 { return (a + b - 1) / b }\n')!
-	write(work, 'modules/stat/stat.v', 'module stat\npub fn isreg(mode u32) bool { return mode & 0xf000 == 0x8000 }\npub fn islnk(mode u32) bool { return mode & 0xf000 == 0xa000 }\n')!
-	tool := os.getenv_opt('MKE2FS') or {
-		os.find_abs_path_of_executable('mke2fs') or { '/opt/homebrew/opt/e2fsprogs/sbin/mke2fs' }
-	}
-	seed := work + '/seed'
-	os.mkdir(seed)!
-	os.write_file(seed + '/marker', 'external Linux volume\n')!
-	// Five separated allocated ranges force an external extent-tree leaf.
-	mut fragmented := os.create(seed + '/fragmented')!
-	for i in 0 .. 9 {
-		fragmented.write_to(u64(i * 8192), []u8{len: 4096, init: u8(i + 1)})!
-	}
-	fragmented.close()
-	os.symlink('marker', seed + '/short-link')!
-	os.symlink('this/is/a/long/symlink/target/with/more/than/sixty/bytes/to/exercise/extents', seed + '/long-link')!
-	for kind in ['ext2', 'ext4'] {
-		for block_size in [1024, 4096] {
-			disk := work + '/' + kind + '-' + block_size.str() + '.img'
-			os.write_file(disk, '')!
-			run([tool, '-q', '-F', '-t', kind, '-b', block_size.str(), '-d', seed, disk, '65536'])!
+	if '--synthetic' !in os.args {
+		tool := os.getenv_opt('MKE2FS') or {
+			os.find_abs_path_of_executable('mke2fs') or { '/opt/homebrew/opt/e2fsprogs/sbin/mke2fs' }
+		}
+		seed := work + '/seed'
+		os.mkdir(seed)!
+		os.write_file(seed + '/marker', 'external Linux volume\n')!
+		// Five separated allocated ranges force an external extent-tree leaf.
+		mut fragmented := os.create(seed + '/fragmented')!
+		for i in 0 .. 9 {
+			fragmented.write_to(u64(i * 8192), []u8{len: 4096, init: u8(i + 1)})!
+		}
+		fragmented.close()
+		os.symlink('marker', seed + '/short-link')!
+		os.symlink('this/is/a/long/symlink/target/with/more/than/sixty/bytes/to/exercise/extents', seed + '/long-link')!
+		for kind in ['ext2', 'ext4'] {
+			for block_size in [1024, 4096] {
+				disk := work + '/' + kind + '-' + block_size.str() + '.img'
+				os.write_file(disk, '')!
+				run([tool, '-q', '-F', '-t', kind, '-b', block_size.str(), '-d', seed, disk, '65536'])!
+			}
 		}
 	}
 	os.setenv('EXT_MOUNT_IMAGES', work, true)
