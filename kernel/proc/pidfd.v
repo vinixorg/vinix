@@ -45,7 +45,7 @@ __global (
 pub fn pin_pidfd(local_pid int) ?&resource.Resource {
 	lock_table()
 	defer { unlock_table() }
-	mut target := process_in(current_thread().process.numbered_in, local_pid)
+	mut target := unsafe { process_in(current_thread().process.numbered_in, local_pid) }
 	if target == unsafe { nil } || target.pid <= 0 || !target.pidfd_openable {
 		errno.set(errno.esrch)
 		return none
@@ -87,6 +87,7 @@ pub fn publish_pidfd_identity_locked(mut target Process) {
 
 // Caller holds the table lock and a descriptor/resource reference. A cookie
 // check keeps an old fd from targeting a process that reused its numeric pid.
+@[unsafe]
 pub fn pidfd_target_locked(record &PidFile) &Process {
 	target := process_at(record.global_pid)
 	if target == unsafe { nil } || target.pidfd_slot != record.slot

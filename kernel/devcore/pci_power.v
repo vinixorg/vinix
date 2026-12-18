@@ -101,7 +101,7 @@ pub fn pci_sleep_all() {
 		if dev.driver.suspend == unsafe { nil } || dev.driver.resume == unsafe { nil } {
 			continue
 		}
-		saved := pci_saved_for(pci_bdf(dev.pci))
+		saved := unsafe { pci_saved_for(pci_bdf(dev.pci)) }
 		if saved == unsafe { nil } {
 			continue
 		}
@@ -142,7 +142,7 @@ pub fn pci_sleep_all() {
 		// told to be in D0, where its driver left it.
 		dev.pci_asleep = false
 		devcore_pci_d3_refused++
-		saved := pci_saved_for(pci_bdf(dev.pci))
+		saved := unsafe { pci_saved_for(pci_bdf(dev.pci)) }
 		if saved != unsafe { nil } {
 			pci_wake_function(dev.pci, saved)
 		}
@@ -169,7 +169,7 @@ fn pci_wake_all() {
 		if !pci_function_present(dev) {
 			continue
 		}
-		mut saved := pci_saved_for(pci_bdf(dev.pci))
+		mut saved := unsafe { pci_saved_for(pci_bdf(dev.pci)) }
 		if saved == unsafe { nil } || saved.unrestored {
 			// Found gone by the restore after a loss of power, which has
 			// dealt with it.

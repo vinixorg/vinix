@@ -15,8 +15,8 @@ pub fn set_process_group(pid int, pgid int) (u64, u64) {
 	defer { dispatch_job_orphan_change(mut orphan_change) }
 	lock_table()
 	defer { unlock_table() }
-	mut target := if pid == 0 { caller } else { process_in(caller.numbered_in, pid) }
-	if target == unsafe { nil } && task_process_in(caller.numbered_in, pid) != unsafe { nil } {
+	mut target := if pid == 0 { caller } else { unsafe { process_in(caller.numbered_in, pid) } }
+	if target == unsafe { nil } && unsafe { task_process_in(caller.numbered_in, pid) } != unsafe { nil } {
 		return errno.err, errno.einval
 	}
 	if target == unsafe { nil } || (target.exiting && !target.exit_published) { return errno.err, errno.esrch }
@@ -29,7 +29,7 @@ pub fn set_process_group(pid int, pgid int) (u64, u64) {
 	mut group := if local == pid_in(target, caller.numbered_in) { target.pid } else { 0 }
 	if group == 0 {
 		for id := 1; id < max_pid; id++ {
-			member := process_at(id)
+			member := unsafe { process_at(id) }
 			if member == unsafe { nil } || (member.exiting && !member.exit_published) { continue }
 			if numbers_own(caller.numbered_in) {
 				if voidptr(member.numbered_in) != voidptr(caller.numbered_in) || member.ns_pgid != local { continue }
@@ -53,7 +53,7 @@ pub fn get_process_group(pid int) (u64, u64) {
 	caller := current_thread().process
 	lock_table()
 	defer { unlock_table() }
-	target := if pid == 0 { caller } else { task_process_in(caller.numbered_in, pid) }
+	target := if pid == 0 { caller } else { unsafe { task_process_in(caller.numbered_in, pid) } }
 	if target == unsafe { nil } { return errno.err, errno.esrch }
 	if !mac_peer_allowed(caller, target) { return errno.err, errno.eperm }
 	return u64(pgid_in(target, caller.numbered_in)), 0
@@ -67,7 +67,7 @@ pub fn create_session() (u64, u64) {
 	lock_table()
 	defer { unlock_table() }
 	for id := 1; id < max_pid; id++ {
-		member := process_at(id)
+		member := unsafe { process_at(id) }
 		if member != unsafe { nil } && member.pgid == caller.pid { return errno.err, errno.eperm }
 	}
 	prepare_job_orphan_change_locked(mut orphan_change, caller, caller.pid)
@@ -85,7 +85,7 @@ pub fn get_process_session(pid int) (u64, u64) {
 	caller := current_thread().process
 	lock_table()
 	defer { unlock_table() }
-	target := if pid == 0 { caller } else { task_process_in(caller.numbered_in, pid) }
+	target := if pid == 0 { caller } else { unsafe { task_process_in(caller.numbered_in, pid) } }
 	if target == unsafe { nil } { return errno.err, errno.esrch }
 	if !mac_peer_allowed(caller, target) { return errno.err, errno.eperm }
 	return u64(sid_in(target, caller.numbered_in)), 0

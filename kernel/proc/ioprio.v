@@ -98,6 +98,7 @@ fn apply_io_priority(mut t Thread, value u16, caller &Process) u64 {
 }
 
 // The thread a caller names, under the table lock; 0 is the caller.
+@[unsafe]
 fn ioprio_thread_locked(local int) &Thread {
 	if local == 0 { return current_thread() }
 	global := kernel_id_locked(local)
@@ -111,7 +112,7 @@ fn ioprio_thread_locked(local int) &Thread {
 // Threads the caller's pid namespace cannot see are skipped, as Linux does.
 fn ioprio_member_locked(t &Thread, viewer &Namespace, by_group bool, id int) bool {
 	owner := t.process
-	if owner == unsafe { nil } || voidptr(process_at(owner.pid)) != voidptr(owner)
+	if owner == unsafe { nil } || voidptr(unsafe { process_at(owner.pid) }) != voidptr(owner)
 		|| pid_in(owner, viewer) == 0 || tid_in(t, viewer) == 0 {
 		return false
 	}
@@ -133,14 +134,14 @@ pub fn syscall_ioprio_set(_ voidptr, which_word u64, who_word u64, value_word u6
 	defer { unlock_table() }
 	match which {
 		ioprio_who_process {
-			mut t := ioprio_thread_locked(who)
+			mut t := unsafe { ioprio_thread_locked(who) }
 			if t == unsafe { nil } { return errno.err, errno.esrch }
 			code := apply_io_priority(mut t, stored, caller)
 			if code != 0 { return errno.err, code }
 			return 0, 0
 		}
 		ioprio_who_pgrp, ioprio_who_user {
-			viewer := current_pid_namespace()
+			viewer := unsafe { current_pid_namespace() }
 			by_group := which == ioprio_who_pgrp
 			// Linux sets uid `who` itself, so who 0 is root's tasks, even
 			// though ioprio_get takes it to mean the caller's.
@@ -172,14 +173,14 @@ pub fn syscall_ioprio_get(_ voidptr, which_word u64, who_word u64) (u64, u64) {
 		ioprio_who_process {
 			// The value as set, so a caller can tell an unset priority (0)
 			// from one it chose.
-			t := ioprio_thread_locked(who)
+			t := unsafe { ioprio_thread_locked(who) }
 			if t == unsafe { nil } { return errno.err, errno.esrch }
 			if !mac_peer_allowed(caller, t.process) { return errno.err, errno.eperm }
 			if !t.ioprio_context { return 0, 0 }
 			return u64(t.ioprio_value), 0
 		}
 		ioprio_who_pgrp, ioprio_who_user {
-			viewer := current_pid_namespace()
+			viewer := unsafe { current_pid_namespace() }
 			by_group := which == ioprio_who_pgrp
 			id := if who != 0 { who } else if by_group { pgid_in(caller, viewer) } else { int(caller.uid) }
 			// The best effective priority: the lowest value.

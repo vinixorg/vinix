@@ -334,6 +334,7 @@ pub fn current_thread() &Thread {
 // longer note in proc_arm64.v. Shared callers use the same calls on both.
 
 // The thread with id `tid`, pinned; the caller unpins it. Nil if there is none.
+@[unsafe]
 pub fn get_thread(tid int) &Thread {
 	if tid <= 0 || tid >= max_pid {
 		return unsafe { nil }
@@ -353,6 +354,7 @@ pub fn get_thread(tid int) &Thread {
 
 // The first thread of `process`, which is the one signals aimed at the process
 // as a whole wait on, pinned; the caller unpins it. Nil if it has none left.
+@[unsafe]
 pub fn get_main_thread(process &Process) &Thread {
 	mut target := unsafe { process }
 	target.threads_lock.acquire()

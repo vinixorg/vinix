@@ -351,7 +351,7 @@ fn (mut this AnsDataResource) release_mapping(_handle voidptr, _page u64,
 	memory.pmm_free(physical, 1)
 }
 
-fn (mut this AnsDataFS) instantiate() &fs.FileSystem {
+fn (mut this AnsDataFS) instantiate() ?&fs.FileSystem {
 	return &AnsDataFS{ dev_id: this.dev_id }
 }
 
@@ -567,26 +567,26 @@ fn (mut this AnsDataFS) mount(parent &fs.VFSNode, name string, _source &fs.VFSNo
 	return root
 }
 
-fn (mut this AnsDataFS) create(parent &fs.VFSNode, name string, mode u32) &fs.VFSNode {
+fn (mut this AnsDataFS) create(parent &fs.VFSNode, name string, mode u32) ?&fs.VFSNode {
 	mut ino := u32(0)
 	ans_lock.acquire()
 	result := C.vinix_ans_data_create(u32(parent.resource.stat.ino), unsafe { &char(name.str) }, u64(name.len), mode, &ino)
 	ans_lock.release()
 	if result != 0 {
 		data_errno(result)
-		return unsafe { nil }
+		return none
 	}
 	return this.new_node(parent, name, ino)
 }
 
-fn (mut this AnsDataFS) symlink(parent &fs.VFSNode, dest string, name string) &fs.VFSNode {
+fn (mut this AnsDataFS) symlink(parent &fs.VFSNode, dest string, name string) ?&fs.VFSNode {
 	mut ino := u32(0)
 	ans_lock.acquire()
 	result := C.vinix_ans_data_symlink(u32(parent.resource.stat.ino), unsafe { &char(name.str) }, u64(name.len), unsafe { &char(dest.str) }, u64(dest.len), &ino)
 	ans_lock.release()
 	if result != 0 {
 		data_errno(result)
-		return unsafe { nil }
+		return none
 	}
 	return this.new_node(parent, name, ino)
 }

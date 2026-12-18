@@ -686,7 +686,7 @@ pub fn resume_at_boot() {
 		stopped = 'a PCI hot-plug operation would not finish'
 	} else {
 		devcore.freeze_bindings()
-		refused := devcore.suspend_all()
+		refused := unsafe { devcore.suspend_all() }
 		if refused != unsafe { nil } {
 			stopped = 'a device would not stop'
 		} else if !wake.park_secondaries() {

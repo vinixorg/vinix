@@ -54,6 +54,7 @@ fn cap_words(header_ptr u64) (int, u64) {
 	}
 }
 
+@[unsafe]
 fn cap_target(local_pid int) &proc.Process {
 	if local_pid == 0 {
 		return proc.current_thread().process
@@ -88,7 +89,7 @@ fn syscall_linux_capget(_ voidptr, header_ptr u64, data_ptr u64) (u64, u64) {
 		return errno.err, errno.efault
 	}
 	if pid < 0 { return errno.err, errno.einval }
-	target := cap_target(int(pid))
+	target := unsafe { cap_target(int(pid)) }
 	if target == unsafe { nil } {
 		return errno.err, errno.esrch
 	}

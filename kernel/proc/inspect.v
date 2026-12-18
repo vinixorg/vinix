@@ -99,7 +99,7 @@ pub fn may_inspect(pid int) bool {
 	defer {
 		unlock_table()
 	}
-	return may_inspect_locked(process_at(pid))
+	return may_inspect_locked(unsafe { process_at(pid) })
 }
 
 // may_inspect() for a process looked up with the table locked, as the text
@@ -148,7 +148,7 @@ pub fn inspect_pagemap(local_pid int) ?ProcessInspection {
 	lock_table()
 	defer { unlock_table() }
 	caller := current_thread().process
-	target := inspection_target_locked(caller, local_pid)
+	target := unsafe { inspection_target_locked(caller, local_pid) }
 	if target == unsafe { nil } || target.exiting || target.pagemap == unsafe { nil } {
 		errno.set(errno.esrch)
 		return none
@@ -163,6 +163,7 @@ pub fn inspect_pagemap(local_pid int) ?ProcessInspection {
 	}
 }
 
+@[unsafe]
 fn inspection_target_locked(caller &Process, local_pid int) &Process {
 	pid := global_id_in(caller.numbered_in, local_pid)
 	if pid <= 0 || pid >= max_pid {
@@ -189,7 +190,7 @@ pub fn pin_page_location_pagemap(local_pid int) ?&memory.Pagemap {
 	lock_table()
 	defer { unlock_table() }
 	caller := current_thread().process
-	target := if local_pid == 0 { caller } else { inspection_target_locked(caller, local_pid) }
+	target := if local_pid == 0 { caller } else { unsafe { inspection_target_locked(caller, local_pid) } }
 	if target == unsafe { nil } {
 		errno.set(errno.esrch)
 		return none
@@ -218,7 +219,7 @@ fn retain_inspection_locked(map_ &memory.Pagemap) &memory.Pagemap {
 pub fn pin_advice_pagemap(record &PidFile, valid_advice bool) ?&memory.Pagemap {
 	lock_table()
 	defer { unlock_table() }
-	target := pidfd_target_locked(record)
+	target := unsafe { pidfd_target_locked(record) }
 	if target == unsafe { nil } {
 		errno.set(errno.esrch)
 		return none
@@ -257,7 +258,7 @@ pub fn may_read_kernel_diagnostics() bool {
 // kernel_id() for a caller that holds the process table lock, so a number it
 // resolves cannot change hands before the lookup that uses it.
 pub fn kernel_id_locked(local int) int {
-	viewer := current_pid_namespace()
+	viewer := unsafe { current_pid_namespace() }
 	if !numbers_own(viewer) || local <= 0 {
 		return local
 	}

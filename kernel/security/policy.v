@@ -61,7 +61,7 @@ fn permitted_now(selector string) bool {
 				proc.is_initial_namespace(process.ns.uts)
 			}
 			filesystem_mount, filesystem_unmount {
-				proc.is_initial_namespace(proc.mount_namespace_of(process))
+				proc.is_initial_namespace(unsafe { proc.mount_namespace_of(process) })
 			}
 			else { true }
 		}
@@ -71,7 +71,7 @@ fn permitted_now(selector string) bool {
 		// child user namespace keeps the creator's uid, so no euid test.
 		owner := match selector {
 			system_hostname_set, system_domainname_set { process.ns.uts.owner_user }
-			else { proc.mount_namespace_of(process).owner_user }
+			else { unsafe { proc.mount_namespace_of(process) }.owner_user }
 		}
 		return proc.has_namespace_capability(process, capability, owner)
 	}

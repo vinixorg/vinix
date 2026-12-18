@@ -214,6 +214,7 @@ fn now() i64 {
 	return stamp.tv_sec
 }
 
+@[unsafe]
 fn find(id int, ns u64) &Queue {
 	for i in 0 .. max_queues {
 		if queues[i].used && !queues[i].removed && queues[i].id == id && queues[i].ipc_ns == ns {
@@ -354,7 +355,7 @@ pub fn syscall_msgsnd(_ voidptr, id int, address u64, length u64, flags int) (u6
 	who := identity() or { return errno.err, errno.eidrm }
 	defer { release_identity(who) }
 	queues_lock.acquire()
-	mut queue := find(id, who.ipc_ns)
+	mut queue := unsafe { find(id, who.ipc_ns) }
 	if queue == unsafe { nil } { queues_lock.release(); return errno.err, errno.einval }
 	if !may_use(who, queue, 2) { queues_lock.release(); return errno.err, errno.eacces }
 	allocation := sizeof(Message) + length
@@ -443,7 +444,7 @@ pub fn syscall_msgrcv(_ voidptr, id int, address u64, capacity u64, kind i64, fl
 	who := identity() or { return errno.err, errno.eidrm }
 	defer { release_identity(who) }
 	queues_lock.acquire()
-	mut queue := find(id, who.ipc_ns)
+	mut queue := unsafe { find(id, who.ipc_ns) }
 	if queue == unsafe { nil } { queues_lock.release(); return errno.err, errno.einval }
 	if !may_use(who, queue, 4) { queues_lock.release(); return errno.err, errno.eacces }
 	queue.refs++
@@ -563,7 +564,7 @@ pub fn syscall_msgctl(_ voidptr, id int, command int, address u64) (u64, u64) {
 	queues_lock.acquire()
 	mut queue := if cmd == msg_stat || cmd == msg_stat_any {
 		if id < max_queues { unsafe { &queues[id] } } else { &Queue(unsafe { nil }) }
-	} else { find(id, who.ipc_ns) }
+	} else { unsafe { find(id, who.ipc_ns) } }
 	if queue == unsafe { nil } || !queue.used || queue.removed || queue.ipc_ns != who.ipc_ns {
 		queues_lock.release(); return errno.err, errno.einval
 	}

@@ -99,13 +99,13 @@ fn statmount_snapshot(ns &proc.Namespace, request MountIdRequest, mut header Sta
 	view := mount_query_view(ns)?
 	mut table := unsafe { view.table }
 	table.lock.acquire()
-	entry := if table.released { unsafe { &Mount(nil) } } else { find_public_mount_locked(table, request.id) }
+	entry := if table.released { unsafe { &Mount(nil) } } else { unsafe { find_public_mount_locked(table, request.id) } }
 	if entry == unsafe { nil } {
 		table.lock.release()
 		errno.set(errno.enoent)
 		return none
 	}
-	root_entry := mount_by_route_locked(table, view.identity, true)
+	root_entry := unsafe { mount_by_route_locked(table, view.identity, true) }
 	visible := mount_query_visible_locked(view, root_entry, entry)
 	if !visible && !mount_query_privileged(view) {
 		table.lock.release()
@@ -232,7 +232,7 @@ fn statmount_superblock(entry &Mount, mut header StatmountResult) {
 fn statmount_attachment(table &MountTable, _entry &Mount, mut header StatmountResult) {
 	mut entry := unsafe { _entry }
 	entry.lock.acquire()
-	parent := mount_by_route_locked(table, lib.mount_context_top(&entry.parent), false)
+	parent := unsafe { mount_by_route_locked(table, lib.mount_context_top(&entry.parent), false) }
 	flags := entry.flags
 	entry.lock.release()
 	header.mnt_id = unique_mount_id(entry)
@@ -298,7 +298,7 @@ fn append_statmount_path(table &MountTable, node &VFSNode, entry &Mount, boundar
 		}
 		if mount != unsafe { nil } && voidptr(current) == voidptr(mount.root) {
 			current = mount.covered
-			mount = mount_by_route_locked(table, lib.mount_context_top(&mount.parent), false)
+			mount = unsafe { mount_by_route_locked(table, lib.mount_context_top(&mount.parent), false) }
 			if mount == unsafe { nil } { break }
 			continue
 		}

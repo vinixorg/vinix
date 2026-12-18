@@ -101,7 +101,7 @@ __global (
 	overlay_lock klock.Lock
 )
 
-fn (mut this OverlayFS) instantiate() &FileSystem {
+fn (mut this OverlayFS) instantiate() ?&FileSystem {
 	return &OverlayFS{
 		lowers: []&VFSNode{}
 	}
@@ -115,22 +115,22 @@ fn (mut this OverlayFS) mount(parent &VFSNode, name string, source &VFSNode) ?&V
 	return none
 }
 
-fn (mut this OverlayFS) create(parent &VFSNode, name string, mode u32) &VFSNode {
+fn (mut this OverlayFS) create(parent &VFSNode, name string, mode u32) ?&VFSNode {
 	overlay_lock.acquire()
 	defer {
 		overlay_lock.release()
 	}
 	mut dir := unsafe { parent }
-	return overlay_create_locked(mut dir, name, mode) or { return unsafe { nil } }
+	return overlay_create_locked(mut dir, name, mode) or { return none }
 }
 
-fn (mut this OverlayFS) symlink(parent &VFSNode, dest string, target string) &VFSNode {
+fn (mut this OverlayFS) symlink(parent &VFSNode, dest string, target string) ?&VFSNode {
 	overlay_lock.acquire()
 	defer {
 		overlay_lock.release()
 	}
 	mut dir := unsafe { parent }
-	return overlay_symlink_locked(mut dir, dest, target) or { return unsafe { nil } }
+	return overlay_symlink_locked(mut dir, dest, target) or { return none }
 }
 
 fn (mut this OverlayFS) link(parent &VFSNode, name string, mut old_node VFSNode) ?&VFSNode {
@@ -177,7 +177,7 @@ fn overlay_prepare_real_create(mut dir VFSNode, name string, mode u32, label_sou
  mut assigned := false
  defer { if !assigned { kbudget.release(charge) } }
  real_name := name.clone()
- mut real := dir.filesystem.create(dir, real_name, mode)
+ mut real := dir.filesystem.create(dir, real_name, mode) or { unsafe { nil } }
 	if real == unsafe { nil } {
   unsafe { real_name.free() }
 		if errno.get() == 0 {
@@ -214,7 +214,7 @@ fn overlay_prepare_real_symlink(mut dir VFSNode, dest string, name string, label
  mut assigned := false
  defer { if !assigned { kbudget.release(charge) } }
  real_name := name.clone()
- mut real := dir.filesystem.symlink(dir, dest, real_name)
+ mut real := dir.filesystem.symlink(dir, dest, real_name) or { unsafe { nil } }
 	if real == unsafe { nil } {
   unsafe { real_name.free() }
 		if errno.get() == 0 {
@@ -288,7 +288,7 @@ fn overlay_drop_whiteouts_locked(mut dir VFSNode) {
 }
 
 fn overlay_whiteout_locked(mut dir VFSNode, name string) ? {
-	backing := device_by_name('null')
+	backing := unsafe { device_by_name('null') }
 	if backing == unsafe { nil } {
 		errno.set(errno.eio)
 		return none
@@ -301,7 +301,7 @@ fn overlay_prepare_whiteout(mut dir VFSNode, name string) ?&VFSNode {
  if overlay_persistent_storage(mut upper.filesystem) {
   return overlay_stage_create(mut dir, stat.ifchr, '', false)
  }
- backing := device_by_name('null')
+ backing := unsafe { device_by_name('null') }
  if backing == unsafe { nil } { errno.set(errno.eio); return none }
  return prepare_device_node(mut upper, name, stat.ifchr, 0, backing)
 }
@@ -336,7 +336,7 @@ fn overlay_detach_work_locked(mut node VFSNode) {
 }
 
 fn overlay_work_child(work &VFSNode, upper &VFSNode, owner u32, private bool) ?&VFSNode {
- child := lookup_child_synced(work, 'work')
+ child := unsafe { lookup_child_synced(work, 'work') }
  if child == unsafe { nil } || child.removed { errno.set(errno.enoent); return none }
  // Staging names are checked against what it holds.
  if !ensure_loaded(child) { return none }
@@ -941,7 +941,7 @@ fn overlay_unlink(mut dir VFSNode, mut node VFSNode, name string) ? {
   mut adopted := false
   defer { if !adopted { unsafe { final_name.free() } } }
   guarded := rename_before_publish(mut work.filesystem, work, whiteout.name, whiteout,
-   upper_dir, name, lookup_child(upper_dir, name), 0)?
+   upper_dir, name, unsafe { lookup_child(upper_dir, name) }, 0)?
   mut previous := node.overlay.upper
   children_lock.acquire()
   unsafe {
@@ -1089,7 +1089,7 @@ fn overlay_directory(parent &VFSNode, path string, private_mount &Mount, writabl
 	} else {
 		identity := unsafe { &lib.MountContext(C.vinix_stack_alloc(sizeof(lib.MountContext))) }
 		resolved := get_node_and_mount(parent, path, true, identity)?
-		if voidptr(namespace_mount(lib.mount_context_top(identity))) != voidptr(private_mount)
+		if voidptr(unsafe { namespace_mount(lib.mount_context_top(identity)) }) != voidptr(private_mount)
 			|| !same_filesystem(resolved, private_mount.root) || !is_ancestor(private_mount.root, resolved) {
 			errno.set(errno.exdev)
 			return none
@@ -1111,7 +1111,7 @@ fn validate_private_overlay_directory(node &VFSNode, identity &lib.MountContext,
 		return none
 	}
 	require_linked(node)?
-	if node.resource.stat.uid != calling_process().fsuid {
+	if node.resource.stat.uid != unsafe { calling_process() }.fsuid {
 		errno.set(errno.eacces)
 		return none
 	}
@@ -1124,9 +1124,9 @@ fn validate_private_overlay_directory(node &VFSNode, identity &lib.MountContext,
 
 fn mount_namespace_overlay(parent &VFSNode, mount_parent &VFSNode, mut target VFSNode, component string,
 	source string, flags u64, options string, identity &lib.MountContext, mut table MountTable) ? {
-	caller := calling_process()
+	caller := unsafe { calling_process() }
 	owner := proc.user_namespace_of(caller)
-	mut namespace := proc.mount_namespace_of(caller)
+	mut namespace := unsafe { proc.mount_namespace_of(caller) }
 	// Keep the table live through publication, even if a thread using the
 	// process-wide mount namespace changes its attachment concurrently.
 	if namespace == unsafe { nil } || namespace.owner_user != owner || namespace.data != voidptr(table)
@@ -1135,7 +1135,7 @@ fn mount_namespace_overlay(parent &VFSNode, mount_parent &VFSNode, mut target VF
 		return none
 	}
 	defer { release_namespace(mut namespace) }
-	backing := attached_namespace_mount(mut table, lib.mount_context_top(identity))
+	backing := unsafe { attached_namespace_mount(mut table, lib.mount_context_top(identity)) }
 	if backing == unsafe { nil } || backing.fstype != 'tmpfs' || backing.options == 'bind'
 		|| voidptr(target) == voidptr(backing.root) || !same_filesystem(&target, backing.root)
 		|| !is_ancestor(backing.root, &target) {
@@ -1289,7 +1289,7 @@ fn overlay_mount_locked(parent &VFSNode, mount_parent &VFSNode, name string, opt
 		staging_group: proc.current_thread().process.fsgid
 		private_layers: private_layers
 	}
-	if private_layers { ofs.staging_owner = calling_process().fsuid }
+	if private_layers { ofs.staging_owner = unsafe { calling_process() }.fsuid }
 	mut root := create_node(ofs, mount_parent, name, true)
 	root.resource = if upper != unsafe { nil } { upper.resource } else { lowers[0].resource }
 	root.read_only = upper == unsafe { nil }
@@ -1363,7 +1363,7 @@ fn overlay_commit_created(node &VFSNode) ? {
   mut adopted := false
   defer { if !adopted { unsafe { final_name.free() } } }
   guarded := rename_before_publish(mut work.filesystem, work, real.name, real,
-   upper, node.name, lookup_child(upper, node.name), 0)?
+   upper, node.name, unsafe { lookup_child(upper, node.name) }, 0)?
   children_lock.acquire()
   unsafe {
    mut slot := &upper.children[node.name]

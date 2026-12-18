@@ -40,7 +40,7 @@ __global (
 pub fn login_identity(pid int) (u32, u32) {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		return login_uid_unset, 0
 	}
@@ -58,7 +58,7 @@ pub fn start_login_session(pid int, uid u32) ? {
 	mut caller := current_thread().process
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } || voidptr(process) != voidptr(caller) {
 		errno.set(errno.eperm)
 		return none
@@ -128,7 +128,7 @@ pub fn seat_allows(owner u32) bool {
 pub fn process_uids(pid int) (u32, u32) {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		return 0, 0
 	}

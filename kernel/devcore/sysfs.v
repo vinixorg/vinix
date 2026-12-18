@@ -505,7 +505,7 @@ fn store_bind(context voidptr, data &u8, length u64) u64 {
 	defer {
 		gate_leave()
 	}
-	mut dev := find(driver.bus, name)
+	mut dev := unsafe { find(driver.bus, name) }
 	if dev == unsafe { nil } {
 		return errno.enodev
 	}
@@ -522,7 +522,7 @@ fn store_unbind(context voidptr, data &u8, length u64) u64 {
 	defer {
 		gate_leave()
 	}
-	mut dev := find(driver.bus, name)
+	mut dev := unsafe { find(driver.bus, name) }
 	if dev == unsafe { nil } || voidptr(dev.driver) != voidptr(driver) {
 		return errno.enodev
 	}

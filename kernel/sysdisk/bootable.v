@@ -99,7 +99,7 @@ fn select_empty_target(disks []&fs.VFSNode, table &layout.Table) ?InstallTarget 
 }
 
 fn select_erase_target(disks []&fs.VFSNode) ?InstallTarget {
-	file := limine.kernel_file()
+	file := unsafe { limine.kernel_file() }
 	if file == unsafe { nil } {
 		println('sysdisk: the bootloader did not identify the media')
 		return none
@@ -165,7 +165,7 @@ fn is_installer_media(disk &fs.VFSNode, file &limine.LimineFile) ?bool {
 fn mount_bootable() Outcome {
 	// Limine loaded the kernel from the EFI partition. Use its GPT identities
 	// instead of device enumeration order, which can change between boots.
-	file := limine.kernel_file()
+	file := unsafe { limine.kernel_file() }
 	if file == unsafe { nil } {
 		panic('sysdisk: Limine did not identify the boot disk')
 	}

@@ -462,6 +462,7 @@ pub fn vmm_init() {
 // large reservation with little in it skip the holes: the program break is
 // a 960 GiB reservation, and page by page, every fork of a program that had
 // used brk() walked a quarter of a billion page table entries.
+@[unsafe]
 fn (pagemap &Pagemap) leaf_table(virt u64) (&u64, u64) {
 	mut table := unsafe { &u64(u64(pagemap.top_level) + higher_half) }
 	mut shift := if la57 { u64(48) } else { u64(39) }
@@ -489,7 +490,7 @@ pub fn (pagemap &Pagemap) resident_share(start u64, end u64) u64 {
 	mut total := u64(0)
 	mut virt := start & ~u64(0xfff)
 	for virt < end {
-		table, skip := pagemap.leaf_table(virt)
+		table, skip := unsafe { pagemap.leaf_table(virt) }
 		if table == unsafe { nil } {
 			if skip <= virt {
 				break
@@ -517,7 +518,7 @@ pub fn (pagemap &Pagemap) residency(start u64, end u64) Residency {
 	mut counted := Residency{}
 	mut virt := start & ~u64(0xfff)
 	for virt < end {
-		table, skip := pagemap.leaf_table(virt)
+		table, skip := unsafe { pagemap.leaf_table(virt) }
 		if table == unsafe { nil } {
 			if skip <= virt {
 				break
@@ -552,7 +553,7 @@ pub fn (pagemap &Pagemap) residency(start u64, end u64) Residency {
 pub fn (pagemap &Pagemap) next_present(start u64, end u64) u64 {
 	mut virt := start & ~u64(0xfff)
 	for virt < end {
-		table, skip := pagemap.leaf_table(virt)
+		table, skip := unsafe { pagemap.leaf_table(virt) }
 		if table == unsafe { nil } {
 			if skip <= virt {
 				return end

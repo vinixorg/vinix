@@ -646,6 +646,7 @@ fn (mut this EXT2Filesystem) populate_checked(node &vfs.VFSNode) ? {
 // the second name can be read in long after the first, so the index lasts as
 // long as the resources in it. unref() takes a resource out before freeing
 // it, and one whose count has already reached nothing is not taken back.
+@[unsafe]
 fn (mut this EXT2Filesystem) shared_resource(index u32) &EXT2Resource {
 	this.aliases_lock.acquire()
 	defer { this.aliases_lock.release() }
@@ -809,7 +810,7 @@ fn (mut this EXT2Filesystem) populate_checked_locked(node &vfs.VFSNode) ? {
 		// Asked whatever the count on the disk says now: a name read in
 		// earlier may have been unlinked since, leaving one, while what it
 		// named is still open.
-		mut res := if !stat.isdir(mode) { this.shared_resource(index) } else { unsafe { &EXT2Resource(nil) } }
+		mut res := if !stat.isdir(mode) { unsafe { this.shared_resource(index) } } else { unsafe { &EXT2Resource(nil) } }
 		if res == unsafe { nil } {
 			res = resource_from_inode(this, index, *inode)
 			res.stat.mode = mode
@@ -836,7 +837,7 @@ fn (this &EXT2Filesystem) block_identity() resource_mod.BlockIdentity {
 	return resource_mod.block_identity(mut device)
 }
 
-fn (mut bro EXT2Filesystem) instantiate() &vfs.FileSystem {
+fn (mut bro EXT2Filesystem) instantiate() ?&vfs.FileSystem {
 	mut this := &EXT2Filesystem{
 		backing_device: bro.backing_device
 		superblock: bro.superblock
@@ -869,21 +870,21 @@ fn (mut bro EXT2Filesystem) instantiate() &vfs.FileSystem {
 		this.l.release()
 		print('ext2: unable to read root inode\n')
 		memory.free(this)
-		return unsafe { nil }
+		return none
 	}
 	this.l.release()
 	if !stat.isdir(u32(this.root_inode.permissions)) {
 		errno.set(errno.eio)
 		memory.free(this)
-		return unsafe { nil }
+		return none
 	}
 
 	return this.as_filesystem()
 }
 
-fn (mut this EXT2Filesystem) symlink(parent &vfs.VFSNode, dest string, target string) &vfs.VFSNode {
-	if this.read_only { errno.set(errno.erofs); return unsafe { nil } }
-	return this.create_persistent(parent, target, stat.iflnk | 0o777, dest)
+fn (mut this EXT2Filesystem) symlink(parent &vfs.VFSNode, dest string, target string) ?&vfs.VFSNode {
+	if this.read_only { errno.set(errno.erofs); return none }
+	return unsafe { this.create_persistent(parent, target, stat.iflnk | 0o777, dest) }
 }
 
 fn (mut this EXT2Filesystem) rename(old_parent &vfs.VFSNode, old_name string,
@@ -892,9 +893,9 @@ fn (mut this EXT2Filesystem) rename(old_parent &vfs.VFSNode, old_name string,
 	this.rename_persistent(old_parent, old_name, new_parent, new_name, flags)?
 }
 
-fn (mut this EXT2Filesystem) create(parent &vfs.VFSNode, name string, mode u32) &vfs.VFSNode {
-	if this.read_only { errno.set(errno.erofs); return unsafe { nil } }
-	return this.create_persistent(parent, name, mode, '')
+fn (mut this EXT2Filesystem) create(parent &vfs.VFSNode, name string, mode u32) ?&vfs.VFSNode {
+	if this.read_only { errno.set(errno.erofs); return none }
+	return unsafe { this.create_persistent(parent, name, mode, '') }
 }
 
 fn (mut this EXT2Filesystem) link(parent &vfs.VFSNode, path string, mut old_node vfs.VFSNode) ?&vfs.VFSNode {
@@ -1494,7 +1495,7 @@ fn (mut inode EXT2Inode) write_entry(mut filesystem EXT2Filesystem, inode_index 
 // the tree. A caller that means to make the volume the system root has to
 // inspect what is on it first, and publish it only if it is a system.
 pub fn ext2_root(mut filesystem EXT2Filesystem) ?&vfs.VFSNode {
-	mut instance := filesystem.instantiate()
+	mut instance := filesystem.instantiate() or { return none }
 	if instance == unsafe { nil } { return none }
 	mut root := instance.mount(unsafe { nil }, '', unsafe { nil })?
 	// A root's parent is itself, so `..` at the top of the tree stays inside it.
@@ -1503,7 +1504,7 @@ pub fn ext2_root(mut filesystem EXT2Filesystem) ?&vfs.VFSNode {
 }
 
 pub fn ext2_init(backing_device &vfs.VFSNode) (&EXT2Filesystem, bool) {
-	return init_volume(backing_device, false)
+	return unsafe { init_volume(backing_device, false) }
 }
 
 fn init() {
@@ -1511,11 +1512,12 @@ fn init() {
 }
 
 fn probe_volume(kind string, backing_device &vfs.VFSNode) ?&vfs.FileSystem {
-	mut filesystem, ok := init_volume(backing_device, kind == 'ext4')
+	mut filesystem, ok := unsafe { init_volume(backing_device, kind == 'ext4') }
 	if !ok { return none }
 	return filesystem.as_filesystem()
 }
 
+@[unsafe]
 fn init_volume(backing_device &vfs.VFSNode, ext4 bool) (&EXT2Filesystem, bool) {
 	kind := if ext4 { 'ext4' } else { 'ext2' }
 	mut cached := vfs.block_filesystem(kind, backing_device)

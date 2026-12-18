@@ -25,7 +25,7 @@ pub fn detach_terminal_members(device u64, session int) {
 	if device == 0 || session == 0 { return }
 	lock_table()
 	for id := 1; id < max_pid; id++ {
-		mut member := process_at(id)
+		mut member := unsafe { process_at(id) }
 		if member != unsafe { nil } && member.tty_device == device && member.tty_session == session {
 			member.tty_session = 0
 			member.tty_device = 0
@@ -70,7 +70,7 @@ pub fn release_controlling_terminal(device u64) bool {
 	if caller.tty_device != device || caller.tty_session == 0 { return false }
 	if caller.pid == caller.sid {
 		for id := 1; id < max_pid; id++ {
-			mut member := process_at(id)
+			mut member := unsafe { process_at(id) }
 			if member != unsafe { nil } && member.tty_device == device && member.tty_session == caller.sid {
 				member.tty_session = 0
 				member.tty_device = 0

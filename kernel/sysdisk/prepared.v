@@ -85,7 +85,7 @@ fn select_prepared_target(file &limine.LimineFile, mode Mode) ?PreparedTarget {
 }
 
 fn install_prepared_partition(mode Mode) Outcome {
-	file := limine.kernel_file()
+	file := unsafe { limine.kernel_file() }
 	if !limine.booted_with_uefi64() || file == unsafe { nil } {
 		println('sysdisk: partition installation requires booting the ISO in UEFI mode')
 		return .in_memory

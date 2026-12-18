@@ -57,6 +57,7 @@ pub fn register_block_filesystem(kind string, source &VFSNode, filesystem &FileS
  block_filesystems_count++
 }
 
+@[unsafe]
 pub fn block_filesystem(kind string, source &VFSNode) &FileSystem {
  if source == unsafe { nil } || source.resource == unsafe { nil } { return unsafe { nil } }
  mut backend := unsafe { source.resource }

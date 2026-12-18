@@ -81,7 +81,7 @@ pub fn ipv6_address(index u32, slot u32) ?IPv6InterfaceAddress {
 
 // The caller frees the list.
 pub fn interfaces() []Interface {
-	namespace := current_network_namespace()
+	namespace := unsafe { current_network_namespace() }
 	return interfaces_in_namespace(namespace, loopback_state(namespace))
 }
 
@@ -276,7 +276,7 @@ fn interface_list_ioctl(namespace &proc.Namespace, argp voidptr) ?int {
 // The SIOCGIF* queries ifconfig, `ip` and the C library's if_nametoindex ask
 // about one interface, named in the ifreq (or, for SIOCGIFNAME, numbered).
 pub fn interface_ioctl(request u64, argp voidptr) ?int {
-	return interface_ioctl_in_namespace(current_network_namespace(), request, argp)
+	return interface_ioctl_in_namespace(unsafe { current_network_namespace() }, request, argp)
 }
 
 // Called on a private UDP descriptor, which pins the interface's namespace.
@@ -397,6 +397,7 @@ pub fn interface_ioctl_in_namespace(namespace &proc.Namespace, request u64, argp
 	return 0
 }
 
+@[unsafe]
 pub fn current_network_namespace() &proc.Namespace {
 	task := proc.current_thread()
 	if task == unsafe { nil } || task.process == unsafe { nil } {
@@ -407,5 +408,5 @@ pub fn current_network_namespace() &proc.Namespace {
 
 // Only the initial network namespace uses the host IP stack.
 pub fn in_initial_network_namespace() bool {
-	return proc.is_initial_namespace(current_network_namespace())
+	return proc.is_initial_namespace(unsafe { current_network_namespace() })
 }

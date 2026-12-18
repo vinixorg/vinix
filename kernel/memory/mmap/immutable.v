@@ -25,6 +25,7 @@ fn (local &MmapRangeLocal) sealed_from_discard() bool {
 		&& local.prot & prot_write == 0
 }
 
+@[unsafe]
 fn first_protected_range_unlocked(pagemap &memory.Pagemap, base u64, length u64,
 	protection RangeProtection) &MmapRangeLocal {
 	if length == 0 || base > u64(-1) - length {
@@ -57,7 +58,7 @@ fn first_protected_range_unlocked(pagemap &memory.Pagemap, base u64, length u64,
 }
 
 fn immutable_overlap_unlocked(pagemap &memory.Pagemap, base u64, length u64) bool {
-	return first_protected_range_unlocked(pagemap, base, length, .immutable) != unsafe { nil }
+	return unsafe { first_protected_range_unlocked(pagemap, base, length, .immutable) } != unsafe { nil }
 }
 
 fn next_mapped_base_unlocked(pagemap &memory.Pagemap, address u64, end u64) u64 {

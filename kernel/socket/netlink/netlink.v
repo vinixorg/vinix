@@ -129,7 +129,7 @@ pub fn create(@type int, protocol int) ?&NetlinkSocket {
 	}
 	charge := proc.reserve_kernel(.socket, 2 * 262144 + 8192)?
 	proc.lock_table()
-	mut network := inet.current_network_namespace()
+	mut network := unsafe { inet.current_network_namespace() }
 	private := !proc.is_initial_namespace(network)
 	if private { proc.get_namespace(mut network) }
 	admin := private && proc.has_namespace_capability(proc.current_thread().process,

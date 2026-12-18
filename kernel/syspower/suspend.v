@@ -277,7 +277,7 @@ fn enter_sleep_for(kind SleepDepth, from_lid bool) bool {
 			return false
 		}
 	}
-	refused := devcore.suspend_all()
+	refused := unsafe { devcore.suspend_all() }
 	if refused != unsafe { nil } {
 		fail_sleep('devices', refused.name, 'its driver refused')
 		devcore.thaw_bindings()

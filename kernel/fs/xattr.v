@@ -138,6 +138,7 @@ fn xattr_name(_name charptr) ?string {
 
 // The tmpfs file behind the in-memory overlay helpers, or nil. Syscalls use
 // the backend interface below, which also supports persistent ext2 storage.
+@[unsafe]
 fn tmpfs_resource_of(res &resource.Resource) &TmpFSResource {
 	mut r := unsafe { res }
 	if r != unsafe { nil } {
@@ -474,7 +475,7 @@ fn (mut res TmpFSResource) delete_xattr(name string) ? {
 // Compare an internal attribute using the backing filesystem's owned snapshot.
 // Missing/unsupported attributes are absent; an I/O error is not absence.
 fn xattr_equals(res &resource.Resource, name string, expected string) ?bool {
-	mut tfile := tmpfs_resource_of(res)
+	mut tfile := unsafe { tmpfs_resource_of(res) }
 	if tfile == unsafe { nil } {
 		mut backend := unsafe { res }
 		mut value := []u8{} @[freed]
@@ -533,7 +534,7 @@ fn xattr_put_bytes(mut tfile TmpFSResource, name string, value []u8) ? {
 
 // Internal metadata still has to reach the backend before overlay publication.
 fn xattr_put(res &resource.Resource, name string, value string) ? {
-	mut tfile := tmpfs_resource_of(res)
+	mut tfile := unsafe { tmpfs_resource_of(res) }
 	if tfile == unsafe { nil } {
 		mut backend := unsafe { res }
 		data := value.bytes() @[freed]
@@ -726,7 +727,7 @@ fn prepare_opaque_xattr() ?&XAttrSet {
 }
 // Ownership transfers only on success. The caller frees a rejected preparation.
 fn install_opaque_xattr(res &resource.Resource, prepared &XAttrSet) ? {
- mut tfile := tmpfs_resource_of(res)
+ mut tfile := unsafe { tmpfs_resource_of(res) }
  if tfile == unsafe { nil } {
   mut backend := unsafe { res }
   resource.set_xattr(mut backend, 'trusted.overlay.opaque', prepared.entries[0].value, 0)?

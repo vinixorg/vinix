@@ -27,7 +27,7 @@ pub fn install_ssd_root(mut root VFSNode) bool {
 	// Runtime scratch is RAM-backed, not silently writable SSD-root data.
 	for name in ['tmp', 'run']! {
 		mut tmp := &TmpFS{}
-		mut instance := tmp.instantiate()
+		mut instance := tmp.instantiate() or { return false }
 		mut mounted := instance.mount(root, name, unsafe { nil }) or { return false }
 		mounted.create_dotentries(root)
 		mounted.resource.stat.mode = (if name == 'tmp' { u32(0o1777) } else { u32(0o755) }) | stat.ifdir

@@ -48,7 +48,7 @@ pub fn securelevel_floor() int {
 // Called once, after runtime/console initialization and before SMP or any
 // userspace process. Consume bootloader storage now: it is not retained.
 pub fn initialise_boot_policy() {
-	kernel_file := limine.kernel_file()
+	kernel_file := unsafe { limine.kernel_file() }
 	if kernel_file == unsafe { nil } || kernel_file.cmdline == unsafe { nil } {
 		return
 	}

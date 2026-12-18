@@ -172,6 +172,7 @@ fn video_tell_bus(node uacpi.Node) {
 	}
 }
 
+@[unsafe]
 fn video_panel_of(dev &devcore.Device) &VideoPanel {
 	for i in 0 .. acpipm_video_count {
 		if voidptr(acpipm_video[i].node) == dev.bus_data {
@@ -183,7 +184,7 @@ fn video_panel_of(dev &devcore.Device) &VideoPanel {
 
 // A sleep is not refused for a backlight that would not go down.
 fn video_suspend(mut dev devcore.Device) bool {
-	p := video_panel_of(dev)
+	p := unsafe { video_panel_of(dev) }
 	if p != unsafe { nil } && p.panel != unsafe { nil } {
 		mut panel := p.panel
 		panel.put_down()
@@ -194,7 +195,7 @@ fn video_suspend(mut dev devcore.Device) bool {
 // Firmware may have put the panel anywhere, and forgotten what it was told
 // about who changes its brightness.
 fn video_resume(mut dev devcore.Device) bool {
-	p := video_panel_of(dev)
+	p := unsafe { video_panel_of(dev) }
 	if p != unsafe { nil } && p.panel != unsafe { nil } {
 		video_tell_bus(p.node)
 		mut panel := p.panel

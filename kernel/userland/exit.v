@@ -287,7 +287,7 @@ fn exit_process(mut current_process proc.Process, mut current_thread proc.Thread
 	// The sole teardown thread owns this detached list; no old-parent waiter
 	// can reap a child now. Retain each Process before transferring its list
 	// ownership, since the adopter may reap it before our pdeathsig pass.
-	for child_proc in orphans { proc.pin_process_at(child_proc.pid) }
+	for child_proc in orphans { unsafe { proc.pin_process_at(child_proc.pid) } }
 
 	// The init of a pid namespace takes every other member with it.
 	mut pid_ns := current_process.ns.pid
@@ -304,7 +304,7 @@ fn exit_process(mut current_process proc.Process, mut current_thread proc.Thread
 		$if parent_adopt_old ? {} $else { parentfixture.pause(2, current_process.pid) }
 	}
 	proc.lock_table()
-	mut adopter := find_reaper_locked(current_process)
+	mut adopter := unsafe { find_reaper_locked(current_process) }
 	if adopter != unsafe { nil } { proc.pin_process(adopter) }
 	$if parent_publication_fixture ? {
 		$if parent_adopt_old ? {
@@ -366,7 +366,7 @@ fn exit_process(mut current_process proc.Process, mut current_thread proc.Thread
 
 	// Publishing exit state permits an unrelated waiting CPU to reap us.
 	// Retain the Process until its final event and parent notification finish.
-	publish_ref := proc.pin_process_at(current_process.pid)
+	publish_ref := unsafe { proc.pin_process_at(current_process.pid) }
 	proc.record_activity_exit(current_process, wait_status, unsafe { &crash_stack })
 	katomic.store(mut &current_process.status, wait_status)
 	current_process.job_lock.acquire()
@@ -561,6 +561,7 @@ fn wait_for_thread_to_leave(mut process proc.Process, t &proc.Thread) {
 // Who adopts the children of `process`: its closest living ancestor that set
 // PR_SET_CHILD_SUBREAPER, or the init of its pid namespace -- a container's,
 // which is what lets tini reap the zombies inside it -- or PID 1.
+@[unsafe]
 fn find_reaper_locked(process &proc.Process) &proc.Process {
 	mut ppid := process.ppid
 	for _ in 0 .. proc.max_pid {

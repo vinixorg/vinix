@@ -92,11 +92,11 @@ fn (mut backend NinePFS) as_filesystem() &FileSystem {
 	return backend.box
 }
 
-fn (mut template NinePFS) instantiate() &FileSystem {
+fn (mut template NinePFS) instantiate() ?&FileSystem {
 	mut instance := unsafe { &NinePFS(memory.malloc_packed_fallible(sizeof(NinePFS))) }
 	if instance == unsafe { nil } {
 		errno.set(errno.enomem)
-		return unsafe { nil }
+		return none
 	}
 	unsafe { *instance = NinePFS{} }
 	return instance.as_filesystem()
@@ -161,7 +161,7 @@ fn (mut backend NinePFS) mount_specifier(parent &VFSNode, name string, source st
 			return none
 		}
 		backend.live()?
-		root_resource := ninep_resource(backend.session.root)
+		root_resource := unsafe { ninep_resource(backend.session.root) }
 		fid := backend.session.client.walk(root_resource.fid, '') or {
 			backend.error()
 			return none
@@ -315,6 +315,7 @@ fn (mut res NinePResource) set_stat(attr &ninep.Attr) {
 	res.stat.ctim = time.TimeSpec{i64(attr.ctime_sec), i64(attr.ctime_nsec)}
 }
 
+@[unsafe]
 fn ninep_resource(node &VFSNode) &NinePResource {
 	if node == unsafe { nil } || node.resource == unsafe { nil } { return unsafe { nil } }
 	mut res := node.resource
@@ -398,7 +399,7 @@ fn (mut backend NinePFS) publication_ready_locked() bool {
 		mut res := unsafe { ptr }
 		if res == unsafe { nil } || res.publication == 0 { continue }
 		name := unsafe { tos(&res.namespace_name[0], res.namespace_length) }
-		current := lookup_child_synced(res.namespace_parent, name)
+		current := unsafe { lookup_child_synced(res.namespace_parent, name) }
 		if (res.publication == 1 && voidptr(current) == voidptr(res.node))
 			|| (res.publication == 2 && voidptr(current) != voidptr(res.node)) {
 			res.publication = 0
@@ -457,7 +458,7 @@ fn (mut backend NinePFS) populate_locked(mut directory NinePResource) ? {
 		// This milestone exposes regular files and directories only. Ignore
 		// other d_types rather than manufacturing broken symlink/device nodes.
 		if entry.kind != 0 && entry.kind != 4 && entry.kind != 8 { continue }
-		mut existing := ninep_resource(lookup_child_synced(directory.node, name))
+		mut existing := unsafe { ninep_resource(lookup_child_synced(directory.node, name)) }
 		if existing != unsafe { nil } && existing.stat.ino == entry.qid.path {
 			existing.refresh_locked()?
 			existing.seen = epoch
@@ -489,7 +490,7 @@ fn (mut backend NinePFS) populate_locked(mut directory NinePResource) ? {
 			unsafe { owned_name.free() }
 			return none
 		}
-		mut child := ninep_resource(node)
+		mut child := unsafe { ninep_resource(node) }
 		child.seen = epoch
 		if stat.isdir(attr.mode) { node.create_dotentries(directory.node) }
 		publish_child(directory.node, node.name, node)
@@ -512,7 +513,7 @@ fn (mut backend NinePFS) populate_locked(mut directory NinePResource) ? {
 }
 
 fn (mut backend NinePFS) populate(node &VFSNode) {
-	mut res := ninep_resource(node)
+	mut res := unsafe { ninep_resource(node) }
 	if res == unsafe { nil } { return }
 	backend.session.lock.acquire()
 	defer { backend.session.lock.release() }
@@ -566,26 +567,26 @@ fn (mut res NinePResource) open_owned(flags int) ?&resource.Resource {
 	return res.box
 }
 
-fn (mut backend NinePFS) create(parent &VFSNode, name string, mode u32) &VFSNode {
+fn (mut backend NinePFS) create(parent &VFSNode, name string, mode u32) ?&VFSNode {
 	backend.session.lock.acquire()
 	defer { backend.session.lock.release() }
-	backend.live() or { return unsafe { nil } }
-	mut dir := ninep_resource(parent)
+	backend.live() or { return none }
+	mut dir := unsafe { ninep_resource(parent) }
 	if dir == unsafe { nil } || !ninep.valid_name(name) {
 		errno.set(errno.einval)
-		return unsafe { nil }
+		return none
 	}
 	if !backend.publication_ready_locked() {
 		errno.set(errno.ebusy)
-		return unsafe { nil }
+		return none
 	}
-	if lookup_child_synced(parent, name) != unsafe { nil } {
+	if unsafe { lookup_child_synced(parent, name) } != unsafe { nil } {
 		errno.set(errno.eexist)
-		return unsafe { nil }
+		return none
 	}
 	if !stat.isdir(mode) && !stat.isreg(mode) {
 		errno.set(errno.enotsup)
-		return unsafe { nil }
+		return none
 	}
 	// Reserve a resource slot before mutating the host namespace.
 	mut available := false
@@ -597,49 +598,49 @@ fn (mut backend NinePFS) create(parent &VFSNode, name string, mode u32) &VFSNode
 	}
 	if !available {
 		errno.set(errno.enospc)
-		return unsafe { nil }
+		return none
 	}
 	gid := proc.current_thread().process.egid
 	if stat.isdir(mode) {
 		backend.session.client.mkdir(dir.fid, name, mode, gid) or {
 			backend.error()
-			return unsafe { nil }
+			return none
 		}
 	} else {
 		fid := backend.session.client.walk(dir.fid, '') or {
 			backend.error()
-			return unsafe { nil }
+			return none
 		}
 		defer { backend.session.client.release(fid) }
 		backend.session.client.lcreate(fid, name, mode, gid) or {
 			backend.error()
-			return unsafe { nil }
+			return none
 		}
 	}
 	fresh := backend.session.client.walk(dir.fid, name) or {
 		backend.error()
-		return unsafe { nil }
+		return none
 	}
 	mut attr := unsafe { &ninep.Attr(C.vinix_stack_alloc(sizeof(ninep.Attr))) }
 	unsafe { *attr = ninep.Attr{} }
 	backend.session.client.getattr(fresh, attr) or {
 		backend.session.client.release(fresh)
 		backend.error()
-		return unsafe { nil }
+		return none
 	}
 	mut node := backend.make_node(parent, name, fresh, attr) or {
 		backend.session.client.release(fresh)
 		backend.session.client.unlinkat(dir.fid, name, stat.isdir(mode)) or {}
-		return unsafe { nil }
+		return none
 	}
-	mut created := ninep_resource(node)
+	mut created := unsafe { ninep_resource(node) }
 	created.publication = 1
 	return node
 }
 
-fn (mut backend NinePFS) symlink(_ &VFSNode, _ string, _ string) &VFSNode {
+fn (mut backend NinePFS) symlink(_ &VFSNode, _ string, _ string) ?&VFSNode {
 	errno.set(errno.enotsup)
-	return unsafe { nil }
+	return none
 }
 
 fn (mut backend NinePFS) link(_ &VFSNode, _ string, mut _ VFSNode) ?&VFSNode {
@@ -655,8 +656,8 @@ fn (mut backend NinePFS) rename(old_parent &VFSNode, old_name string, new_parent
 	backend.session.lock.acquire()
 	defer { backend.session.lock.release() }
 	backend.live()?
-	old := ninep_resource(old_parent)
-	new := ninep_resource(new_parent)
+	old := unsafe { ninep_resource(old_parent) }
+	new := unsafe { ninep_resource(new_parent) }
 	if old == unsafe { nil } || new == unsafe { nil } || voidptr(old.filesystem) != voidptr(backend) || voidptr(new.filesystem) != voidptr(backend) {
 		errno.set(errno.exdev)
 		return none
@@ -665,14 +666,14 @@ fn (mut backend NinePFS) rename(old_parent &VFSNode, old_name string, new_parent
 		errno.set(errno.ebusy)
 		return none
 	}
-	mut source := ninep_resource(lookup_child_synced(old_parent, old_name))
+	mut source := unsafe { ninep_resource(lookup_child_synced(old_parent, old_name)) }
 	if source == unsafe { nil } {
 		errno.set(errno.enoent)
 		return none
 	}
 	// Replacing a destination captured by VFS before our callback is unsafe
 	// without a shared transaction lock. This subset permits absent targets.
-	if lookup_child_synced(new_parent, new_name) != unsafe { nil } {
+	if unsafe { lookup_child_synced(new_parent, new_name) } != unsafe { nil } {
 		errno.set(errno.ebusy)
 		return none
 	}
@@ -912,7 +913,7 @@ fn (mut res NinePResource) unlink(handle voidptr) ? {
 	res.filesystem.session.lock.acquire()
 	defer { res.filesystem.session.lock.release() }
 	res.filesystem.live()?
-	dir := ninep_resource(node.parent)
+	dir := unsafe { ninep_resource(node.parent) }
 	if dir == unsafe { nil } {
 		errno.set(errno.einval)
 		return none

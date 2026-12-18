@@ -71,6 +71,7 @@ pub fn function_is_multi(bus u8, slot u8, function u8) bool {
 
 // The record for an address, present or not; nil if it has none that can be
 // used.
+@[unsafe]
 pub fn record_at(bus u8, slot u8, function u8) &PCIDevice {
 	for device in scanned_devices {
 		if device.bus == bus && device.slot == slot && device.function == function
@@ -85,6 +86,7 @@ pub fn record_at(bus u8, slot u8, function u8) &PCIDevice {
 // has, the one a departed function left behind, or a new one. Nil when
 // nothing answers there or the list is full. `parent` is the address of the
 // bridge the bus hangs off, as (bus << 8) | (slot << 3) | function, or -1.
+@[unsafe]
 pub fn adopt_function(bus u8, slot u8, function u8, parent i64) &PCIDevice {
 	if !boot_scan_done || !function_answers(bus, slot, function) {
 		return unsafe { nil }

@@ -1042,7 +1042,7 @@ fn install_range_page(mut pagemap memory.Pagemap, source RangePageSource, virt u
 	mut surplus := false
 	g.shadow_pagemap.l.acquire()
 	key := shadow_address(local, virt)
-	stored := paged_find(g.paged_pages, key)
+	stored := unsafe { paged_find(g.paged_pages, key) }
 	current_backing := if stored == unsafe { nil } { unsafe { &pager.Backing(nil) } } else { stored.backing }
 	if voidptr(current_backing) != voidptr(source.backing) {
 		g.shadow_pagemap.l.release()
@@ -1612,7 +1612,7 @@ fn mmap_with_credit(_pagemap &memory.Pagemap, addr voidptr, _length u64, prot in
 		failure := if options.file_remap.serial != 0
 			&& !file_remap_matches_unlocked(pagemap, base, base + length, prot, options) {
 			errno.einval
-		} else if first_protected_range_unlocked(pagemap, base, length, .sealed) != unsafe { nil } {
+		} else if unsafe { first_protected_range_unlocked(pagemap, base, length, .sealed) } != unsafe { nil } {
 			errno.eperm
 		} else {
 			u64(0)
@@ -1894,7 +1894,7 @@ fn protectable_length_unlocked(pagemap &memory.Pagemap, base u64, length u64,
 		errno.set(errno.eperm)
 		return none
 	}
-	sealed := first_protected_range_unlocked(pagemap, base, length, .sealed)
+	sealed := unsafe { first_protected_range_unlocked(pagemap, base, length, .sealed) }
 	if sealed == unsafe { nil } { return length }
 	if !allow_sealed_prefix || sealed.base <= base {
 		errno.set(errno.eperm)
@@ -2116,7 +2116,7 @@ pub fn mprotect_unlocked(mut pagemap memory.Pagemap, addr voidptr, _length u64, 
 		errno.set(errno.einval)
 		return none
 	}
-	if first_protected_range_unlocked(pagemap, u64(addr), length, .metadata) != unsafe { nil } {
+	if unsafe { first_protected_range_unlocked(pagemap, u64(addr), length, .metadata) } != unsafe { nil } {
 		errno.set(errno.eperm)
 		return none
 	}
@@ -2294,7 +2294,7 @@ fn munmap_unlocked_impl(mut pagemap memory.Pagemap, addr voidptr, _length u64,
 		return none
 	}
 	if enforce_immutable
-		&& first_protected_range_unlocked(pagemap, u64(addr), length, .metadata) != unsafe { nil } {
+		&& unsafe { first_protected_range_unlocked(pagemap, u64(addr), length, .metadata) } != unsafe { nil } {
 		errno.set(errno.eperm)
 		return none
 	}

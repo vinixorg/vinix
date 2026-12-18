@@ -944,7 +944,7 @@ fn (mut this TmpFS) as_filesystem() &FileSystem {
 	return this.box
 }
 
-fn (this TmpFS) instantiate() &FileSystem {
+fn (this TmpFS) instantiate() ?&FileSystem {
 	mut new := &TmpFS{}
 	return new.as_filesystem()
 }
@@ -953,12 +953,12 @@ fn (this TmpFS) populate(_node &VFSNode) {}
 
 fn (mut this TmpFS) mount(parent &VFSNode, name string, _source &VFSNode) ?&VFSNode {
 	this.dev_id = resource.create_dev_id()
-	this.user_namespace = proc.user_namespace_of(calling_process())
+	this.user_namespace = proc.user_namespace_of(unsafe { calling_process() })
 	return this.create(parent, name, 0o755 | stat.ifdir)
 }
 
-fn (mut this TmpFS) create(parent &VFSNode, name string, mode u32) &VFSNode {
-	charge := proc.reserve_kernel(.file, tmpfs_resource_charge) or { return unsafe { nil } }
+fn (mut this TmpFS) create(parent &VFSNode, name string, mode u32) ?&VFSNode {
+	charge := proc.reserve_kernel(.file, tmpfs_resource_charge) or { return none }
 	mut new_node := create_node(this.as_filesystem(), parent, name, stat.isdir(mode))
 
 	mut new_resource := &TmpFSResource{
@@ -1004,8 +1004,8 @@ fn (mut this TmpFS) link(parent &VFSNode, path string, mut old_node VFSNode) ?&V
 fn (mut this TmpFS) rename(_old_parent &VFSNode, _old_name string,
 	_new_parent &VFSNode, _new_name string, _flags int) ? {}
 
-fn (mut this TmpFS) symlink(parent &VFSNode, dest string, target string) &VFSNode {
-	charge := proc.reserve_kernel(.file, tmpfs_resource_charge) or { return unsafe { nil } }
+fn (mut this TmpFS) symlink(parent &VFSNode, dest string, target string) ?&VFSNode {
+	charge := proc.reserve_kernel(.file, tmpfs_resource_charge) or { return none }
 	mut new_node := create_node(this.as_filesystem(), parent, target, false)
 
 	mut new_resource := &TmpFSResource{

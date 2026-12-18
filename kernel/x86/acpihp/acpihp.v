@@ -77,7 +77,7 @@ fn place_of(node uacpi.Node) (u8, u8, bool) {
 		if addresses[level] & 0xffff == 0xffff {
 			function = 0
 		}
-		bridge := pci.record_at(bus, place, function)
+		bridge := unsafe { pci.record_at(bus, place, function) }
 		if bridge == unsafe { nil } || !bridge.present() || bridge.header_type != 1 {
 			return 0, 0, false
 		}

@@ -796,7 +796,7 @@ pub fn syscall_waitid(_ voidptr, idtype_word u64, id_word u64, infop u64, option
 				nonblocking = descriptor.handle.flags & resource.o_nonblock != 0
 				descriptor.handle.l.release()
 				proc.lock_table()
-				target = proc.pidfd_target_locked(res)
+				target = unsafe { proc.pidfd_target_locked(res) }
 				// The descriptor reference keeps the identity record alive;
 				// this separate pin keeps the exact Process alive through a
 				// concurrent reap, the blocking wait and every copyout path.

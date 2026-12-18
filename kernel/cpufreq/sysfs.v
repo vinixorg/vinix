@@ -35,7 +35,7 @@ fn show_driver(_ voidptr, mut text lib.Text) {
 }
 
 fn show_governor(context voidptr, mut text lib.Text) {
-	policy, _ := policy_for(u64(context))
+	policy, _ := unsafe { policy_for(u64(context)) }
 	if policy != unsafe { nil } {
 		text.add(governor_name(policy.governor))
 	}
@@ -51,7 +51,7 @@ fn show_available_governors(_ voidptr, mut text lib.Text) {
 }
 
 fn show_min(context voidptr, mut text lib.Text) {
-	policy, _ := policy_for(u64(context))
+	policy, _ := unsafe { policy_for(u64(context)) }
 	if policy != unsafe { nil } {
 		lowest, _ := allowed_range(policy.limits, thermal_limit())
 		text.add_unsigned(lowest)
@@ -60,7 +60,7 @@ fn show_min(context voidptr, mut text lib.Text) {
 }
 
 fn show_max(context voidptr, mut text lib.Text) {
-	policy, _ := policy_for(u64(context))
+	policy, _ := unsafe { policy_for(u64(context)) }
 	if policy != unsafe { nil } {
 		_, highest := allowed_range(policy.limits, thermal_limit())
 		text.add_unsigned(highest)
@@ -69,7 +69,7 @@ fn show_max(context voidptr, mut text lib.Text) {
 }
 
 fn show_hardware_min(context voidptr, mut text lib.Text) {
-	policy, _ := policy_for(u64(context))
+	policy, _ := unsafe { policy_for(u64(context)) }
 	if policy != unsafe { nil } {
 		text.add_unsigned(policy.limits.hw_min_khz)
 	}
@@ -77,7 +77,7 @@ fn show_hardware_min(context voidptr, mut text lib.Text) {
 }
 
 fn show_hardware_max(context voidptr, mut text lib.Text) {
-	policy, _ := policy_for(u64(context))
+	policy, _ := unsafe { policy_for(u64(context)) }
 	if policy != unsafe { nil } {
 		text.add_unsigned(policy.limits.hw_max_khz)
 	}
@@ -85,7 +85,7 @@ fn show_hardware_max(context voidptr, mut text lib.Text) {
 }
 
 fn show_current(context voidptr, mut text lib.Text) {
-	policy, index := policy_for(u64(context))
+	policy, index := unsafe { policy_for(u64(context)) }
 	mut khz := u64(0)
 	if policy != unsafe { nil } {
 		if cpufreq_driver.current != unsafe { nil } {
@@ -103,7 +103,7 @@ fn show_current(context voidptr, mut text lib.Text) {
 }
 
 fn show_preference(context voidptr, mut text lib.Text) {
-	policy, _ := policy_for(u64(context))
+	policy, _ := unsafe { policy_for(u64(context)) }
 	if policy == unsafe { nil } || !cpufreq_driver.has_preference {
 		text.add('default\n')
 		return
@@ -138,7 +138,7 @@ fn store_policy(context voidptr, data &u8, length u64, change fn (mut policy Pol
 	}
 	word := fs.sysfs_word(data, length)
 	cpufreq_lock.acquire()
-	mut policy, index := policy_for(u64(context))
+	mut policy, index := unsafe { policy_for(u64(context)) }
 	mut code := u64(errno.enodev)
 	if policy != unsafe { nil } {
 		code = change(mut policy, word)
@@ -249,7 +249,7 @@ pub fn publish() {
 			unsafe { nil })
 		publish_file(cpu_number, 'scaling_min_freq', show_min, store_min)
 		publish_file(cpu_number, 'scaling_max_freq', show_max, store_max)
-		policy, _ := policy_for(u64(cpu_number))
+		policy, _ := unsafe { policy_for(u64(cpu_number)) }
 		if cpufreq_driver.current != unsafe { nil } || policy.limits.nominal_khz != 0 {
 			publish_file(cpu_number, 'scaling_cur_freq', show_current, unsafe { nil })
 		}

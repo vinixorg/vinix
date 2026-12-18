@@ -47,7 +47,7 @@ pub fn set_command_line(mut process Process, argv []string) ? {
 pub fn process_command_line(pid int) string {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } || !may_inspect_locked(process) { return '' }
 	return process.command_line.clone()
 }

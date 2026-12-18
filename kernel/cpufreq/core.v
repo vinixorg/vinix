@@ -119,6 +119,7 @@ pub fn set_profile(wanted Profile) bool {
 }
 
 // The policy that covers `cpu_number`, or nil.
+@[unsafe]
 fn policy_for(cpu_number u64) (&Policy, int) {
 	if cpu_number >= max_cpus || cpufreq_policy_of[cpu_number] == 0 {
 		return unsafe { nil }, -1

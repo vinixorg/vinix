@@ -139,7 +139,7 @@ fn (mut this AnsRootResource) ioctl(h voidptr, request u64, arg voidptr) ?int {
 	return resource.default_ioctl(h, request, arg)
 }
 
-fn (mut this AnsRootFS) instantiate() &fs.FileSystem {
+fn (mut this AnsRootFS) instantiate() ?&fs.FileSystem {
 	return &AnsRootFS{ dev_id: this.dev_id }
 }
 
@@ -150,14 +150,14 @@ fn (mut this AnsRootFS) mount(_parent &fs.VFSNode, _name string, _source &fs.VFS
 	return none
 }
 
-fn (mut this AnsRootFS) create(_parent &fs.VFSNode, _name string, _mode u32) &fs.VFSNode {
+fn (mut this AnsRootFS) create(_parent &fs.VFSNode, _name string, _mode u32) ?&fs.VFSNode {
 	errno.set(errno.erofs)
-	return unsafe { nil }
+	return none
 }
 
-fn (mut this AnsRootFS) symlink(_parent &fs.VFSNode, _dest string, _name string) &fs.VFSNode {
+fn (mut this AnsRootFS) symlink(_parent &fs.VFSNode, _dest string, _name string) ?&fs.VFSNode {
 	errno.set(errno.erofs)
-	return unsafe { nil }
+	return none
 }
 
 fn (mut this AnsRootFS) link(_parent &fs.VFSNode, _name string, mut _node fs.VFSNode) ?&fs.VFSNode {

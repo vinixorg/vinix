@@ -120,6 +120,7 @@ fn pci_device_count() int {
 
 // The first bound PCI device whose driver cannot take it through a loss of
 // power, or nil. Call with bindings frozen.
+@[unsafe]
 pub fn pci_power_down_blocker() &Device {
 	for i := 0; i < devcore_device_count; i++ {
 		dev := devcore_devices[i]
@@ -177,6 +178,7 @@ pub fn pci_save_all() bool {
 	return true
 }
 
+@[unsafe]
 fn pci_saved_for(bdf i64) &PciSaved {
 	for i in 0 .. devcore_pci_count {
 		if unsafe { devcore_pci_saved[i].bdf } == bdf {
@@ -397,7 +399,7 @@ pub fn pci_restore_all() int {
 		if !pci_function_present(dev) {
 			continue
 		}
-		mut saved := pci_saved_for(pci_bdf(dev.pci))
+		mut saved := unsafe { pci_saved_for(pci_bdf(dev.pci)) }
 		if saved == unsafe { nil } || !pci_restore_function(dev.pci, saved, patience) {
 			missing++
 			if saved != unsafe { nil } {
@@ -426,7 +428,7 @@ pub fn pci_restore_all() int {
 // same: it has none of its configuration and its driver was not resumed, and
 // the scan that follows finds it and sets it up from nothing.
 fn pci_left_unrestored(p &pci.PCIDevice) bool {
-	mut saved := pci_saved_for(pci_bdf(p))
+	mut saved := unsafe { pci_saved_for(pci_bdf(p)) }
 	if saved == unsafe { nil } || !saved.unrestored {
 		return false
 	}

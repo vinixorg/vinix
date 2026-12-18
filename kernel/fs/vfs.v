@@ -37,11 +37,11 @@ pub const resolve_in_root = u64(0x10)
 
 pub interface FileSystem {
 mut:
-	instantiate() &FileSystem
+	instantiate() ?&FileSystem
 	populate(&VFSNode)
 	mount(&VFSNode, string, &VFSNode) ?&VFSNode
-	create(&VFSNode, string, u32) &VFSNode
-	symlink(&VFSNode, string, string) &VFSNode
+	create(&VFSNode, string, u32) ?&VFSNode
+	symlink(&VFSNode, string, string) ?&VFSNode
 	link(&VFSNode, string, mut VFSNode) ?&VFSNode
 	rename(&VFSNode, string, &VFSNode, string, int) ?
 }
@@ -130,6 +130,7 @@ pub fn ensure_loaded(node &VFSNode) bool {
 // run inside writer operations, so they cannot acquire vfs_lock recursively.
 // Only copy pointers or change map storage here; callbacks and node retirement
 // run after unlocking. The removed-node grace period protects copied pointers.
+@[unsafe]
 fn lookup_child_synced(node &VFSNode, name string) &VFSNode {
 	if is_mqueue_directory(node) && name != '.' && name != '..' {
 		return mqueue_lookup(node, name)
@@ -215,9 +216,10 @@ pub fn initialise() {
 }
 
 fn reduce_node(node &VFSNode, follow_symlinks bool) &VFSNode {
-	return reduce_node_bounded(node, follow_symlinks, 0, true)
+	return unsafe { reduce_node_bounded(node, follow_symlinks, 0, true) }
 }
 
+@[unsafe]
 fn reduce_node_bounded(node &VFSNode, follow_symlinks bool, depth int, effective bool) &VFSNode {
 	identity := unsafe { &lib.MountContext(C.vinix_stack_alloc(sizeof(lib.MountContext))) }
 	if !starting_mount(node, identity) { return unsafe { nil } }
@@ -225,9 +227,10 @@ fn reduce_node_bounded(node &VFSNode, follow_symlinks bool, depth int, effective
 }
 
 fn reduce_node_on_mount(node &VFSNode, follow_symlinks bool, depth int, effective bool, identity &lib.MountContext) &VFSNode {
-	return reduce_node_resolved(node, follow_symlinks, depth, effective, identity, 0, unsafe { nil })
+	return unsafe { reduce_node_resolved(node, follow_symlinks, depth, effective, identity, 0, unsafe { nil }) }
 }
 
+@[unsafe]
 fn reduce_node_resolved(node &VFSNode, follow_symlinks bool, depth int, effective bool, identity &lib.MountContext, resolve u64, boundary &VFSNode) &VFSNode {
 	if depth > 64 { errno.set(errno.eloop); return unsafe { nil } }
 	if node == unsafe { nil } { errno.set(errno.enoent); return unsafe { nil } }
@@ -330,6 +333,7 @@ fn reduce_node_resolved(node &VFSNode, follow_symlinks bool, depth int, effectiv
 // when that does not exist yet) and its final component. The component points
 // into `path`: a caller that makes a node with it gives the node a copy, and
 // copying it for every lookup left the copies behind on every other path.
+@[unsafe]
 fn walk_path(parent &VFSNode, path string, depth int, effective bool) (&VFSNode, &VFSNode, string) {
 	identity := unsafe { &lib.MountContext(C.vinix_stack_alloc(sizeof(lib.MountContext))) }
 	if !starting_mount(parent, identity) { return unsafe { nil }, unsafe { nil }, '' }
@@ -341,9 +345,10 @@ fn walk_path_on_mount(parent &VFSNode, path string, depth int, effective bool, i
 }
 
 fn walk_path_resolved(parent &VFSNode, path string, depth int, effective bool, identity &lib.MountContext, resolve u64) (&VFSNode, &VFSNode, string) {
-	return walk_path_bounded(parent, path, depth, effective, identity, resolve, unsafe { nil })
+	return unsafe { walk_path_bounded(parent, path, depth, effective, identity, resolve, unsafe { nil }) }
 }
 
+@[unsafe]
 fn walk_path_bounded(parent &VFSNode, path string, depth int, effective bool, identity &lib.MountContext, resolve u64, boundary &VFSNode) (&VFSNode, &VFSNode, string) {
 	if depth > 64 { errno.set(errno.eloop); return unsafe { nil }, unsafe { nil }, '' }
 	if path.len > 4096 { errno.set(errno.einval); return unsafe { nil }, unsafe { nil }, '' }
@@ -643,7 +648,7 @@ fn symlink_on_mount(parent &VFSNode, dest string, target string, identity &lib.M
 	defer { if !charge_transferred { kbudget.release(charge) } }
 	// The node keeps its name; `basename` points into `target`.
 	name := basename.clone()
-	target_node = parent_of_tgt_node.filesystem.symlink(parent_of_tgt_node, dest, name)
+	target_node = parent_of_tgt_node.filesystem.symlink(parent_of_tgt_node, dest, name) or { unsafe { nil } }
 	if target_node == unsafe { nil } {
 		unsafe { name.free() }
 		return none
@@ -668,7 +673,7 @@ pub fn link(parent &VFSNode, dest string, target string) ?&VFSNode {
 	defer { vfs_lock.release() }
 	// The new node is named by `dest`, so the final component is only
 	// looked at.
-	mut parent_of_tgt_node, mut target_node, basename := walk_path(parent, target, 0, true)
+	mut parent_of_tgt_node, mut target_node, basename := unsafe { walk_path(parent, target, 0, true) }
 
 	if unsafe { parent_of_tgt_node == 0 } { return none }
 	if unsafe { target_node != 0 } {
@@ -676,7 +681,7 @@ pub fn link(parent &VFSNode, dest string, target string) ?&VFSNode {
 		return none
 	}
 
-	_, mut dest_node, _ := walk_path(calling_root(), dest, 0, true)
+	_, mut dest_node, _ := unsafe { walk_path(calling_root(), dest, 0, true) }
 	if dest_node == unsafe { nil } { return none }
 	if managed_volume_node(dest_node) { errno.set(errno.ebusy); return none }
 	if read_only(dest_node) { errno.set(errno.erofs); return none }
@@ -944,7 +949,7 @@ fn internal_create_resolved_locked(parent &VFSNode, name string, mode u32, acces
 	// The node keeps its name; `basename` points into `name`.
 	node_name := basename.clone()
 	// Keep the inode inaccessible until its identity and ACL are initialized.
-	target_node = parent_of_tgt_node.filesystem.create(parent_of_tgt_node, node_name, mode & stat.ifmt)
+	target_node = parent_of_tgt_node.filesystem.create(parent_of_tgt_node, node_name, mode & stat.ifmt) or { unsafe { nil } }
 	if target_node == unsafe { nil } {
 		unsafe { node_name.free() }
 		return none
@@ -1255,7 +1260,7 @@ fn open_beneath_node(dirfd int, path string, follow_links bool, identity &lib.Mo
 	vfs_lock.acquire()
 	defer { vfs_lock.release() }
 	parent := parent_and_mount_for(dirfd, path, identity)?
-	boundary := reduce_node_resolved(parent, false, 0, true, identity, resolve, unsafe { nil })
+	boundary := unsafe { reduce_node_resolved(parent, false, 0, true, identity, resolve, unsafe { nil }) }
 	if boundary == unsafe { nil } { return none }
 	// The link-following subset is limited to a real procfs root and its
 	// synthetic relative aliases. Generic symlink walks remain unsupported.
@@ -1263,9 +1268,9 @@ fn open_beneath_node(dirfd int, path string, follow_links bool, identity &lib.Mo
 		errno.set(errno.eopnotsupp)
 		return none
 	}
-	_, found, _ := walk_path_bounded(boundary, path, 0, true, identity, resolve, boundary)
+	_, found, _ := unsafe { walk_path_bounded(boundary, path, 0, true, identity, resolve, boundary) }
 	if found == unsafe { nil } { return none }
-	node := reduce_node_resolved(found, follow_links, 0, true, identity, resolve, boundary)
+	node := unsafe { reduce_node_resolved(found, follow_links, 0, true, identity, resolve, boundary) }
 	if node == unsafe { nil } { return none }
 	retain_handle_node(voidptr(node))
 	return node
@@ -1395,7 +1400,7 @@ pub fn syscall_openat_resolved(_ voidptr, dirfd int, _path charptr, requested_fl
 	// O_PATH|O_NOFOLLOW holds the link itself, including dangling and procfs
 	// magic links. Following it here would replace the requested inode.
 	if !beneath {
-		node = reduce_node_resolved(node, follow_links, 0, true, open_mount, resolve, unsafe { nil })
+		node = unsafe { reduce_node_resolved(node, follow_links, 0, true, open_mount, resolve, unsafe { nil }) }
 		if unsafe { node == 0 } {
 			return errno.err, errno.get()
 		}
@@ -1533,7 +1538,7 @@ fn is_anonymous_descriptor_link(node &VFSNode) bool {
 fn anonymous_descriptor_fd(descriptor AnonymousDescriptor) ?&file.FD {
 	proc.lock_table()
 	defer { proc.unlock_table() }
-	owner := proc.process_at(descriptor.pid)
+	owner := unsafe { proc.process_at(descriptor.pid) }
 	if owner == unsafe { nil } {
 		errno.set(errno.enoent)
 		return none
@@ -2315,7 +2320,7 @@ pub fn syscall_readdir(_ voidptr, fdnum int, mut buf stat.Dirent) (u64, u64) {
 		mut new_dirent := unsafe { &stat.Dirent(C.vinix_stack_alloc(sizeof(stat.Dirent))) }
 		mut i := u64(0)
 		for index in 0 .. entry_count {
-			child := if nodes.len > 0 { nodes[index] } else { lookup_child_synced(dir_node, names[index]) }
+			child := if nodes.len > 0 { nodes[index] } else { unsafe { lookup_child_synced(dir_node, names[index]) } }
 			if child == unsafe { nil } { continue }
 			name := if nodes.len > 0 { child.name } else { names[index] }
 			node := reduce_node(child, false)

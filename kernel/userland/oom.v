@@ -131,7 +131,7 @@ fn oom_badness(process &proc.Process) OomScore {
 
 fn oom_badness_of(pid int) OomScore {
 	proc.lock_table()
-	process := proc.process_at(pid)
+	process := unsafe { proc.process_at(pid) }
 	mut found := OomScore{}
 	if process != unsafe { nil } {
 		found = oom_badness(process)
@@ -198,7 +198,7 @@ fn oom_select(requester int) (int, u64) {
 // Whether a process is in the middle of exiting.
 fn oom_exiting(pid int) bool {
 	proc.lock_table()
-	process := proc.process_at(pid)
+	process := unsafe { proc.process_at(pid) }
 	exiting := process != unsafe { nil } && process.exiting
 	proc.unlock_table()
 	return exiting
@@ -206,7 +206,7 @@ fn oom_exiting(pid int) bool {
 
 fn oom_mark(pid int, killed bool) {
 	proc.lock_table()
-	mut process := proc.process_at(pid)
+	mut process := unsafe { proc.process_at(pid) }
 	if process != unsafe { nil } {
 		process.oom_killed = killed
 	}
@@ -220,7 +220,7 @@ fn oom_kill(pid int, bytes u64) bool {
 	// The name is the process', which may be gone by the time it is printed.
 	mut name := [64]u8{}
 	proc.lock_table()
-	mut process := proc.process_at(pid)
+	mut process := unsafe { proc.process_at(pid) }
 	if process == unsafe { nil } || process.exiting {
 		proc.unlock_table()
 		return false
@@ -231,7 +231,7 @@ fn oom_kill(pid int, bytes u64) bool {
 	}
 	proc.unlock_table()
 
-	mut target := proc.pin_process_at(pid)
+	mut target := unsafe { proc.pin_process_at(pid) }
 	mut accepted := false
 	if target != unsafe { nil } {
 		accepted = signal_process(mut target, sigkill)

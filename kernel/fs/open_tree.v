@@ -18,8 +18,8 @@ pub fn syscall_open_tree(_ voidptr, dirfd i32, address charptr, flags u32) (u64,
 		return errno.err, errno.einval
 	}
 	if flags & open_tree_clone != 0 {
-		process := calling_process()
-		namespace := proc.mount_namespace_of(process)
+		process := unsafe { calling_process() }
+		namespace := unsafe { proc.mount_namespace_of(process) }
 		if namespace == unsafe { nil } || !proc.has_namespace_capability(process, proc.cap_sys_admin, namespace.owner_user) {
 			return errno.err, errno.eperm
 		}

@@ -114,6 +114,7 @@ fn kcmp_try_handle(process &proc.Process, fdnum u32) (u64, bool) {
 
 // As kcmp_try_handle(), but returns the descriptor with a reference on it and
 // on its description, for use after both locks are released.
+@[unsafe]
 fn kcmp_try_take(process &proc.Process, fdnum u32) (&file.FD, bool) {
 	mut p := unsafe { process }
 	if !p.fds_lock.test_and_acquire() {
@@ -219,7 +220,7 @@ pub fn syscall_kcmp(_ voidptr, pid1_word u64, pid2_word u64, type_word u64, idx1
 			return kcmp_order(left, right, kcmp_file), 0
 		}
 		// The epoll set is held by reference while its registrations are read.
-		mut set, set_busy := kcmp_try_take(second.process, slot.efd)
+		mut set, set_busy := unsafe { kcmp_try_take(second.process, slot.efd) }
 		proc.unlock_table()
 		if set_busy { continue }
 		if set == unsafe { nil } { return errno.err, errno.ebadf }

@@ -285,7 +285,7 @@ pub fn signal_group(pgid int, sid int, signal int) bool {
 	posixtimer.lock_signal_info()
 	proc.lock_table()
 	for pid := 1; pid < proc.max_pid; pid++ {
-		mut target := proc.process_at(pid)
+		mut target := unsafe { proc.process_at(pid) }
 		if target == unsafe { nil } || target.exiting || target.pgid != pgid
 			|| (sid != 0 && target.sid != sid) { continue }
 		accepted, changed := signal_process_locked(mut target, signal)
@@ -313,7 +313,7 @@ pub fn signal_orphaned_job_group(pgid int, sid int) {
 }
 
 fn publish_child_change(child &proc.Process, stop_or_continue bool) {
-	mut parent := proc.pin_process_at(child.ppid)
+	mut parent := unsafe { proc.pin_process_at(child.ppid) }
 	if parent == unsafe { nil } { return }
 	wake_child_waiters(mut parent)
 	mut notify := true

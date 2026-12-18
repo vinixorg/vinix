@@ -319,6 +319,7 @@ __global (
     next_id = int(1)
 )
 
+@[unsafe]
 fn find_id_unlocked(id int, ns u64) &Set {
     for set in sets {
         if set.id == id && set.ipc_ns == ns {
@@ -328,6 +329,7 @@ fn find_id_unlocked(id int, ns u64) &Set {
     return unsafe { nil }
 }
 
+@[unsafe]
 fn find_key_unlocked(key i32, ns u64) &Set {
     for set in sets {
         if !set.removed && set.key == key && set.ipc_ns == ns {
@@ -337,6 +339,7 @@ fn find_key_unlocked(key i32, ns u64) &Set {
     return unsafe { nil }
 }
 
+@[unsafe]
 fn find_index_unlocked(index int, ns u64) &Set {
     for set in sets {
         if !set.removed && set.index == index && set.ipc_ns == ns { return set }
@@ -432,7 +435,7 @@ pub fn syscall_semget(_ voidptr, key i32, nsems i32, flags i32) (u64, u64) {
     defer { release_identity(who) }
     sets_lock.acquire()
     if key != ipc_private {
-        existing := find_key_unlocked(key, who.ipc_ns)
+        existing := unsafe { find_key_unlocked(key, who.ipc_ns) }
         if existing != unsafe { nil } {
             if flags & ipc_creat != 0 && flags & ipc_excl != 0 {
                 sets_lock.release()
@@ -515,8 +518,8 @@ pub fn syscall_semctl(_ voidptr, id i32, number i32, command i32, argument u64) 
     defer { release_identity(who) }
     sets_lock.acquire()
     mut set := if command == sem_stat || command == sem_stat_any {
-        find_index_unlocked(int(id), who.ipc_ns)
-    } else { find_id_unlocked(int(id), who.ipc_ns) }
+        unsafe { find_index_unlocked(int(id), who.ipc_ns) }
+    } else { unsafe { find_id_unlocked(int(id), who.ipc_ns) } }
     if set == unsafe { nil } || set.removed {
         sets_lock.release()
         return errno.err, errno.einval
@@ -613,7 +616,7 @@ pub fn syscall_semctl(_ voidptr, id i32, number i32, command i32, argument u64) 
                 }
             }
             sets_lock.acquire()
-            set = find_id_unlocked(int(id), who.ipc_ns)
+            set = unsafe { find_id_unlocked(int(id), who.ipc_ns) }
             if set == unsafe { nil } || set.removed {
                 sets_lock.release()
                 return errno.err, errno.eidrm
@@ -695,7 +698,7 @@ fn operate(id i32, user_operations u64, count u32, timeout_address u64) (u64, u6
     who := identity() or { return errno.err, errno.eidrm }
     defer { release_identity(who) }
     sets_lock.acquire()
-    mut set := find_id_unlocked(int(id), who.ipc_ns)
+    mut set := unsafe { find_id_unlocked(int(id), who.ipc_ns) }
     if set == unsafe { nil } || set.removed {
         sets_lock.release()
         return errno.err, errno.einval

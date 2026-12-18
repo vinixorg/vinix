@@ -22,7 +22,7 @@ pub fn nice_value(t &Thread) int {
 fn retire_leader_nice_locked(t &Thread) {
 	mut owner := t.process
 	if owner == unsafe { nil } || t.tid != owner.pid
-		|| voidptr(process_at(owner.pid)) != voidptr(owner) || owner.leader_nice_retired { return }
+		|| voidptr(unsafe { process_at(owner.pid) }) != voidptr(owner) || owner.leader_nice_retired { return }
 	owner.retired_leader_nice = nice_value(t)
 	owner.leader_nice_retired = true
 }
@@ -43,7 +43,7 @@ pub fn thread_nice(tid int) ?int {
 	lock_table()
 	defer { unlock_table() }
 	t := threads_by_tid[tid]
-	owner := process_at(tid)
+	owner := unsafe { process_at(tid) }
 	if t == unsafe { nil } || (owner != unsafe { nil } && voidptr(t.process) != voidptr(owner)) {
 		if owner == unsafe { nil } || !owner.leader_nice_retired { errno.set(errno.esrch); return none }
 		if !mac_peer_allowed(current_thread().process, owner) { errno.set(errno.eperm); return none }
@@ -62,7 +62,7 @@ pub fn aggregate_nice(local int, by_group bool) ?int {
 	lock_table()
 	defer { unlock_table() }
 	caller := current_thread().process
-	viewer := current_pid_namespace()
+	viewer := unsafe { current_pid_namespace() }
 	group := if local == 0 { pgid_in(caller, viewer) } else { local }
 	uid := if local == 0 { caller.uid } else { u32(local) }
 	mut best := 20
@@ -72,7 +72,7 @@ pub fn aggregate_nice(local int, by_group bool) ?int {
 		owner := t.process
 		// Exit/exec can detach a thread before removing its TID. Such a
 		// thread no longer belongs to a published user process.
-		if owner == unsafe { nil } || voidptr(process_at(owner.pid)) != voidptr(owner)
+		if owner == unsafe { nil } || voidptr(unsafe { process_at(owner.pid) }) != voidptr(owner)
 			|| pid_in(owner, viewer) == 0 || tid_in(t, viewer) == 0 { continue }
 		if by_group {
 			if pgid_in(owner, viewer) != group { continue }
@@ -82,7 +82,7 @@ pub fn aggregate_nice(local int, by_group bool) ?int {
 		if value < best { best = value }
 	}
 	for pid := 1; pid < max_pid; pid++ {
-		owner := process_at(pid)
+		owner := unsafe { process_at(pid) }
 		if owner == unsafe { nil } || !owner.leader_nice_retired || pid_in(owner, viewer) == 0 { continue }
 		if by_group {
 			if pgid_in(owner, viewer) != group { continue }
@@ -100,7 +100,7 @@ pub fn set_thread_nice(tid int, wanted int) bool {
 	defer { unlock_table() }
 	mut t := threads_by_tid[tid]
 	caller := current_thread().process
-	mut owner := process_at(tid)
+	mut owner := unsafe { process_at(tid) }
 	if t == unsafe { nil } || (owner != unsafe { nil } && voidptr(t.process) != voidptr(owner)) {
 		if owner == unsafe { nil } || !owner.leader_nice_retired { errno.set(errno.esrch); return false }
 		code := nice_permission(owner, wanted, owner.retired_leader_nice, caller)
@@ -140,7 +140,7 @@ pub fn set_aggregate_nice(local int, by_group bool, wanted int) bool {
 	lock_table()
 	defer { unlock_table() }
 	caller := current_thread().process
-	viewer := current_pid_namespace()
+	viewer := unsafe { current_pid_namespace() }
 	group := if local == 0 { pgid_in(caller, viewer) } else { local }
 	uid := if local == 0 { caller.uid } else { u32(local) }
 	mut result := u64(errno.esrch)
@@ -148,7 +148,7 @@ pub fn set_aggregate_nice(local int, by_group bool, wanted int) bool {
 		mut t := threads_by_tid[tid]
 		if t == unsafe { nil } { continue }
 		owner := t.process
-		if owner == unsafe { nil } || voidptr(process_at(owner.pid)) != voidptr(owner)
+		if owner == unsafe { nil } || voidptr(unsafe { process_at(owner.pid) }) != voidptr(owner)
 			|| pid_in(owner, viewer) == 0 || tid_in(t, viewer) == 0 { continue }
 		if by_group {
 			if pgid_in(owner, viewer) != group { continue }
@@ -161,7 +161,7 @@ pub fn set_aggregate_nice(local int, by_group bool, wanted int) bool {
 		}
 	}
 	for pid := 1; pid < max_pid; pid++ {
-		mut owner := process_at(pid)
+		mut owner := unsafe { process_at(pid) }
 		if owner == unsafe { nil } || !owner.leader_nice_retired || pid_in(owner, viewer) == 0 { continue }
 		if by_group {
 			if pgid_in(owner, viewer) != group { continue }

@@ -337,6 +337,7 @@ fn unread(node &vfs.VFSNode) bool {
 	return false
 }
 
+@[unsafe]
 fn (mut filesystem EXT2Filesystem) create_persistent(parent &vfs.VFSNode,
 	name string, mode u32, symlink_target string) &vfs.VFSNode {
 	if unread(parent) {

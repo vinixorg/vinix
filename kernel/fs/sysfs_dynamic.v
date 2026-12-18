@@ -62,6 +62,7 @@ fn is_sysfs_resource(res &resource.Resource) bool {
 // lookup_child() for a directory of /sys: the map is read under the lock its
 // writers hold, and the node copied out of it stays valid for the grace
 // period a removed node is kept for.
+@[unsafe]
 fn sysfs_lookup_child(node &VFSNode, name string) &VFSNode {
 	sysfs_lock.acquire()
 	defer {
@@ -159,6 +160,7 @@ fn (mut this SysFSResource) attribute_store(buf voidptr, count u64) ?i64 {
 // The directory `path` names its last component in, and that component: a view
 // into `path`. Directories on the way are made when `create` is set. The
 // caller holds both locks.
+@[unsafe]
 fn sysfs_parent_of(path string, create bool) (&VFSNode, string) {
 	if unsafe { 'sysfs' !in filesystems } {
 		return unsafe { nil }, ''
@@ -240,7 +242,7 @@ fn sysfs_make_directory(path string, exclusive bool) bool {
 		sysfs_lock.release()
 		vfs_lock.release()
 	}
-	mut parent, name := sysfs_parent_of(path, true)
+	mut parent, name := unsafe { sysfs_parent_of(path, true) }
 	if parent == unsafe { nil } || name.len == 0 {
 		return false
 	}
@@ -272,7 +274,7 @@ fn publish_sysfs_attribute(path string, mode u32, show SysfsShow, namespaced_sho
 		sysfs_lock.release()
 		vfs_lock.release()
 	}
-	mut parent, name := sysfs_parent_of(path, true)
+	mut parent, name := unsafe { sysfs_parent_of(path, true) }
 	if parent == unsafe { nil } || name.len == 0 || name in parent.children {
 		return false
 	}
@@ -296,7 +298,7 @@ pub fn sysfs_text(path string, text string) bool {
 		sysfs_lock.release()
 		vfs_lock.release()
 	}
-	mut parent, name := sysfs_parent_of(path, true)
+	mut parent, name := unsafe { sysfs_parent_of(path, true) }
 	if parent == unsafe { nil } || name.len == 0 || name in parent.children {
 		return false
 	}
@@ -316,7 +318,7 @@ pub fn sysfs_link(path string, target string) bool {
 		sysfs_lock.release()
 		vfs_lock.release()
 	}
-	mut parent, name := sysfs_parent_of(path, true)
+	mut parent, name := unsafe { sysfs_parent_of(path, true) }
 	if parent == unsafe { nil } || name.len == 0 || name in parent.children {
 		return false
 	}
@@ -335,7 +337,7 @@ pub fn sysfs_exists(path string) bool {
 		sysfs_lock.release()
 		vfs_lock.release()
 	}
-	parent, name := sysfs_parent_of(path, false)
+	parent, name := unsafe { sysfs_parent_of(path, false) }
 	return parent != unsafe { nil } && name.len != 0 && name in parent.children
 }
 
@@ -345,7 +347,7 @@ pub fn sysfs_exists(path string) bool {
 pub fn sysfs_remove(path string) bool {
 	vfs_lock.acquire()
 	sysfs_lock.acquire()
-	mut parent, name := sysfs_parent_of(path, false)
+	mut parent, name := unsafe { sysfs_parent_of(path, false) }
 	found := parent != unsafe { nil } && name.len != 0 && name in parent.children
 	sysfs_lock.release()
 	vfs_lock.release()

@@ -343,7 +343,7 @@ fn copy_remapped_page(mut pagemap memory.Pagemap, destination u64, source u64,
 		from_local, _, _ := addr2range(&pagemap, source) or { pagemap.l.release(); return false }
 		mut from_global := from_local.global
 		from_global.shadow_pagemap.l.acquire()
-		nonresident := paged_find(from_global.paged_pages, shadow_address(from_local, source)) != unsafe { nil }
+		nonresident := unsafe { paged_find(from_global.paged_pages, shadow_address(from_local, source)) } != unsafe { nil }
 		from_global.shadow_pagemap.l.release()
 		if nonresident {
 			pagemap.l.release()
@@ -519,7 +519,7 @@ pub fn syscall_madvise(_ voidptr, address u64, length u64, advice int) (u64, u64
 	defer {
 		pagemap.l.release()
 	}
-	sealed := first_protected_range_unlocked(pagemap, address, aligned_length, .sealed_discard)
+	sealed := unsafe { first_protected_range_unlocked(pagemap, address, aligned_length, .sealed_discard) }
 	if advice == madv_remove {
 		// The existing implementation has no hole punching for this advice.
 		// Still enforce the seal before offering it to a backing resource.
@@ -589,7 +589,7 @@ pub fn syscall_madvise(_ voidptr, address u64, length u64, advice int) (u64, u64
 		if local_range.flags & map_anonymous != 0 && local_range.flags & map_shared == 0 {
 			mut owner := local_range.global
 			owner.shadow_pagemap.l.acquire()
-			stored := paged_find(owner.paged_pages, shadow_address(local_range, lib.align_down(virt, page_size))) != unsafe { nil }
+			stored := unsafe { paged_find(owner.paged_pages, shadow_address(local_range, lib.align_down(virt, page_size))) } != unsafe { nil }
 			owner.shadow_pagemap.l.release()
 			if stored && (in_page != 0 || chunk != page_size) {
 				// Restore the entire host page before a translated subpage
@@ -696,7 +696,7 @@ pub fn syscall_brk(_ voidptr, address u64) (u64, u64) {
 		}
 		mut pagemap := process.pagemap
 		pagemap.l.acquire()
-		if first_protected_range_unlocked(pagemap, current_page, growth, .metadata) != unsafe { nil } {
+		if unsafe { first_protected_range_unlocked(pagemap, current_page, growth, .metadata) } != unsafe { nil } {
 			pagemap.l.release()
 			return process.pagemap.brk_current, 0
 		}

@@ -156,7 +156,7 @@ fn (mut this NsFSResource) filesystem_stat() resource.FileSystemStat {
 // because unshare(2) and setns(2) change what a process is in.
 fn refresh_ns_directory(mut dir VFSNode, pid int) {
 	proc.lock_table()
-	process := proc.process_at(pid)
+	process := unsafe { proc.process_at(pid) }
 	if process == unsafe { nil } || process.ns.mnt == unsafe { nil } {
 		proc.unlock_table()
 		return
@@ -372,7 +372,7 @@ pub fn syscall_unshare(_ voidptr, flags u64) (u64, u64) {
 	// CLONE_FS). From then on that thread alone sees what it changes.
 	mut own_mount_fs := unsafe { &proc.ThreadFS(nil) }
 	if flags & (clone_fs | proc.clone_newns) != 0
-		&& (process.threads.len > 1 || proc.thread_fs_of(process) != unsafe { nil }) {
+		&& (process.threads.len > 1 || unsafe { proc.thread_fs_of(process) } != unsafe { nil }) {
 		own := proc.own_thread_fs()
 		if ns_flags & proc.clone_newns != 0 && own.mnt != unsafe { nil } {
 			own_mount_fs = own
@@ -453,7 +453,7 @@ pub fn syscall_setns(_ voidptr, fdnum int, nstype int) (u64, u64) {
 	match ns.kind {
 		proc.clone_newns {
 			// A thread with a view of its own joins by itself.
-			mut own := proc.thread_fs_of(process)
+			mut own := unsafe { proc.thread_fs_of(process) }
 			if own != unsafe { nil } && own.mnt != unsafe { nil } {
 				mut old := own.mnt
 				own.mnt = proc.get_namespace(mut ns)

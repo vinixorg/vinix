@@ -148,9 +148,10 @@ fn read_u32(input &u8) u32 {
 // the pending object before dropping VM locks prevents a fault zero-filling
 // the page while the worker is compressing or writing it.
 pub fn detached(physical voidptr) &Backing {
-	return detached_for_group(physical, unsafe { nil })
+	return unsafe { detached_for_group(physical, unsafe { nil }) }
 }
 
+@[unsafe]
 pub fn detached_for_group(physical voidptr, group &cgcontrol.Group) &Backing {
 	if !cgcontrol.reserve_swap(group, memory.page_size) { return unsafe { nil } }
 	mut backing := unsafe { &Backing(memory.malloc_packed_fallible(sizeof(Backing))) }

@@ -149,7 +149,7 @@ pub fn set_cgroup_signal_hook(hook voidptr) {
 	cgroup_signal_hook = hook
 }
 
-fn (this CGroupFS) instantiate() &FileSystem {
+fn (this CGroupFS) instantiate() ?&FileSystem {
 	return &CGroupFS{}
 }
 
@@ -160,18 +160,18 @@ fn (mut this CGroupFS) mount(parent &VFSNode, name string, _source &VFSNode) ?&V
 }
 
 // mkdir under the hierarchy makes a cgroup. A plain file cannot be created.
-fn (mut this CGroupFS) create(parent &VFSNode, name string, mode u32) &VFSNode {
+fn (mut this CGroupFS) create(parent &VFSNode, name string, mode u32) ?&VFSNode {
 	if !stat.isdir(mode) || parent.resource == unsafe { nil } {
 		errno.set(errno.eperm)
-		return unsafe { nil }
+		return none
 	}
 	parent_res := unsafe { &CGroupResource(parent.resource) }
-	return create_cgroup_directory(parent, name, parent_res.group)
+	return unsafe { create_cgroup_directory(parent, name, parent_res.group) }
 }
 
-fn (mut this CGroupFS) symlink(_parent &VFSNode, _dest string, _target string) &VFSNode {
+fn (mut this CGroupFS) symlink(_parent &VFSNode, _dest string, _target string) ?&VFSNode {
 	errno.set(errno.eperm)
-	return unsafe { nil }
+	return none
 }
 
 fn (mut this CGroupFS) link(_parent &VFSNode, _path string, mut _old VFSNode) ?&VFSNode {
@@ -210,7 +210,7 @@ pub fn cgroup_mount_root(parent &VFSNode, name string) ?&VFSNode {
 	cgroup_mount_lock.acquire()
 	defer { cgroup_mount_lock.release() }
 	if unsafe { cgroup_root_node == 0 } {
-		cgroup_root_node = create_cgroup_directory(parent, name, unsafe { nil })
+		cgroup_root_node = unsafe { create_cgroup_directory(parent, name, unsafe { nil }) }
 		if cgroup_root_node == unsafe { nil } { return none }
 		root_res := unsafe { &CGroupResource(cgroup_root_node.resource) }
 		cgroup_root = root_res.group
@@ -219,13 +219,14 @@ pub fn cgroup_mount_root(parent &VFSNode, name string) ?&VFSNode {
 		cgroup_root.subtree = cgroup_controllers.clone()
 		proc.set_cgroup_memory_hook(voidptr(cgroup_memory_check))
 	}
-	ns_root := cgroup_namespace_root(calling_process())
+	ns_root := unsafe { cgroup_namespace_root(calling_process()) }
 	if ns_root != unsafe { nil } && ns_root.node != unsafe { nil } {
 		return ns_root.node
 	}
 	return cgroup_root_node
 }
 
+@[unsafe]
 fn create_cgroup_directory(parent &VFSNode, name string, parent_group &CGroup) &VFSNode {
 	cgroup_hierarchy_lock.acquire()
 	defer { cgroup_hierarchy_lock.release() }
@@ -334,6 +335,7 @@ fn cgroup_of_process(process &proc.Process) &CGroup {
 }
 
 // The group a cgroup namespace is rooted at, nil for the initial one.
+@[unsafe]
 fn cgroup_namespace_root(process &proc.Process) &CGroup {
 	if process == unsafe { nil } || process.ns.cgroup == unsafe { nil }
 		|| process.ns.cgroup.data == unsafe { nil } {
@@ -397,16 +399,16 @@ fn add_cgroup_path(mut text lib.Text, group &CGroup, root &CGroup) {
 // The identity view identifies the exact count file without granting access
 // to it. Its path is usable only within the reader's cgroup namespace.
 fn process_cgroup_text(pid int, identify bool) string {
-	viewer := proc.current_pid_namespace()
+	viewer := unsafe { proc.current_pid_namespace() }
 	proc.lock_table()
-	process := proc.process_at(pid)
+	process := unsafe { proc.process_at(pid) }
 	if process == unsafe { nil } || (identify && (process.constructing || process.exiting
 		|| proc.pid_in(process, viewer) == 0)) {
 		proc.unlock_table()
 		return ''
 	}
 	group := cgroup_of_process(process)
-	root := cgroup_namespace_root(calling_process())
+	root := unsafe { cgroup_namespace_root(calling_process()) }
 	if identify && (group == unsafe { nil } || !group.is_within(root)) {
 		proc.unlock_table()
 		return ''
@@ -436,7 +438,7 @@ fn cgroup_members(group &CGroup, recursive bool) []int {
 	proc.lock_table()
 	defer { proc.unlock_table() }
 	for pid := 1; pid < proc.max_pid; pid++ {
-		process := proc.process_at(pid)
+		process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } || process.exiting || unsafe { process.pagemap == nil } {
 			continue
 		}
@@ -451,10 +453,10 @@ fn cgroup_members(group &CGroup, recursive bool) []int {
 // Count both scopes while process publication, exit and migration are locked.
 // Use the reader's PID namespace even when its descriptor was inherited.
 fn cgroup_process_counts(group &CGroup) ?string {
-	reader := calling_process()
-	viewer := proc.current_pid_namespace()
+	reader := unsafe { calling_process() }
+	viewer := unsafe { proc.current_pid_namespace() }
 	proc.lock_table()
-	if !group.is_within(cgroup_namespace_root(reader)) {
+	if !group.is_within(unsafe { cgroup_namespace_root(reader) }) {
 		proc.unlock_table()
 		errno.set(errno.eacces)
 		return none
@@ -462,7 +464,7 @@ fn cgroup_process_counts(group &CGroup) ?string {
 	mut direct := u64(0)
 	mut subtree := u64(0)
 	for pid := 1; pid < proc.max_pid; pid++ {
-		process := proc.process_at(pid)
+		process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } || process.constructing || process.exiting
 			|| process.pagemap == unsafe { nil } || proc.pid_in(process, viewer) == 0 {
 			continue
@@ -510,7 +512,7 @@ fn anonymous_bytes_of(pid int) u64 {
 	defer {
 		proc.unlock_table()
 	}
-	mut process := proc.process_at(pid)
+	mut process := unsafe { proc.process_at(pid) }
 	return anonymous_bytes_locked(mut process)
 }
 
@@ -537,7 +539,7 @@ fn cgroup_memory_bytes(group &CGroup) u64 {
 fn cgroup_memory_bytes_locked(group &CGroup) u64 {
 	mut total := u64(0)
 	for pid := 1; pid < proc.max_pid; pid++ {
-		mut process := proc.process_at(pid)
+		mut process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } || process.exiting { continue }
 		if cgroup_of_process(process).is_within(group) { total += anonymous_bytes_locked(mut process) }
 	}
@@ -616,7 +618,7 @@ fn account_members(account &proc.CGroupAccount) []int {
 		proc.unlock_table()
 	}
 	for pid := 1; pid < proc.max_pid; pid++ {
-		process := proc.process_at(pid)
+		process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } || process.exiting || unsafe { process.pagemap == nil } {
 			continue
 		}
@@ -632,7 +634,7 @@ fn process_alive(pid int) bool {
 	defer {
 		proc.unlock_table()
 	}
-	process := proc.process_at(pid)
+	process := unsafe { proc.process_at(pid) }
 	return process != unsafe { nil } && !process.exiting
 }
 
@@ -699,7 +701,7 @@ fn enforce_memory_max(mut account proc.CGroupAccount, bytes u64, limit u64, now 
 	mut largest_pid := 0
 	mut largest := u64(0)
 	for pid := 1; pid < proc.max_pid; pid++ {
-		mut process := proc.process_at(pid)
+		mut process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } || process.exiting || process.pagemap == unsafe { nil }
 			|| !proc.process_in_account(process, &account) { continue }
 		members << pid
@@ -1180,7 +1182,7 @@ fn decimal_text(value u64) string {
 // Hierarchy links and process membership are stable under the hierarchy lock
 // and process table lock. Use the stored nodes to avoid taking the VFS lock.
 fn require_cgroup_migration(caller &proc.Process, source &CGroup, destination &CGroup, member_file &VFSNode) ? {
-	namespace_root := cgroup_namespace_root(caller)
+	namespace_root := unsafe { cgroup_namespace_root(caller) }
 	if namespace_root != unsafe { nil }
 		&& (!source.is_within(namespace_root) || !destination.is_within(namespace_root)) {
 		errno.set(errno.eacces)
@@ -1206,9 +1208,9 @@ fn move_to_cgroup(mut group CGroup, member_file &VFSNode, local_pid int) ? {
 	if group.removed { errno.set(errno.enoent); return none }
 	proc.lock_table()
 	defer { proc.unlock_table() }
-	caller := calling_process()
+	caller := unsafe { calling_process() }
 	pid := if local_pid == 0 { caller.pid } else { proc.kernel_id_locked(local_pid) }
-	mut process := proc.process_at(pid)
+	mut process := unsafe { proc.process_at(pid) }
 	if process == unsafe { nil } || process.constructing || process.exiting {
 		errno.set(errno.esrch)
 		return none
@@ -1229,6 +1231,7 @@ fn move_to_cgroup(mut group CGroup, member_file &VFSNode, local_pid int) ? {
 
 // The controller state of the group a CLONE_INTO_CGROUP descriptor named; nil
 // for the root.
+@[unsafe]
 pub fn cgroup_account_of(group voidptr) &proc.CGroupAccount {
 	if group == unsafe { nil } {
 		return unsafe { nil }
@@ -1247,7 +1250,7 @@ fn cgroup_task_count(group &CGroup) int {
 		proc.unlock_table()
 	}
 	for pid := 1; pid < proc.max_pid; pid++ {
-		process := proc.process_at(pid)
+		process := unsafe { proc.process_at(pid) }
 		if process != unsafe { nil } && !process.exiting {
 			count += process.threads.len
 		}
@@ -1359,7 +1362,7 @@ pub fn cgroup_for_clone(node &VFSNode) ?voidptr {
 	if group.removed { errno.set(errno.enoent); return none }
 	proc.lock_table()
 	defer { proc.unlock_table() }
-	caller := calling_process()
+	caller := unsafe { calling_process() }
 	require_cgroup_migration(caller, cgroup_of_process(caller), group, group.procs_node)?
 	if voidptr(group) == voidptr(cgroup_root) {
 		return unsafe { nil }

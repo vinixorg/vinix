@@ -217,7 +217,7 @@ __global (
 	devtmpfs_root          &VFSNode
 )
 
-fn (this DevTmpFS) instantiate() &FileSystem {
+fn (this DevTmpFS) instantiate() ?&FileSystem {
 	mut new := &DevTmpFS{}
 	return new.as_filesystem()
 }
@@ -232,13 +232,13 @@ fn (mut this DevTmpFS) mount(parent &VFSNode, name string, _source &VFSNode) ?&V
 		// XXX this will break if devtmpfs is mounted more than once
 		// Searchable by everyone, like any /dev: without the x bits nobody
 		// but root could reach even /dev/null.
-		devtmpfs_root = this.create(parent, name, 0o755 | stat.ifdir)
+		devtmpfs_root = this.create(parent, name, 0o755 | stat.ifdir) or { unsafe { nil } }
 	}
 	return devtmpfs_root
 }
 
 // TODO	should it be maybe `mut parent`? doesn't `create_node` mutate `parent` in `unsafe`(passing it to `mut` field)?
-fn (mut this DevTmpFS) create(parent &VFSNode, name string, mode u32) &VFSNode {
+fn (mut this DevTmpFS) create(parent &VFSNode, name string, mode u32) ?&VFSNode {
 	mut new_node := create_node(this.as_filesystem(), parent, name, stat.isdir(mode))
 
 	mut new_resource := &DevTmpFSResource{
@@ -285,7 +285,7 @@ fn (mut this DevTmpFS) link(parent &VFSNode, path string, mut old_node VFSNode) 
 fn (mut this DevTmpFS) rename(_old_parent &VFSNode, _old_name string,
 	_new_parent &VFSNode, _new_name string, _flags int) ? {}
 
-fn (mut this DevTmpFS) symlink(parent &VFSNode, dest string, target string) &VFSNode {
+fn (mut this DevTmpFS) symlink(parent &VFSNode, dest string, target string) ?&VFSNode {
 	mut new_node := create_node(this.as_filesystem(), parent, target, false)
 
 	mut new_resource := &DevTmpFSResource{
@@ -558,7 +558,7 @@ pub fn devtmpfs_remove_dri_devices(card &resource.Resource, card_name string,
 
 // Caller holds vfs_lock and children_lock.
 fn detach_dri_leaf(mut parent VFSNode, name string, expected &resource.Resource) &VFSNode {
-	mut node := matching_device_node(parent, name, expected)
+	mut node := unsafe { matching_device_node(parent, name, expected) }
 	if node != unsafe { nil } {
 		hold_parent(mut node)
 		parent.children.delete(name)
@@ -609,7 +609,7 @@ fn detach_device_node(name string, expected &resource.Resource) ?&VFSNode {
 		leaf = last
 	}
 
-	mut node := matching_device_node(parent, leaf, expected)
+	mut node := unsafe { matching_device_node(parent, leaf, expected) }
 	if node == unsafe { nil } { return none }
 	if node.resource is LogicalVolume && pinned(node) { errno.set(errno.ebusy); return none }
 	hold_parent(mut node)
@@ -618,6 +618,7 @@ fn detach_device_node(name string, expected &resource.Resource) ?&VFSNode {
 	return node
 }
 
+@[unsafe]
 fn matching_device_node(parent &VFSNode, name string, expected &resource.Resource) &VFSNode {
 	if expected == unsafe { nil } || parent == unsafe { nil } || parent.children == unsafe { nil }
 		|| name !in parent.children { return unsafe { nil } }

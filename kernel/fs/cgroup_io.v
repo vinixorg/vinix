@@ -90,7 +90,7 @@ fn cgroup_paged_bytes(group &CGroup) u64 {
 	for pid in members {
 		anonymous_bytes_of(pid)
 		proc.lock_table()
-		process := proc.process_at(pid)
+		process := unsafe { proc.process_at(pid) }
 		if process != unsafe { nil } { total += process.cgroup_paged_bytes }
 		proc.unlock_table()
 	}

@@ -78,11 +78,13 @@ mut:
 	fail_after          u32
 }
 
+@[unsafe]
 pub fn (snapshot &Topology) first_bus() &TopologyBus {
 	if snapshot == unsafe { nil } { return unsafe { nil } }
 	return snapshot.buses_first
 }
 
+@[unsafe]
 pub fn (snapshot &Topology) first_function() &TopologyFunction {
 	if snapshot == unsafe { nil } { return unsafe { nil } }
 	return snapshot.functions_first
@@ -98,11 +100,13 @@ pub fn (snapshot &Topology) function_count() u32 {
 	return snapshot.function_length
 }
 
+@[unsafe]
 pub fn (bus &TopologyBus) next_bus() &TopologyBus {
 	if bus == unsafe { nil } { return unsafe { nil } }
 	return bus.next
 }
 
+@[unsafe]
 pub fn (device &TopologyFunction) next_function() &TopologyFunction {
 	if device == unsafe { nil } { return unsafe { nil } }
 	return device.next
@@ -280,9 +284,10 @@ fn (mut snapshot Topology) scan_function(bus &TopologyBus, bdf u32,
 pub fn topology_build(roots &u8, root_count u32, topology_reader TopologyRead,
 	fail_after u32) (&Topology, int) {
 	mut fault := TopologyFault{}
-	return topology_build_report(roots, root_count, topology_reader, fail_after, mut fault)
+	return unsafe { topology_build_report(roots, root_count, topology_reader, fail_after, mut fault) }
 }
 
+@[unsafe]
 pub fn topology_build_report(roots &u8, root_count u32, topology_reader TopologyRead,
 	fail_after u32, mut fault TopologyFault) (&Topology, int) {
 	fault = TopologyFault{}

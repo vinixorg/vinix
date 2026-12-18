@@ -50,7 +50,7 @@ pub fn terminal_foreground_group(device u64, session int, local int) ?int {
 	if local < 0 { errno.set(errno.einval); return none }
 	mut group := 0
 	for id := 1; id < proc.max_pid; id++ {
-		member := proc.process_at(id)
+		member := unsafe { proc.process_at(id) }
 		if member == unsafe { nil } || member.exiting { continue }
 		if proc.numbers_own(process.numbered_in) {
 			if voidptr(member.numbered_in) != voidptr(process.numbered_in) || member.ns_pgid != local { continue }

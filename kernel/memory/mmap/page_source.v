@@ -58,7 +58,7 @@ fn range_page_source(local &MmapRangeLocal, virt u64) RangePageSource {
 	// Like a shmem fault, an allocation already in flight can use its
 	// policy snapshot while another alias changes the backing policy.
 	if local.shared_anonymous() { source.policy = owner.shared_policies.lookup(key) }
-	node := paged_find(owner.paged_pages, key)
+	node := unsafe { paged_find(owner.paged_pages, key) }
 	if node != unsafe { nil } {
 		source.backing = voidptr(node.backing)
 		pager.retain(node.backing)

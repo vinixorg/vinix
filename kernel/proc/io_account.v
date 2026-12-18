@@ -84,7 +84,7 @@ pub fn machine_io_text() string {
 pub fn process_io_text(pid int) string {
 	lock_table()
 	defer { unlock_table() }
-	p := process_at(pid)
+	p := unsafe { process_at(pid) }
 	if !may_inspect_locked(p) { return '' }
 	mut text := lib.new_text(320)
 	text.add('rchar: ')

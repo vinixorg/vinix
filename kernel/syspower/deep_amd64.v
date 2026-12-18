@@ -132,7 +132,7 @@ fn platform_deep_failure() string {
 
 // A device that would not survive a loss of power, or nil.
 fn platform_deep_blocker() &devcore.Device {
-	return devcore.pci_power_down_blocker()
+	return unsafe { devcore.pci_power_down_blocker() }
 }
 
 fn deep_failed(why string) bool {

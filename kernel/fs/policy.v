@@ -236,7 +236,7 @@ pub fn syscall_unveil(_ voidptr, path_ptr u64, perms_ptr u64) (u64, u64) {
 		return errno.err, errno.enoent
 	}
 	parent := get_parent_dir(at_fdcwd, path) or { return errno.err, errno.get() }
-	directory, found, name := walk_path(parent, path, 0, true)
+	directory, found, name := unsafe { walk_path(parent, path, 0, true) }
 	mut resolved := ''
 	if found != unsafe { nil } {
 		node := reduce_node(found, true)

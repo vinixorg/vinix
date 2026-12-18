@@ -23,6 +23,7 @@ mut:
 	right    &PagedPage     = unsafe { nil }
 }
 
+@[unsafe]
 fn paged_find(root &PagedPage, page u64) &PagedPage {
 	mut node := unsafe { root }
 	for node != unsafe { nil } {
@@ -114,7 +115,7 @@ fn shadow_covered(local &MmapRangeLocal, page u64) bool {
 // Called with the shadow lock held. Sources retain the backing independently
 // before dropping any VM lock; no source borrows this node or its global.
 fn forget_paged_locked(mut global MmapRangeGlobal, page u64) {
-	node := paged_find(global.paged_pages, page)
+	node := unsafe { paged_find(global.paged_pages, page) }
 	if node == unsafe { nil } { return }
 	global.paged_pages = paged_remove(global.paged_pages, page)
 	pager.release_mapping(node.backing)
@@ -166,6 +167,7 @@ fn fork_paged_span(global &MmapRangeGlobal, mut child MmapRangeGlobal, begin u64
 // locks are tried, never waited for, under range_locals_lock. This respects
 // the existing pagemap -> locals lock order even when two sharers page out.
 // All translations are synchronously revoked before the frame is read.
+@[unsafe]
 fn detach_page_unlocked(mut pagemap memory.Pagemap, virt u64, exclusive bool) &pager.Backing {
 	defer { pagemap.l.release() }
 	local, _, _ := addr2range(&pagemap, virt) or { return unsafe { nil } }
@@ -267,7 +269,7 @@ fn restore_failed_pageout(_pagemap &memory.Pagemap, virt u64, backing &pager.Bac
 	defer { range_locals_lock.release() }
 	global.shadow_pagemap.l.acquire()
 	defer { global.shadow_pagemap.l.release() }
-	node := paged_find(global.paged_pages, page)
+	node := unsafe { paged_find(global.paged_pages, page) }
 	if node == unsafe { nil } || voidptr(node.backing) != voidptr(backing) { return }
 	mut held := unsafe { [64]&memory.Pagemap{} }
 	mut count := 0
@@ -324,7 +326,7 @@ fn pageout_pager(pagemap &memory.Pagemap, address u64, length u64, exclusive boo
 			break
 		}
 		cursor = page + page_size
-		backing := detach_page_unlocked(mut map_, page, exclusive)
+		backing := unsafe { detach_page_unlocked(mut map_, page, exclusive) }
 		if backing != unsafe { nil } { reclaimed += store_detached_page(map_, page, backing, exclusive) }
 	}
 	return reclaimed
@@ -356,7 +358,7 @@ pub fn reclaim_anonymous(wanted u64, foreground bool) u64 {
 			if visited == proc.max_pid { break }
 			pageout_process_cursor = (pageout_process_cursor + 1) % proc.max_pid
 			visited++
-			candidate := proc.process_at(pageout_process_cursor)
+			candidate := unsafe { proc.process_at(pageout_process_cursor) }
 			if candidate != unsafe { nil } && !candidate.exiting && candidate.pagemap != unsafe { nil } {
 				process = candidate
 				break
@@ -422,7 +424,7 @@ pub fn reclaim_anonymous(wanted u64, foreground bool) u64 {
 			pagemap.pageout_cursor = if page == end { end } else { page + page_size }
 			scanned++
 			if page == end { continue }
-			backing := detach_page_unlocked(mut pagemap, page, false)
+			backing := unsafe { detach_page_unlocked(mut pagemap, page, false) }
 			if backing != unsafe { nil } {
 				reclaimed += store_detached_page(pagemap, page, backing, false)
 			}
@@ -462,7 +464,7 @@ fn remap_shared_anonymous(mut pagemap memory.Pagemap, old_address u64, old_lengt
 		errno.set(errno.enomem)
 		return none
 	}
-	if first_protected_range_unlocked(&pagemap, base, new_length, .metadata) != unsafe { nil } {
+	if unsafe { first_protected_range_unlocked(&pagemap, base, new_length, .metadata) } != unsafe { nil } {
 		errno.set(errno.eperm)
 		return none
 	}

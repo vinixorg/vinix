@@ -836,7 +836,7 @@ fn terminal_ioctl(mut pair PtyPair, slave_side bool, request u64, argp voidptr) 
 			if slave_side && !userland.terminal_is_controlling(pair.slave.stat.rdev, pair.session) {
 				errno.set(errno.enotty); return none
 			}
-			value := i32(proc.group_in(proc.current_pid_namespace(), pair.foreground_pgid))
+			value := i32(proc.group_in(unsafe { proc.current_pid_namespace() }, pair.foreground_pgid))
 			if !usercopy.copy_to_user(u64(argp), voidptr(&value), sizeof(i32)) {
 				errno.set(errno.efault)
 				return none
@@ -865,7 +865,7 @@ fn terminal_ioctl(mut pair PtyPair, slave_side bool, request u64, argp voidptr) 
 				errno.set(errno.enotty)
 				return none
 			}
-			value := i32(proc.group_in(proc.current_pid_namespace(), pair.session))
+			value := i32(proc.group_in(unsafe { proc.current_pid_namespace() }, pair.session))
 			if !usercopy.copy_to_user(u64(argp), voidptr(&value), sizeof(i32)) {
 				errno.set(errno.efault)
 				return none

@@ -39,6 +39,7 @@ pub fn timer_slack() u64 {
 	return katomic.load(&t.timer_slack_ns)
 }
 
+@[unsafe]
 pub fn pin_pi_owner(local_tid int, pagemap &memory.Pagemap) &Thread {
 	tid := kernel_id(local_tid)
 	if tid <= 0 || tid >= max_pid { return unsafe { nil } }

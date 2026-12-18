@@ -237,6 +237,7 @@ pub fn unveil_link_verdict(process &Process, target_path string, new_path string
 }
 
 // A child's own copy of its parent's view, which it may go on to narrow.
+@[unsafe]
 pub fn unveil_copy(set &UnveilSet) &UnveilSet {
 	if set == unsafe { nil } {
 		return unsafe { nil }

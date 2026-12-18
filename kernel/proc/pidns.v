@@ -16,6 +16,7 @@ pub fn numbers_own(ns &Namespace) bool {
 }
 
 // The pid namespace the calling process sees the world through.
+@[unsafe]
 pub fn current_pid_namespace() &Namespace {
 	t := current_thread()
 	if t == unsafe { nil } || t.process == unsafe { nil } {
@@ -200,7 +201,7 @@ pub fn pid_number_id(local int) int {
 	if local <= 0 || local >= max_pid {
 		return 0
 	}
-	viewer := current_pid_namespace()
+	viewer := unsafe { current_pid_namespace() }
 	pid_lock.acquire()
 	defer {
 		pid_lock.release()
@@ -231,7 +232,7 @@ pub fn pid_number_id(local int) int {
 // This maps a kernel number without borrowing or retaining a target pointer.
 pub fn pid_owner_number(global int, kind int) int {
 	if global <= 0 || global >= max_pid { return 0 }
-	viewer := current_pid_namespace()
+	viewer := unsafe { current_pid_namespace() }
 	pid_lock.acquire()
 	defer { pid_lock.release() }
 	if kind == 0 {
@@ -268,6 +269,7 @@ pub fn task_attached(pid int, tid int) bool {
 
 // The process `viewer` calls `local`, or nil. The caller holds the table lock,
 // as for process_at().
+@[unsafe]
 pub fn process_in(viewer &Namespace, local int) &Process {
 	p := process_at(global_id_in(viewer, local))
 	if p == unsafe { nil } || (numbers_own(viewer) && voidptr(p.numbered_in) != voidptr(viewer)) {
@@ -279,6 +281,7 @@ pub fn process_in(viewer &Namespace, local int) &Process {
 // Group/session queries accept a live task ID as well as a process leader.
 // The caller holds the table lock through use of the returned process. Keep
 // leader lookup first so its identity remains queryable through zombie life.
+@[unsafe]
 fn task_process_in(viewer &Namespace, local int) &Process {
 	p := process_in(viewer, local)
 	if p != unsafe { nil } { return p }
@@ -302,7 +305,7 @@ pub fn pid_from(viewer &Namespace, local int) int {
 	defer {
 		unlock_table()
 	}
-	p := process_in(viewer, local)
+	p := unsafe { process_in(viewer, local) }
 	if p == unsafe { nil } {
 		return 0
 	}
@@ -310,6 +313,7 @@ pub fn pid_from(viewer &Namespace, local int) int {
 }
 
 // The thread `viewer` calls `local`, pinned as get_thread() pins, or nil.
+@[unsafe]
 pub fn thread_in(viewer &Namespace, local int) &Thread {
 	if !numbers_own(viewer) {
 		return get_thread(local)
@@ -409,7 +413,7 @@ fn release_thread_number(t &Thread) {
 // needs it. 0, "the caller", stays 0; a number the caller's namespace has not
 // handed out becomes max_pid, which every lookup already refuses with ESRCH.
 pub fn kernel_id(local int) int {
-	viewer := current_pid_namespace()
+	viewer := unsafe { current_pid_namespace() }
 	if !numbers_own(viewer) || local <= 0 {
 		return local
 	}
@@ -423,7 +427,7 @@ pub fn kernel_id(local int) int {
 
 // A kernel pid as the caller's namespace numbers it, 0 if it cannot see it.
 pub fn pid_seen_by_caller(global int) int {
-	viewer := current_pid_namespace()
+	viewer := unsafe { current_pid_namespace() }
 	if !numbers_own(viewer) {
 		return global
 	}
@@ -431,7 +435,7 @@ pub fn pid_seen_by_caller(global int) int {
 	defer {
 		unlock_table()
 	}
-	return pid_in(process_at(global), viewer)
+	return pid_in(unsafe { process_at(global) }, viewer)
 }
 
 // The numbers `viewer` gives the threads with kernel ids `tids`, 0 for any it

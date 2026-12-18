@@ -232,11 +232,11 @@ fn scan_place(bus u8, place u8, bridge &pci.PCIDevice) int {
 		if !pci.function_answers(bus, place, function) {
 			continue
 		}
-		known := pci.record_at(bus, place, function)
-		if known != unsafe { nil } && known.present() && of_pci(known) != unsafe { nil } {
+		known := unsafe { pci.record_at(bus, place, function) }
+		if known != unsafe { nil } && known.present() && unsafe { of_pci(known) } != unsafe { nil } {
 			continue
 		}
-		record := pci.adopt_function(bus, place, function, parent)
+		record := unsafe { pci.adopt_function(bus, place, function, parent) }
 		if record == unsafe { nil } {
 			continue
 		}
@@ -255,7 +255,7 @@ fn scan_place(bus u8, place u8, bridge &pci.PCIDevice) int {
 			C.kprintf(c'devcore: the bridge that arrived at %llx:%llx.%llx is not set up; nothing behind it will be found\n',
 				u64(bus), u64(place), u64(arrivals[i].function))
 		}
-		if add_pci(arrivals[i]) != unsafe { nil } {
+		if unsafe { add_pci(arrivals[i]) } != unsafe { nil } {
 			added++
 		}
 	}
@@ -298,7 +298,7 @@ fn (mut slot Slot) empty_bus(orderly bool) int {
 // write to a `remove` file, cannot then free it under this one.
 fn drop_function(mut record pci.PCIDevice, quiet bool) {
 	gate_enter()
-	mut dev := of_pci(record)
+	mut dev := unsafe { of_pci(record) }
 	mut released := true
 	if dev != unsafe { nil } {
 		released = remove(mut dev)
@@ -542,6 +542,7 @@ pub fn pci_eject(bus u8, place u8, done fn (context voidptr), context voidptr) b
 }
 
 // The bridge a bus hangs off; nil for the root bus, or if nobody knows.
+@[unsafe]
 fn bridge_of(bus u8) &pci.PCIDevice {
 	if bus == 0 {
 		return unsafe { nil }
@@ -604,7 +605,7 @@ fn serve_places() {
 			}
 			sleep_ms(20)
 		}
-		added := scan_place(request.bus, request.place, bridge_of(request.bus))
+		added := scan_place(request.bus, request.place, unsafe { bridge_of(request.bus) })
 		C.kprintf(c'devcore: %02llx:%02llx announced by firmware: %lld function(s) added\n',
 			u64(request.bus), u64(request.place), i64(added))
 	}

@@ -126,6 +126,7 @@ pub fn valid_name(name string) bool {
 	return true
 }
 
+@[unsafe]
 fn find_held(name string) &Image {
 	for i in 0 .. max_images {
 		if fwload_images[i] != unsafe { nil } && fwload_images[i].name == name {
@@ -220,7 +221,7 @@ fn hold(name string, preload bool) ?&Image {
 		leave()
 	}
 	fwload_stats.requests++
-	mut image := find_held(name)
+	mut image := unsafe { find_held(name) }
 	if image != unsafe { nil } {
 		if preload {
 			if image.preloaded {
@@ -311,7 +312,7 @@ pub fn drop(name string) bool {
 	defer {
 		leave()
 	}
-	mut image := find_held(name)
+	mut image := unsafe { find_held(name) }
 	if image == unsafe { nil } || !image.preloaded {
 		return false
 	}

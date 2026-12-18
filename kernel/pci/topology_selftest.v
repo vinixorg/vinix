@@ -27,7 +27,7 @@ fn topology_test_cycle() bool {
 	if status != topology_ok || snapshot == unsafe { nil } { return false }
 	mut valid := snapshot.function_count() == u32(scanned_devices.len)
 	budget := 1 + snapshot.bus_count() + snapshot.function_count()
-	mut function := snapshot.first_function()
+	mut function := unsafe { snapshot.first_function() }
 	mut index := 0
 	for function != unsafe { nil } {
 		if index >= scanned_devices.len { valid = false; break }
@@ -52,7 +52,7 @@ fn topology_test_cycle() bool {
 			if device.msi_support || device.msix_support || device.msi_offset != 0
 				|| device.msix_offset != 0 || device.msix_table_size != 0 { valid = false }
 		}
-		function = function.next_function()
+		function = unsafe { function.next_function() }
 		index++
 	}
 	// No function, bus or callback is borrowed past this destruction.

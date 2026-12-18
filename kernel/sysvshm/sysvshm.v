@@ -101,6 +101,7 @@ fn realtime_seconds() i64 {
 	return stamp.tv_sec
 }
 
+@[unsafe]
 fn find_id_unlocked(id int) &Segment {
 	for segment in segments {
 		if segment.id == id {
@@ -110,6 +111,7 @@ fn find_id_unlocked(id int) &Segment {
 	return unsafe { nil }
 }
 
+@[unsafe]
 fn find_key_unlocked(key i32) &Segment {
 	for segment in segments {
 		if !segment.removed && segment.key == key {
@@ -119,6 +121,7 @@ fn find_key_unlocked(key i32) &Segment {
 	return unsafe { nil }
 }
 
+@[unsafe]
 fn find_handle_unlocked(handle voidptr) &Segment {
 	for segment in segments {
 		if voidptr(segment) == handle {
@@ -225,7 +228,7 @@ pub fn syscall_shmget(_ voidptr, key i32, size u64, flags i32) (u64, u64) {
 	segments_lock.acquire()
 
 	if key != ipc_private {
-		existing := find_key_unlocked(key)
+		existing := unsafe { find_key_unlocked(key) }
 		if existing != unsafe { nil } {
 			if flags & ipc_creat != 0 && flags & ipc_excl != 0 {
 				segments_lock.release()
@@ -307,7 +310,7 @@ pub fn syscall_shmat(_ voidptr, shmid i32, requested_address u64, flags i32) (u6
 	}
 
 	segments_lock.acquire()
-	mut segment := find_id_unlocked(shmid)
+	mut segment := unsafe { find_id_unlocked(shmid) }
 	// Linux keeps an IPC_RMID segment addressable by id until its final
 	// detach. Xorg relies on this ordering: a client marks its MIT-SHM segment
 	// for deletion before the server attaches to it.
@@ -389,7 +392,7 @@ pub fn syscall_shmdt(_ voidptr, address u64) (u64, u64) {
 		return errno.err, errno.einval
 	}
 	segments_lock.acquire()
-	valid := find_handle_unlocked(handle) != unsafe { nil }
+	valid := unsafe { find_handle_unlocked(handle) } != unsafe { nil }
 	segments_lock.release()
 	if !valid {
 		return errno.err, errno.einval
@@ -413,7 +416,7 @@ pub fn syscall_shmctl(_ voidptr, shmid i32, command i32, buffer u64) (u64, u64) 
 		return errno.err, errno.efault
 	}
 	segments_lock.acquire()
-	mut segment := find_id_unlocked(shmid)
+	mut segment := unsafe { find_id_unlocked(shmid) }
 	if segment == unsafe { nil } {
 		segments_lock.release()
 		return errno.err, errno.einval

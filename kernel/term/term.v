@@ -94,6 +94,7 @@ pub fn select_framebuffer(prefer_external bool) bool {
 	return framebuffer_selected
 }
 
+@[unsafe]
 fn selected_framebuffer() &limine.LimineFramebuffer {
 	if !framebuffer_selected && !select_framebuffer(false) {
 		return unsafe { nil }
@@ -109,7 +110,7 @@ fn selected_framebuffer() &limine.LimineFramebuffer {
 // the log says which GOP surface Vinix owns and whether external preference
 // was requested, instead of requiring a guess from the visible panel.
 pub fn report_framebuffer_selection(automatic bool) {
-	fb := selected_framebuffer()
+	fb := unsafe { selected_framebuffer() }
 	if fb == unsafe { nil } {
 		println('framebuffer: no usable GOP output')
 		return
@@ -135,7 +136,7 @@ pub fn report_framebuffer_selection(automatic bool) {
 // its fail-closed discriminator; it does not guess that an unknown surface is
 // safe to replace.
 pub fn selected_framebuffer_dimensions() (u64, u64) {
-	fb := selected_framebuffer()
+	fb := unsafe { selected_framebuffer() }
 	if fb == unsafe { nil } || !fb_address_usable(fb) {
 		return 0, 0
 	}
@@ -232,7 +233,7 @@ fn stage_color(stage u32) u32 {
 // Early boot marker that writes directly to the selected Limine framebuffer.
 // Safe to call before terminal initialisation; no allocations performed.
 pub fn early_stage_mark(stage u32) {
-	fb := selected_framebuffer()
+	fb := unsafe { selected_framebuffer() }
 	if fb == unsafe { nil } || fb.address == unsafe { nil } {
 		return
 	}
@@ -305,7 +306,7 @@ fn scale_channel(value u8, mask_size u8) u32 {
 // If it turns the fill colour, the framebuffer works and later bars are
 // meaningful. If it is black, the panel is not showing our writes.
 pub fn early_screen_fill(stage u32) {
-	fb := selected_framebuffer()
+	fb := unsafe { selected_framebuffer() }
 	if fb == unsafe { nil } || fb.address == unsafe { nil } {
 		return
 	}
@@ -351,7 +352,7 @@ __global (
 // base is that address minus the HHDM offset. Returns a zero length when there
 // is no usable framebuffer.
 pub fn framebuffer_phys_span() (u64, u64) {
-	fb := selected_framebuffer()
+	fb := unsafe { selected_framebuffer() }
 	if fb == unsafe { nil } || fb.address == unsafe { nil } || !fb_address_usable(fb) {
 		return 0, 0
 	}
@@ -373,7 +374,7 @@ pub fn initialise() {
 	if flanterm_ctx != unsafe { nil } {
 		return
 	}
-	framebuffer_tag = selected_framebuffer()
+	framebuffer_tag = unsafe { selected_framebuffer() }
 	if framebuffer_tag == unsafe { nil } || framebuffer_tag.address == unsafe { nil } {
 		framebuffer_tag = unsafe { nil }
 		return

@@ -73,7 +73,7 @@ fn trace_me() (u64, u64) {
 	mut child := task.process
 	proc.lock_table()
 	defer { proc.unlock_table() }
-	parent := proc.process_at(child.ppid)
+	parent := unsafe { proc.process_at(child.ppid) }
 	if !proc.may_trace_child_locked(parent, child) { return errno.err, errno.eperm }
 	child.threads_lock.acquire()
 	defer { child.threads_lock.release() }
@@ -96,7 +96,7 @@ fn trace_read_word(pid int, address u64, destination &u64) u64 {
 	parent := proc.current_thread().process
 	proc.lock_table()
 	defer { proc.unlock_table() }
-	mut child := proc.process_at(proc.kernel_id_locked(pid))
+	mut child := unsafe { proc.process_at(proc.kernel_id_locked(pid)) }
 	if child == unsafe { nil } { return errno.esrch }
 	child.job_lock.acquire()
 	defer { child.job_lock.release() }
@@ -124,7 +124,7 @@ fn snapshot_trace_stop(pid int, destination voidptr, read TraceStopRead) (u64, i
 	parent := proc.current_thread().process
 	proc.lock_table()
 	defer { proc.unlock_table() }
-	mut child := proc.process_at(proc.kernel_id_locked(pid))
+	mut child := unsafe { proc.process_at(proc.kernel_id_locked(pid)) }
 	if child == unsafe { nil } { return errno.esrch, 0 }
 	child.job_lock.acquire()
 	defer { child.job_lock.release() }
@@ -175,7 +175,7 @@ fn trace_write_registers(pid int, mut identity TraceStopIdentity, input &TraceRe
 	parent := proc.current_thread().process
 	proc.lock_table()
 	defer { proc.unlock_table() }
-	mut child := proc.process_at(proc.kernel_id_locked(pid))
+	mut child := unsafe { proc.process_at(proc.kernel_id_locked(pid)) }
 	if child == unsafe { nil } { return errno.esrch }
 	child.job_lock.acquire()
 	defer { child.job_lock.release() }
@@ -235,7 +235,7 @@ fn trace_setoptions(pid int, options u64) (u64, u64) {
 	parent := proc.current_thread().process
 	proc.lock_table()
 	defer { proc.unlock_table() }
-	mut child := proc.process_at(proc.kernel_id_locked(pid))
+	mut child := unsafe { proc.process_at(proc.kernel_id_locked(pid)) }
 	if child == unsafe { nil } { return errno.err, errno.esrch }
 	child.job_lock.acquire()
 	defer { child.job_lock.release() }
@@ -257,7 +257,7 @@ fn trace_geteventmsg(pid int, data u64) (u64, u64) {
 fn trace_resume(pid int, detach bool) (u64, u64) {
 	mut parent := proc.current_thread().process
 	proc.lock_table()
-	mut child := proc.process_at(proc.kernel_id_locked(pid))
+	mut child := unsafe { proc.process_at(proc.kernel_id_locked(pid)) }
 	if child == unsafe { nil } {
 		proc.unlock_table()
 		return errno.err, errno.esrch
@@ -351,7 +351,7 @@ fn trace_stop_at(address voidptr, sig int, signal_info posixtimer.SignalInfo, fo
 	proc.lock_table()
 	child.threads_lock.acquire()
 	child.job_lock.acquire()
-	parent := proc.process_at(child.ppid)
+	parent := unsafe { proc.process_at(child.ppid) }
 	if child.threads.len != 1 || task.tid != child.pid
 		|| !proc.may_trace_child_locked(parent, child)
 		|| parent.accounting_id != child.tracer_id {

@@ -44,7 +44,7 @@ fn unmount_paths_in_use(entry &Mount) bool {
 	proc.lock_table()
 	defer { proc.unlock_table() }
 	for pid := 1; pid < proc.max_pid; pid++ {
-		mut owner := proc.process_at(pid)
+		mut owner := unsafe { proc.process_at(pid) }
 		if owner == unsafe { nil } || owner.exit_published { continue }
 		if !owner.fs_lock.test_and_acquire() { return true }
 		// Executables retain the loader's actual attachment, even after a

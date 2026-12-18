@@ -168,6 +168,7 @@ fn number_special_node(mut res resource.Resource, parent &VFSNode) {
 }
 
 // The device the kernel published under `name`, or nil.
+@[unsafe]
 fn device_by_name(name string) &resource.Resource {
 	if unsafe { devtmpfs_root == 0 } || devtmpfs_root.children == unsafe { nil } {
 		return unsafe { nil }
@@ -185,6 +186,7 @@ fn device_by_name(name string) &resource.Resource {
 // The device the kernel published with the number `rdev`, of the kind
 // (character or block) `kind` is, or nil. Looked for in /dev and one level
 // of directories below it, where /dev/dri/card0 is.
+@[unsafe]
 fn device_by_number(kind u32, rdev u64) &resource.Resource {
 	if unsafe { devtmpfs_root == 0 } {
 		return unsafe { nil }
@@ -192,6 +194,7 @@ fn device_by_number(kind u32, rdev u64) &resource.Resource {
 	return find_device_number(devtmpfs_root, kind, rdev, 1)
 }
 
+@[unsafe]
 fn find_device_number(directory &VFSNode, kind u32, rdev u64, depth int) &resource.Resource {
 	if directory.children == unsafe { nil } {
 		return unsafe { nil }
@@ -219,16 +222,16 @@ fn find_device_number(directory &VFSNode, kind u32, rdev u64, depth int) &resour
 // /dev/zero:/dev/myzero` -- leads to the device with its number instead,
 // which the runtime took from the host's node.
 fn make_device_node(mut parent VFSNode, name string, mode u32, rdev u64) ?&VFSNode {
-	mut backing := device_by_name(name)
+	mut backing := unsafe { device_by_name(name) }
 	// 0/0 is no device: it is what an overlay whiteout is made as.
 	if backing == unsafe { nil } && rdev != 0 {
-		backing = device_by_number(mode & stat.ifmt, rdev)
+		backing = unsafe { device_by_number(mode & stat.ifmt, rdev) }
 	}
 	if backing == unsafe { nil } {
 		// A device Vinix does not have. /dev/null stands in: writes are
 		// discarded and reads give EOF, which is what an unbacked device node
 		// in a container is least likely to be harmed by.
-		fallback := device_by_name('null')
+		fallback := unsafe { device_by_name('null') }
 		if fallback == unsafe { nil } {
 			errno.set(errno.enodev)
 			return none

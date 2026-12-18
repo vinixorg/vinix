@@ -17,6 +17,7 @@ __global (
 	domainname_lock klock.Lock
 )
 
+@[unsafe]
 fn uts_namespace() &proc.Namespace {
 	current := proc.current_thread()
 	if current == unsafe { nil } || unsafe { current.process == nil } {
@@ -32,12 +33,12 @@ fn uts_namespace() &proc.Namespace {
 // Whether the caller has a UTS namespace of its own, as every container a
 // runtime starts does.
 pub fn in_own_uts_namespace() bool {
-	return uts_namespace() != unsafe { nil }
+	return unsafe { uts_namespace() } != unsafe { nil }
 }
 
 // The caller's hostname, as uname(2) reports it.
 pub fn hostname_text() string {
-	ns := uts_namespace()
+	ns := unsafe { uts_namespace() }
 	if ns != unsafe { nil } {
 		return ns.hostname
 	}
@@ -48,7 +49,7 @@ pub fn hostname_text() string {
 }
 
 pub fn domainname_text() string {
-	ns := uts_namespace()
+	ns := unsafe { uts_namespace() }
 	if ns != unsafe { nil } {
 		return ns.domainname
 	}
@@ -75,7 +76,7 @@ pub fn syscall_sethostname(_ voidptr, name charptr, len u64) (u64, u64) {
 		return errno.err, errno.eperm
 	}
 	text := copy_name_from_user(name, len) or { return errno.err, errno.get() }
-	mut ns := uts_namespace()
+	mut ns := unsafe { uts_namespace() }
 	if ns != unsafe { nil } {
 		ns.hostname = text
 		return 0, 0
@@ -96,7 +97,7 @@ pub fn syscall_setdomainname(_ voidptr, name charptr, len u64) (u64, u64) {
 		return errno.err, errno.eperm
 	}
 	text := copy_name_from_user(name, len) or { return errno.err, errno.get() }
-	mut ns := uts_namespace()
+	mut ns := unsafe { uts_namespace() }
 	if ns != unsafe { nil } {
 		ns.domainname = text
 		return 0, 0
@@ -120,7 +121,7 @@ pub fn syscall_setdomainname(_ voidptr, name charptr, len u64) (u64, u64) {
 // allocates there, and uname(2) left that copy behind on every call.
 pub fn copy_hostname(destination u64) {
 	unsafe { C.memset(voidptr(destination), 0, uts_name_len) }
-	if uts_namespace() != unsafe { nil } || hostname[0] == 0 {
+	if unsafe { uts_namespace() } != unsafe { nil } || hostname[0] == 0 {
 		text := hostname_text()
 		unsafe { C.memcpy(voidptr(destination), text.str, text.len) }
 		return
@@ -130,7 +131,7 @@ pub fn copy_hostname(destination u64) {
 
 pub fn copy_domainname(destination u64) {
 	unsafe { C.memset(voidptr(destination), 0, uts_name_len) }
-	if uts_namespace() != unsafe { nil } {
+	if unsafe { uts_namespace() } != unsafe { nil } {
 		text := domainname_text()
 		unsafe { C.memcpy(voidptr(destination), text.str, text.len) }
 		return

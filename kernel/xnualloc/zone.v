@@ -249,6 +249,7 @@ pub fn (mut z Zone) zcram(mut p ZoneChunk) bool {
 	return true
 }
 
+@[unsafe]
 pub fn (mut z Zone) zone_element_resolve(addr u64) &ZoneChunk {
 	if z.resolve != unsafe { nil } {
 		p := z.resolve(addr)
@@ -274,6 +275,7 @@ pub fn (mut z Zone) zone_element_resolve(addr u64) &ZoneChunk {
 	return unsafe { nil }
 }
 
+@[unsafe]
 fn (z &Zone) zone_element_resolve_from(head &ZoneChunk, addr u64) &ZoneChunk {
 	unsafe {
 		mut p := head
@@ -345,7 +347,7 @@ pub fn (mut z Zone) zalloc_import(out &u64, n u32, rr &u16) bool {
 // Extra client-live bitmap prevents accepting a second free into a cache.
 // It does not detect stale pointers after the slot is reallocated.
 pub fn (mut z Zone) zone_mark_valid(addr u64) bool {
-	mut p := z.zone_element_resolve(addr)
+	mut p := unsafe { z.zone_element_resolve(addr) }
 	if p == unsafe { nil } {
 		return false
 	}
@@ -362,7 +364,7 @@ pub fn (mut z Zone) zone_mark_valid(addr u64) bool {
 }
 
 pub fn (mut z Zone) zone_mark_invalid(addr u64) bool {
-	mut p := z.zone_element_resolve(addr)
+	mut p := unsafe { z.zone_element_resolve(addr) }
 	if p == unsafe { nil } {
 		return false
 	}
@@ -382,7 +384,7 @@ pub fn (mut z Zone) zone_mark_invalid(addr u64) bool {
 // Translation of zfree_drop. Caller has already invalidated the client
 // object or is returning a never-exposed reserved object during cache drain.
 pub fn (mut z Zone) zfree_drop(addr u64) bool {
-	mut p := z.zone_element_resolve(addr)
+	mut p := unsafe { z.zone_element_resolve(addr) }
 	if p == unsafe { nil } || p.reserved == 0 {
 		return false
 	}
@@ -409,6 +411,7 @@ pub fn (mut z Zone) zfree_drop(addr u64) bool {
 
 // Adapted zone_reclaim_chunk: detach metadata and account under the lock;
 // the adapter MUST release backing after unlocking and never touch it again.
+@[unsafe]
 pub fn (mut z Zone) zone_reclaim_chunk() &ZoneChunk {
 	mut p := z.empty
 	if p == unsafe { nil } {
@@ -557,7 +560,7 @@ fn (mut z Zone) zfree_cached_trim(mut c CpuCache) bool {
 // Call after zone_mark_invalid AND any poison/zero operation. The split
 // interface ensures no object is published before the adapter sanitizes it.
 pub fn (mut z Zone) zfree_ext(addr u64, cache &CpuCache) bool {
-	p := z.zone_element_resolve(addr)
+	p := unsafe { z.zone_element_resolve(addr) }
 	if p == unsafe { nil } {
 		return false
 	}

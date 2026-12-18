@@ -821,6 +821,7 @@ fn quarantine_reaped(p &Process) {
 
 // A pinned table lookup remains valid after dropping pid_lock. If the bounded
 // quarantine replaces its slot, the last pin takes responsibility for freeing.
+@[unsafe]
 pub fn pin_process_at(pid int) &Process {
 	if pid <= 0 || pid >= max_pid { return unsafe { nil } }
 	pid_lock.acquire()
@@ -830,6 +831,7 @@ pub fn pin_process_at(pid int) &Process {
 	return process
 }
 
+@[unsafe]
 pub fn pin_next_group_member(pgid int, sid int, after int) &Process {
 	pid_lock.acquire()
 	defer { pid_lock.release() }
@@ -894,7 +896,7 @@ pub fn cpu_clock_ns(id int, per_thread bool, now_ns u64) ?u64 {
 		if id == 0 || id == current.tid {
 			return thread_cpu_time(current, now_ns)
 		}
-		t := get_thread(id)
+		t := unsafe { get_thread(id) }
 		if t == unsafe { nil } {
 			return none
 		}
@@ -911,7 +913,7 @@ pub fn cpu_clock_ns(id int, per_thread bool, now_ns u64) ?u64 {
 	}
 	lock_table()
 	defer { unlock_table() }
-	p := process_at(id)
+	p := unsafe { process_at(id) }
 	if p == unsafe { nil } {
 		return none
 	}
@@ -966,6 +968,7 @@ pub fn unlock_table() {
 
 // process_at answers with the process holding `pid`, or nil. The caller must
 // hold the table lock.
+@[unsafe]
 pub fn process_at(pid int) &Process {
 	if pid <= 0 || pid >= max_pid {
 		return unsafe { nil }
@@ -1294,7 +1297,7 @@ pub fn copy_process_identity(identity ProcessIdentity, user_namespace &Namespace
 	} else {
 		0
 	}
-	process := process_at(identity.pid)
+	process := unsafe { process_at(identity.pid) }
 	if process == unsafe { nil } || process.kernel_owner.generation != identity.generation {
 		return pid, visible_id(user_namespace, 0, false), false
 	}
@@ -1313,7 +1316,7 @@ fn copy_command(process &Process, task &Thread, destination voidptr) {
 pub fn process_program(pid int) string {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		return ''
 	}
@@ -1323,7 +1326,7 @@ pub fn process_program(pid int) string {
 pub fn process_command(pid int) string {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		return ''
 	}
@@ -1339,7 +1342,7 @@ pub fn process_command(pid int) string {
 pub fn thread_command(pid int, tid int) string {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		return ''
 	}
@@ -1365,7 +1368,7 @@ const limit_units = ['seconds', 'bytes', 'bytes', 'bytes', 'bytes', 'bytes', 'pr
 // Linux prints them in, which readers cut the file up by.
 pub fn process_limits_text(pid int) string {
 	lock_table()
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		unlock_table()
 		return ''
@@ -1418,7 +1421,7 @@ fn add_limit_value(mut text lib.Text, value u64) {
 pub fn session_leader_alive(sid int) bool {
 	lock_table()
 	defer { unlock_table() }
-	p := process_at(sid)
+	p := unsafe { process_at(sid) }
 	return p != unsafe { nil } && !p.exiting && p.sid == sid
 }
 
@@ -1426,7 +1429,7 @@ pub fn session_leader_alive(sid int) bool {
 pub fn process_auxv(pid int) []u8 {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } || !may_inspect_locked(process) {
 		return []u8{}
 	}
@@ -1438,7 +1441,7 @@ pub fn thread_ids(pid int) []int {
 	mut ids := []int{}
 	lock_table()
 	defer { unlock_table() }
-	mut process := process_at(pid)
+	mut process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		return ids
 	}
@@ -1492,7 +1495,7 @@ pub fn directory_in_use(directory voidptr) bool {
 	lock_table()
 	defer { unlock_table() }
 	for pid := 1; pid < max_pid; pid++ {
-		process := process_at(pid)
+		process := unsafe { process_at(pid) }
 		if process == unsafe { nil } {
 			continue
 		}
@@ -1567,7 +1570,7 @@ fn dump_threads() {
 	}
 	defer { unlock_table() }
 	for pid := 1; pid < max_pid; pid++ {
-		process := process_at(pid)
+		process := unsafe { process_at(pid) }
 		if process == unsafe { nil } {
 			continue
 		}
@@ -1613,7 +1616,7 @@ fn dump_threads() {
 pub fn process_stat_line(pid int, tid int, viewer &Namespace) string {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		return ''
 	}
@@ -1644,7 +1647,7 @@ pub fn process_stat_line(pid int, tid int, viewer &Namespace) string {
 
 	state := match task_state(process, target) { `Z` { 'Z' } `T` { 'T' } `S` { 'S' } else { 'R' } }
 	shown_pid := if tid == 0 { pid_in(process, viewer) } else { tid_in(target, viewer) }
-	shown_ppid := pid_in(process_at(process.ppid), viewer)
+	shown_ppid := pid_in(unsafe { process_at(process.ppid) }, viewer)
 	shown_pgid := pgid_in(process, viewer)
 	shown_sid := sid_in(process, viewer)
 	mut text := unsafe { &lib.Text(C.vinix_stack_alloc(sizeof(lib.Text))) }
@@ -1707,7 +1710,7 @@ fn (t &Thread) sched_or_default() SchedParams {
 pub fn process_status_text(pid int, tid int, viewer &Namespace) string {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		return ''
 	}
@@ -1724,7 +1727,7 @@ pub fn process_status_text(pid int, tid int, viewer &Namespace) string {
 	shown_pid := pid_in(process, viewer)
 	// Process status selects the leader; task status selects its own thread.
 	shown_tid := if tid == 0 { shown_pid } else { tid_in(target, viewer) }
-	shown_ppid := pid_in(process_at(process.ppid), viewer)
+	shown_ppid := pid_in(unsafe { process_at(process.ppid) }, viewer)
 	// Borrowed synchronously by formatting helpers; the owned bytes are consumed below.
 	mut text := unsafe { &lib.Text(C.vinix_stack_alloc(sizeof(lib.Text))) }
 	unsafe { *text = lib.new_text(512) }

@@ -145,7 +145,7 @@ fn do_clone(state &cpulocal.GPRState, flags u64, child_stack u64, parent_tid u64
 	}
 	// pids.max counts threads and processes alike.
 	if into_cgroup {
-		if !proc.cgroup_account_may_add_task(fs.cgroup_account_of(cgroup)) {
+		if !proc.cgroup_account_may_add_task(unsafe { fs.cgroup_account_of(cgroup) }) {
 			return errno.err, errno.eagain
 		}
 	} else if !proc.cgroup_may_add_task(proc.current_thread().process) {
@@ -201,7 +201,7 @@ fn clone_new_process(state &cpulocal.GPRState, flags u64, child_stack u64, paren
 	mut old_thread := proc.current_thread()
 	mut old_process := old_thread.process
 
-	mut new_process := sched.new_process_with_vm(old_process, unsafe { nil }, if into_cgroup { fs.cgroup_account_of(cgroup) } else { old_process.cgroup_account }, flags & clone_vm != 0) or {
+	mut new_process := sched.new_process_with_vm(old_process, unsafe { nil }, if into_cgroup { unsafe { fs.cgroup_account_of(cgroup) } } else { old_process.cgroup_account }, flags & clone_vm != 0) or {
 		return errno.err, errno.get()
 	}
 
@@ -212,7 +212,7 @@ fn clone_new_process(state &cpulocal.GPRState, flags u64, child_stack u64, paren
 	fs.fork_namespaces(mut new_process, flags)
 	if into_cgroup {
 		new_process.cgroup = cgroup
-		new_process.cgroup_account = fs.cgroup_account_of(cgroup)
+		new_process.cgroup_account = unsafe { fs.cgroup_account_of(cgroup) }
 	}
 
 	// Duplicate the descriptor table, keeping each descriptor's flags: a

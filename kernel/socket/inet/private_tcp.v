@@ -121,6 +121,7 @@ fn append_private_tcp_inventory(mut text lib.Text, network &proc.Namespace, user
 	}
 }
 
+@[unsafe]
 fn (tcp &PrivateTcp) find_binding(name LoopbackAddress, listening bool) &PrivateTcp {
 	mut candidate := unsafe { &PrivateTcp(tcp.network.net_tcp_bindings) }
 	for candidate != unsafe { nil } {
@@ -147,13 +148,13 @@ fn (mut tcp PrivateTcp) bind_name(request LoopbackAddress) int {
 			if next < udp_ephemeral_first { next = udp_ephemeral_first }
 			tcp.network.net_tcp_next_port = next + 1
 			candidate := LoopbackAddress{address: request.address, port: udp_net_port(next), family: request.family}
-			if tcp.find_binding(candidate, false) == unsafe { nil } {
+			if unsafe { tcp.find_binding(candidate, false) } == unsafe { nil } {
 				name = candidate
 				break
 			}
 		}
 		if name.port == 0 { return -int(errno.eaddrinuse) }
-	} else if tcp.find_binding(name, false) != unsafe { nil } {
+	} else if unsafe { tcp.find_binding(name, false) } != unsafe { nil } {
 		return -int(errno.eaddrinuse)
 	}
 	tcp.bound = name
@@ -210,7 +211,7 @@ fn (mut tcp PrivateTcp) connect(endpoint &C.vinix_net_endpoint) int {
 		|| (tcp.bound.port != 0 && !tcp.bound.covers(name.family, tcp.dual_stack)) {
 		return -int(errno.enetunreach)
 	}
-	mut listener := tcp.find_binding(destination, true)
+	mut listener := unsafe { tcp.find_binding(destination, true) }
 	if listener == unsafe { nil } || listener.pending >= listener.backlog {
 		return -int(errno.econnrefused)
 	}
@@ -248,6 +249,7 @@ fn (mut tcp PrivateTcp) connect(endpoint &C.vinix_net_endpoint) int {
 	return 0
 }
 
+@[unsafe]
 fn (mut tcp PrivateTcp) accept() &InetSocket {
 	mut child := tcp.first_pending
 	if child == unsafe { nil } { return unsafe { nil } }

@@ -37,7 +37,7 @@ pub fn syscall_getppid(_ voidptr) (u64, u64) {
 	defer {
 		proc.unlock_table()
 	}
-	return u64(proc.pid_in(proc.process_at(process.ppid), process.numbered_in)), 0
+	return u64(proc.pid_in(unsafe { proc.process_at(process.ppid) }, process.numbered_in)), 0
 }
 
 pub fn sendsig(_thread &proc.Thread, signal u8) {
@@ -351,7 +351,7 @@ pub fn signal_pid(pid int, signal int) {
 	if pid <= 0 || pid >= proc.max_pid || signal <= 0 || signal > 64 {
 		return
 	}
-	mut target := proc.pin_process_at(pid)
+	mut target := unsafe { proc.pin_process_at(pid) }
 	if target == unsafe { nil } { return }
 	defer { proc.unpin_process(target) }
 	if target.exiting { return }
@@ -366,7 +366,7 @@ pub fn cgroup_kill_process(pid int, signal int) {
 	if pid <= 0 || pid >= proc.max_pid {
 		return
 	}
-	mut target := proc.pin_process_at(pid)
+	mut target := unsafe { proc.pin_process_at(pid) }
 	if target == unsafe { nil } { return }
 	defer { proc.unpin_process(target) }
 	signal_process(mut target, signal)
@@ -389,7 +389,7 @@ pub fn syscall_kill(_ voidptr, pid int, signal int) (u64, u64) {
 		if global <= 0 {
 			return errno.err, errno.esrch
 		}
-		mut target := proc.pin_process_at(global)
+		mut target := unsafe { proc.pin_process_at(global) }
 		defer { if target != unsafe { nil } { proc.unpin_process(target) } }
 		if target == unsafe { nil } {
 			return errno.err, errno.esrch
@@ -425,7 +425,7 @@ pub fn syscall_kill(_ voidptr, pid int, signal int) (u64, u64) {
 	mut found := false
 	mut permitted := false
 	for i := 1; i < proc.max_pid; i++ {
-		mut target := proc.pin_process_at(i)
+		mut target := unsafe { proc.pin_process_at(i) }
 		if target == unsafe { nil } {
 			continue
 		}
@@ -483,8 +483,8 @@ fn signal_thread(tgid int, tid int, signal int) (u64, u64) {
 	// Go preempts its threads with tgkill(SIGURG) from every CPU, and those
 	// threads come and go all the time; the pin keeps a target that exits in the
 	// meantime from being freed and reused before the signal is on it.
-	viewer := proc.current_pid_namespace()
-	mut target := proc.thread_in(viewer, tid)
+	viewer := unsafe { proc.current_pid_namespace() }
+	mut target := unsafe { proc.thread_in(viewer, tid) }
 	if target == unsafe { nil } {
 		return errno.err, errno.esrch
 	}
@@ -610,10 +610,10 @@ pub fn syscall_rt_sigqueueinfo(_ voidptr, pid_word u64, signal_word u64, info_pt
 	global := proc.kernel_id_locked(local)
 	mut target := &proc.Process(unsafe { nil })
 	if global > 0 && global < proc.max_pid {
-		target = proc.process_at(global)
+		target = unsafe { proc.process_at(global) }
 		t := threads_by_tid[global]
 		if target == unsafe { nil } && t != unsafe { nil } && t.process != unsafe { nil }
-			&& voidptr(proc.process_at(t.process.pid)) == voidptr(t.process) {
+			&& voidptr(unsafe { proc.process_at(t.process.pid) }) == voidptr(t.process) {
 			target = t.process
 		}
 	}
@@ -648,8 +648,8 @@ pub fn syscall_rt_tgsigqueueinfo(_ voidptr, tgid_word u64, tid_word u64, signal_
 	if tid <= 0 || tgid <= 0 { return errno.err, errno.einval }
 	caller := proc.current_thread()
 	if forged_source(&source) && proc.own_tid(caller) != tid { return errno.err, errno.eperm }
-	viewer := proc.current_pid_namespace()
-	mut target := proc.thread_in(viewer, tid)
+	viewer := unsafe { proc.current_pid_namespace() }
+	mut target := unsafe { proc.thread_in(viewer, tid) }
 	if target == unsafe { nil } { return errno.err, errno.esrch }
 	defer { proc.unpin_thread(target) }
 	if katomic.load(&target.is_dead) || target.process == unsafe { nil }
@@ -674,7 +674,7 @@ pub fn signal_message_queue_owner(pid int, start u64, exec_count u64, signal int
 	}
 	posixtimer.lock_signal_info()
 	proc.lock_table()
-	mut target := proc.process_at(pid)
+	mut target := unsafe { proc.process_at(pid) }
 	mut changed := false
 	// Match and enqueue under the same table lock used by begin_exec_signals.
 	if target != unsafe { nil } && !target.exiting && target.start_time_ticks == start

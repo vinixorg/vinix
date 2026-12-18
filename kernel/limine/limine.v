@@ -303,6 +303,7 @@ __global (
 	}
 )
 
+@[unsafe]
 pub fn kernel_file() &LimineFile {
 	if kernel_file_req.response == unsafe { nil } {
 		return unsafe { nil }

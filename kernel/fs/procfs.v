@@ -228,7 +228,7 @@ pub fn register_net_ipv6_snapshots(tcp NetTcpNamespaceSnapshot, addresses NetTcp
 	net_if_inet6_snapshot = addresses
 }
 
-fn (this ProcFS) instantiate() &FileSystem {
+fn (this ProcFS) instantiate() ?&FileSystem {
 	// ProcFS carries no per-instance state. Its roots are cached by PID
 	// namespace, so repeated mounts use the permanent registered backend.
 	return unsafe { filesystems['procfs'] }
@@ -256,7 +256,7 @@ fn (mut this ProcFS) mount_checked(parent &VFSNode, name string, target &VFSNode
 	if procfs_inode_counter == 0 {
 		procfs_inode_counter = 1
 	}
-	view := proc.current_pid_namespace()
+	view := unsafe { proc.current_pid_namespace() }
 	if proc.numbers_own(view) {
 		for existing in procfs_views {
 			if existing.ns == voidptr(view) {
@@ -440,12 +440,12 @@ fn (mut this ProcFS) build_root(parent &VFSNode, name string, view voidptr) &VFS
 	return root
 }
 
-fn (mut this ProcFS) create(_parent &VFSNode, _name string, _mode u32) &VFSNode {
-	return unsafe { nil }
+fn (mut this ProcFS) create(_parent &VFSNode, _name string, _mode u32) ?&VFSNode {
+	return none
 }
 
-fn (mut this ProcFS) symlink(_parent &VFSNode, _dest string, _target string) &VFSNode {
-	return unsafe { nil }
+fn (mut this ProcFS) symlink(_parent &VFSNode, _dest string, _target string) ?&VFSNode {
+	return none
 }
 
 fn (mut this ProcFS) link(_parent &VFSNode, _path string, mut _old_node VFSNode) ?&VFSNode {
@@ -588,13 +588,14 @@ fn add_process_writable(mut parent VFSNode, name string, kind ProcFSKind, pid in
 fn process_root_node(pid int) &VFSNode {
 	proc.lock_table()
 	defer { proc.unlock_table() }
-	process := proc.process_at(pid)
+	process := unsafe { proc.process_at(pid) }
 	if process == unsafe { nil } || process.root_directory == unsafe { nil } {
 		return vfs_root
 	}
 	return unsafe { &VFSNode(process.root_directory) }
 }
 
+@[unsafe]
 fn process_cwd_node(pid int) &VFSNode {
 	proc.lock_table()
 	defer { proc.unlock_table() }
@@ -605,6 +606,7 @@ fn process_cwd_node(pid int) &VFSNode {
 	return unsafe { &VFSNode(process.current_directory) }
 }
 
+@[unsafe]
 fn process_exe_node(pid int) &VFSNode {
 	proc.lock_table()
 	defer { proc.unlock_table() }
@@ -1415,7 +1417,7 @@ fn process_memory(pid int) mmap.ProcessMemory {
 	defer {
 		proc.unlock_table()
 	}
-	process := proc.process_at(pid)
+	process := unsafe { proc.process_at(pid) }
 	if process == unsafe { nil } {
 		return mmap.ProcessMemory{}
 	}
@@ -1436,7 +1438,7 @@ fn maps_text(pid int, detailed bool) string {
 	// table let go of in between.
 	for _ in 0 .. 50 {
 		proc.lock_table()
-		process := proc.process_at(pid)
+		process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } || !proc.may_inspect_locked(process) {
 			proc.unlock_table()
 			return ''
@@ -1769,11 +1771,11 @@ fn procfs_lookup_refresh_locked(node &VFSNode, name string) {
 		mut link := unsafe { node.children[name] }
 		match name {
 			'exe' {
-				link.magic_target = process_exe_node(directory.pid)
+				link.magic_target = unsafe { process_exe_node(directory.pid) }
 				set_link_text(mut link, exe_link_text(directory.pid, link.magic_target))
 			}
 			'cwd' {
-				link.magic_target = process_cwd_node(directory.pid)
+				link.magic_target = unsafe { process_cwd_node(directory.pid) }
 				if link.magic_target != unsafe { nil } {
 					set_link_text(mut link, pathname(link.magic_target))
 				}
@@ -1793,6 +1795,7 @@ fn procfs_lookup_refresh_locked(node &VFSNode, name string) {
 // compact that map as soon as this lock is released. Pruned nodes receive the
 // removed-node grace period, so the copied node remains safe to reduce after
 // unlocking, including when reduction recursively follows a symlink.
+@[unsafe]
 fn lookup_child(node &VFSNode, name string) &VFSNode {
 	// /sys loses entries too, under a lock of its own.
 	if is_sysfs_resource(node.resource) {
@@ -1871,7 +1874,7 @@ fn refresh_process_directories(mut root VFSNode, view voidptr) {
 	viewer := unsafe { &proc.Namespace(view) }
 	proc.lock_table()
 	for pid := 1; pid < proc.max_pid; pid++ {
-		process := proc.process_at(pid)
+		process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } {
 			continue
 		}
@@ -1892,7 +1895,7 @@ fn refresh_process_directories(mut root VFSNode, view voidptr) {
 			if existing != unsafe { nil } && existing.children != unsafe { nil }
 				&& 'exe' in existing.children {
 				mut exe := unsafe { existing.children['exe'] }
-				set_link_text(mut exe, exe_link_text(pid, process_exe_node(pid)))
+				set_link_text(mut exe, exe_link_text(pid, unsafe { process_exe_node(pid) }))
 			}
 			unsafe { name.free() }
 			continue
@@ -1981,14 +1984,14 @@ fn add_process_entry(mut node VFSNode, pid int, name string, is_process bool) bo
 		}
 		'cwd' {
 			mut cwd_link := add_process_link(mut node, 'cwd', pid)
-			cwd_link.magic_target = process_cwd_node(pid)
+			cwd_link.magic_target = unsafe { process_cwd_node(pid) }
 			if cwd_link.magic_target != unsafe { nil } {
 				cwd_link.symlink_target = pathname(cwd_link.magic_target)
 			}
 		}
 		'exe' {
 			mut exe := add_process_link(mut node, 'exe', pid)
-			exe.magic_target = process_exe_node(pid)
+			exe.magic_target = unsafe { process_exe_node(pid) }
 			exe.symlink_target = exe_link_text(pid, exe.magic_target)
 		}
 		'fd' {
@@ -2062,7 +2065,7 @@ fn refresh_fd_directory(mut descriptors VFSNode, pid int) {
 	mut scanned := false
 	for attempt := 0; attempt < 4096 && !scanned; attempt++ {
 		proc.lock_table()
-		mut process := proc.process_at(pid)
+		mut process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } {
 			proc.unlock_table()
 			break
@@ -2115,7 +2118,7 @@ fn refresh_fd_directory(mut descriptors VFSNode, pid int) {
 		// way what the links lead to may be gone: a closed file's node is
 		// freed some seconds on. The listing goes if the process has, and the
 		// links stop leading anywhere otherwise, until the next lookup here.
-		if proc.process_at(pid) == unsafe { nil } {
+		if unsafe { proc.process_at(pid) } == unsafe { nil } {
 			prune_directories(mut descriptors, live)
 			return
 		}
@@ -2169,7 +2172,7 @@ fn refresh_fdinfo_directory(mut infos VFSNode, pid int) {
 	mut scanned := false
 	for attempt := 0; attempt < 4096 && !scanned; attempt++ {
 		proc.lock_table()
-		mut process := proc.process_at(pid)
+		mut process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } {
 			proc.unlock_table()
 			break
@@ -2199,7 +2202,7 @@ fn refresh_fdinfo_directory(mut infos VFSNode, pid int) {
 		proc.unlock_table()
 	}
 	if !scanned {
-		if proc.process_at(pid) == unsafe { nil } {
+		if unsafe { proc.process_at(pid) } == unsafe { nil } {
 			prune_directories(mut infos, live)
 		}
 		return
@@ -2226,7 +2229,7 @@ fn refresh_fdinfo_directory(mut infos VFSNode, pid int) {
 fn fdinfo_descriptor_open(pid int, fdnum int) bool {
 	for attempt := 0; attempt < 4096; attempt++ {
 		proc.lock_table()
-		mut process := proc.process_at(pid)
+		mut process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } {
 			proc.unlock_table()
 			return false
@@ -2247,7 +2250,7 @@ fn fdinfo_descriptor_open(pid int, fdnum int) bool {
 fn procfs_pin_descriptor(pid int, fdnum int) ?&file.FD {
 	for _ in 0 .. 4096 {
 		proc.lock_table()
-		mut process := proc.process_at(pid)
+		mut process := unsafe { proc.process_at(pid) }
 		if process == unsafe { nil } {
 			proc.unlock_table()
 			errno.set(errno.enoent)
@@ -2363,7 +2366,7 @@ fn procfs_follow_error(node &VFSNode) u64 {
 	if link.kind != .symlink || link.pid == 0 { return 0 }
 	proc.lock_table()
 	defer { proc.unlock_table() }
-	target := proc.process_at(link.pid)
+	target := unsafe { proc.process_at(link.pid) }
 	if target == unsafe { nil } { return errno.enoent }
 	return if proc.may_inspect_locked(target) { u64(0) } else { errno.eacces }
 }

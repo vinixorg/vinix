@@ -149,7 +149,7 @@ __global (
 const max_extra_nameservers = 2
 
 pub fn initialise() {
-	kernel_file := limine.kernel_file()
+	kernel_file := unsafe { limine.kernel_file() }
 	if kernel_file != unsafe { nil } && kernel_file.cmdline != unsafe { nil } {
 		cmdline := unsafe { tos2(&u8(kernel_file.cmdline)) }
 		profile := ipv4profile.boot_profile(cmdline)
@@ -643,7 +643,6 @@ fn new_with_handle(handle &C.vinix_socket, socktype int, protocol int, family in
 		family:   family
 		socktype: socktype
 		protocol: protocol
-		family: family
 	}
 	socket.stat.mode = stat.ifsock | 0o777
 	if !register(mut socket) {
@@ -1099,7 +1098,7 @@ fn (mut this InetSocket) accept(handle voidptr) ?&resource.Resource {
 			return none
 		}
 		if this.private_tcp != unsafe { nil } {
-			mut child := this.private_tcp.accept()
+			mut child := unsafe { this.private_tcp.accept() }
 			this.refresh_status()
 			generation := event.generation(mut this.event)
 			net_lock.release()

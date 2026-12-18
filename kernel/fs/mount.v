@@ -142,6 +142,7 @@ fn init_mount_tables() {
 	initial_mount_table.mounts.flags |= .noslices
 }
 
+@[unsafe]
 fn calling_process() &proc.Process {
 	thr := proc.current_thread()
 	if thr == unsafe { nil } {
@@ -151,7 +152,7 @@ fn calling_process() &proc.Process {
 }
 
 fn table_of(process &proc.Process) &MountTable {
-	ns := proc.mount_namespace_of(process)
+	ns := unsafe { proc.mount_namespace_of(process) }
 	if ns == unsafe { nil } || ns.data == unsafe { nil } {
 		return initial_mount_table
 	}
@@ -174,13 +175,13 @@ fn calling_root() &VFSNode {
 	if task != unsafe { nil } && task.resolve_root != unsafe { nil } {
 		return unsafe { &VFSNode(task.resolve_root) }
 	}
-	return process_root(calling_process())
+	return process_root(unsafe { calling_process() })
 }
 
 // What is mounted on `node` for the calling process, or nil.
 fn mount_of(node &VFSNode) &VFSNode {
 	if node.ns_mounts > 0 {
-		mut table := table_of(calling_process())
+		mut table := table_of(unsafe { calling_process() })
 		if !table.initial {
 			key := u64(voidptr(node))
 			table.lock.acquire()
@@ -407,6 +408,7 @@ pub fn release_mount_table(mut table MountTable) {
 
 // The node a mount root stands for in the caller's namespace: the one it
 // covers. Nil for anything that is not the root of a mount here.
+@[unsafe]
 fn covered_by(node &VFSNode) &VFSNode {
 	if !node.mount_root {
 		return unsafe { nil }
@@ -430,7 +432,7 @@ fn is_calling_root(node &VFSNode) bool {
 	if voidptr(node) == voidptr(root) {
 		return true
 	}
-	top := reduce_node_bounded(root, false, 0, false)
+	top := unsafe { reduce_node_bounded(root, false, 0, false) }
 	return top != unsafe { nil } && voidptr(node) == voidptr(top)
 }
 
@@ -442,7 +444,7 @@ fn logical_parent(node &VFSNode) &VFSNode {
 		if is_calling_root(current) {
 			return current
 		}
-		covered := covered_by(current)
+		covered := unsafe { covered_by(current) }
 		if covered == unsafe { nil } {
 			break
 		}
@@ -457,7 +459,7 @@ fn logical_parent(node &VFSNode) &VFSNode {
 // The path of `node` as seen from `root`, or none when it cannot be reached
 // from there at all.
 pub fn path_from_root(node &VFSNode, root &VFSNode) ?string {
-	top := reduce_node_bounded(root, false, 0, false)
+	top := unsafe { reduce_node_bounded(root, false, 0, false) }
 	// The nodes, not their names: freeing a []string frees every string in
 	// it, and these are the nodes' own names. Sized so that pushing does not
 	// grow it, since a grown array leaves its old buffer behind here.
@@ -480,7 +482,7 @@ pub fn path_from_root(node &VFSNode, root &VFSNode) ?string {
 			}
 			return join_path(components)
 		}
-		covered := covered_by(current)
+		covered := unsafe { covered_by(current) }
 		if covered != unsafe { nil } {
 			current = covered
 			continue
@@ -564,7 +566,7 @@ pub fn syscall_mount(_ voidptr, src charptr, tgt charptr, fs_type charptr, mount
 }
 
 fn calling_directory() &VFSNode {
-	directory := proc.current_directory_of(calling_process())
+	directory := proc.current_directory_of(unsafe { calling_process() })
 	if directory == unsafe { nil } {
 		return vfs_root
 	}
@@ -575,7 +577,7 @@ fn mount_request(parent &VFSNode, source string, target string, fstype string, _
 	flags := (_flags & ~ms_wxallowed) | if mount_option_present(options, 'wxallowed') {
 		ms_wxallowed
 	} else { u64(0) }
-	if !proc.is_initial_namespace(calling_process().ns.user) {
+	if !proc.is_initial_namespace(unsafe { calling_process() }.ns.user) {
 		user_namespace_mount_allowed(fstype, flags, options)?
 	}
 	if flags & ms_remount != 0 {
@@ -601,7 +603,7 @@ fn validate_mount_propagation(parent &VFSNode, target string, flags u64) ? {
 	defer { vfs_lock.release() }
 	identity := unsafe { &lib.MountContext(C.vinix_stack_alloc(sizeof(lib.MountContext))) }
 	node := get_node_and_mount(parent, target, true, identity)?
-	entry := namespace_mount(lib.mount_context_top(identity))
+	entry := unsafe { namespace_mount(lib.mount_context_top(identity)) }
 	type_flags := flags & ~(ms_rec | ms_silent)
 	// A retained path may name a detached tree. Propagation requires a mounted
 	// root; ordinary directories and files cannot stand in for that root.
@@ -663,7 +665,7 @@ fn new_mount(parent &VFSNode, source string, target string, fstype string, flags
 		raw_specifier = template != unsafe { nil } && template is MountSpecifier
 	}
 	if source.len != 0 && kind !in pseudo_filesystems && !raw_specifier {
-		_, source_node, _ = walk_path(parent, source, 0, true)
+		_, source_node, _ = unsafe { walk_path(parent, source, 0, true) }
 		if voidptr(source_node) == unsafe { nil } {
 			errno.set(errno.enoent)
 			return none
@@ -697,7 +699,7 @@ fn new_mount(parent &VFSNode, source string, target string, fstype string, flags
 		errno.set(errno.enoent)
 		return none
 	}
-	requester := calling_process()
+	requester := unsafe { calling_process() }
 	mut table := table_of(requester)
 	require_mount_destination(mut table, target_mount, voidptr(target_node) == voidptr(vfs_root))?
 	if volume_mount_node(target_node) { errno.set(errno.ebusy); return none }
@@ -772,7 +774,7 @@ fn new_mount(parent &VFSNode, source string, target string, fstype string, flags
 	} else {
 		// Reserve on the actual template before instantiate reads backing
 		// metadata or allocates an instance. EXT2 clones this exact device.
-		mut template := if kind in ['ext2', 'ext4'] { block_filesystem(kind, source_node) } else { unsafe { filesystems[kind] } }
+		mut template := if kind in ['ext2', 'ext4'] { unsafe { block_filesystem(kind, source_node) } } else { unsafe { filesystems[kind] } }
 		if kind in ['ext2', 'ext4'] {
 			block_token = begin_block_device_mount(source_node) or {
 				unsafe { basename.free() }
@@ -802,7 +804,7 @@ fn new_mount(parent &VFSNode, source string, target string, fstype string, flags
 				return none
 			}
 		}
-		mut f_sys := unsafe { template.instantiate() }
+		mut f_sys := template.instantiate() or { unsafe { nil } }
 		if f_sys == unsafe { nil } {
 			unsafe { basename.free() }
 			return none
@@ -830,7 +832,7 @@ fn new_mount(parent &VFSNode, source string, target string, fstype string, flags
 	if kind == 'tmpfs' {
 		// As on Linux, a new tmpfs belongs to whoever mounted it: a sandbox
 		// mounting one in its own user namespace has to populate it.
-		mounter := calling_process()
+		mounter := unsafe { calling_process() }
 		if mounter != unsafe { nil } && mount_node.resource != unsafe { nil } {
 			mount_node.resource.stat.uid = mounter.fsuid
 			mount_node.resource.stat.gid = mounter.fsgid
@@ -936,7 +938,7 @@ fn mount_devpts(parent &VFSNode, target string, flags u64, options string) ? {
 		errno.set(errno.enotdir)
 		return none
 	}
-	mut table := table_of(calling_process())
+	mut table := table_of(unsafe { calling_process() })
 	require_mount_destination(mut table, target_mount, false)?
 	vfs_lock.release()
 	resolving = false
@@ -962,8 +964,8 @@ fn bind_mount(parent &VFSNode, source string, target string, flags u64) ? {
 	defer { vfs_lock.release() }
 	source_mount := unsafe { &lib.MountContext(C.vinix_stack_alloc(sizeof(lib.MountContext))) }
 	source_node := get_node_and_mount(parent, source, true, source_mount)?
-	mut table := table_of(calling_process())
-	source_entry := attached_namespace_mount(mut table, lib.mount_context_top(source_mount))
+	mut table := table_of(unsafe { calling_process() })
+	source_entry := unsafe { attached_namespace_mount(mut table, lib.mount_context_top(source_mount)) }
 	if source_entry == unsafe { nil } {
 		errno.set(errno.einval)
 		return none
@@ -1039,7 +1041,7 @@ fn mount_path_beneath_locked(table &MountTable, node &VFSNode, entry &Mount,
 		current_node = current_entry.covered
 		identity := lib.mount_context_top(&current_entry.parent)
 		current_entry.lock.release()
-		current_entry = mount_by_route_locked(table, identity, false)
+		current_entry = unsafe { mount_by_route_locked(table, identity, false) }
 	}
 	return false
 }
@@ -1050,7 +1052,7 @@ fn mount_path_beneath_locked(table &MountTable, node &VFSNode, entry &Mount,
 // read-only in a container, after runc remounts its rootfs with MS_RDONLY,
 // and writable for the daemon outside.
 fn in_read_only_mount(node &VFSNode) bool {
-	mut table := table_of(calling_process())
+	mut table := table_of(unsafe { calling_process() })
 	if table == unsafe { nil } {
 		return false
 	}
@@ -1075,6 +1077,7 @@ fn in_read_only_mount(node &VFSNode) bool {
 
 // Mount objects remain permanent. Copy their parent identity under the entry
 // lock, then release it before namespace lookup takes the table lock.
+@[unsafe]
 fn mount_parent_in_namespace(mut table MountTable, _entry &Mount) (&Mount, bool) {
 	mut entry := unsafe { _entry }
 	entry.lock.acquire()
@@ -1092,7 +1095,7 @@ fn pivot_parent(mut table MountTable, _entry &Mount, old_entry &Mount,
 	new_entry &Mount, put_entry &Mount) (&Mount, bool) {
 	if _entry.id == old_entry.id { return put_entry, true }
 	mut entry := unsafe { if _entry.id == new_entry.id { old_entry } else { _entry } }
-	return mount_parent_in_namespace(mut table, entry)
+	return unsafe { mount_parent_in_namespace(mut table, entry) }
 }
 
 fn pivot_context(mut table MountTable, _entry &Mount, old_entry &Mount,
@@ -1189,12 +1192,13 @@ fn mount_descends_locked(table &MountTable, _entry &Mount, ancestor &Mount) bool
 		entry.lock.acquire()
 		identity := lib.mount_context_top(&entry.parent)
 		entry.lock.release()
-		entry = mount_by_route_locked(table, identity, true)
+		entry = unsafe { mount_by_route_locked(table, identity, true) }
 		if entry == unsafe { nil } { return false }
 	}
 	return false
 }
 
+@[unsafe]
 fn mount_by_route_locked(table &MountTable, identity voidptr, include_detached bool) &Mount {
 	if identity == unsafe { nil } { return unsafe { nil } }
 	id := unsafe { &Mount(identity) }.id
@@ -1214,7 +1218,7 @@ fn mount_by_route_locked(table &MountTable, identity voidptr, include_detached b
 // Called under vfs_lock before changing either attachment. Saved cwd/fd routes
 // can predate reparenting, so follow current namespace parents by stable id.
 fn validate_mount_move(mut table MountTable, entry &Mount, target_mount &lib.MountContext) ? {
-	mut ancestor := attached_namespace_mount(mut table, lib.mount_context_top(target_mount))
+	mut ancestor := unsafe { attached_namespace_mount(mut table, lib.mount_context_top(target_mount)) }
 	if ancestor == unsafe { nil } {
 		errno.set(mount_destination_error(mut table, lib.mount_context_top(target_mount)))
 		return none
@@ -1225,7 +1229,7 @@ fn validate_mount_move(mut table MountTable, entry &Mount, target_mount &lib.Mou
 		if ancestor == unsafe { nil } { break }
 		if ancestor.id == entry.id { errno.set(errno.eloop); return none }
 		destination_depth++
-		next, valid := mount_parent_in_namespace(mut table, ancestor)
+		next, valid := unsafe { mount_parent_in_namespace(mut table, ancestor) }
 		if !valid { errno.set(errno.einval); return none }
 		ancestor = next
 	}
@@ -1256,7 +1260,7 @@ fn validate_mount_move(mut table MountTable, entry &Mount, target_mount &lib.Mou
 				break
 			}
 			depth++
-			next, valid := mount_parent_in_namespace(mut table, current)
+			next, valid := unsafe { mount_parent_in_namespace(mut table, current) }
 			if !valid { errno.set(errno.einval); return none }
 			current = next
 		}
@@ -1268,8 +1272,8 @@ fn move_mount(parent &VFSNode, source string, target string) ? {
 	defer { vfs_lock.release() }
 	source_mount := unsafe { &lib.MountContext(C.vinix_stack_alloc(sizeof(lib.MountContext))) }
 	source_root := get_node_and_mount(parent, source, true, source_mount)?
-	mut table := table_of(calling_process())
-	entry := attached_namespace_mount(mut table, lib.mount_context_top(source_mount))
+	mut table := table_of(unsafe { calling_process() })
+	entry := unsafe { attached_namespace_mount(mut table, lib.mount_context_top(source_mount)) }
 	if entry == unsafe { nil } || entry.detached || voidptr(entry.root) != voidptr(source_root) || entry.locked {
 		errno.set(errno.einval)
 		return none
@@ -1320,8 +1324,8 @@ fn remount(parent &VFSNode, target string, flags u64, options string) ? {
 	defer { vfs_lock.release() }
 	identity := unsafe { &lib.MountContext(C.vinix_stack_alloc(sizeof(lib.MountContext))) }
 	node := get_node_and_mount(parent, target, true, identity)?
-	mut table := table_of(calling_process())
-	mut entry := attached_namespace_mount(mut table, lib.mount_context_top(identity))
+	mut table := table_of(unsafe { calling_process() })
+	mut entry := unsafe { attached_namespace_mount(mut table, lib.mount_context_top(identity)) }
 	if entry == unsafe { nil } || voidptr(entry.root) != voidptr(node) {
 		errno.set(errno.einval)
 		return none
@@ -1379,8 +1383,8 @@ fn unmount(parent &VFSNode, target string, flags u64) ? {
 	defer { vfs_lock.release() }
 	identity := unsafe { &lib.MountContext(C.vinix_stack_alloc(sizeof(lib.MountContext))) }
 	node := get_node_and_mount(parent, target, flags & umount_nofollow == 0, identity)?
-	mut table := table_of(calling_process())
-	mut entry := attached_namespace_mount(mut table, lib.mount_context_top(identity))
+	mut table := table_of(unsafe { calling_process() })
+	mut entry := unsafe { attached_namespace_mount(mut table, lib.mount_context_top(identity)) }
 	if entry == unsafe { nil } || voidptr(entry.root) != voidptr(node) || entry.locked {
 		errno.set(errno.einval)
 		return none
@@ -1466,7 +1470,7 @@ pub fn syscall_chroot(_ voidptr, _path charptr) (u64, u64) {
 		return errno.err, errno.enotdir
 	}
 	check_access(node, access_exec, true) or { return errno.err, errno.get() }
-	mut process := calling_process()
+	mut process := unsafe { calling_process() }
 	proc.set_root_fs(mut process, voidptr(node), identity)
 	return 0, 0
 }
@@ -1509,7 +1513,7 @@ pub fn syscall_pivot_root(_ voidptr, _new_root charptr, _put_old charptr) (u64, 
 		return errno.err, errno.enotdir
 	}
 
-	mut process := calling_process()
+	mut process := unsafe { calling_process() }
 	old_mount := unsafe { &lib.MountContext(C.vinix_stack_alloc(sizeof(lib.MountContext))) }
 	old_directory := proc.snapshot_root_directory(process, old_mount)
 	old_root := if old_directory == unsafe { nil } { vfs_root } else { unsafe { &VFSNode(old_directory) } }
@@ -1519,9 +1523,9 @@ pub fn syscall_pivot_root(_ voidptr, _new_root charptr, _put_old charptr) (u64, 
 	bootstrap_root := old_mount.depth == 1
 	mut table := table_of(process)
 	require_mount_destination(mut table, put_mount, false) or { return errno.err, errno.get() }
-	old_entry := attached_namespace_mount(mut table, lib.mount_context_top(old_mount))
-	new_entry := attached_namespace_mount(mut table, lib.mount_context_top(new_mount))
-	put_entry := attached_namespace_mount(mut table, lib.mount_context_top(put_mount))
+	old_entry := unsafe { attached_namespace_mount(mut table, lib.mount_context_top(old_mount)) }
+	new_entry := unsafe { attached_namespace_mount(mut table, lib.mount_context_top(new_mount)) }
+	put_entry := unsafe { attached_namespace_mount(mut table, lib.mount_context_top(put_mount)) }
 	if old_entry == unsafe { nil } || new_entry == unsafe { nil } || put_entry == unsafe { nil } {
 		return errno.err, errno.einval
 	}
@@ -1562,12 +1566,12 @@ pub fn syscall_pivot_root(_ voidptr, _new_root charptr, _put_old charptr) (u64, 
 	// old root into an already-visited PID. A busy thread list ends a partial
 	// pass: pin its process, wait outside the table lock, then restart. Updates
 	// already made are idempotent because their mount identity has changed.
-	ns := proc.mount_namespace_of(process)
+	ns := unsafe { proc.mount_namespace_of(process) }
 	for {
 		mut busy := &proc.Process(unsafe { nil })
 		proc.lock_table()
 		for pid := 1; pid < proc.max_pid; pid++ {
-			mut other := proc.process_at(pid)
+			mut other := unsafe { proc.process_at(pid) }
 			if other == unsafe { nil } { continue }
 			if voidptr(other.ns.mnt) == voidptr(ns) {
 				other.fs_lock.acquire()
@@ -1672,7 +1676,7 @@ struct VisibleMount {
 
 fn visible_mounts(pid int) []VisibleMount {
 	proc.lock_table()
-	process := proc.process_at(pid)
+	process := unsafe { proc.process_at(pid) }
 	proc.unlock_table()
 	if process == unsafe { nil } {
 		return []VisibleMount{}
@@ -1855,7 +1859,7 @@ fn user_namespace_mount_allowed(fstype string, flags u64, options string) ? {
 	// Mount entries are never freed (see record_mount), so every namespace an
 	// unprivileged user makes may hold only so many. Linux has fs.mount-max.
 	if flags & (ms_remount | ms_propagation) == 0 {
-		table := table_of(calling_process())
+		table := table_of(unsafe { calling_process() })
 		table.lock.acquire()
 		count := table.mounts.len
 		table.lock.release()
@@ -1904,7 +1908,7 @@ const max_user_namespace_mounts = 128
 // locked mount covers anything in, whose locked restrictions the new mount
 // keeps.
 fn user_namespace_proc_allowed(flags u64) ? {
-	process := calling_process()
+	process := unsafe { calling_process() }
 	if process == unsafe { nil } || process.ns.pid == unsafe { nil }
 		|| !proc.has_namespace_capability(process, proc.cap_sys_admin, process.ns.pid.owner_user) {
 		errno.set(errno.eperm)
@@ -1950,7 +1954,7 @@ fn user_namespace_proc_allowed(flags u64) ? {
 // An unprivileged tmpfs root uses the caller's existing filesystem IDs.
 // Explicit owner options must resolve to those same IDs.
 fn owner_options_mapped(options string) bool {
-	process := calling_process()
+	process := unsafe { calling_process() }
 	if process == unsafe { nil } || process.ns.user == unsafe { nil } {
 		return false
 	}
@@ -2100,8 +2104,8 @@ fn change_mount_flags(dirfd int, path string, follow bool, recursive bool, set u
 		parent := parent_and_mount_for(dirfd, path, identity)?
 		get_node_resolved(parent, path, follow, identity, 0)?
 	}
-	mut table := table_of(calling_process())
-	entry := attached_namespace_mount(mut table, lib.mount_context_top(identity))
+	mut table := table_of(unsafe { calling_process() })
+	entry := unsafe { attached_namespace_mount(mut table, lib.mount_context_top(identity)) }
 	// Linux: the path must be the root of a mount.
 	if entry == unsafe { nil } || voidptr(entry.root) != voidptr(node) {
 		errno.set(errno.einval)

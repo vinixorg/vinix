@@ -257,7 +257,7 @@ pub fn pledge_apply(mut process Process, has_promises bool, promises u64, has_ex
 pub fn pledge_inherit(mut child Process, parent &Process) {
 	child.pledge = parent.pledge
 	child.execpledge = parent.execpledge
-	child.unveil = unveil_copy(parent.unveil)
+	child.unveil = unsafe { unveil_copy(parent.unveil) }
 }
 
 // What execve(2) does to a pledged process. The promises it made for the

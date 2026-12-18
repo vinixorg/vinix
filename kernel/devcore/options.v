@@ -9,7 +9,7 @@ import limine
 // command line, good for the life of the machine; none when the option is not
 // there. The last one wins, as it does for every other vinix. option.
 pub fn boot_option(name string) ?string {
-	kernel_file := limine.kernel_file()
+	kernel_file := unsafe { limine.kernel_file() }
 	if kernel_file == unsafe { nil } || kernel_file.cmdline == unsafe { nil } {
 		return none
 	}

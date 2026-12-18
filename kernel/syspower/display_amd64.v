@@ -136,6 +136,7 @@ fn display_map_registers(phys u64, length u64) u64 {
 
 // The adapter whose first memory range the framebuffer lies in, if it is one
 // this file can program.
+@[unsafe]
 fn find_display_adapter(framebuffer u64, length u64) &pci.PCIDevice {
 	for i := 0; i < devcore.device_count(); i++ {
 		dev := devcore.device_at(i)
@@ -171,7 +172,7 @@ fn display_survives_deep() bool {
 		display.restorable = true
 		return true
 	}
-	adapter := find_display_adapter(framebuffer, length)
+	adapter := unsafe { find_display_adapter(framebuffer, length) }
 	if adapter == unsafe { nil } {
 		return false
 	}

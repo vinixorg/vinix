@@ -25,7 +25,7 @@ __global (
 pub fn requested() bool {
 	if !boot_parsed {
 		boot_parsed = true
-		kernel := limine.kernel_file()
+		kernel := unsafe { limine.kernel_file() }
 		if kernel != unsafe { nil } {
 			boot_selection = parse_policy(kernel.cmdline, &boot_geometry,
 				unsafe { &char(&boot_device[0]) }, uint(boot_device.len))

@@ -97,7 +97,7 @@ pub fn own_visible_id(process &Process, global u32, group bool) u32 {
 pub fn id_map_text(pid int, group bool) string {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } || is_initial_namespace(process.ns.user) {
 		return '         0          0 4294967295\n'
 	}
@@ -130,7 +130,7 @@ pub fn id_map_text(pid int, group bool) string {
 pub fn setgroups_text(pid int) string {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process != unsafe { nil } && !is_initial_namespace(process.ns.user)
 		&& process.ns.user.setgroups_deny {
 		return 'deny\n'
@@ -142,7 +142,7 @@ pub fn setgroups_text(pid int) string {
 // direct parent may configure the map, subject to capabilities and peer MAC.
 fn configurable_user_namespace(pid int, cap int) ?&Namespace {
 	writer := current_thread().process
-	target := process_at(pid)
+	target := unsafe { process_at(pid) }
 	if target == unsafe { nil } {
 		errno.set(errno.esrch)
 		return none

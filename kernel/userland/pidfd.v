@@ -56,7 +56,7 @@ pub fn syscall_pidfd_send_signal(_ voidptr, fdnum i32, signal i32, info u64, fla
 	posixtimer.lock_signal_info()
 	proc.lock_table()
 	defer { proc.unlock_table(); posixtimer.unlock_signal_info() }
-	mut target := proc.pidfd_target_locked(record)
+	mut target := unsafe { proc.pidfd_target_locked(record) }
 	caller := proc.current_thread().process
 	// Linux checks the pidfd's namespace, then the siginfo, then the process.
 	if target != unsafe { nil } && proc.pid_in(target, caller.numbered_in) == 0 {
@@ -97,7 +97,7 @@ pub fn syscall_pidfd_getfd(_ voidptr, pidfd_word u64, target_word u64, flags_wor
 	for attempt := 0; attempt < kcmp_attempts; attempt++ {
 		if attempt > 0 { kcmp_relax() }
 		proc.lock_table()
-		target := proc.pidfd_target_locked(record)
+		target := unsafe { proc.pidfd_target_locked(record) }
 		if target == unsafe { nil } {
 			proc.unlock_table()
 			return errno.err, errno.esrch
@@ -112,7 +112,7 @@ pub fn syscall_pidfd_getfd(_ voidptr, pidfd_word u64, target_word u64, flags_wor
 			proc.unlock_table()
 			return errno.err, errno.esrch
 		}
-		mut taken, busy := kcmp_try_take(target, target_fd)
+		mut taken, busy := unsafe { kcmp_try_take(target, target_fd) }
 		proc.unlock_table()
 		if busy { continue }
 		if taken == unsafe { nil } { return errno.err, errno.ebadf }

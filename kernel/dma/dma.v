@@ -91,7 +91,7 @@ fn domain_of(mut dev devcore.Device) &Domain {
 	// Freed by release().
 	mut domain := &Domain{} @[freed]
 	domain.limit = ~u64(0)
-	domain.iommu = iommu_for(dev)
+	domain.iommu = unsafe { iommu_for(dev) }
 	if domain.iommu != unsafe { nil } {
 		domain.cookie = domain.iommu.attach(domain.iommu, mut dev)
 		if domain.cookie == unsafe { nil } {

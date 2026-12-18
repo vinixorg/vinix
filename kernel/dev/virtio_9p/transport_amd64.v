@@ -74,7 +74,7 @@ fn (mut ch Channel) locate(tag string) bool {
 	for index := u32(0); index < 32; index++ {
 		card := pci.get_device_by_vendor(0x1af4, 0x1009, index) or { break }
 		if !card.present() || card.header_type != 0 || card.revision_id != 0 { continue }
-		mut dev := devcore.of_pci(card)
+		mut dev := unsafe { devcore.of_pci(card) }
 		if dev == unsafe { nil } || (dev.driver != unsafe { nil } && dev.driver != ninep_driver)
 			|| dev.state == .removed {
 			continue

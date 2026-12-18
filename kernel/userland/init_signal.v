@@ -11,7 +11,7 @@ pub fn signal_init_if_handled(signal int) bool {
 	if signal <= 0 || signal > 64 {
 		return false
 	}
-	mut target := proc.pin_process_at(1)
+	mut target := unsafe { proc.pin_process_at(1) }
 	if target == unsafe { nil } {
 		return false
 	}

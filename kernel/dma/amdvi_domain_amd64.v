@@ -550,6 +550,7 @@ fn amdvi_find_domain(unit &AmdviUnit, sender u16) &AmdviDomain {
 
 // The same, made if it is not there yet. It is kept from then on: it is what
 // attach() hands out as the cookie.
+@[unsafe]
 fn amdvi_domain_of(mut unit AmdviUnit, sender u16) &AmdviDomain {
 	mut found := amdvi_find_domain(unit, sender)
 	if found != unsafe { nil } {
@@ -621,7 +622,7 @@ fn amdvi_unity_domains(mut unit AmdviUnit) {
 		if !subject.covered || devid == unit.devid || !amdvi_unity_any(unit, subject.alias) {
 			continue
 		}
-		mut domain := amdvi_domain_of(mut unit, subject.alias)
+		mut domain := unsafe { amdvi_domain_of(mut unit, subject.alias) }
 		if domain == unsafe { nil } || domain.table.root != 0 {
 			// Already made, for another device that sends under the id.
 			continue
@@ -657,7 +658,7 @@ fn amdvi_attach(iommu &Iommu, mut dev devcore.Device) voidptr {
 	if !subject.covered || devid == unit.devid {
 		return unsafe { nil }
 	}
-	mut domain := amdvi_domain_of(mut unit, subject.alias)
+	mut domain := unsafe { amdvi_domain_of(mut unit, subject.alias) }
 	if domain == unsafe { nil } {
 		return unsafe { nil }
 	}

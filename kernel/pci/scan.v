@@ -28,7 +28,7 @@ pub fn initialise() {
 	// roots; firmware SEG/BBN/CRS root discovery remains a separate dependency.
 	mut roots := [u8(0)]!
 	mut fault := TopologyFault{}
-	snapshot, status := topology_build_report(unsafe { &roots[0] }, 1, native_topology_read, 0, mut fault)
+	snapshot, status := unsafe { topology_build_report(&roots[0], 1, native_topology_read, 0, mut fault) }
 	if status != topology_ok {
 		if fault.identity != 0 {
 			C.kprintf(c'pci: rejected %02x:%02x.%x id=%08x class/rev=%08x header=%02x buses=%06x\n',
@@ -43,7 +43,7 @@ pub fn initialise() {
 	// scan's own count is for functions that arrive later (hotadd.v).
 	mut boot_records := []&PCIDevice{cap: int(snapshot.function_count()) + arrival_room}
 	boot_records.flags |= .noslices
-	mut function := snapshot.first_function()
+	mut function := unsafe { snapshot.first_function() }
 	for function != unsafe { nil } {
 		mut device := unsafe { &PCIDevice(memory.malloc_packed_fallible(sizeof(PCIDevice))) }
 		if device == unsafe { nil } {
@@ -71,7 +71,7 @@ pub fn initialise() {
 			}
 		}
 		boot_records << device
-		function = function.next_function()
+		function = unsafe { function.next_function() }
 	}
 	// Only scalar fields were copied. No published device borrows graph nodes.
 	topology_destroy(snapshot)

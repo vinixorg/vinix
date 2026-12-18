@@ -124,6 +124,7 @@ pub fn heap_enable_cpu_caches(count u64) {
 	}
 }
 
+@[unsafe]
 fn xnu_heap_resolve(addr u64) &xnualloc.ZoneChunk {
 	if addr == 0 {
 		return unsafe { nil }
@@ -135,6 +136,7 @@ fn xnu_heap_resolve(addr u64) &xnualloc.ZoneChunk {
 	return unsafe { &hdr.chunk }
 }
 
+@[unsafe]
 fn (mut h XnuHeapClass) cache_locked(allow_create bool) &xnualloc.CpuCache {
 	count := katomic.load(&xnu_heap_cpus)
 	if count == 0 {
@@ -218,7 +220,7 @@ fn xnu_heap_alloc_inner(size u64, panic_oom bool) voidptr {
 	}
 	mut h := &xnu_heap_classes[index]
 	h.@lock.acquire()
-	c := h.cache_locked(true)
+	c := unsafe { h.cache_locked(true) }
 	mut addr := h.zone.zalloc_ext(c)
 	if addr == 0 {
 		// Recover elements stranded in other CPU caches before requesting RAM.
@@ -258,7 +260,7 @@ fn xnu_heap_free(ptr voidptr) {
 	}
 	// Invalidate then poison before publishing to any cache or zone bitmap.
 	unsafe { C.memset(ptr, 0xaa, h.zone.elem_size) }
-	c := h.cache_locked(false)
+	c := unsafe { h.cache_locked(false) }
 	if !h.zone.zfree_ext(u64(ptr), c) {
 		h.@lock.release()
 		lib.kpanic(unsafe { nil }, c'XNU zone corrupt free state')
@@ -267,7 +269,7 @@ fn xnu_heap_free(ptr voidptr) {
 	// Keep one fully empty spare; cached objects intentionally pin pages.
 	mut dead := u64(0)
 	if h.zone.wired_empty > 1 {
-		p := h.zone.zone_reclaim_chunk()
+		p := unsafe { h.zone.zone_reclaim_chunk() }
 		dead = p.base
 		mut old := unsafe { &XnuHeapHeader(dead) }
 		old.magic = 0
@@ -306,7 +308,7 @@ fn xnu_heap_trim() u64 {
 		// Detach a private list under the lock, then release outside it.
 		mut head := u64(0)
 		for h.zone.empty != unsafe { nil } {
-			mut p := h.zone.zone_reclaim_chunk()
+			mut p := unsafe { h.zone.zone_reclaim_chunk() }
 			mut hdr := unsafe { &XnuHeapHeader(p.base) }
 			hdr.magic = 0
 			p.next = unsafe { &xnualloc.ZoneChunk(head) }

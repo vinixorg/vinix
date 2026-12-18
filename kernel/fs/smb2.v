@@ -73,11 +73,11 @@ fn (mut b SMB2FS) as_filesystem() &FileSystem {
 	return b.box
 }
 
-fn (mut template SMB2FS) instantiate() &FileSystem {
+fn (mut template SMB2FS) instantiate() ?&FileSystem {
 	mut b := unsafe { &SMB2FS(memory.malloc_packed_fallible(sizeof(SMB2FS))) }
 	if b == unsafe { nil } {
 		errno.set(errno.enomem)
-		return unsafe { nil }
+		return none
 	}
 	unsafe {
 		*b = SMB2FS{}
@@ -296,6 +296,7 @@ fn (mut b SMB2FS) mount_specifier(parent &VFSNode, name string, source string, f
 	return root
 }
 
+@[unsafe]
 fn smb2_res(node &VFSNode) &SMB2Resource {
 	if node == unsafe { nil } || node.resource == unsafe { nil } { return unsafe { nil } }
 	mut r := node.resource
@@ -486,7 +487,7 @@ fn (mut b SMB2FS) populate_locked(mut r SMB2Resource) ? {
 			}
 			name := unsafe { tos(&entry.name[0], entry.length) }
 			if name != '.' && name != '..' && entry.attr.attributes & 0x400 == 0 {
-				mut old := smb2_res(lookup_child_synced(r.node, name))
+				mut old := unsafe { smb2_res(lookup_child_synced(r.node, name)) }
 				if old != unsafe { nil } {
 					if old.host.ino != entry.attr.ino
 						|| old.host.attributes & 16 != entry.attr.attributes & 16 {
@@ -503,7 +504,7 @@ fn (mut b SMB2FS) populate_locked(mut r SMB2Resource) ? {
 						unsafe { owned.free() }
 						return none
 					}
-					mut child := smb2_res(node)
+					mut child := unsafe { smb2_res(node) }
 					child.seen = epoch
 					publish_child(r.node, node.name, node)
 				}
@@ -537,7 +538,7 @@ fn (mut b SMB2FS) populate_locked(mut r SMB2Resource) ? {
 }
 
 fn (mut b SMB2FS) populate(node &VFSNode) {
-	mut r := smb2_res(node)
+	mut r := unsafe { smb2_res(node) }
 	if r == unsafe { nil } { return }
 	b.lock.acquire()
 	defer { b.lock.release() }
@@ -568,20 +569,20 @@ fn (mut r SMB2Resource) open(flags int) ?&resource.Resource {
 	return r.box
 }
 
-fn (mut b SMB2FS) create(parent &VFSNode, name string, mode u32) &VFSNode {
+fn (mut b SMB2FS) create(parent &VFSNode, name string, mode u32) ?&VFSNode {
 	b.lock.acquire()
 	defer { b.lock.release() }
-	mut p := smb2_res(parent)
+	mut p := unsafe { smb2_res(parent) }
 	if p == unsafe { nil } {
 		errno.set(errno.einval)
-		return unsafe { nil }
+		return none
 	}
 	mut path := unsafe { &u8(C.vinix_stack_alloc(smb2.max_path)) }
-	n := smb2_path(p, name, path) or { return unsafe { nil } }
+	n := smb2_path(p, name, path) or { return none }
 	remote := unsafe { tos(path, n) }
 	id := b.client.create(remote, 0x0012019f, 2, stat.isdir(mode)) or {
 		b.error()
-		return unsafe { nil }
+		return none
 	}
 	defer { b.client.close(id) or {} }
 	mut attr := unsafe { &smb2.Attr(C.vinix_stack_alloc(sizeof(smb2.Attr))) }
@@ -590,14 +591,14 @@ fn (mut b SMB2FS) create(parent &VFSNode, name string, mode u32) &VFSNode {
 	}
 	b.client.query_info(id, attr) or {
 		b.error()
-		return unsafe { nil }
+		return none
 	}
 	return b.make_node(parent, name, remote, attr) or { unsafe { nil } }
 }
 
-fn (mut b SMB2FS) symlink(_ &VFSNode, _ string, _ string) &VFSNode {
+fn (mut b SMB2FS) symlink(_ &VFSNode, _ string, _ string) ?&VFSNode {
 	errno.set(errno.enotsup)
-	return unsafe { nil }
+	return none
 }
 
 fn (mut b SMB2FS) link(_ &VFSNode, _ string, mut _ VFSNode) ?&VFSNode {
@@ -612,8 +613,8 @@ fn (mut b SMB2FS) rename(old_parent &VFSNode, old_name string, new_parent &VFSNo
 		errno.set(errno.einval)
 		return none
 	}
-	mut r := smb2_res(lookup_child_synced(old_parent, old_name))
-	p := smb2_res(new_parent)
+	mut r := unsafe { smb2_res(lookup_child_synced(old_parent, old_name)) }
+	p := unsafe { smb2_res(new_parent) }
 	if r == unsafe { nil } || p == unsafe { nil } {
 		errno.set(errno.enoent)
 		return none

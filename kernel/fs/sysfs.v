@@ -110,7 +110,7 @@ fn sysfs_make_root(filesystem &FileSystem) &VFSNode {
 	return root
 }
 
-fn (this SysFS) instantiate() &FileSystem {
+fn (this SysFS) instantiate() ?&FileSystem {
 	return &SysFS{}
 }
 
@@ -151,12 +151,12 @@ fn (mut this SysFS) mount(parent &VFSNode, name string, _source &VFSNode) ?&VFSN
 	return root
 }
 
-fn (mut this SysFS) create(_parent &VFSNode, _name string, _mode u32) &VFSNode {
-	return unsafe { nil }
+fn (mut this SysFS) create(_parent &VFSNode, _name string, _mode u32) ?&VFSNode {
+	return none
 }
 
-fn (mut this SysFS) symlink(_parent &VFSNode, _dest string, _target string) &VFSNode {
-	return unsafe { nil }
+fn (mut this SysFS) symlink(_parent &VFSNode, _dest string, _target string) ?&VFSNode {
+	return none
 }
 
 fn (mut this SysFS) link(_parent &VFSNode, _path string, mut _old_node VFSNode) ?&VFSNode {

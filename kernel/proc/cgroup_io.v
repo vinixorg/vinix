@@ -12,6 +12,7 @@ pub:
 	active bool
 }
 
+@[unsafe]
 pub fn current_cgroup_io() &cgcontrol.Group {
 	t := current_thread()
 	if t == unsafe { nil } { return unsafe { nil } }
@@ -45,12 +46,12 @@ pub fn cgroup_io_delay(t &Thread, now u64) bool {
 pub fn account_cgroup_io(id u64, bytes u64, write bool) {
 	mut t := current_thread()
 	if bytes == 0 || t == unsafe { nil } { return }
-	group := current_cgroup_io()
+	group := unsafe { current_cgroup_io() }
 	if group == unsafe { nil } { return }
 	until, epoch := cgcontrol.account_io(group, id, bytes, write, time.monotonic_ns())
 	if until > t.io_until_ns || !cgroup_io_delay(t, time.monotonic_ns()) {
 		t.io_until_ns = until
-		t.io_debt_group = current_cgroup_io()
+		t.io_debt_group = unsafe { current_cgroup_io() }
 	}
 	t.io_epoch = epoch
 }

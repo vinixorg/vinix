@@ -561,6 +561,7 @@ pub fn driver_count() int {
 
 // The device at `index` in registration order, or nil past the end. The
 // pointer is only good while bindings are frozen or the caller owns the bus.
+@[unsafe]
 pub fn device_at(index int) &Device {
 	devcore_table_lock.acquire()
 	defer {
@@ -572,6 +573,7 @@ pub fn device_at(index int) &Device {
 	return devcore_devices[index]
 }
 
+@[unsafe]
 pub fn driver_at(index int) &Driver {
 	if index < 0 || index >= devcore_driver_count {
 		return unsafe { nil }
@@ -579,6 +581,7 @@ pub fn driver_at(index int) &Driver {
 	return unsafe { &devcore_drivers[index] }
 }
 
+@[unsafe]
 pub fn find(bus Bus, name string) &Device {
 	devcore_table_lock.acquire()
 	defer {
@@ -597,6 +600,7 @@ pub fn find(bus Bus, name string) &Device {
 // Quiesce every bound device for system sleep, last added first. Stops at the
 // first driver that refuses and returns that device, having resumed the ones
 // already suspended; nil when all are asleep. Call with bindings frozen.
+@[unsafe]
 pub fn suspend_all() &Device {
 	for i := devcore_device_count - 1; i >= 0; i-- {
 		mut dev := devcore_devices[i]

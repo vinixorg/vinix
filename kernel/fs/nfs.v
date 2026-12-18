@@ -77,14 +77,14 @@ mut:
 	seen u64
 }
 
-fn (mut template NFSFS) instantiate() &FileSystem {
+fn (mut template NFSFS) instantiate() ?&FileSystem {
 	nfs_pool_lock.acquire()
 	defer { nfs_pool_lock.release() }
 	mut slot := -1
 	for i in 0 .. nfs_sessions { if nfs_pool[i] == unsafe { nil } { slot = i; break } }
-	if slot < 0 { errno.set(errno.enospc); return unsafe { nil } }
+	if slot < 0 { errno.set(errno.enospc); return none }
 	mut b := unsafe { &NFSFS(memory.malloc_packed_fallible(sizeof(NFSFS))) }
-	if b == unsafe { nil } { errno.set(errno.enomem); return unsafe { nil } }
+	if b == unsafe { nil } { errno.set(errno.enomem); return none }
 	// Avoid a large initializer on the kernel stack.
 	C.memset(b, 0, sizeof(NFSFS))
 	b.pool_slot = slot
@@ -122,6 +122,7 @@ fn (mut b NFSFS) usable() bool {
 	return true
 }
 
+@[unsafe]
 fn nfs_res(node &VFSNode) &NfsResource {
 	if node == unsafe { nil } || node.resource == unsafe { nil } { return unsafe { nil } }
 	mut r := node.resource
@@ -134,7 +135,7 @@ fn nfs_res(node &VFSNode) &NfsResource {
 fn nfs_retire_child(parent &VFSNode, mut r NfsResource) {
 	children_lock.acquire()
 	mut directory := unsafe { parent }
-	if voidptr(lookup_child(parent, r.node.name)) == voidptr(r.node) { directory.children.delete(r.node.name) }
+	if voidptr(unsafe { lookup_child(parent, r.node.name) }) == voidptr(r.node) { directory.children.delete(r.node.name) }
 	children_lock.release()
 	r.removed = true
 	r.node.removed = true
@@ -152,8 +153,8 @@ fn (mut b NFSFS) destroy_failed() {
 				// Only dots are private map-owned nodes. Looking them up directly
 				// avoids V's heap-cloned string keys in a map iteration. map.free
 				// below still owns and frees the stored keys exactly once.
-				memory.free(lookup_child(node, '.'))
-				memory.free(lookup_child(node, '..'))
+				memory.free(unsafe { lookup_child(node, '.') })
+				memory.free(unsafe { lookup_child(node, '..') })
 				unsafe { node.children.free(); free(node.children) }
 			}
 			if voidptr(node) != voidptr(b.root) { unsafe { node.name.free() } }
@@ -176,7 +177,7 @@ fn nfs_resolve_host(host string) ?u32 {
 	node := get_node(vfs_root, '/etc/hosts', true) or { return none }
 	if node.resource == unsafe { nil } || !stat.isreg(node.resource.stat.mode) { errno.set(errno.einval); return none }
 	mut r := node.resource
-	if nfs_res(node) != unsafe { nil } { errno.set(errno.eopnotsupp); return none }
+	if unsafe { nfs_res(node) } != unsafe { nil } { errno.set(errno.eopnotsupp); return none }
 	buffer := memory.malloc_packed_fallible(nfs.hosts_max + 1)
 	if buffer == unsafe { nil } { errno.set(errno.enomem); return none }
 	defer { memory.free(buffer) }
@@ -300,7 +301,7 @@ fn (mut r NfsResource) refresh_attr() ? {
 }
 
 fn (mut b NFSFS) refresh_locked(node &VFSNode) ? {
-	mut parent := nfs_res(node)
+	mut parent := unsafe { nfs_res(node) }
 	if parent == unsafe { nil } || !stat.isdir(parent.stat.mode) { errno.set(errno.enotdir); return none }
 	if parent.removed { errno.set(errno.enoent); return none }
 	mut cookie := u64(0); mut verifier := u64(0); mut count := 0
@@ -345,7 +346,7 @@ fn (mut b NFSFS) refresh_locked(node &VFSNode) ? {
 				nfs_retire_child(node, mut existing)
 			}
 			child := b.make_node(node, e.name, e.handle, parent.handle, e.attr, false)?
-			mut created := nfs_res(child); created.seen = epoch
+			mut created := unsafe { nfs_res(child) }; created.seen = epoch
 			publish_child(node, child.name, child)
 		}
 		if eof {
@@ -371,19 +372,19 @@ fn (mut b NFSFS) populate(node &VFSNode) {
 	if b.usable() { b.refresh_locked(node) or {} }
 }
 
-fn (mut b NFSFS) create(parent &VFSNode, name string, mode u32) &VFSNode {
+fn (mut b NFSFS) create(parent &VFSNode, name string, mode u32) ?&VFSNode {
 	b.lock.acquire(); defer { b.lock.release() }
-	if !b.usable() { return unsafe { nil } }
-	p := nfs_res(parent)
-	if p == unsafe { nil } || voidptr(p.backend) != voidptr(b) || p.removed || !nfs.component(name) || name.len > int(b.name_max) { errno.set(errno.einval); return unsafe { nil } }
-	if mode & stat.ifmt != stat.ifreg && mode & stat.ifmt != stat.ifdir { errno.set(errno.eopnotsupp); return unsafe { nil } }
-	if b.node_count >= nfs_nodes { errno.set(errno.enospc); return unsafe { nil } }
+	if !b.usable() { return none }
+	p := unsafe { nfs_res(parent) }
+	if p == unsafe { nil } || voidptr(p.backend) != voidptr(b) || p.removed || !nfs.component(name) || name.len > int(b.name_max) { errno.set(errno.einval); return none }
+	if mode & stat.ifmt != stat.ifreg && mode & stat.ifmt != stat.ifdir { errno.set(errno.eopnotsupp); return none }
+	if b.node_count >= nfs_nodes { errno.set(errno.enospc); return none }
 	mut h := nfs.FileHandle{}; mut a := nfs.Attr{}
-	b.client.create(unsafe { &p.handle }, name, mode, stat.isdir(mode), unsafe { &h }, unsafe { &a }) or { b.failure(); return unsafe { nil } }
+	b.client.create(unsafe { &p.handle }, name, mode, stat.isdir(mode), unsafe { &h }, unsafe { &a }) or { b.failure(); return none }
 	return b.make_node(parent, name, h, p.handle, a, true) or { unsafe { nil } }
 }
 
-fn (mut b NFSFS) symlink(_ &VFSNode, _ string, _ string) &VFSNode { errno.set(errno.eopnotsupp); return unsafe { nil } }
+fn (mut b NFSFS) symlink(_ &VFSNode, _ string, _ string) ?&VFSNode { errno.set(errno.eopnotsupp); return none }
 fn (mut b NFSFS) link(_ &VFSNode, _ string, mut _ VFSNode) ?&VFSNode { errno.set(errno.eopnotsupp); return none }
 
 fn (mut b NFSFS) rename(oldparent &VFSNode, old string, newparent &VFSNode, name string, flags int) ? {
@@ -398,12 +399,12 @@ fn (mut b NFSFS) rename_begin(oldparent &VFSNode, old string, source &VFSNode,
 	defer { if !success { b.lock.release() } }
 	// Permission/path walks can refresh directories before reaching this hook.
 	// Bind the validated identities again under the lock that excludes refresh.
-	r := nfs_res(source)
+	r := unsafe { nfs_res(source) }
 	if r == unsafe { nil } || r.removed || voidptr(r.backend) != voidptr(b)
-		|| voidptr(lookup_child(oldparent, old)) != voidptr(source) {
+		|| voidptr(unsafe { lookup_child(oldparent, old) }) != voidptr(source) {
 		errno.set(errno.enoent); return none
 	}
-	if voidptr(lookup_child(newparent, name)) != voidptr(destination) {
+	if voidptr(unsafe { lookup_child(newparent, name) }) != voidptr(destination) {
 		errno.set(errno.eagain); return none
 	}
 	b.rename_locked(oldparent, old, newparent, name, flags)?
@@ -415,7 +416,7 @@ fn (mut b NFSFS) rename_end() { b.lock.release() }
 fn (mut b NFSFS) rename_locked(oldparent &VFSNode, old string, newparent &VFSNode, name string, flags int) ? {
 	if !b.usable() { return none }
 	if flags != 0 { errno.set(errno.eopnotsupp); return none }
-	p := nfs_res(oldparent); q := nfs_res(newparent)
+	p := unsafe { nfs_res(oldparent) }; q := unsafe { nfs_res(newparent) }
 	if p == unsafe { nil } || q == unsafe { nil } || voidptr(p.backend) != voidptr(b) || voidptr(q.backend) != voidptr(b) { errno.set(errno.exdev); return none }
 	if !nfs.component(old) || !nfs.component(name) || name.len > int(b.name_max) { errno.set(errno.einval); return none }
 	b.client.rename(unsafe { &p.handle }, old, unsafe { &q.handle }, name) or { b.failure(); return none }

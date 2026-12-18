@@ -156,6 +156,7 @@ fn free_account_page(page voidptr) {
 	}
 }
 
+@[unsafe]
 fn page_at(index u32) &AccountPage {
 	directory := account_directories[index / pages_per_directory]
 	if directory == unsafe { nil } { return unsafe { nil } }
@@ -183,7 +184,7 @@ fn create_account_page(index u32) ?&AccountPage {
 
 fn available_account_slot() ?u32 {
 	for first_available_page < account_page_count {
-		mut page := page_at(first_available_page)
+		mut page := unsafe { page_at(first_available_page) }
 		if page == unsafe { nil } { page = create_account_page(first_available_page)? }
 		if page.live == accounts_per_page {
 			first_available_page++
@@ -213,7 +214,7 @@ pub fn open_owner() ?Owner {
 		note_denial(.accounts, Owner{}, .process, 0)
 		return none
 	}
-	mut page := page_at((slot - 1) / accounts_per_page)
+	mut page := unsafe { page_at((slot - 1) / accounts_per_page) }
 	resource_budget_generation++
 	if resource_budget_generation == 0 { resource_budget_generation++ }
 	page.accounts[(slot - 1) % accounts_per_page] = Account{ generation: resource_budget_generation, open: true }
@@ -222,6 +223,7 @@ pub fn open_owner() ?Owner {
 	return Owner{ slot: slot, generation: resource_budget_generation }
 }
 
+@[unsafe]
 fn lookup_owner(owner Owner) &Account {
 	if owner.slot == 0 || owner.slot > account_slots { return unsafe { nil } }
 	page := page_at((owner.slot - 1) / accounts_per_page)
@@ -262,7 +264,7 @@ pub fn close_owner(owner Owner) {
 	if owner.slot == 0 { return }
 	resource_budget_lock.acquire()
 	defer { resource_budget_lock.release() }
-	mut account := lookup_owner(owner)
+	mut account := unsafe { lookup_owner(owner) }
 	if account == unsafe { nil } || !account.open { return }
 	account.open = false
 	resource_budget_open--
@@ -279,7 +281,7 @@ pub fn bind_group_memory(owner Owner, group &cgcontrol.Group, tasks u64, anonymo
 	if owner.slot == 0 { return tasks == 0 }
 	resource_budget_lock.acquire()
 	defer { resource_budget_lock.release() }
-	mut account := lookup_owner(owner)
+	mut account := unsafe { lookup_owner(owner) }
 	if account == unsafe { nil } { return false }
 	if !cgcontrol.move_workload(account.group, group, account.group_bytes, tasks, anonymous) { return false }
 	account.group = unsafe { group }
@@ -296,7 +298,7 @@ fn note_denial(reason DenialReason, owner Owner, kind Kind, bytes u64) {
 	resource_budget_stats.last_kind = kind
 	resource_budget_stats.last_requested = bytes
 	resource_budget_stats.last_global_bytes = resource_budget_stats.bytes
-	account := lookup_owner(owner)
+	account := unsafe { lookup_owner(owner) }
 	resource_budget_stats.last_owner_bytes = if account != unsafe { nil } { account.bytes } else { u64(0) }
 }
 
@@ -325,7 +327,7 @@ pub fn reserve(owner Owner, kind Kind, bytes u64) ?Charge {
 	if owner.slot == 0 { return Charge{} }
 	resource_budget_lock.acquire()
 	defer { resource_budget_lock.release() }
-	mut account := lookup_owner(owner)
+	mut account := unsafe { lookup_owner(owner) }
 	if !capacity_allowed(owner, account, kind, bytes, true) {
 		return none
 	}
@@ -348,7 +350,7 @@ pub fn grow(mut charge Charge, bytes u64) bool {
 	if charge.owner.slot == 0 || bytes == 0 { return true }
 	resource_budget_lock.acquire()
 	defer { resource_budget_lock.release() }
-	mut account := lookup_owner(charge.owner)
+	mut account := unsafe { lookup_owner(charge.owner) }
 	if !capacity_allowed(charge.owner, account, charge.kind, bytes, false) {
 		return false
 	}
@@ -368,7 +370,7 @@ pub fn shrink(mut charge Charge, bytes u64) {
 	if charge.owner.slot == 0 || bytes == 0 { return }
 	resource_budget_lock.acquire()
 	defer { resource_budget_lock.release() }
-	mut account := lookup_owner(charge.owner)
+	mut account := unsafe { lookup_owner(charge.owner) }
 	assert account != unsafe { nil } && bytes < charge.bytes
 	if !charge.group_retired {
 		cgcontrol.release(account.group, bytes, 0)
@@ -386,7 +388,7 @@ pub fn release(charge Charge) {
 	if charge.owner.slot == 0 { return }
 	resource_budget_lock.acquire()
 	defer { resource_budget_lock.release() }
-	mut account := lookup_owner(charge.owner)
+	mut account := unsafe { lookup_owner(charge.owner) }
 	assert account != unsafe { nil } && charge.bytes != 0
 	if !charge.group_retired {
 		cgcontrol.release(account.group, charge.bytes, 0)
@@ -407,7 +409,7 @@ pub fn retire_thread_group(mut charge Charge) {
 	if charge.owner.slot == 0 || charge.group_retired { return }
 	resource_budget_lock.acquire()
 	defer { resource_budget_lock.release() }
-	mut account := lookup_owner(charge.owner)
+	mut account := unsafe { lookup_owner(charge.owner) }
 	assert account != unsafe { nil } && charge.kind == .thread
 	cgcontrol.release(account.group, charge.bytes, 0)
 	account.group_bytes -= charge.bytes
@@ -417,10 +419,11 @@ pub fn retire_thread_group(mut charge Charge) {
 pub fn owned_bytes(owner Owner) u64 {
 	resource_budget_lock.acquire()
 	defer { resource_budget_lock.release() }
-	account := lookup_owner(owner)
+	account := unsafe { lookup_owner(owner) }
 	return if account != unsafe { nil } { account.bytes } else { u64(0) }
 }
 
+@[unsafe]
 pub fn group_of(owner Owner) &cgcontrol.Group {
 	if owner.slot == 0 { return unsafe { nil } }
 	resource_budget_lock.acquire()

@@ -49,6 +49,7 @@ pub fn (mut t Thread) end_syscall_sample() {
 	}
 }
 
+@[unsafe]
 fn sampled_task(pid int, tid int) &Thread {
 	p := process_at(pid)
 	if p == unsafe { nil } || p.constructing || p.exiting {
@@ -67,7 +68,7 @@ fn sampled_task(pid int, tid int) &Thread {
 pub fn sample_task_identity(pid int, tid int) u64 {
 	lock_table()
 	defer { unlock_table() }
-	t := sampled_task(pid, tid)
+	t := unsafe { sampled_task(pid, tid) }
 	return if t == unsafe { nil } { u64(0) } else { t.inspection_id }
 }
 
@@ -75,7 +76,7 @@ pub fn sample_task_identity(pid int, tid int) u64 {
 // authorization with exec and exit. Stack reads also require remote memory
 // access under the caller's real credentials and pledge promises.
 fn inspect_sample_task_locked(pid int, tid int, identity u64, stack bool) ?&Thread {
-	t := sampled_task(pid, tid)
+	t := unsafe { sampled_task(pid, tid) }
 	if t == unsafe { nil } || identity == 0 || t.inspection_id != identity || task_state(t.process, t) == `Z` {
 		errno.set(errno.esrch)
 		return none

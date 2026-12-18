@@ -57,7 +57,7 @@ fn read_move_mount_path(dirfd int, address charptr, flags u32, identity &lib.Mou
 // A retained descriptor must name the actual local attachment for mutation.
 fn local_move_mount(mut table MountTable, identity &lib.MountContext) &Mount {
 	top := lib.mount_context_top(identity)
-	entry := attached_namespace_mount(mut table, top)
+	entry := unsafe { attached_namespace_mount(mut table, top) }
 	return if voidptr(entry) == top { entry } else { unsafe { nil } }
 }
 
@@ -80,7 +80,7 @@ fn move_mount_paths(source &VFSNode, source_mount &lib.MountContext, dest &VFSNo
 	dest_mount &lib.MountContext) ? {
 	vfs_lock.acquire()
 	defer { vfs_lock.release() }
-	mut table := table_of(calling_process())
+	mut table := table_of(unsafe { calling_process() })
 	require_move_destination_linked(dest)?
 	if local_move_mount(mut table, dest_mount) == unsafe { nil } {
 		errno.set(mount_destination_error(mut table, lib.mount_context_top(dest_mount)))

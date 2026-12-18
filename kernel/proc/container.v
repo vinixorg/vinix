@@ -323,6 +323,7 @@ pub mut:
 
 // The calling thread's own view of `process`' filesystem, or nil when it sees
 // the process' like every other thread does.
+@[unsafe]
 pub fn thread_fs_of(process &Process) &ThreadFS {
 	t := current_thread()
 	if t == unsafe { nil } || t.fs == unsafe { nil } || voidptr(t.process) != voidptr(process) {
@@ -375,6 +376,7 @@ pub fn set_current_directory(mut process Process, directory voidptr) {
 	set_current_fs(mut process, directory, unsafe { nil })
 }
 
+@[unsafe]
 pub fn mount_namespace_of(process &Process) &Namespace {
 	if unsafe { process == nil } {
 		return unsafe { nil }
@@ -397,7 +399,7 @@ pub fn inherit_container_state(mut child Process, parent &Process) {
 		return
 	}
 	// A thread with a view of its own passes that on, as on Linux.
-	mut parent_mnt := mount_namespace_of(parent)
+	mut parent_mnt := unsafe { mount_namespace_of(parent) }
 	if unsafe { parent_mnt == nil } {
 		parent_mnt = parent.ns.mnt
 	}
@@ -565,7 +567,7 @@ pub fn capabilities_after_setuid(mut process Process, old_ruid u32, old_euid u32
 pub fn process_oom_score_adj(pid int) int {
 	lock_table()
 	defer { unlock_table() }
-	process := process_at(pid)
+	process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		return 0
 	}
@@ -575,7 +577,7 @@ pub fn process_oom_score_adj(pid int) int {
 pub fn set_process_oom_score_adj(pid int, value int) {
 	lock_table()
 	defer { unlock_table() }
-	mut process := process_at(pid)
+	mut process := unsafe { process_at(pid) }
 	if process == unsafe { nil } {
 		return
 	}

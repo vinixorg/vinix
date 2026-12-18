@@ -606,7 +606,7 @@ fn syscall_linux_prlimit64(_ voidptr, local_pid int, res int, new_rlim u64, old_
 			return errno.err, errno.esrch
 		}
 		proc.lock_table()
-		target := proc.process_in(caller.numbered_in, local_pid)
+		target := unsafe { proc.process_in(caller.numbered_in, local_pid) }
 		if target == unsafe { nil } {
 			proc.unlock_table()
 			return errno.err, errno.esrch

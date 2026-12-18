@@ -166,6 +166,7 @@ __global (
 
 // The caller's IPC namespace, retained for the call so that queues are never
 // made in one that has been destroyed. nil is the initial namespace.
+@[unsafe]
 fn enter_namespace() (&proc.Namespace, u64, bool) {
 	process := proc.current_thread().process
 	proc.lock_table()
@@ -276,6 +277,7 @@ fn same_name(queue &Queue, name string) bool {
 	return true
 }
 
+@[unsafe]
 fn find_locked(ns u64, name string) &Queue {
 	mut queue := mq_queues
 	for queue != unsafe { nil } {
@@ -851,7 +853,7 @@ fn (mut this Queue) status_text(text &u8) int {
 	mq_lock.release()
 	mut owner_pid := 0
 	if owner != 0 {
-		target := proc.pin_process_at(owner)
+		target := unsafe { proc.pin_process_at(owner) }
 		if target != unsafe { nil } {
 			if target.start_time_ticks == start {
 				owner_pid = proc.pid_in(target, proc.current_thread().process.numbered_in)
@@ -917,6 +919,7 @@ fn (mut this Queue) mmap(_handle voidptr, _page u64, _flags int) voidptr {
 
 // ── syscalls ─────────────────────────────────────────────────────────────────
 
+@[unsafe]
 fn queue_of(fd &file.FD) &Queue {
 	if fd.handle.flags & resource.o_path != 0 { return unsafe { nil } }
 	mut res := fd.handle.resource
@@ -1010,7 +1013,7 @@ pub fn syscall_mq_open(_ voidptr, name_ptr u64, oflag_word u64, mode_word u64, a
 	defer {
 		unsafe { name.free() }
 	}
-	ns, ns_id, entered := enter_namespace()
+	ns, ns_id, entered := unsafe { enter_namespace() }
 	if !entered {
 		return errno.err, errno.eacces
 	}
@@ -1043,7 +1046,7 @@ pub fn syscall_mq_open(_ voidptr, name_ptr u64, oflag_word u64, mode_word u64, a
 	mut created := false
 	mq_lock.acquire()
 	root := if ns_id in mq_roots { unsafe { mq_roots[ns_id] } } else { unsafe { &Queue(nil) } }
-	mut queue := find_locked(ns_id, name)
+	mut queue := unsafe { find_locked(ns_id, name) }
 	if root != unsafe { nil } && !permitted(process, root, 1) {
 		result = errno.eacces
 	} else if queue != unsafe { nil } {
@@ -1125,7 +1128,7 @@ pub fn syscall_mq_unlink(_ voidptr, name_ptr u64) (u64, u64) {
 	defer {
 		unsafe { name.free() }
 	}
-	ns, ns_id, entered := enter_namespace()
+	ns, ns_id, entered := unsafe { enter_namespace() }
 	if !entered {
 		return errno.err, errno.eacces
 	}
@@ -1139,7 +1142,7 @@ pub fn syscall_mq_unlink(_ voidptr, name_ptr u64) (u64, u64) {
 	root := if ns_id in mq_roots { unsafe { mq_roots[ns_id] } } else { unsafe { &Queue(nil) } }
 	dir_uid := if root != unsafe { nil } { root.stat.uid } else if ns != unsafe { nil } { ns.ipc_fsuid } else { u32(0) }
 	sticky := root == unsafe { nil } || root.stat.mode & 0o1000 != 0
-	mut queue := find_locked(ns_id, name)
+	mut queue := unsafe { find_locked(ns_id, name) }
 	if root != unsafe { nil } && !permitted(process, root, 1) {
 		result = errno.eacces
 	} else if queue == unsafe { nil } {
@@ -1207,6 +1210,7 @@ fn discard_notification_socket(mut socket resource.Resource, mut datagram netlin
 }
 
 // The descriptor and its queue, or nil with the descriptor given back.
+@[unsafe]
 fn queue_fd(mqdes u64) (&file.FD, &Queue) {
 	mut fd := file.fd_from_fdnum(unsafe { nil }, int(i32(u32(mqdes)))) or {
 		return unsafe { nil }, unsafe { nil }
@@ -1232,7 +1236,7 @@ pub fn syscall_mq_timedsend(_ voidptr, mqdes u64, msg_ptr u64, msg_len u64, prio
 	if priority >= prio_max {
 		return errno.err, errno.einval
 	}
-	mut fd, mut queue := queue_fd(mqdes)
+	mut fd, mut queue := unsafe { queue_fd(mqdes) }
 	if fd == unsafe { nil } {
 		return errno.err, errno.ebadf
 	}
@@ -1305,7 +1309,7 @@ pub fn syscall_mq_timedreceive(_ voidptr, mqdes u64, msg_ptr u64, msg_len u64, p
 			return errno.err, code
 		}
 	}
-	mut fd, mut queue := queue_fd(mqdes)
+	mut fd, mut queue := unsafe { queue_fd(mqdes) }
 	if fd == unsafe { nil } {
 		return errno.err, errno.ebadf
 	}
@@ -1394,7 +1398,7 @@ pub fn syscall_mq_notify(_ voidptr, mqdes u64, sev_ptr u64) (u64, u64) {
 			socket, datagram = reserve_notification_socket(sev.signo, cookie) or { return errno.err, errno.get() }
 		}
 	}
-	mut fd, mut queue := queue_fd(mqdes)
+	mut fd, mut queue := unsafe { queue_fd(mqdes) }
 	if fd == unsafe { nil } {
 		return errno.err, errno.ebadf
 	}
@@ -1445,7 +1449,7 @@ pub fn syscall_mq_getsetattr(_ voidptr, mqdes u64, new_ptr u64, old_ptr u64) (u6
 			return errno.err, errno.einval
 		}
 	}
-	mut fd, mut queue := queue_fd(mqdes)
+	mut fd, mut queue := unsafe { queue_fd(mqdes) }
 	if fd == unsafe { nil } {
 		return errno.err, errno.ebadf
 	}

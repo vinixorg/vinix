@@ -106,7 +106,7 @@ struct MountQueryView {
 }
 
 fn query_mount_namespace(namespace_id u64) ?&proc.Namespace {
-	ns := proc.mount_namespace_of(calling_process())
+	ns := unsafe { proc.mount_namespace_of(calling_process()) }
 	if ns == unsafe { nil } || (namespace_id != 0 && namespace_id != ns.id) {
 		errno.set(errno.enoent)
 		return none
@@ -116,7 +116,7 @@ fn query_mount_namespace(namespace_id u64) ?&proc.Namespace {
 
 // The VFS lock protects vnode ancestry while this snapshot is used.
 fn mount_query_view(ns &proc.Namespace) ?MountQueryView {
-	process := calling_process()
+	process := unsafe { calling_process() }
 	table := if ns.data == unsafe { nil } {
 		initial_mount_table
 	} else {
@@ -133,7 +133,7 @@ fn mount_query_view(ns &proc.Namespace) ?MountQueryView {
 		if context.depth == 0 && !native_context(node, context) { return none }
 		node
 	}
-	if voidptr(proc.mount_namespace_of(process)) != voidptr(ns) {
+	if voidptr(unsafe { proc.mount_namespace_of(process) }) != voidptr(ns) {
 		errno.set(errno.eagain)
 		return none
 	}
@@ -151,7 +151,7 @@ fn mount_query_visible_locked(view MountQueryView, root_entry &Mount, entry &Mou
 }
 
 fn mount_query_privileged(view MountQueryView) bool {
-	return proc.has_namespace_capability(calling_process(), proc.cap_sys_admin, view.owner_user)
+	return proc.has_namespace_capability(unsafe { calling_process() }, proc.cap_sys_admin, view.owner_user)
 }
 
 fn listmount_snapshot(request MountIdRequest, count u64, reverse bool, ids &u64) ?u64 {
@@ -167,10 +167,10 @@ fn listmount_snapshot(request MountIdRequest, count u64, reverse bool, ids &u64)
 		errno.set(errno.enoent)
 		return none
 	}
-	root_entry := mount_by_route_locked(table, view.identity, true)
+	root_entry := unsafe { mount_by_route_locked(table, view.identity, true) }
 	mut anchor := root_entry
 	if request.id != listmount_root {
-		anchor = find_public_mount_locked(table, request.id)
+		anchor = unsafe { find_public_mount_locked(table, request.id) }
 		if anchor == unsafe { nil } {
 			table.lock.release()
 			errno.set(errno.enoent)
@@ -196,6 +196,7 @@ fn unique_mount_id(entry &Mount) u64 {
 	return mount_unique_id_offset + u64(entry.public_id)
 }
 
+@[unsafe]
 fn find_public_mount_locked(table &MountTable, id u64) &Mount {
 	for entry in table.mounts {
 		current := unique_mount_id(entry)

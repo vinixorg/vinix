@@ -151,6 +151,7 @@ fn remaining(timer &PosixTimer, now_ns u64) u64 {
 }
 
 // The thread a timer's signal goes to, pinned; the caller unpins it.
+@[unsafe]
 fn timer_target(timer &PosixTimer) &proc.Thread {
 	if timer.notify == sigev_thread_id {
 		target := proc.get_thread(timer.tid)
@@ -206,7 +207,7 @@ pub fn tick_posix_timers() {
 			continue
 		}
 
-		mut target := timer_target(timer)
+		mut target := unsafe { timer_target(timer) }
 		if target == unsafe { nil } {
 			continue
 		}
@@ -281,7 +282,7 @@ pub fn syscall_timer_create(_ voidptr, clock_id int, event_ptr u64, timer_id_ptr
 
 	owner := proc.current_thread().process
 	if event.notify == sigev_thread_id {
-		target := proc.get_thread(event.tid)
+		target := unsafe { proc.get_thread(event.tid) }
 		if target == unsafe { nil } {
 			return errno.err, errno.einval
 		}

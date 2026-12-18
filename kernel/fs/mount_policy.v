@@ -9,6 +9,7 @@ import lib
 
 // Namespace copies retain a mount's id. A descriptor or working directory
 // inherited across unshare must consult the caller's copy, not the old flags.
+@[unsafe]
 fn namespace_mount(identity voidptr) &Mount {
 	if identity == unsafe { nil } { return unsafe { nil } }
 	entry := unsafe { &Mount(identity) }
@@ -25,6 +26,7 @@ fn namespace_mount(identity voidptr) &Mount {
 
 // Policy can follow a retained or foreign description. Changing an attachment
 // requires an active identity in the table captured by the writer instead.
+@[unsafe]
 fn attached_namespace_mount(mut table MountTable, identity voidptr) &Mount {
 	if table == unsafe { nil } || identity == unsafe { nil } { return unsafe { nil } }
 	entry := unsafe { &Mount(identity) }
@@ -55,7 +57,7 @@ fn mount_destination_error(mut table MountTable, identity voidptr) u64 {
 // first boot mount alone can attach to the as-yet unmounted root sentinel.
 fn require_mount_destination(mut table MountTable, identity &lib.MountContext, bootstrap bool) ? {
 	top := lib.mount_context_top(identity)
-	if attached_namespace_mount(mut table, top) != unsafe { nil } { return }
+	if unsafe { attached_namespace_mount(mut table, top) } != unsafe { nil } { return }
 	if bootstrap && top == unsafe { nil } && table != unsafe { nil } && table.initial {
 		table.lock.acquire()
 		empty := table.mounts.len == 0
@@ -69,7 +71,7 @@ fn require_mount_destination(mut table MountTable, identity &lib.MountContext, b
 // Targets that outlive a path walk need only its final attachment for policy.
 // Mount entries remain permanent, including detached and retired namespaces.
 fn attachment_flags(identity voidptr) u64 {
-	entry := namespace_mount(identity)
+	entry := unsafe { namespace_mount(identity) }
 	return if entry == unsafe { nil } { u64(0) } else { entry.flags }
 }
 
@@ -133,7 +135,7 @@ fn read_only_on_description(node &VFSNode, identity &lib.MountContext) bool {
 // identities must be preserved by the path walk instead: newest matching root
 // would apply one alias's permissions to every other alias of the inode.
 fn native_mount(node &VFSNode) voidptr {
-	mut table := table_of(calling_process())
+	mut table := table_of(unsafe { calling_process() })
 	if table == unsafe { nil } { return unsafe { nil } }
 	table.lock.acquire()
 	defer { table.lock.release() }
@@ -151,7 +153,7 @@ fn native_mount(node &VFSNode) voidptr {
 }
 
 fn mounted_identity(covered &VFSNode, root &VFSNode) voidptr {
-	mut table := table_of(calling_process())
+	mut table := table_of(unsafe { calling_process() })
 	if table == unsafe { nil } { return unsafe { nil } }
 	table.lock.acquire()
 	for i := table.mounts.len - 1; i >= 0; i-- {
@@ -216,7 +218,7 @@ fn mount_at(covered &VFSNode, root &VFSNode, identity &lib.MountContext) bool {
 // A self mount has no node.mountpoint (that would recurse forever). Enter it
 // only from its containing mount; other bind aliases retain their own route.
 fn self_mount_at(node &VFSNode, identity &lib.MountContext) bool {
-	mut table := table_of(calling_process())
+	mut table := table_of(unsafe { calling_process() })
 	if table == unsafe { nil } { return true }
 	table.lock.acquire()
 	defer { table.lock.release() }
@@ -249,7 +251,7 @@ fn self_mount_at(node &VFSNode, identity &lib.MountContext) bool {
 }
 
 fn native_context(node &VFSNode, identity &lib.MountContext) bool {
-	mut entry := namespace_mount(native_mount(node))
+	mut entry := unsafe { namespace_mount(native_mount(node)) }
 	if entry == unsafe { nil } {
 		lib.copy_mount_context(identity, unsafe { nil })
 		return true
@@ -266,7 +268,7 @@ fn native_context(node &VFSNode, identity &lib.MountContext) bool {
 fn namespace_directory_context(identity &lib.MountContext) {
 	mut context := unsafe { identity }
 	if context.depth <= 0 || context.depth > 64 { return }
-	mut table := table_of(calling_process())
+	mut table := table_of(unsafe { calling_process() })
 	if table == unsafe { nil } { return }
 	table.lock.acquire()
 	defer { table.lock.release() }
@@ -283,7 +285,7 @@ fn namespace_directory_context(identity &lib.MountContext) {
 }
 
 fn starting_mount(node &VFSNode, identity &lib.MountContext) bool {
-	process := calling_process()
+	process := unsafe { calling_process() }
 	if process != unsafe { nil } {
 		current := proc.snapshot_current_directory(process, identity)
 		if voidptr(node) == current && identity.depth > 0 {
@@ -308,7 +310,7 @@ fn root_with_context(identity &lib.MountContext) ?&VFSNode {
 		lib.copy_mount_context(identity, unsafe { &lib.MountContext(task.resolve_root_mount) })
 		return unsafe { &VFSNode(task.resolve_root) }
 	}
-	root := proc.snapshot_root_directory(calling_process(), identity)
+	root := proc.snapshot_root_directory(unsafe { calling_process() }, identity)
 	namespace_directory_context(identity)
 	node := if root == unsafe { nil } { vfs_root } else { unsafe { &VFSNode(root) } }
 	if identity.depth == 0 && !native_context(node, identity) { return none }
@@ -326,7 +328,7 @@ pub fn parent_and_mount_for(dirfd int, path string, identity &lib.MountContext) 
 		return root_with_context(identity)
 	}
 	if is_fdcwd(dirfd) {
-		current := proc.snapshot_current_directory(calling_process(), identity)
+		current := proc.snapshot_current_directory(unsafe { calling_process() }, identity)
 		namespace_directory_context(identity)
 		node := if current == unsafe { nil } { vfs_root } else { unsafe { &VFSNode(current) } }
 		if identity.depth == 0 && !native_context(node, identity) { return none }
@@ -344,6 +346,7 @@ pub fn parent_and_mount_for(dirfd int, path string, identity &lib.MountContext) 
 
 // `..` pops the actual alias parent. A move changes the mount's attachment,
 // including for an already held fd/cwd; rebase only when its epoch changed.
+@[unsafe]
 fn parent_on_mount(node &VFSNode, identity &lib.MountContext) &VFSNode {
 	mut current := unsafe { node }
 	for _ in 0 .. 64 {
@@ -383,7 +386,7 @@ fn get_node_resolved(parent &VFSNode, path string, follow_links bool,
 	identity &lib.MountContext, resolve u64) ?&VFSNode {
 	_, node, _ := walk_path_resolved(parent, path, 0, true, identity, resolve)
 	if node == unsafe { nil } { return none }
-	result := reduce_node_resolved(node, follow_links, 0, true, identity, resolve, unsafe { nil })
+	result := unsafe { reduce_node_resolved(node, follow_links, 0, true, identity, resolve, unsafe { nil }) }
 	if result == unsafe { nil } { return none }
 	return result
 }
@@ -396,6 +399,7 @@ pub fn get_node_and_mount(parent &VFSNode, path string, follow_links bool,
 
 // /proc magic links snapshot their target and route together under the
 // source's existing process/fd lock. Mount identities remain permanent.
+@[unsafe]
 fn magic_link_mount(node &VFSNode, identity &lib.MountContext) &VFSNode {
 	if node.resource == unsafe { nil } || !is_procfs_resource(node.resource) {
 		if !starting_mount(node.magic_target, identity) { return unsafe { nil } }

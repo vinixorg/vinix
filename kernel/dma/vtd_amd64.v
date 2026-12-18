@@ -336,6 +336,7 @@ fn vtd_unit_name(index u32) string {
 }
 
 // A unit that is not going to be used after all.
+@[unsafe]
 fn vtd_unit_discard(unit &VtdUnit) &VtdUnit {
 	unsafe {
 		unit.name.free()
@@ -347,6 +348,7 @@ fn vtd_unit_discard(unit &VtdUnit) &VtdUnit {
 // Map a unit's registers and read what it is. Nil, with the reason logged,
 // for a unit that is absent, cannot do what is needed here, or was handed
 // over in a state that cannot be taken over. Nothing is written to it.
+@[unsafe]
 fn vtd_unit_probe(drhd_index u32) &VtdUnit {
 	drhd := unsafe { &vtd_firmware.drhds[drhd_index] }
 	regs := vtd_map_registers(drhd.address, 0x1000)
@@ -531,7 +533,7 @@ fn vtd_unit_start(drhd_index u32) {
 			drhd.address)
 		return
 	}
-	mut unit := vtd_unit_probe(drhd_index)
+	mut unit := unsafe { vtd_unit_probe(drhd_index) }
 	if unit == unsafe { nil } {
 		return
 	}

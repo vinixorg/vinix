@@ -71,6 +71,7 @@ pub fn iommu_count() int {
 
 // The unit in front of `dev`, or nil. Units are registered at boot, before
 // the first driver asks for memory, and never go.
+@[unsafe]
 fn iommu_for(dev &devcore.Device) &Iommu {
 	for i in 0 .. dma_iommu_count {
 		unit := unsafe { &dma_iommus[i] }

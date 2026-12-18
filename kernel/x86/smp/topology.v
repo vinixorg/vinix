@@ -34,7 +34,7 @@ fn same_physical_core(first u32, second u32, topology SMTTopology) bool {
 // unrecognized value fails closed, and a later token can replace an earlier one.
 fn smt_enabled() bool {
 	mut enabled := true
-	file := limine.kernel_file()
+	file := unsafe { limine.kernel_file() }
 	if file == unsafe { nil } || file.cmdline == unsafe { nil } { return enabled }
 	text := unsafe { &u8(file.cmdline) }
 	mut index := 0

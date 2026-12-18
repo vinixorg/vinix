@@ -214,7 +214,7 @@ pub fn lock_pi(address u64, try_only bool, timeout &time.TimeSpec, realtime bool
 		if value & pi_tid_mask == u32(proc.own_tid(current)) { return errno.err, errno.edeadlk }
 		mut owner := &proc.Thread(unsafe { nil })
 		if value & pi_tid_mask != 0 {
-			owner = proc.pin_pi_owner(int(value & pi_tid_mask), space)
+			owner = unsafe { proc.pin_pi_owner(int(value & pi_tid_mask), space) }
 			if owner == unsafe { nil } { return errno.err, errno.esrch }
 		}
 		pi_lock.acquire()

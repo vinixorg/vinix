@@ -17,7 +17,7 @@ pub fn directory_releasing(directory voidptr) {
 // pointer into shared CLONE_FS state or hold its lock across a VFS path walk.
 pub fn snapshot_root_directory(_process &Process, context &lib.MountContext) voidptr {
 	if _process == unsafe { nil } { lib.copy_mount_context(context, unsafe { nil }); return unsafe { nil } }
-	mut own := thread_fs_of(_process)
+	mut own := unsafe { thread_fs_of(_process) }
 	if own != unsafe { nil } {
 		own.lock.acquire()
 		defer { own.lock.release() }
@@ -33,7 +33,7 @@ pub fn snapshot_root_directory(_process &Process, context &lib.MountContext) voi
 
 pub fn snapshot_current_directory(_process &Process, context &lib.MountContext) voidptr {
 	if _process == unsafe { nil } { lib.copy_mount_context(context, unsafe { nil }); return unsafe { nil } }
-	mut own := thread_fs_of(_process)
+	mut own := unsafe { thread_fs_of(_process) }
 	if own != unsafe { nil } {
 		own.lock.acquire()
 		defer { own.lock.release() }
@@ -56,7 +56,7 @@ pub fn snapshot_executable(_process &Process, context &lib.MountContext) voidptr
 }
 
 pub fn set_root_fs(mut process Process, directory voidptr, context &lib.MountContext) {
-	mut own := thread_fs_of(process)
+	mut own := unsafe { thread_fs_of(process) }
 	if own != unsafe { nil } {
 		own.lock.acquire()
 		directory_releasing(own.root_directory)
@@ -73,7 +73,7 @@ pub fn set_root_fs(mut process Process, directory voidptr, context &lib.MountCon
 }
 
 pub fn set_current_fs(mut process Process, directory voidptr, context &lib.MountContext) {
-	mut own := thread_fs_of(process)
+	mut own := unsafe { thread_fs_of(process) }
 	if own != unsafe { nil } {
 		own.lock.acquire()
 		directory_releasing(own.current_directory)

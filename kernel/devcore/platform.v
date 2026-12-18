@@ -16,9 +16,10 @@ module devcore
 // record are made if they are not there yet. Returns the device, or nil when
 // a table is full.
 pub fn claim_platform(name string, compatible string, driver string) &Device {
-	return claim_on(.platform, name, compatible, driver)
+	return unsafe { claim_on(.platform, name, compatible, driver) }
 }
 
+@[unsafe]
 fn claim_on(bus Bus, name string, compatible string, driver string) &Device {
 	gate_enter()
 	defer {

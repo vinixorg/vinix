@@ -47,7 +47,7 @@ mut:
 
 pub fn create_user_socket(@type int, protocol int, family int) ?&InetSocket {
 	proc.lock_table()
-	mut network := current_network_namespace()
+	mut network := unsafe { current_network_namespace() }
 	if proc.is_initial_namespace(network) {
 		proc.unlock_table()
 		return create_family(@type, protocol, family)
@@ -107,6 +107,7 @@ fn (udp &PrivateUdp) loopback_route(destination LoopbackAddress) bool {
 
 // A wildcard dual-stack bind reserves both families. Packet lookup passes
 // false for the destination because every packet already has a route family.
+@[unsafe]
 fn (udp &PrivateUdp) matching_binding(address LoopbackAddress, dual_stack bool) &PrivateUdp {
 	mut candidate := unsafe { &PrivateUdp(udp.network.net_udp_bindings) }
 	for candidate != unsafe { nil } {
@@ -127,7 +128,7 @@ fn (mut udp PrivateUdp) bind_address(address LoopbackAddress) int {
 	}
 	mut local := address
 	if local.port != 0 {
-		if udp.matching_binding(local, udp.dual_stack) != unsafe { nil } {
+		if unsafe { udp.matching_binding(local, udp.dual_stack) } != unsafe { nil } {
 			return -int(errno.eaddrinuse)
 		}
 	} else {
@@ -136,7 +137,7 @@ fn (mut udp PrivateUdp) bind_address(address LoopbackAddress) int {
 			if next < udp_ephemeral_first { next = udp_ephemeral_first }
 			udp.network.net_udp_next_port = next + 1
 			local = LoopbackAddress{ address: address.address, port: udp_net_port(next), family: address.family }
-			if udp.matching_binding(local, udp.dual_stack) == unsafe { nil } {
+			if unsafe { udp.matching_binding(local, udp.dual_stack) } == unsafe { nil } {
 				break
 			}
 			local = address
@@ -252,7 +253,7 @@ fn (mut udp PrivateUdp) send(buffer voidptr, count u64, endpoint &C.vinix_net_en
 		if ret != 0 { return -int(errno.enobufs) }
 	}
 	source := udp.source_address(destination.family)
-	mut receiver := udp.matching_binding(destination, false)
+	mut receiver := unsafe { udp.matching_binding(destination, false) }
 	if receiver != unsafe { nil } && (receiver.peer.port == 0 || receiver.peer == source) {
 		receiver.enqueue(buffer, count, source)
 	} else if udp.peer == destination {

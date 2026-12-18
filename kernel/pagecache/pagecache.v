@@ -86,6 +86,7 @@ fn new_data() &u8 {
 }
 
 // A page that is in no cache yet, or nil when memory has run out.
+@[unsafe]
 fn new_page() &Page {
 	mut page := unsafe { &Page(memory.malloc_packed_fallible(sizeof(Page))) }
 	if page == unsafe { nil } {
@@ -208,7 +209,7 @@ fn (mut this Cache) mark_dirty(mut page Page) {
 	if page.dirty {
 		return
 	}
-	page.io_group = proc.current_cgroup_io()
+	page.io_group = unsafe { proc.current_cgroup_io() }
 	page.dirty = true
 	page.dirty_previous = this.dirty_last
 	page.dirty_next = unsafe { nil }
@@ -258,7 +259,7 @@ fn (mut this Cache) open_buckets() {
 	this.bucket_mask = u64(count - 1)
 }
 
-@[inline]
+@[unsafe; inline]
 fn (this &Cache) resident_page(index u64) &Page {
 	if this.buckets.len == 0 {
 		return unsafe { nil }
@@ -344,7 +345,7 @@ fn (this &Cache) victim() &Page {
 // Called with l held. A failed fill is never published, and a failed eviction
 // leaves the dirty victim in the cache, still readable and retryable.
 fn (mut this Cache) get(context voidptr, load IO, store IO, index u64, fill bool) ?&Page {
-	mut resident := this.resident_page(index)
+	mut resident := unsafe { this.resident_page(index) }
 	if resident != unsafe { nil } {
 		this.unlink(mut resident)
 		this.link_recent(mut resident)
@@ -360,7 +361,7 @@ fn (mut this Cache) get(context voidptr, load IO, store IO, index u64, fill bool
 		recycled = page != unsafe { nil }
 	}
 	if page == unsafe { nil } {
-		page = new_page()
+		page = unsafe { new_page() }
 		if page == unsafe { nil } {
 			// Out of memory, and the reclaimers cannot take this cache's
 			// pages while its lock is held here: reuse one of them.
@@ -424,12 +425,12 @@ pub fn (mut this Cache) read_through(context voidptr, load IO, store IO, buf voi
 		offset := (loc + done) % page_bytes
 		mut amount := page_bytes - offset
 		if amount > count - done { amount = count - done }
-		mut resident := this.resident_page(index)
+		mut resident := unsafe { this.resident_page(index) }
 		if resident == unsafe { nil } && offset == 0 && amount == page_bytes {
 			// A run of whole blocks the cache does not hold, read at once.
 			mut run := u64(1)
 			for run < max_run_pages && done + (run + 1) * page_bytes <= count
-				&& this.resident_page(index + run) == unsafe { nil } {
+				&& unsafe { this.resident_page(index + run) } == unsafe { nil } {
 				run++
 			}
 			bytes := run * page_bytes
@@ -557,7 +558,7 @@ fn (mut this Cache) write_behind(context voidptr, store IO) {
 			return
 		}
 		for i in 0 .. count {
-			mut page := this.resident_page(oldest.index + i)
+			mut page := unsafe { this.resident_page(oldest.index + i) }
 			this.mark_clean(mut page)
 		}
 	}
@@ -568,7 +569,7 @@ fn (mut this Cache) write_behind(context voidptr, store IO) {
 fn (this &Cache) run_length(first &Page) u64 {
 	mut count := u64(1)
 	for count < max_run_pages {
-		next := this.resident_page(first.index + count)
+		next := unsafe { this.resident_page(first.index + count) }
 		if next == unsafe { nil } || !next.dirty || next.writeback || voidptr(next.io_group) != voidptr(first.io_group) {
 			break
 		}
@@ -582,7 +583,7 @@ fn (this &Cache) run_length(first &Page) u64 {
 fn (this &Cache) gather_run(first u64, count u64, buffer voidptr) u64 {
 	mut length := u64(0)
 	for i in 0 .. count {
-		page := this.resident_page(first + i)
+		page := unsafe { this.resident_page(first + i) }
 		unsafe { C.memcpy(voidptr(u64(buffer) + length), page.data, page.valid) }
 		length += page.valid
 	}
@@ -638,7 +639,7 @@ fn (mut this Cache) write_back(context voidptr, store IO, index u64) ? {
 		this.writing.release()
 	}
 	this.l.acquire()
-	first := this.resident_page(index)
+	first := unsafe { this.resident_page(index) }
 	// A page gone was written on its way out; one found clean was written by
 	// another sync, or by a writer past the dirty limit.
 	if first == unsafe { nil } || !first.dirty {
@@ -657,7 +658,7 @@ fn (mut this Cache) write_back(context voidptr, store IO, index u64) ? {
 	run_group := first.io_group
 	length := this.gather_run(index, count, this.sync_run)
 	for i in 0 .. count {
-		mut page := this.resident_page(index + i)
+		mut page := unsafe { this.resident_page(index + i) }
 		page.writeback = true
 		this.mark_clean(mut page)
 	}
@@ -670,7 +671,7 @@ fn (mut this Cache) write_back(context voidptr, store IO, index u64) ? {
 	this.l.acquire()
 	for i in 0 .. count {
 		// Still resident: nothing drops a page in flight.
-		mut page := this.resident_page(index + i)
+		mut page := unsafe { this.resident_page(index + i) }
 		page.writeback = false
 		// A failed or short write leaves the whole run dirty for a later sync
 		// to retry, including any prefix that did land. A write made to a page
@@ -702,7 +703,7 @@ pub fn (mut this Cache) prefetch(context voidptr, load IO, store IO, loc u64, co
 	// page only after the entire clustered transfer succeeds.
 	pages := unsafe { &voidptr(C.vinix_stack_alloc(max_run_pages * sizeof(voidptr))) }
 	for index <= last && budget > 0 {
-		mut resident := this.resident_page(index)
+		mut resident := unsafe { this.resident_page(index) }
 		if resident != unsafe { nil } {
 			this.unlink(mut resident)
 			this.link_recent(mut resident)
@@ -712,7 +713,7 @@ pub fn (mut this Cache) prefetch(context voidptr, load IO, store IO, loc u64, co
 		}
 		mut wanted := u64(1)
 		for wanted < max_run_pages && wanted < u64(budget) && wanted < u64(this.capacity)
-			&& wanted <= last - index && this.resident_page(index + wanted) == unsafe { nil } {
+			&& wanted <= last - index && unsafe { this.resident_page(index + wanted) } == unsafe { nil } {
 			wanted++
 		}
 		// Speculation can replace clean pages, but cannot initiate writeback
@@ -733,7 +734,7 @@ pub fn (mut this Cache) prefetch(context voidptr, load IO, store IO, loc u64, co
 		mut made := u64(0)
 		mut bytes := u64(0)
 		for made < wanted {
-			mut page := new_page()
+			mut page := unsafe { new_page() }
 			if page == unsafe { nil } { break }
 			data := page.data
 			unsafe { C.memset(page, 0, sizeof(Page)) }
@@ -778,7 +779,7 @@ pub fn (mut this Cache) discard(loc u64, count u64) {
 	last := (end - 1) / page_bytes
 	if last - first < discard_lookup_pages {
 		for index := first; index <= last; index++ {
-			mut victim := this.resident_page(index)
+			mut victim := unsafe { this.resident_page(index) }
 			if victim != unsafe { nil } && discardable(victim, loc, end) {
 				this.withdraw(mut victim)
 				free_page(victim)
@@ -813,7 +814,7 @@ pub fn (mut this Cache) publish_durable(buffer voidptr, loc u64, count u64) bool
 	this.l.acquire()
 	defer { this.l.release() }
 	if loc % page_bytes != 0 || count != page_bytes || !valid_range(loc, count, this.size) { return false }
-	mut page := this.resident_page(loc / page_bytes)
+	mut page := unsafe { this.resident_page(loc / page_bytes) }
 	if page == unsafe { nil } { return true }
 	if page.dirty || page.writeback { return false }
 	unsafe { C.memcpy(page.data, buffer, count) }

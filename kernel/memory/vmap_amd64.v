@@ -10,6 +10,7 @@ const vmap_base = u64(0xffff_e000_0000_0000)
 // the tables it needs are made, from free pages only; nil then means there
 // were none, and the caller reclaims some with vmap_table_lock let go. Called
 // with vmap_table_lock held.
+@[unsafe]
 fn vmap_leaf(virt u64, make bool) &u64 {
 	mut table := u64(kernel_pagemap.top_level)
 	top_shift := if la57 { u64(48) } else { u64(39) }
@@ -39,7 +40,7 @@ fn vmap_install(virt u64, phys u64) bool {
 	mut reclaimed := false
 	for {
 		vmap_table_lock.acquire()
-		mut entry := vmap_leaf(virt, true)
+		mut entry := unsafe { vmap_leaf(virt, true) }
 		if entry != unsafe { nil } {
 			unsafe {
 				*entry = phys | pte_present | pte_writable | pte_noexec
@@ -65,7 +66,7 @@ fn vmap_remove(virt u64) u64 {
 	defer {
 		vmap_table_lock.release()
 	}
-	mut entry := vmap_leaf(virt, false)
+	mut entry := unsafe { vmap_leaf(virt, false) }
 	if entry == unsafe { nil } || unsafe { *entry } & 1 == 0 {
 		return 0
 	}
@@ -80,7 +81,7 @@ fn vmap_remove(virt u64) u64 {
 // The physical address `addr` in the region is mapped to, or 0.
 fn vmap_translate(addr u64) u64 {
 	vmap_table_lock.acquire()
-	entry := vmap_leaf(addr, false)
+	entry := unsafe { vmap_leaf(addr, false) }
 	pte := if entry == unsafe { nil } { u64(0) } else { unsafe { *entry } }
 	vmap_table_lock.release()
 	if pte & 1 == 0 {
@@ -91,7 +92,7 @@ fn vmap_translate(addr u64) u64 {
 
 fn kernel_stack_protected(addr u64) bool {
 	vmap_table_lock.acquire()
-	entry := vmap_leaf(addr, false)
+	entry := unsafe { vmap_leaf(addr, false) }
 	pte := if entry == unsafe { nil } { u64(0) } else { unsafe { *entry } }
 	vmap_table_lock.release()
 	return pte & (pte_present | pte_writable | pte_noexec) == (pte_present | pte_writable | pte_noexec)

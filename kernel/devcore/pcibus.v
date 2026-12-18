@@ -26,6 +26,7 @@ fn pci_bdf(p &pci.PCIDevice) i64 {
 }
 
 // The core's device for a PCI function, or nil if it has none.
+@[unsafe]
 pub fn of_pci(p &pci.PCIDevice) &Device {
 	devcore_table_lock.acquire()
 	defer {
@@ -39,6 +40,7 @@ pub fn of_pci(p &pci.PCIDevice) &Device {
 	return unsafe { nil }
 }
 
+@[unsafe]
 fn of_pci_bdf(bdf i64) &Device {
 	devcore_table_lock.acquire()
 	defer {
@@ -55,6 +57,7 @@ fn of_pci_bdf(bdf i64) &Device {
 
 // Add the device for one PCI function. The scan lists a bridge before what is
 // behind it, so the parent is already there to be found.
+@[unsafe]
 pub fn add_pci(p &pci.PCIDevice) &Device {
 	name := pci_name(p.bus, p.slot, p.function)
 	mut dev := new_device(.pci, name)
@@ -84,10 +87,10 @@ pub fn add_pci(p &pci.PCIDevice) &Device {
 pub fn enumerate_pci() {
 	mut added := 0
 	for p in scanned_devices {
-		if of_pci(p) != unsafe { nil } {
+		if unsafe { of_pci(p) } != unsafe { nil } {
 			continue
 		}
-		if add_pci(p) != unsafe { nil } {
+		if unsafe { add_pci(p) } != unsafe { nil } {
 			added++
 		}
 	}

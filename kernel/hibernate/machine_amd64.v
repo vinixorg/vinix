@@ -180,7 +180,7 @@ fn framebuffer_digest() (u64, u64) {
 }
 
 fn command_line_digest() u64 {
-	file := limine.kernel_file()
+	file := unsafe { limine.kernel_file() }
 	if file == unsafe { nil } || file.cmdline == unsafe { nil } {
 		return mix(image_magic, 0)
 	}

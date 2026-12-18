@@ -158,6 +158,7 @@ fn vtd_did_give(mut unit VtdUnit, did u32) {
 
 // The two words of the context entry of `sid`, or nil if its bus has no
 // context table. The unit's lock is held.
+@[unsafe]
 fn vtd_context_entry(unit &VtdUnit, sid u32) &u64 {
 	root := unsafe { &u64(unit.root + higher_half) }
 	pointer := unsafe { root[((sid >> 8) & 0xff) * 2] }
@@ -386,6 +387,7 @@ fn vtd_domain_free(mut unit VtdUnit, mut domain VtdDomain) {
 // A domain for the device `sid` holding the reserved ranges of `rmrr_mask`
 // and nothing else, not yet in use. Nil when there is no memory or no domain
 // number left, or a reserved range lies beyond what the unit translates.
+@[unsafe]
 fn vtd_domain_new(mut unit VtdUnit, sid u32, rmrr_mask u64, firmware bool) &VtdDomain {
 	allocation := memory.malloc_packed_fallible(sizeof(VtdDomain))
 	if allocation == unsafe { nil } {
@@ -427,6 +429,7 @@ fn vtd_domain_new(mut unit VtdUnit, sid u32, rmrr_mask u64, firmware bool) &VtdD
 // the device must have exactly that domain; without, it must have none or a
 // firmware one -- a driver's domain is not taken from under it. False, and
 // nothing changed, otherwise.
+@[unsafe]
 fn vtd_domain_swap(mut unit VtdUnit, sid u32, incoming &VtdDomain, expected &VtdDomain) (bool, &VtdDomain) {
 	unit.lock.acquire()
 	mut before := &VtdDomain(unsafe { nil })
@@ -538,10 +541,10 @@ fn vtd_firmware_domain(mut unit VtdUnit, dev &devcore.Device) {
 	sid := vtd_sid(dev)
 	mut domain := &VtdDomain(unsafe { nil })
 	if !vtd_requester_aliased(dev) {
-		domain = vtd_domain_new(mut unit, sid, mask, true)
+		domain = unsafe { vtd_domain_new(mut unit, sid, mask, true) }
 	}
 	if domain != unsafe { nil } {
-		ok, _ := vtd_domain_swap(mut unit, sid, domain, unsafe { nil })
+		ok, _ := unsafe { vtd_domain_swap(mut unit, sid, domain, unsafe { nil }) }
 		if ok {
 			return
 		}
@@ -556,7 +559,7 @@ fn vtd_firmware_domains(mut unit VtdUnit) {
 		return
 	}
 	for i := 0; i < devcore.device_count(); i++ {
-		dev := devcore.device_at(i)
+		dev := unsafe { devcore.device_at(i) }
 		if dev != unsafe { nil } && dev.pci != unsafe { nil }
 			&& vtd_drhd_covers(vtd_firmware, unit.drhd, dev) {
 			vtd_firmware_domain(mut unit, dev)
@@ -585,11 +588,11 @@ fn vtd_attach(iommu &Iommu, mut dev devcore.Device) voidptr {
 		return unsafe { nil }
 	}
 	sid := vtd_sid(dev)
-	mut domain := vtd_domain_new(mut unit, sid, vtd_rmrr_mask(vtd_firmware, dev), false)
+	mut domain := unsafe { vtd_domain_new(mut unit, sid, vtd_rmrr_mask(vtd_firmware, dev), false) }
 	if domain == unsafe { nil } {
 		return unsafe { nil }
 	}
-	ok, displaced := vtd_domain_swap(mut unit, sid, domain, unsafe { nil })
+	ok, displaced := unsafe { vtd_domain_swap(mut unit, sid, domain, unsafe { nil }) }
 	if !ok {
 		vtd_domain_free(mut unit, mut domain)
 		return unsafe { nil }
@@ -609,13 +612,13 @@ fn vtd_detach(cookie voidptr) {
 	mut unit := domain.unit
 	mut successor := &VtdDomain(unsafe { nil })
 	if domain.rmrr_mask != 0 {
-		successor = vtd_domain_new(mut unit, domain.sid, domain.rmrr_mask, true)
+		successor = unsafe { vtd_domain_new(mut unit, domain.sid, domain.rmrr_mask, true) }
 		if successor == unsafe { nil } {
 			C.kprintf(c'vtd: no memory to give device %02llx:%02llx.%llx back the ranges firmware reserved for it; what firmware does with it will fault\n',
 				u64(domain.sid >> 8), u64((domain.sid >> 3) & 0x1f), u64(domain.sid & 7))
 		}
 	}
-	ok, _ := vtd_domain_swap(mut unit, domain.sid, successor, domain)
+	ok, _ := unsafe { vtd_domain_swap(mut unit, domain.sid, successor, domain) }
 	if !ok {
 		// The device does not have this domain, which would mean it was
 		// detached twice. Freeing it again would be worse than keeping it.

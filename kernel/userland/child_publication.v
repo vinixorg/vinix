@@ -20,11 +20,11 @@ fn publish_clone_child(mut child proc.Process, creator &proc.Process, sibling bo
 	proc.lock_table()
 	mut parent := unsafe { creator }
 	if sibling {
-		candidate := proc.process_at(creator.ppid)
+		candidate := unsafe { proc.process_at(creator.ppid) }
 		if candidate != unsafe { nil } && !candidate.exiting {
 			parent = candidate
 		} else {
-			adopter := find_reaper_locked(creator)
+			adopter := unsafe { find_reaper_locked(creator) }
 			if adopter != unsafe { nil } { parent = adopter }
 		}
 	}

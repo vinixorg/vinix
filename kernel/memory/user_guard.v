@@ -46,7 +46,7 @@ __global (
 )
 
 fn cmdline_option(name string) ?string {
-	kernel_file := limine.kernel_file()
+	kernel_file := unsafe { limine.kernel_file() }
 	if kernel_file == unsafe { nil } || kernel_file.cmdline == unsafe { nil } {
 		return none
 	}

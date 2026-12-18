@@ -54,7 +54,7 @@ fn add_device(node uacpi.Node, hid string, mut driver devcore.Driver) {
 		name[length] = `:`
 		name[length + 1] = u8(`0` + suffix)
 		candidate := unsafe { tos(&name[0], length + 2) }
-		if devcore.find(.acpi, candidate) != unsafe { nil } {
+		if unsafe { devcore.find(.acpi, candidate) } != unsafe { nil } {
 			continue
 		}
 		mut dev := devcore.new_device(.acpi, candidate)

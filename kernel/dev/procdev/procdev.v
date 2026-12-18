@@ -165,7 +165,7 @@ fn (mut this Processes) read(_handle voidptr, buf voidptr, _loc u64, count u64) 
 	header.sample_ns = time.monotonic_ns()
 	gpu_available := has_extended_records && proc.has_gpu_accounting()
 	for pid := 1; pid < proc.max_pid; pid++ {
-		process := proc.process_at(pid)
+		process := unsafe { proc.process_at(pid) }
 		if unsafe { process == nil } {
 			continue
 		}

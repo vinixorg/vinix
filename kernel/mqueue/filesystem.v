@@ -29,21 +29,21 @@ fn init() {
 		unlink_queue_file, lookup_queue_file, snapshot_queue_directory, last_queue_directory_view)
 }
 
-fn (mut _fs MQueueFS) instantiate() &vfs.FileSystem { return mq_filesystem }
+fn (mut _fs MQueueFS) instantiate() ?&vfs.FileSystem { return mq_filesystem }
 fn (mut _fs MQueueFS) populate(_node &vfs.VFSNode) {}
 
 fn (mut _fs MQueueFS) mount(_parent &vfs.VFSNode, _name string, _source &vfs.VFSNode) ?&vfs.VFSNode {
 	return mount_queue_directory()
 }
 
-fn (mut _fs MQueueFS) create(_parent &vfs.VFSNode, _name string, _mode u32) &vfs.VFSNode {
+fn (mut _fs MQueueFS) create(_parent &vfs.VFSNode, _name string, _mode u32) ?&vfs.VFSNode {
 	errno.set(errno.eperm)
-	return unsafe { nil }
+	return none
 }
 
-fn (mut _fs MQueueFS) symlink(_parent &vfs.VFSNode, _target string, _name string) &vfs.VFSNode {
+fn (mut _fs MQueueFS) symlink(_parent &vfs.VFSNode, _target string, _name string) ?&vfs.VFSNode {
 	errno.set(errno.eperm)
-	return unsafe { nil }
+	return none
 }
 
 fn (mut _fs MQueueFS) link(_parent &vfs.VFSNode, _name string, mut _source vfs.VFSNode) ?&vfs.VFSNode {
@@ -57,7 +57,7 @@ fn (mut _fs MQueueFS) rename(_from &vfs.VFSNode, _name string, _to &vfs.VFSNode,
 }
 
 fn mount_queue_directory() ?&vfs.VFSNode {
-	ns, id, entered := enter_namespace()
+	ns, id, entered := unsafe { enter_namespace() }
 	if !entered { errno.set(errno.eacces); return none }
 	defer { leave_namespace(ns) }
 	process := proc.current_thread().process
@@ -137,7 +137,7 @@ fn lookup_queue_file(parent &vfs.VFSNode, name string) &vfs.VFSNode {
 	root := unsafe { &Queue(parent.resource) }
 	mq_lock.acquire()
 	defer { mq_lock.release() }
-	queue := find_locked(root.ipc_ns, name)
+	queue := unsafe { find_locked(root.ipc_ns, name) }
 	return if queue == unsafe { nil } { unsafe { nil } } else { queue.node }
 }
 
@@ -168,7 +168,7 @@ fn create_queue_file(parent &vfs.VFSNode, name string, mode u32, apply_umask boo
 	final_mode := if apply_umask { mode & ~process.umask } else { mode }
 	account := quota_owner(process)
 	mq_lock.acquire()
-	code := if !root.linked { u64(errno.eacces) } else if find_locked(root.ipc_ns, name) != unsafe { nil } {
+	code := if !root.linked { u64(errno.eacces) } else if unsafe { find_locked(root.ipc_ns, name) } != unsafe { nil } {
 		u64(errno.eexist)
 	} else {
 		prepare_queue_locked(mut spare, process, account, root.ipc_ns, name, final_mode, unsafe { nil })

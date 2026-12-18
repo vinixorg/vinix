@@ -186,21 +186,21 @@ fn (mut b Btrfs) populate_directory(node &fs.VFSNode) ? {
 	}
 }
 
-fn (mut b Btrfs) instantiate() &fs.FileSystem { return b.box }
+fn (mut b Btrfs) instantiate() ?&fs.FileSystem { return b.box }
 
 fn (mut b Btrfs) mount(_ &fs.VFSNode, _ string, _ &fs.VFSNode) ?&fs.VFSNode {
 	errno.set(errno.einval)
 	return none
 }
 
-fn (mut b Btrfs) create(_ &fs.VFSNode, _ string, _ u32) &fs.VFSNode {
+fn (mut b Btrfs) create(_ &fs.VFSNode, _ string, _ u32) ?&fs.VFSNode {
 	errno.set(errno.erofs)
-	return unsafe { nil }
+	return none
 }
 
-fn (mut b Btrfs) symlink(_ &fs.VFSNode, _ string, _ string) &fs.VFSNode {
+fn (mut b Btrfs) symlink(_ &fs.VFSNode, _ string, _ string) ?&fs.VFSNode {
 	errno.set(errno.erofs)
-	return unsafe { nil }
+	return none
 }
 
 fn (mut b Btrfs) link(_ &fs.VFSNode, _ string, mut _node fs.VFSNode) ?&fs.VFSNode {
