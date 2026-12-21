@@ -36,9 +36,10 @@ pub fn wmi_parse(data &u8, len int) WmiMsg {
 // Build a complete frame for the WMI endpoint `endpoint`: HTC header, WMI header, arguments.
 // Returns its length, or 0 if it does not fit in `cap` or the arguments are longer than HTC allows.
 pub fn wmi_build(buf &u8, cap int, endpoint u8, id u16, seq u16, args &u8, args_len int) int {
+	if args_len < 0 || args_len > 0xffff - wmi_header_bytes { return 0 }
 	payload := wmi_header_bytes + args_len
 	n := htc_frame_header_bytes + payload
-	if args_len < 0 || n > cap || payload > 0xffff { return 0 }
+	if n > cap { return 0 }
 	htc_put_header(buf, endpoint, 0, payload)
 	put_be16(buf, htc_frame_header_bytes, id)
 	put_be16(buf, htc_frame_header_bytes + 2, seq)

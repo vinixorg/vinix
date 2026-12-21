@@ -154,17 +154,23 @@ pub fn htc_parse(data &u8, len int) HtcRx {
 	if int(epid) >= htc_endpoint_max { return r }
 	r.endpoint = epid
 	mut flags := unsafe { data[1] }
+	if epid == 0 && flags & htc_flags_recv_trailer != 0 && be32_at(data, 0) == htc_watchdog_pattern {
+		// A watchdog prefix precedes a control frame.
+		base = 4
+		n -= 4
+		if n < htc_frame_header_bytes || unsafe { data[base] } != 0 { return r }
+		flags = unsafe { data[base + 1] }
+	}
+	r.payload_off = base + htc_frame_header_bytes
+	r.payload_len = int(be16_at(data, base + 2))
+	if r.payload_len != n - htc_frame_header_bytes { return r }
+	if flags & htc_flags_recv_trailer != 0 {
+		trailer := int(unsafe { data[base + 4] })
+		if trailer > r.payload_len { return r }
+		r.payload_len -= trailer
+	}
 	if epid == 0 {
-		if flags & htc_flags_recv_trailer != 0 && be32_at(data, 0) == htc_watchdog_pattern {
-			// A 4-byte watchdog pattern sits in front of the real header.
-			base = 4
-			n -= 4
-			if n < htc_frame_header_bytes { return r }
-			flags = unsafe { data[base + 1] }
-		}
-		if n < htc_frame_header_bytes + 2 { return r }
-		r.payload_off = base + htc_frame_header_bytes
-		r.payload_len = n - htc_frame_header_bytes
+		if r.payload_len < 2 { return r }
 		match be16_at(data, r.payload_off) {
 			htc_msg_ready {
 				if r.payload_len < htc_ready_msg_bytes { return r }
@@ -188,17 +194,6 @@ pub fn htc_parse(data &u8, len int) HtcRx {
 		return r
 	}
 	r.kind = .service_data
-	r.payload_off = htc_frame_header_bytes
-	r.payload_len = n - htc_frame_header_bytes
-	if flags & htc_flags_recv_trailer != 0 {
-		// control[0] says how many trailer bytes the target appended; they are not payload.
-		trailer := int(unsafe { data[4] })
-		if trailer > r.payload_len {
-			r.kind = .invalid
-			return r
-		}
-		r.payload_len -= trailer
-	}
 	return r
 }
 
@@ -242,8 +237,8 @@ pub fn (mut h HtcHost) on_frame(data &u8, len int) HtcRx {
 			} else if r.status != htc_service_success {
 				h.last_status = r.status
 				h.pending = 0 // refused: the request is over, no endpoint is assigned
-			} else if r.conn_endpoint == 0 || int(r.conn_endpoint) >= htc_endpoint_max {
-				// Endpoint 0 is HTC's own and must not be reassigned (htc_process_conn_rsp).
+			} else if r.conn_endpoint == 0 || int(r.conn_endpoint) >= htc_endpoint_max
+				|| h.service[int(r.conn_endpoint)] != 0 {
 				h.bad_responses++
 				h.pending = 0
 			} else {
@@ -263,10 +258,11 @@ pub fn (mut h HtcHost) on_frame(data &u8, len int) HtcRx {
 }
 
 // Build the request to connect `service`. 0 if the target is not READY, another request is still
-// out, the service is unknown (it has no pipes), or `cap` is too small.
+// out, the service is already connected or unknown (it has no pipes), or `cap` is too small.
 pub fn (mut h HtcHost) connect(service u16, buf &u8, cap int) int {
 	if h.stage != .ready || h.pending != 0 { return 0 }
 	if service_ul_pipe(service) == 0 { return 0 }
+	if h.endpoint_of(service) >= 0 { return 0 }
 	n := htc_build_connect_service(buf, cap, service, 0)
 	if n == 0 { return 0 }
 	h.pending = service
@@ -275,6 +271,7 @@ pub fn (mut h HtcHost) connect(service u16, buf &u8, cap int) int {
 
 // The endpoint the target assigned to `service`, or -1.
 pub fn (h &HtcHost) endpoint_of(service u16) int {
+	if service == 0 { return -1 }
 	for e in 1 .. htc_endpoint_max {
 		if h.service[e] == service { return e }
 	}

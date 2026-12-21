@@ -115,3 +115,8 @@ fn test_a_message_too_short_for_a_header() {
 	assert rx == .invalid
 	assert w.short == 1
 }
+
+fn test_wmi_rejects_oversize_args_before_adding_header() {
+	mut buf := []u8{len: 64}
+	assert wmi_build(buf.data, buf.len, 1, wmi_echo, 1, buf.data, 0x7fffffff) == 0
+}

@@ -55,7 +55,7 @@ fn test_parse_ready() {
 // Linux tests the length of a READY message against the size of the message alone (8), so a frame
 // holding only part of it is read as if whole. Here every field must be present.
 fn test_ready_cut_short_is_not_ready() {
-	f := hex('00 00 00 08 00 00 00 00  00 01 00 21 06')
+	f := hex('00 00 00 05 00 00 00 00  00 01 00 21 06')
 	assert htc_parse(f.data, f.len).kind != .ready
 }
 
@@ -71,7 +71,7 @@ fn test_parse_connect_response() {
 }
 
 fn test_connect_response_cut_short() {
-	f := hex('00 00 00 0a 00 00 00 00  00 03 01 00 00 01 05')
+	f := hex('00 00 00 07 00 00 00 00  00 03 01 00 00 01 05')
 	assert htc_parse(f.data, f.len).kind != .connect_response
 }
 
@@ -231,4 +231,33 @@ fn test_credits_are_refused_without_the_control_service() {
 	assert h.endpoint_of(svc_wmi_control) < 0
 	assert h.config_pipe(buf.data, buf.len) == 0
 	assert h.stage == .ready
+}
+
+fn test_control_frame_bounds() {
+	for frame in [
+		'00 00 00 07 00 00 00 00  00 01 00 21 06 00 04 00',
+		'00 00 00 09 00 00 00 00  00 01 00 21 06 00 04 00',
+		'00 02 00 08 01 00 00 00  00 01 00 21 06 00 04 00',
+		'00 c6 00 00  01 00 00 08 00 00 00 00  00 01 00 21 06 00 04 00',
+		'01 00 00 05 00 00 00 00  de ad be ef',
+	] {
+		f := hex(frame)
+		assert htc_parse(f.data, f.len).kind == .invalid
+	}
+}
+
+fn test_host_preserves_connected_services() {
+	mut h := HtcHost{}
+	mut buf := []u8{len: 64}
+	assert h.endpoint_of(0) == -1
+	feed_host(mut h, hex('00 00 00 08 00 00 00 00  00 01 00 21 06 00 04 00'))
+	assert h.connect(svc_wmi_control, buf.data, buf.len) > 0
+	feed_host(mut h, hex('00 00 00 0a 00 00 00 00  00 03 01 00 00 01 05 dc 00 00'))
+	assert h.connect(svc_wmi_control, buf.data, buf.len) == 0
+	assert h.connect(svc_wmi_beacon, buf.data, buf.len) > 0
+	feed_host(mut h, hex('00 00 00 0a 00 00 00 00  00 03 01 01 00 01 00 40 00 00'))
+	assert h.bad_responses == 1 && h.pending == 0
+	assert h.endpoint_of(svc_wmi_control) == 1
+	assert h.max_msg_len[1] == 0x05dc
+	assert h.endpoint_of(svc_wmi_beacon) == -1
 }

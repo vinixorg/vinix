@@ -195,6 +195,8 @@ pub fn (mut t TxBuilder) add(payload &u8, n int) bool {
 	if n < 0 || n > 0xffff || t.count >= tx_aggregate_max { return false }
 	if t.offset + stream_header_bytes + n > t.cap { return false }
 	unsafe {
+		// Clear alignment padding only when it will be transmitted.
+		for i in t.len .. t.offset { t.buf[i] = 0 }
 		t.buf[t.offset] = u8(n)
 		t.buf[t.offset + 1] = u8(n >> 8)
 		t.buf[t.offset + 2] = u8(tx_stream_tag)

@@ -306,7 +306,7 @@ fn test_tx_single_packet_by_hand() {
 }
 
 fn test_tx_aggregate_aligns_each_packet() {
-	mut buf := []u8{len: 256}
+	mut buf := []u8{len: 256, init: 0xff}
 	mut b := tx_builder_new(buf.data, buf.len)
 	assert b.add(hex('aa bb cc').data, 3) // header at 0, ends at 7, next at 8
 	assert b.add(hex('01 02 03 04').data, 4) // header at 8, ends at 16, next at 16
