@@ -419,6 +419,9 @@ pub fn init_syscall_table() {
 	syscall_table[456] = voidptr(futex.syscall_futex2_requeue) // futex_requeue
 	syscall_table[457] = voidptr(fs.syscall_statmount) // statmount
 	syscall_table[458] = voidptr(fs.syscall_listmount) // listmount
+	syscall_table[459] = voidptr(syscall_lsm_get_self_attr)
+	syscall_table[460] = voidptr(syscall_lsm_set_self_attr)
+	syscall_table[461] = voidptr(syscall_lsm_list_modules)
 	syscall_table[462] = voidptr(mmap.syscall_mseal) // mseal
 	syscall_table[463] = voidptr(fs.syscall_setxattrat)
 	syscall_table[464] = voidptr(fs.syscall_getxattrat)

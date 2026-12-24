@@ -117,6 +117,8 @@ fn pledge_needs(nr u64, a [6]u64) u64 {
 		435 { pledge_unsupported } // clone3
 		436, 441 { pledge_stdio } // close_range, epoll_pwait2
 		444, 445, 446 { pledge_stdio } // landlock: only narrows
+		459, 461 { pledge_stdio } // query own MAC attributes and module IDs
+		460 { pledge_never } // same restriction as staging through mac_prctl
 		// memfd_secret, futex_waitv, set_mempolicy_home_node, cachestat,
 		// map_shadow_stack, futex2, mseal.
 		447, 449, 450, 451, 453, 454, 455, 456, 462 { pledge_stdio }

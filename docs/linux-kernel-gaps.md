@@ -20,7 +20,6 @@ a different baseline. A registered handler can implement only part of an API.
 | Disk quotas | `quotactl`, `quotactl_fd` |
 | Kernel keyrings | `add_key`, `request_key`, `keyctl` |
 | Landlock sandboxing | `landlock_create_ruleset`, `landlock_add_rule`, `landlock_restrict_self` |
-| Linux security module queries and attributes | `lsm_get_self_attr`, `lsm_set_self_attr`, `lsm_list_modules` |
 | Userspace fault handling and secret memory | `userfaultfd`, `memfd_secret` |
 | Memory protection keys | `pkey_alloc`, `pkey_free`, `pkey_mprotect` |
 | Page migration and memory reclamation | `migrate_pages`, `process_mrelease` |
@@ -40,6 +39,28 @@ AArch64 has a separate kernel image loader.
 - [Mount operations](../kernel/syscall/table/linux_table_amd64.v) include
   `open_tree`, `move_mount` and `mount_setattr`. Programs creating a new
   filesystem context still need the four configuration calls above.
+
+## Security module attributes
+
+The [Linux security module interface](../kernel/syscall/table/lsm.v) exposes
+Vinix mandatory access control on both architectures. It uses the Linux
+[`lsm_ctx` header](https://github.com/torvalds/linux/blob/v6.14/include/uapi/linux/lsm.h)
+with a Vinix-specific payload. The interface does not implement SELinux
+or AppArmor policies.
+
+| Call | Vinix behavior |
+| --- | --- |
+| `lsm_list_modules` (461) | Returns one 64-bit ID, `0x56584d41`, the private Vinix MAC selector. |
+| `lsm_get_self_attr` (459) | Reads `LSM_ATTR_CURRENT` (100) or `LSM_ATTR_EXEC` (101). Zero in the exec context means no pending transition. |
+| `lsm_set_self_attr` (460) | Stages an exec domain using the [native authorization checks](../kernel/proc/mac.v). The current domain is read-only. |
+
+Each record has four native 64-bit header fields (ID, zero flags, length 40,
+payload length 8) followed by a 64-bit domain number. The list and get calls
+write the required byte count to a 32-bit size pointer on `E2BIG`.
+Only a trusted, single-threaded MAC administrator can stage a nonzero domain
+after sealing policy. A successful exec consumes that pending transition.
+The [guest fixture](../tests/linux-compat/lsmfixture/core.v) runs with
+`build-support/run-v-tool.sh tests/linux-compat/run-lsm.v ARCH KERNEL-DIR FRESH-STATE-DIR`.
 
 ## Legacy filesystem queries on x86-64
 

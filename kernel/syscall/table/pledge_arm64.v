@@ -128,6 +128,8 @@ fn pledge_needs(nr u64, a [6]u64) u64 {
 		437, 439 { pledge_stdio } // openat2, faccessat2: judged once the file is found
 		441 { pledge_stdio } // epoll_pwait2
 		444, 445, 446 { pledge_stdio } // landlock: only narrows
+		459, 461 { pledge_stdio } // query own MAC attributes and module IDs
+		460 { pledge_never } // same restriction as staging through mac_prctl
 		// memfd_secret, futex_waitv, set_mempolicy_home_node, cachestat.
 		447, 449, 450, 451 { pledge_stdio }
 		452 { p_fattr } // fchmodat2
