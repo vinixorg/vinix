@@ -141,7 +141,7 @@ mut:
 	// Recorded by register_cache so a descriptor-less flush -- sync(2), or the
 	// reboot path -- can reach the backing store and its completion barrier.
 	writeback_context voidptr
-	writeback         IO
+	writeback         IO = unsafe { nil }
 	writeback_flush   Flush = unsafe { nil }
 pub:
 	capacity int = default_capacity

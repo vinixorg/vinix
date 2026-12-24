@@ -18,7 +18,7 @@ pub mut:
 	parent &WorkloadLease = unsafe { nil }
 	depth int
 	payload voidptr
-	retire fn (&WorkloadLease)
+	retire fn (&WorkloadLease) = unsafe { nil }
 mut:
 	refs int = 1
 	charge kbudget.Charge
