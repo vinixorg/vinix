@@ -10,9 +10,10 @@ mut:
 	index u32
 }
 
+@[unsafe]
 fn unwrap_array(cursor &FenceUnwrap) &DmaFence {
 	mut c := unsafe { cursor }
-	c.array = chain_contained(c.chain)
+	c.array = unsafe { chain_contained(c.chain) }
 	c.index = 0
 	if c.array == unsafe { nil } { return unsafe { nil } }
 	return if c.array.fence_array { unsafe { c.array.array_fences[0] } } else { unsafe { c.array } }
@@ -20,7 +21,7 @@ fn unwrap_array(cursor &FenceUnwrap) &DmaFence {
 
 pub fn unwrap_first(head &DmaFence, cursor &FenceUnwrap) &DmaFence {
 	unsafe { cursor.chain = head }
-	return unwrap_array(cursor)
+	return unsafe { unwrap_array(cursor) }
 }
 
 pub fn unwrap_next(cursor &FenceUnwrap) &DmaFence {
@@ -29,6 +30,6 @@ pub fn unwrap_next(cursor &FenceUnwrap) &DmaFence {
 	if c.array != unsafe { nil } && c.array.fence_array && c.index < c.array.array_count {
 		return unsafe { c.array.array_fences[c.index] }
 	}
-	c.chain = chain_previous(c.chain)
-	return unwrap_array(cursor)
+	c.chain = unsafe { chain_previous(c.chain) }
+	return unsafe { unwrap_array(cursor) }
 }

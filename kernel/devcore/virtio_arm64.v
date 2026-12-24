@@ -115,7 +115,7 @@ pub fn enumerate_virtio_mmio(hhdm u64) {
 		driver := virtio_driver(kind)
 		if driver.len != 0 && status & virtio_status_driver_ok != 0
 			&& status & virtio_status_failed == 0 {
-			claim_on(.platform, dev.name, 'virtio,mmio', driver)
+			claim_platform(dev.name, 'virtio,mmio', driver)
 		}
 	}
 	if found != 0 {

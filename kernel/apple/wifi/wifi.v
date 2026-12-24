@@ -592,7 +592,7 @@ fn probe_stage_name(stage u32) string {
 }
 
 fn requested() bool {
-	f := limine.kernel_file()
+	f := unsafe { limine.kernel_file() }
 	if f == unsafe { nil } || f.cmdline == unsafe { nil } {
 		return false
 	}

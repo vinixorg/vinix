@@ -17,11 +17,11 @@ __global (
 // The request itself lives in request_d_limine_mp.v, so a build without
 // -d limine_mp never asks: see request_notd_limine_mp.v for why.
 pub fn available() bool {
-	return limine_response() != unsafe { nil }
+	return unsafe { limine_response() } != unsafe { nil }
 }
 
 pub fn has_secondaries() bool {
-	tag := limine_response()
+	tag := unsafe { limine_response() }
 	return tag != unsafe { nil } && tag.cpu_count > 1
 }
 
@@ -32,7 +32,7 @@ pub fn initialise(max_cpus u64) {
 	if !available() {
 		panic('SMP bootloader response missing')
 	}
-	smp_tag := limine_response()
+	smp_tag := unsafe { limine_response() }
 	if smp_tag.cpu_count == 0 {
 		panic('SMP bootloader response contains no CPUs')
 	}

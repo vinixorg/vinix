@@ -59,7 +59,7 @@ fn check_g13_legacy_drm_timeline() {
 	usercopy.allow(buffer, sizeof(record))
 	input_code, input := submission.stage_g13_sync_array(11, buffer, 1, true)
 	assert input_code == 0 && input.item(0).fence == imported
-	assert syncobj.chain_contained(imported) == root
+	assert unsafe { syncobj.chain_contained(imported) } == root
 	syncobj.signal(leaf)
 	usercopy.allow(u64(&wait), sizeof(wait))
 	assert ioctl_syncobj_timeline_wait(voidptr(11), unsafe { &request }) == 0

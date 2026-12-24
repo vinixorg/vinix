@@ -226,7 +226,7 @@ fn kmain_thread(qemu_platform bool, acpi_platform bool) {
 		virtio_blk.initialise(memory.get_hhdm_offset())
 		virtio_serial.initialise()
 	}
-	kernel_file := limine.kernel_file()
+	kernel_file := unsafe { limine.kernel_file() }
 	disk_mode := sysdisk.mode()
 	apple_ssd := disk_mode == .apple_ssd
 
@@ -636,7 +636,7 @@ fn get_dt_base(compat string, default_base u64) u64 {
 // cmdline "vinix.apple_gpu=1" and/or "vinix.apple_dcp=1". The legacy
 // "vinix.minimal_apple=0" spelling explicitly enables both.
 fn configure_apple_bringup_from_cmdline(automatic_display bool) {
-	kernel_file := limine.kernel_file()
+	kernel_file := unsafe { limine.kernel_file() }
 	if kernel_file == unsafe { nil } {
 		print('boot cmdline: unavailable, Apple GPU/DCP disabled\n')
 		return
@@ -758,7 +758,7 @@ fn boot_stage(stage u32) {
 // Read a decimal value from the boot cmdline. Like the scan above this runs
 // before pmm_init, so it parses digits in place rather than allocating.
 fn early_cmdline_value(prefix string) int {
-	kernel_file := limine.kernel_file()
+	kernel_file := unsafe { limine.kernel_file() }
 	if kernel_file == unsafe { nil } {
 		return -1
 	}
@@ -814,7 +814,7 @@ fn hang_dump_thread() {
 // Scan the boot cmdline without building a V string: this runs before
 // pmm_init, so the allocator is not available yet.
 fn early_cmdline_contains(needle string) bool {
-	kernel_file := limine.kernel_file()
+	kernel_file := unsafe { limine.kernel_file() }
 	if kernel_file == unsafe { nil } {
 		return false
 	}
@@ -843,7 +843,7 @@ fn is_cmdline_space(c u8) bool {
 // Allocation-free exact token lookup for decisions made before _vinit. Unlike
 // a substring search, `vinix.display=external-test` must not change scanout.
 fn early_cmdline_has_token(token string) bool {
-	kernel_file := limine.kernel_file()
+	kernel_file := unsafe { limine.kernel_file() }
 	if kernel_file == unsafe { nil } || kernel_file.cmdline == unsafe { nil } {
 		return false
 	}

@@ -103,6 +103,7 @@ fn platform_deep_failure() string {
 	return ''
 }
 
+@[unsafe]
 fn platform_deep_blocker() &devcore.Device {
 	return unsafe { nil }
 }

@@ -672,6 +672,7 @@ fn (f &GpuFile) finish_file_mapping(unmapped bool) bool {
 	return gpu_manager.finish_g13_file_mapping(unmapped)
 }
 
+@[unsafe]
 fn (f &GpuFile) file_uat() &mmu.UatManager {
 	manager := f.registration_manager
 	if manager == unsafe { nil } { return unsafe { nil } }
@@ -805,7 +806,7 @@ fn (mut f GpuFile) reserve_vm_entry_locked() bool {
 
 pub fn (mut f GpuFile) ioctl_vm_create(data &ioctl.DrmAsahiVmCreate) int {
 	mut request := unsafe { data }
-	mgr := f.file_uat()
+	mgr := unsafe { f.file_uat() }
 	if mgr == unsafe { nil } {
 		return -19
 	}

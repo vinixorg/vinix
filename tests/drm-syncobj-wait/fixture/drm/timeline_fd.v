@@ -69,8 +69,8 @@ fn run_timeline_sync_file_checks() {
 		file.close(opaque)
 		import_timeline_fd(target, number, 7, 0)
 		root := remember_fence(current(target))
-		assert root.seqno == 7 && syncobj.chain_contained(root) == first_chain
-		assert syncobj.chain_previous(root) == predecessor
+		assert root.seqno == 7 && unsafe { syncobj.chain_contained(root) } == first_chain
+		assert unsafe { syncobj.chain_previous(root) } == predecessor
 		file.close(number)
 
 		// Every imported head can itself be exported, then retained intact
@@ -82,7 +82,7 @@ fn run_timeline_sync_file_checks() {
 			import_timeline_fd(target, snapshot, point, 0)
 			file.close(snapshot)
 			next := remember_fence(current(target))
-			assert syncobj.chain_contained(next) == previous
+			assert unsafe { syncobj.chain_contained(next) } == previous
 			assert !syncobj.is_signaled(next)
 		}
 		syncobj.signal_error(first, -5)

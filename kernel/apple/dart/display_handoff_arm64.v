@@ -44,6 +44,7 @@ fn (d &DART) encoded_root() u32 {
 	return u32(u64(d.l1_table) >> dart_ttbr_shift) | dart_ttbr_valid
 }
 
+@[unsafe]
 fn (d &DART) display_edit(index u64) &DisplayTableEdit {
 	mut edit := d.display.edits
 	for edit != unsafe { nil } {
@@ -58,7 +59,7 @@ fn (mut d DART) record_display_edit(index u64, slot u64, parent u64, table u64,
 	// Adopt blank slots only. An invalid descriptor can still contain state
 	// that belongs to the previous firmware owner.
 	if existing != 0 { return false }
-	mut edit := d.display_edit(index)
+	mut edit := unsafe { d.display_edit(index) }
 	if edit == unsafe { nil } {
 		edit = unsafe { &DisplayTableEdit(memory.malloc_packed_fallible(sizeof(DisplayTableEdit))) }
 		if edit == unsafe { nil } { return false }
@@ -80,7 +81,7 @@ fn (mut d DART) record_display_edit(index u64, slot u64, parent u64, table u64,
 }
 
 fn (d &DART) forget_display_leaf(index u64, slot u64) {
-	mut edit := d.display_edit(index)
+	mut edit := unsafe { d.display_edit(index) }
 	if edit != unsafe { nil } { edit.leaves[slot] = 0 }
 }
 

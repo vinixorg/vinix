@@ -37,6 +37,7 @@ fn flat_charge(slots u64) u64 {
 	return vmstorage.allocation_bytes(slots * 8) or { slots * 8 }
 }
 
+@[unsafe]
 fn (mut pagemap Pagemap) flat_take(slots u64) &u64 {
 	bytes := slots * 8
 	charge := flat_charge(slots)
@@ -102,7 +103,7 @@ fn (mut pagemap Pagemap) flat_entry(virt u64, allocate bool) ?&u64 {
 		if slots > flat_shadow_limit {
 			slots = flat_shadow_limit
 		}
-		grown := pagemap.flat_take(slots)
+		grown := unsafe { pagemap.flat_take(slots) }
 		if grown == unsafe { nil } {
 			return none
 		}

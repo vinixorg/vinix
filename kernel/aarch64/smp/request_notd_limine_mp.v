@@ -23,6 +23,7 @@ import limine
 // M1 deployment now builds with LIMINE_MP=1 and caps the native AIC path at two
 // online CPUs. Generic direct builds retain this request-free fallback, while
 // the QEMU runners also select LIMINE_MP=1 for their configured virtual CPUs.
+@[unsafe]
 fn limine_response() &limine.LimineSMPResponse {
 	return unsafe { nil }
 }

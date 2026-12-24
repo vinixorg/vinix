@@ -113,6 +113,7 @@ fn cpu_local_count() int {
 	return cpu_locals.len
 }
 
+@[unsafe]
 fn cpu_local_at(cpu_number int) &cpulocal.Local {
 	if cpu_number < 0 || cpu_number >= cpu_locals.len {
 		return unsafe { nil }
@@ -121,7 +122,7 @@ fn cpu_local_at(cpu_number int) &cpulocal.Local {
 }
 
 fn cpu_local_hw_id(cpu_number int) u64 {
-	entry := cpu_local_at(cpu_number)
+	entry := unsafe { cpu_local_at(cpu_number) }
 	if entry == unsafe { nil } {
 		return 0
 	}
@@ -129,7 +130,7 @@ fn cpu_local_hw_id(cpu_number int) u64 {
 }
 
 fn set_cpu_local_node(cpu_number int, node int) {
-	mut entry := cpu_local_at(cpu_number)
+	mut entry := unsafe { cpu_local_at(cpu_number) }
 	if entry == unsafe { nil } {
 		return
 	}

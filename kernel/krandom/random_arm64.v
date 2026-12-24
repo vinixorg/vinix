@@ -64,7 +64,7 @@ fn qemu_entropy_requested() bool {
 	if firmware.is_qemu() {
 		return true
 	}
-	kernel_file := limine.kernel_file()
+	kernel_file := unsafe { limine.kernel_file() }
 	if kernel_file == unsafe { nil } || kernel_file.cmdline == unsafe { nil } {
 		return false
 	}

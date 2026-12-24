@@ -80,7 +80,7 @@ pub fn run_chain_checks() ? {
 		// Completed contained leaves are skipped even while their prefix is
 		// still blocked: lower queries resolve the earlier unfinished fence.
 		assert get_chain_fence(&obj, 11)? == n1
-		assert chain_previous(n3) == n1
+		assert unsafe { chain_previous(n3) } == n1
 		signal(&a)
 		assert is_signaled(n1) && is_signaled(n2) && is_signaled(n3)
 		assert get_error(n3) == 0 && snapshot(n3).kind == .chain

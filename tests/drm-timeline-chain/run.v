@@ -12,7 +12,7 @@ fn main() {
 	os.cp_all(repo + '/kernel/drm/syncobj', state + '/drm/syncobj', false)!
 	if path := os.getenv_opt('CHAIN_SOURCE') { os.cp(path, state + '/drm/syncobj/chain.v')! }
 	os.cp(repo + '/tests/drm-timeline-chain/checks.v', state + '/drm/syncobj/checks.v')!
-	for name in ['katomic', 'sched', 'time', 'memory', 'event'] {
+	for name in ['katomic', 'sched', 'time', 'memory', 'event', 'proc'] {
 		os.cp_all(repo + '/tests/agx-async/fixture/' + name, state + '/' + name, false)!
 	}
 	os.cp_all(repo + '/tests/agx-file-close/fixture/klock', state + '/klock', false)!

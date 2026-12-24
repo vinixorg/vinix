@@ -266,7 +266,7 @@ fn enter_sleep_for(kind SleepDepth, from_lid bool) bool {
 		// A device whose driver cannot bring it back from nothing would come
 		// out of a suspend to RAM, or to disk, dead, with its driver none
 		// the wiser.
-		blocker := platform_deep_blocker()
+		blocker := unsafe { platform_deep_blocker() }
 		if blocker != unsafe { nil } {
 			C.kprintf(c'syspower: %.*s (%.*s) cannot be powered down; no suspend to RAM or to disk\n', i32(blocker.name.len),
 				blocker.name.str, i32(blocker.driver.name.len), blocker.driver.name.str)

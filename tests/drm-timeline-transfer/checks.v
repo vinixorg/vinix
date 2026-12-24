@@ -56,7 +56,7 @@ fn check_independent_queue_transfer() {
 			}
 			assert ioctl_syncobj_transfer(voidptr(11), unsafe { &request }) == 0
 			head := remember_fence(current(destination))
-			payload := syncobj.chain_contained(head)
+			payload := unsafe { syncobj.chain_contained(head) }
 			tt_track(payload)
 			assert syncobj.array_count_for_checks(payload) == 2, 'timeline transfer must retain both independent fences once'
 			assert !syncobj.is_signaled(head)
@@ -102,7 +102,7 @@ pub fn run_timeline_transfer_checks() {
 		}
 		mut request := ioctl.DrmSyncobjTransfer{src_handle: source.handle, dst_handle: destination.handle, dst_point: 9}
 		assert ioctl_syncobj_transfer(voidptr(11), unsafe { &request }) == 0
-		head := remember_fence(current(destination)); payload := syncobj.chain_contained(head); tt_track(payload)
+		head := remember_fence(current(destination)); payload := unsafe { syncobj.chain_contained(head) }; tt_track(payload)
 		assert syncobj.query_timeline_point(destination, true) == 9
 		assert syncobj.array_count_for_checks(payload) == if done || duplicate { u32(1) } else { u32(count) }
 		if done {
@@ -167,7 +167,7 @@ pub fn run_timeline_transfer_trace() {
 			mut request := ioctl.DrmSyncobjTransfer{src_handle: source.handle, dst_handle: destination.handle, src_point: source_point, dst_point: destination_point}
 			code := ioctl_syncobj_transfer(voidptr(11), unsafe { &request })
 			head := syncobj.get_fence(destination) or { unsafe { nil } }
-			payload := if destination_point != 0 && code == 0 { syncobj.chain_contained(remember_fence(head)) } else { head }
+			payload := if destination_point != 0 && code == 0 { unsafe { syncobj.chain_contained(remember_fence(head)) } } else { head }
 			if destination_point != 0 && code == 0 { tt_track(payload) }
 			info := syncobj.identity(payload)
 			kind := match info.kind { .stub { 1 } .fence_array { 2 } .chain { 3 } else { 0 } }

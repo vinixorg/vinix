@@ -433,7 +433,7 @@ pub fn (prepared WarmImage) ap_entered(cpu_number u64) bool {
 }
 
 pub fn warmboot_entry_selftest(epoch i64) ? {
-	file := limine.kernel_file()
+	file := unsafe { limine.kernel_file() }
 	if file == unsafe { nil } || file.address == unsafe { nil } || file.size > warm_max_file {
 		return none
 	}

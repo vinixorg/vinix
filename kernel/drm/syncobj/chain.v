@@ -100,6 +100,7 @@ pub fn add_chain_point(obj &SyncObj, reservation &DmaFence, payload &DmaFence, p
 
 // Immutable-link equivalent of dma_fence_chain_walk: skip retired contained
 // leaves, not just containers whose entire earlier prefix has completed.
+@[unsafe]
 pub fn chain_previous(fence &DmaFence) &DmaFence {
 	if fence == unsafe { nil } || !fence.chain { return unsafe { nil } }
 	mut cursor := unsafe { fence.chain_prev }
@@ -115,6 +116,7 @@ pub fn chain_previous(fence &DmaFence) &DmaFence {
 	return cursor
 }
 
+@[unsafe]
 pub fn chain_contained(fence &DmaFence) &DmaFence {
 	if fence == unsafe { nil } { return unsafe { nil } }
 	return if fence.chain { unsafe { fence.chain_payload } } else { unsafe { fence } }
@@ -136,7 +138,7 @@ fn find_chain_fence(fence &DmaFence, point u64) ?&DmaFence {
 	mut cursor := unsafe { fence }
 	for cursor != unsafe { nil } {
 		if !cursor.chain || cursor.chain_context != fence.chain_context || cursor.chain_prev_seqno < point { break }
-		cursor = chain_previous(cursor)
+		cursor = unsafe { chain_previous(cursor) }
 	}
 	return cursor
 }
@@ -153,7 +155,7 @@ pub fn query_timeline_point(obj &SyncObj, last_submitted bool) u64 {
 	for cursor != unsafe { nil } {
 		if !cursor.chain || cursor.chain_context != fence.chain_context { break }
 		last = unsafe { cursor }
-		cursor = chain_previous(cursor)
+		cursor = unsafe { chain_previous(cursor) }
 	}
 	return if is_signaled(last) { last.seqno } else { last.chain_prev_seqno }
 }

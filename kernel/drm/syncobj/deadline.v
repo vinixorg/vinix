@@ -36,7 +36,7 @@ fn forward_deadline(fence &DmaFence, deadline i64) {
 		}
 	} else {
 		record_deadline(fence.chain_payload, deadline)
-		record_deadline(chain_previous(fence), deadline)
+		record_deadline(unsafe { chain_previous(fence) }, deadline)
 	}
 }
 

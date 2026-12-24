@@ -85,6 +85,7 @@ enum MappingPolicy {
 // Allocate `pages` contiguous kernel pages whose base is 16 KiB aligned, as the
 // DART table/descriptor format requires (the L1->L2 pointer masks the low 14
 // bits, so a merely 4 KiB-aligned table would be truncated).
+@[unsafe]
 fn alloc_16k_aligned(pages u64) &u64 {
 	raw := memory.pmm_alloc_aligned_fallible(pages, dart_page_size / memory.page_size)
 	if raw == unsafe { nil } {
@@ -101,7 +102,7 @@ pub fn new_dart(base u64, stream_id u8) DART {
 	}
 
 	// Allocate the TTBR0 root table (16 KiB aligned).
-	d.l1_table = alloc_16k_aligned(dart_l1_pages)
+	d.l1_table = unsafe { alloc_16k_aligned(dart_l1_pages) }
 	if d.l1_table == unsafe { nil } {
 		panic('dart: Failed to allocate L1 page table')
 	}
@@ -273,7 +274,7 @@ fn (mut d DART) map_page(iova u64, phys u64, policy MappingPolicy) bool {
 		l2_table = unsafe { &u64(l2_phys) }
 	} else {
 		// Allocate L2 table (16KB leaf table, 16 KiB aligned)
-		l2_table = alloc_16k_aligned(dart_l2_pages)
+		l2_table = unsafe { alloc_16k_aligned(dart_l2_pages) }
 		if l2_table == unsafe { nil } {
 			return false
 		}

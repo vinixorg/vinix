@@ -10,7 +10,7 @@ fn check_vm_detach_local(file string) ! {
 	require_order(owned, ['for vm in f.vms', 'if vm.id == vm_id', 'return unsafe { vm }'], 'Physical lookup remains valid after namespace removal')!
 	require(!owned.contains('vm.detached'), 'Physical ownership cannot depend on name visibility')!
 	create := section(file, 'pub fn (mut f GpuFile) ioctl_vm_create(', 'pub fn (mut f GpuFile) ioctl_vm_destroy(', 'VM namespace publication')!
-	require_order(create, ['mgr := f.file_uat()', 'f.lock.acquire()', 'defer { f.lock.release() }',
+	require_order(create, ['mgr := unsafe { f.file_uat() }', 'f.lock.acquire()', 'defer { f.lock.release() }',
 		'mut gpu_manager := unsafe { f.registration_manager }', 'gpu_manager.lock.acquire()',
 		'defer { gpu_manager.lock.release() }', 'if gpu_manager.state == .stopped || gpu_manager.state == .error { return -19 }', 'vm_id := u32(1)',
 		'if vm.detached { continue }', 'if vm.vm_id > vm_id { insert_at = index; break }',

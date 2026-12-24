@@ -7,7 +7,7 @@ import g13layout
 fn check_query_contract(drm string, wire string, query string, chain string) ! {
 	require(integer_constant(wire, 'drm_ioctl_syncobj_query', 'QUERY opcode')! == 0xcb, 'QUERY opcode')!
 	require_order(wire.all_after('pub struct DrmSyncobjTimelineArray {'), ['handles       u64', 'points        u64', 'count_handles u32', 'flags         u32'], '24-byte QUERY layout')!
-	require_order(drm.all_after('fn common_ioctl_layout('), ['ioctl.drm_ioctl_syncobj_query {',
+	require_order(drm.all_after('fn common_ioctl_layout('), ['ioctl.drm_ioctl_syncobj_query, ioctl.drm_ioctl_syncobj_timeline_signal {',
 		'size: u32(sizeof(ioctl.DrmSyncobjTimelineArray))', 'direction: ioctl_write | ioctl_read'], 'QUERY registration')!
 	require_order(drm.all_after('fn core_ioctl('), ['ioctl.drm_ioctl_syncobj_query {', 'return ioctl_syncobj_query(handle, data)'], 'QUERY dispatch')!
 	require_order(query, ['request.flags & ~ioctl.drm_syncobj_query_last_submitted != 0', 'request.count_handles == 0',
@@ -17,7 +17,7 @@ fn check_query_contract(drm string, wire string, query string, chain string) ! {
 		'usercopy.copy_to_user(points + offset, unsafe { &point }, sizeof(point))'], 'QUERY validation, snapshots, per-entry outputs and owner cleanup')!
 	require_order(chain.all_after('pub fn query_timeline_point('), ['get_fence(obj)', 'if !fence.chain { return 0 }',
 		'if last_submitted { return fence.seqno }', 'cursor.chain_context != fence.chain_context',
-		'last = unsafe { cursor }', 'cursor = chain_previous(cursor)',
+		'last = unsafe { cursor }', 'cursor = unsafe { chain_previous(cursor) }',
 		'if is_signaled(last) { last.seqno } else { last.chain_prev_seqno }'], 'Submitted versus completed prefix and unordered boundary')!
 }
 
@@ -59,7 +59,7 @@ fn test_query_rejects_dispatch_layout_progress_cleanup_and_snapshot_drift() {
 		if _ := check_query_contract(drm, wire, query.replace(token, ''), chain) { assert false, token }
 	}
 	for token in ['if last_submitted { return fence.seqno }', 'cursor.chain_context != fence.chain_context',
-		'last.chain_prev_seqno', 'cursor = chain_previous(cursor)'] {
+		'last.chain_prev_seqno', 'cursor = unsafe { chain_previous(cursor) }'] {
 		if _ := check_query_contract(drm, wire, query, chain.replace(token, '')) { assert false, token }
 	}
 	if _ := check_query_contract(drm.replace('return ioctl_syncobj_query(handle, data)', ''), wire, query, chain) { assert false }

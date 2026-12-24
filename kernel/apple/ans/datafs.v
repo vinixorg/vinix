@@ -368,8 +368,8 @@ fn data_directory_changed(directory &fs.VFSNode) {
 
 // A file or directory just made, without times. If they cannot be stored, neither
 // can its owner, which the kernel stores next and gives up on.
-fn (mut this AnsDataFS) new_node(parent &fs.VFSNode, name string, ino u32) &fs.VFSNode {
-	mut node := this.make_node(parent, name, ino) or { return unsafe { nil } }
+fn (mut this AnsDataFS) new_node(parent &fs.VFSNode, name string, ino u32) ?&fs.VFSNode {
+	mut node := this.make_node(parent, name, ino)?
 	mut res := node.resource
 	res.stat.atim = time.clock_now(time.clock_type_realtime) or { time.TimeSpec{} }
 	if mut res is AnsDataResource {

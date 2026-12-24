@@ -109,7 +109,7 @@ fn check_output_publication() {
 					assert publication_finished != unsafe { nil }
 					head := fence(out)
 					assert syncobj.is_signaled(head)
-					assert voidptr(syncobj.chain_contained(head)) == voidptr(publication_finished)
+					assert voidptr(unsafe { syncobj.chain_contained(head) }) == voidptr(publication_finished)
 					assert syncobj.get_error(publication_finished) == if mode == 2 { -19 } else { 0 }
 					assert file.g13_queues[0].resources.fence_seqno == 1
 					assert memory.outstanding_chains() == chains + if timeline { 1 } else { 0 }

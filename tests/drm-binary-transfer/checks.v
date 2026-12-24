@@ -122,7 +122,7 @@ pub fn run_binary_transfer_checks() {
 		assert ioctl_syncobj_transfer(voidptr(11), unsafe { &request }) == -22
 		request = bt_request(0, 0); request.dst_point = 1
 		assert ioctl_syncobj_transfer(voidptr(11), unsafe { &request }) == 0
-		assert syncobj.chain_contained(remember_fence(current(bt_destination))) == bt_leaf
+		assert unsafe { syncobj.chain_contained(remember_fence(current(bt_destination))) } == bt_leaf
 		assert ioctl_syncobj_transfer(unsafe { nil }, unsafe { &request }) == -14
 		assert ioctl_syncobj_transfer(voidptr(11), unsafe { nil }) == -14
 		bt_retire(); cases += 5
@@ -155,7 +155,7 @@ pub fn run_binary_transfer_checks() {
 		assert syncobj.timeline_wait_pending_for_checks(bt_source) == 0, 'transfer capture must detach before returning'
 		if code == 0 {
 			assert !syncobj.is_signaled(current(bt_destination)), 'availability transfer must leave pending work pending'
-			if chained { assert syncobj.chain_contained(current(bt_destination)) == bt_leaf }
+			if chained { assert unsafe { syncobj.chain_contained(current(bt_destination)) } == bt_leaf }
 			else { assert current(bt_destination) == bt_leaf }
 			if mode == 1 {
 				assert current(bt_new_destination) != current(bt_destination)

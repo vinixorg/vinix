@@ -135,7 +135,7 @@ pub fn parse(dtb_addr voidptr) bool {
 	dt_struct = unsafe { voidptr(u64(dtb_addr) + be32(voidptr(&header.off_dt_struct))) }
 
 	mut offset := u32(0)
-	dt_root = parse_node(mut &offset, unsafe { nil })
+	dt_root = unsafe { parse_node(mut &offset, nil) }
 
 	if dt_root != unsafe { nil } {
 		dt_apple_adt = has_property(dt_root, 'vinix,apple-adt')
@@ -149,6 +149,7 @@ pub fn parse(dtb_addr voidptr) bool {
 	return false
 }
 
+@[unsafe]
 fn parse_node(mut offset &u32, parent &DTNode) &DTNode {
 	for {
 		token := be32(unsafe { voidptr(u64(dt_struct) + *offset) })
@@ -183,7 +184,7 @@ fn parse_node(mut offset &u32, parent &DTNode) &DTNode {
 						}
 						break
 					} else if next == fdt_begin_node {
-						child := parse_node(mut offset, node)
+						child := unsafe { parse_node(mut offset, node) }
 						if child != unsafe { nil } {
 							node.children << child
 						}

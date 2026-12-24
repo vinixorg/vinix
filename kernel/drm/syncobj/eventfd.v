@@ -6,7 +6,7 @@ import memory
 
 struct EventfdEntry {
 	context voidptr
-	finish fn (voidptr, bool)
+	finish fn (voidptr, bool) = unsafe { nil }
 	point u64
 	available bool
 mut:
