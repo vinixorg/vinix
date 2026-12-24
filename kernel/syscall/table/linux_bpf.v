@@ -9,6 +9,11 @@ import memory
 import proc
 import usercopy
 
+const bpf_map_create = 0
+const bpf_map_lookup = 1
+const bpf_map_update = 2
+const bpf_map_delete = 3
+const bpf_map_next_key = 4
 const bpf_prog_load = 5
 const bpf_prog_attach = 8
 const bpf_prog_detach = 9
@@ -16,6 +21,7 @@ const bpf_prog_get_next_id = 11
 const bpf_prog_get_fd_by_id = 13
 const bpf_obj_get_info_by_fd = 15
 const bpf_prog_query = 16
+const bpf_map_freeze = 22
 const bpf_prog_type_cgroup_device = u32(15)
 const bpf_attach_cgroup_device = u32(6)
 const bpf_f_allow_multi = u32(2)
@@ -85,8 +91,9 @@ fn copy_bpf_attrs(address u64, size u32, minimum u64, buffer voidptr, known u64)
 	}
 }
 
-fn syscall_linux_bpf(_ voidptr, cmd int, address u64, size u32) (u64, u64) {
-	if cmd !in [bpf_prog_load, bpf_prog_attach, bpf_prog_detach, bpf_prog_query,
+fn syscall_linux_bpf(_ voidptr, cmd i32, address u64, size u32) (u64, u64) {
+	if cmd !in [bpf_map_create, bpf_map_lookup, bpf_map_update, bpf_map_delete, bpf_map_next_key,
+		bpf_map_freeze, bpf_prog_load, bpf_prog_attach, bpf_prog_detach, bpf_prog_query,
 		bpf_prog_get_next_id, bpf_prog_get_fd_by_id, bpf_obj_get_info_by_fd]! {
 		return errno.err, errno.enosys
 	}
@@ -94,6 +101,19 @@ fn syscall_linux_bpf(_ voidptr, cmd int, address u64, size u32) (u64, u64) {
 		return errno.err, errno.eperm
 	}
 	match cmd {
+		bpf_map_create {
+			mut fields := [5]u32{}
+			copy_bpf_attrs(address, size, 16, unsafe { &fields[0] }, sizeof(fields)) or {
+				return errno.err, errno.get()
+			}
+			if fields[0] != 2 { return errno.err, errno.eopnotsupp }
+			if fields[1] != 4 || fields[4] != 0 { return errno.err, errno.einval }
+			fd := fs.create_bpf_array(fields[2], fields[3]) or { return errno.err, errno.get() }
+			return u64(fd), 0
+		}
+		bpf_map_lookup, bpf_map_update, bpf_map_delete, bpf_map_next_key, bpf_map_freeze {
+			return bpf_map_element(cmd, address, size)
+		}
 		bpf_prog_load { return load_bpf_program(address, size) }
 		bpf_prog_query { return query_bpf_programs(address, size) }
 		bpf_prog_attach, bpf_prog_detach { return change_bpf_attachment(cmd, address, size) }
@@ -123,6 +143,39 @@ fn syscall_linux_bpf(_ voidptr, cmd int, address u64, size u32) (u64, u64) {
 		bpf_obj_get_info_by_fd { return get_bpf_program_info(address, size) }
 		else { return errno.err, errno.enosys }
 	}
+}
+
+struct LinuxBpfMapElement {
+	fd u32
+	padding u32
+	key u64
+	value u64
+	flags u64
+}
+
+fn bpf_map_element(cmd i32, address u64, size u32) (u64, u64) {
+	mut attr := LinuxBpfMapElement{}
+	minimum := match cmd {
+		bpf_map_freeze { 4 }
+		bpf_map_delete { 16 }
+		else { 24 }
+	}
+	copy_bpf_attrs(address, size, u64(minimum), unsafe { &attr }, sizeof(LinuxBpfMapElement)) or {
+		return errno.err, errno.get()
+	}
+	if (cmd == bpf_map_freeze && (attr.padding != 0 || attr.key != 0))
+		|| (cmd in [bpf_map_freeze, bpf_map_delete]! && attr.value != 0)
+		|| (cmd !in [bpf_map_lookup, bpf_map_update]! && attr.flags != 0) {
+		return errno.err, errno.einval
+	}
+	op := match cmd {
+		bpf_map_lookup { fs.BpfArrayOp.lookup }
+		bpf_map_update { fs.BpfArrayOp.update }
+		bpf_map_delete { fs.BpfArrayOp.delete }
+		bpf_map_next_key { fs.BpfArrayOp.next_key }
+		else { fs.BpfArrayOp.freeze }
+	}
+	return fs.bpf_array_operation(int(attr.fd), op, attr.key, attr.value, attr.flags)
 }
 
 fn load_bpf_program(address u64, size u32) (u64, u64) {
@@ -217,11 +270,10 @@ fn get_bpf_program_info(address u64, size u32) (u64, u64) {
 	copy_bpf_attrs(address, size, sizeof(LinuxBpfProgramInfo), unsafe { &attr }, sizeof(LinuxBpfProgramInfo)) or {
 		return errno.err, errno.get()
 	}
-	mut info := fs.cgroup_device_program_info(int(attr.fd)) or { return errno.err, errno.get() }
-	mut length := if u64(attr.length) < sizeof(fs.CGroupDeviceProgramInfo) {
-		attr.length
-	} else { u32(sizeof(fs.CGroupDeviceProgramInfo)) }
-	if length != 0 && !usercopy.copy_to_user(attr.info, unsafe { &info }, u64(length)) {
+	mut info := [6]u32{}
+	available := fs.bpf_object_info(int(attr.fd), mut info) or { return errno.err, errno.get() }
+	mut length := if attr.length < available { attr.length } else { available }
+	if length != 0 && !usercopy.copy_to_user(attr.info, unsafe { &info[0] }, u64(length)) {
 		return errno.err, errno.efault
 	}
 	if !usercopy.copy_to_user(address + 4, unsafe { &length }, sizeof(u32)) { return errno.err, errno.efault }

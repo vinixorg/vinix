@@ -270,8 +270,12 @@ pub fn load_cgroup_device_program(address u64, length u32) ?int {
 
 // Consumes the caller's retained reference even if publishing the fd fails.
 fn create_device_program_descriptor(program &CGroupDeviceProgram) ?int {
-	mut fd := file.fd_create_from_opened(resource.OpenedResource{resource: program.box, owned: true},
-		resource.o_cloexec)?
+	return create_bpf_descriptor(program.box, 0)
+}
+
+fn create_bpf_descriptor(box &resource.Resource, access int) ?int {
+	mut fd := file.fd_create_from_opened(resource.OpenedResource{resource: box, owned: true},
+		resource.o_cloexec | access)?
 	fdnum := file.fdnum_create_from_fd(unsafe { nil }, fd, 0, false) or {
 		failure := errno.get()
 		fd.unref()
@@ -324,16 +328,23 @@ fn cgroup_device_program_from_fd(fd &file.FD) ?&CGroupDeviceProgram {
 	return none
 }
 
-// Publish the supported initial fields of struct bpf_prog_info. The size
-// returned by the syscall tells callers how much of their buffer is defined.
-pub struct CGroupDeviceProgramInfo {
-	program_type u32
-	id u32
-}
-
-pub fn cgroup_device_program_info(fdnum int) ?CGroupDeviceProgramInfo {
+// Both Linux info layouts start with type and ID. Only maps have the four
+// additional fields here. Resolve the descriptor once, even across close.
+pub fn bpf_object_info(fdnum int, mut info [6]u32) ?u32 {
 	mut fd := file.fd_from_fdnum(unsafe { nil }, fdnum)?
 	defer { fd.unref() }
+	mut object := fd.handle.resource
+	if mut object is BpfArray {
+		info[0] = 2
+		info[1] = object.id
+		info[2] = 4
+		info[3] = object.width
+		info[4] = object.entries
+		info[5] = 0
+		return 24
+	}
 	program := cgroup_device_program_from_fd(fd)?
-	return CGroupDeviceProgramInfo{program_type: 15, id: program.id}
+	info[0] = 15
+	info[1] = program.id
+	return 8
 }

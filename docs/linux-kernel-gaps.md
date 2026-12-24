@@ -37,7 +37,12 @@ AArch64 has a separate kernel image loader.
 - [BPF](../kernel/syscall/table/linux_bpf.v) supports cgroup device programs.
   Trusted administrators can enumerate live program IDs in ascending order
   with `BPF_PROG_GET_NEXT_ID` and reopen them with `BPF_PROG_GET_FD_BY_ID`.
-  General map creation and lookup commands return ENOSYS.
+  [Array maps](../kernel/fs/bpf_array.v) support userspace creation, lookup,
+  update, key iteration, freezing and descriptor metadata. Keys are 32-bit
+  indices. Values may occupy up to 4096 bytes each and 16 MiB per map.
+  Entries start at zero and cannot be deleted. Only plain arrays with
+  zero creation flags are supported. Other map types, map helpers in device
+  programs, pinning and batch operations remain unavailable.
 - [Mount operations](../kernel/syscall/table/linux_table_amd64.v) include
   `open_tree`, `move_mount` and `mount_setattr`. Programs creating a new
   filesystem context still need the four configuration calls above.
