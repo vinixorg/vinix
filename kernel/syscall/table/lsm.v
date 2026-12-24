@@ -2,6 +2,7 @@
 module table
 
 import errno
+import memory
 import proc
 import usercopy
 
@@ -69,7 +70,7 @@ fn syscall_lsm_get_self_attr(_ voidptr, attr u32, ctx u64, size u64, flags u32) 
 
 fn syscall_lsm_set_self_attr(_ voidptr, attr u32, ctx u64, size u32, flags u32) (u64, u64) {
 	if flags != 0 || size < lsm_header_size { return errno.err, errno.einval }
-	if size > 4096 { return errno.err, errno.e2big }
+	if size > memory.page_size { return errno.err, errno.e2big }
 	// Snapshot the header and payload once. Probe any remaining bytes before
 	// changing process state, without reserving a page on the kernel stack.
 	mut record := [5]u64{}

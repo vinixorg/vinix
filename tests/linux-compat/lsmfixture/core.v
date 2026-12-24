@@ -14,6 +14,7 @@ fn C.printf(&char, ...) i32
 fn C.puts(&char) i32
 fn C.fflush(voidptr) i32
 fn C.pause() i32
+fn C.getpagesize() i32
 fn C.execv(&char, &&char) i32
 
 const vinix = u64(0x56584d41)
@@ -63,7 +64,8 @@ fn probes() {
 		words[0] = vinix
 		check(15, fails(C.syscall(460, 101, &words[0], 39, 0), C.EINVAL))
 		check(16, fails(C.syscall(460, 101, nil, 40, 0), C.EFAULT))
-		check(17, fails(C.syscall(460, 101, nil, 4097, 0), C.E2BIG))
+		check(17, fails(C.syscall(460, 101, nil, C.getpagesize() + 1, 0), C.E2BIG))
+		check(29, fails(C.syscall(460, 101, nil, C.getpagesize(), 0), C.EFAULT))
 		words[3] = u64(-1)
 		check(18, fails(C.syscall(460, 101, &words[0], 40, 0), C.EINVAL))
 		words[3] = 8

@@ -2,6 +2,7 @@
 module fs
 
 import errno
+import memory
 import file
 import proc
 import usercopy
@@ -18,7 +19,7 @@ fn import_xattr_args(addr u64, length u64) ?XattrArgs {
 		errno.set(errno.einval)
 		return none
 	}
-	if length > 4096 {
+	if length > memory.page_size {
 		errno.set(errno.e2big)
 		return none
 	}

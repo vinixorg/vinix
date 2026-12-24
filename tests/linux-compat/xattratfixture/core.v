@@ -14,6 +14,7 @@ fn C.printf(&char, ...) i32
 fn C.puts(&char) i32
 fn C.fflush(voidptr) i32
 fn C.pause() i32
+fn C.getpagesize() i32
 fn C.open(&char, i32, ...) i32
 fn C.symlink(&char, &char) i32
 fn C.mkdir(&char, u32) i32
@@ -69,6 +70,8 @@ pub fn run() i32 {
 		check(17, C.syscall(466, dir, c'file', 0, name), 0)
 		check(18, C.syscall(465, dir, c'file', 0, nil, 0), 0)
 		check(19, C.syscall(465, u64(dir) | (u64(1) << 32), c'file', u64(1) << 32, nil, 0), 0)
+		check(20, C.syscall(464, dir, c'file', 0, name, nil, u64(C.getpagesize())), -C.EFAULT)
+		check(21, C.syscall(464, dir, c'file', 0, name, nil, u64(C.getpagesize()) + 1), -C.E2BIG)
 		C.puts(c'LINUX XATTRAT PASS')
 		C.fflush(nil)
 		for { C.pause() }
