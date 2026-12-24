@@ -75,8 +75,12 @@ fn xattr_target_by_path(_path charptr, follow bool, access u32) ?XAttrTarget {
 		errno.set(errno.enoent)
 		return none
 	}
+	return xattr_resolve(at_fdcwd, path, follow, access)
+}
+
+fn xattr_resolve(dirfd int, path string, follow bool, access u32) ?XAttrTarget {
 	identity := unsafe { &lib.MountContext(C.vinix_stack_alloc(sizeof(lib.MountContext))) }
-	parent := parent_and_mount_for(at_fdcwd, path, identity)?
+	parent := parent_and_mount_for(dirfd, path, identity)?
 	held := retain_path_target_on_mount(parent, path, follow, identity)?
 	mut transferred := false
 	defer {

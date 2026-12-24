@@ -79,8 +79,8 @@ fn pledge_needs(nr u64, a [6]u64) u64 {
 		158 { pledge_stdio } // arch_prctl: the calling thread's FS and GS
 		159, 164, 227, 305 { p_settime } // adjtimex, settimeofday, clock_settime, clock_adjtime
 		162, 186, 187 { pledge_stdio } // sync, gettid, readahead
-		188, 189, 190, 197, 198, 199 { p_fattr } // setxattr family, removexattr family
-		191...196 { p_rpath } // getxattr, listxattr families
+		188, 189, 190, 197, 198, 199, 463, 466 { p_fattr } // setxattr family, removexattr family
+		191...196, 464, 465 { p_rpath } // getxattr, listxattr families
 		200 { pledge_tkill(a[0]) } // tkill
 		// time, futex, sched_getaffinity, set_thread_area, get_thread_area,
 		// epoll_create, remap_file_pages, set_tid_address, restart_syscall,

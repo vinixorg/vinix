@@ -16,9 +16,9 @@ fn pledge_needs(nr u64, a [6]u64) u64 {
 	return match nr {
 		// setxattr, lsetxattr, fsetxattr; removexattr, lremovexattr,
 		// fremovexattr.
-		5, 6, 7, 14, 15, 16 { p_fattr }
+		5, 6, 7, 14, 15, 16, 463, 466 { p_fattr }
 		// getxattr .. flistxattr.
-		8, 9, 10, 11, 12, 13 { p_rpath }
+		8, 9, 10, 11, 12, 13, 464, 465 { p_rpath }
 		17 { p_rpath | p_wpath } // getcwd
 		// eventfd2, epoll_create1, epoll_ctl, epoll_pwait, dup, dup3.
 		19, 20, 21, 22, 23, 24 { pledge_stdio }

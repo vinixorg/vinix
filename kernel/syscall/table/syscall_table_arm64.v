@@ -568,6 +568,10 @@ pub fn init_syscall_table() {
 	syscall_table[457] = voidptr(fs.syscall_statmount) // __NR_statmount
 	syscall_table[458] = voidptr(fs.syscall_listmount) // __NR_listmount
 	syscall_table[462] = voidptr(mmap.syscall_mseal) // __NR_mseal
+	syscall_table[463] = voidptr(fs.syscall_setxattrat)
+	syscall_table[464] = voidptr(fs.syscall_getxattrat)
+	syscall_table[465] = voidptr(fs.syscall_listxattrat)
+	syscall_table[466] = voidptr(fs.syscall_removexattrat)
 
 	// Sockets
 	syscall_table[198] = voidptr(socket.syscall_socket) // __NR_socket

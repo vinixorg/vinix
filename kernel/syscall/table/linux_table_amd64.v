@@ -418,6 +418,10 @@ pub fn init_syscall_table() {
 	syscall_table[457] = voidptr(fs.syscall_statmount) // statmount
 	syscall_table[458] = voidptr(fs.syscall_listmount) // listmount
 	syscall_table[462] = voidptr(mmap.syscall_mseal) // mseal
+	syscall_table[463] = voidptr(fs.syscall_setxattrat)
+	syscall_table[464] = voidptr(fs.syscall_getxattrat)
+	syscall_table[465] = voidptr(fs.syscall_listxattrat)
+	syscall_table[466] = voidptr(fs.syscall_removexattrat)
 	syscall_table[235] = voidptr(syscall_linux_utimes) // utimes
 	syscall_table[135] = voidptr(proc.syscall_personality) // personality
 	syscall_table[103] = voidptr(syscall_syslog) // syslog
