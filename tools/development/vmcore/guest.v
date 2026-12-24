@@ -30,6 +30,7 @@ pub fn guest(action string, path string) !string {
 		'guest-ping' { 'guest-ping' }
 		'guest-info' { 'guest-info' }
 		'guest-osinfo' { 'guest-get-osinfo' }
+		'guest-time' { 'guest-get-time' }
 		'guest-network' { 'guest-network-get-interfaces' }
 		else { return error('unknown guest query: ${action}') }
 	}

@@ -20,7 +20,8 @@ mut:
 // transport; virtio-serial can retain data from an earlier host connection.
 // Return JSON text so guest counters never round through json2.Any's f64.
 pub fn guest_query(path string, command string, deadline u64, cancel fn () bool) !string {
-	if command !in ['guest-ping', 'guest-info', 'guest-get-osinfo', 'guest-network-get-interfaces'] {
+	if command !in ['guest-ping', 'guest-info', 'guest-get-osinfo', 'guest-network-get-interfaces',
+		'guest-get-time'] {
 		return error('guest command is not an allowed read-only query')
 	}
 	if deadline == 0 || deadline <= time.sys_mono_now() { return error('guest query requires a future deadline') }
@@ -57,6 +58,14 @@ pub fn guest_query(path string, command string, deadline u64, cancel fn () bool)
 		if !matches { continue }
 		if value := reply['error'] { return error('guest agent: ' + wire_encode(value)) }
 		value := reply['return'] or { return error('guest response has no result') }
+		if command == 'guest-get-time' {
+			if value !is WireNumber || value.token.contains_any('.eE') {
+				return error('guest time must be an integer')
+			}
+			json2.decode[i64](value.token, strict: true) or {
+				return error('guest time must be a signed 64-bit integer')
+			}
+		}
 		return wire_encode(value)
 	}
 	return error('guest agent closed')

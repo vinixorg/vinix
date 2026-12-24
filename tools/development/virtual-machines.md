@@ -358,11 +358,17 @@ With that transport enabled and a running guest agent, query it from the host:
 ./vinix-vm guest-info /home/developer/vm-state
 ./vinix-vm guest-osinfo /home/developer/vm-state
 ./vinix-vm guest-network /home/developer/vm-state
+./vinix-vm guest-time /home/developer/vm-state
 ```
 
 These commands return JSON for agent health, agent version/capabilities,
-guest OS details and guest interfaces respectively. Integer counters retain
-their exact values. Each exchange has a five-second socket deadline by
+guest OS details, guest interfaces and the guest's wall clock respectively.
+Use `guest-time` after restoring a snapshot to check the guest clock. It
+returns a signed 64-bit integer in nanoseconds since the Unix epoch. Read
+the result as an integer to preserve precision. The query leaves both clocks
+unchanged and requires the guest to allow `guest-get-time`.
+
+Each exchange has a five-second socket deadline by
 default. Set `guest_agent_timeout_seconds` to an integer from 1 through 120
 for a slow guest. The 1 MiB total receive budget includes discarded stale data,
 and the JSON nesting limit is 64. Missing, disabled, paused or unresponsive
@@ -387,7 +393,7 @@ that already have access to the private socket. For an administrator-selected
 read-only agent policy, QEMU supports an explicit
 [RPC allowlist](https://www.qemu.org/docs/master/interop/qemu-ga.html#cmdoption-qemu-ga-a)
 containing `guest-sync-delimited`, `guest-ping`, `guest-info`,
-`guest-get-osinfo` and `guest-network-get-interfaces`. Availability of those
+`guest-get-osinfo`, `guest-network-get-interfaces` and `guest-get-time`. Availability of those
 queries depends on the guest's agent and platform. No guest-side permissions
 are granted by invoking these commands.
 

@@ -26,7 +26,8 @@ account IDs and are installed mode 0755, without set-ID bits.
 With `guest_agent` enabled in a managed VM, run `/usr/bin/vinix-guest-agent`
 as root inside Vinix. The service stays in the foreground, opens the protected
 `/dev/vinix-qga` port and serves synchronization, ping, agent information,
-OS identity and network interface queries.
+OS identity, network interface and read-only clock queries. Use
+`vinix-vm guest-time STATE` on the host to read Unix time in nanoseconds.
 
 Prepare a matching native V compiler and standard-library closure from an
 existing V Git checkout:

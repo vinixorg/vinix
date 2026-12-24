@@ -5,6 +5,7 @@ module main
 
 import json2
 import os
+import time
 import tools.accounts.networkinterfaces
 
 fn fixture_inventory() !networkinterfaces.Inventory {
@@ -60,8 +61,18 @@ fn test_exact_transactions_and_signed_64_bit_nonce() {
 	}
 }
 
+fn test_guest_time_returns_unquoted_unix_nanoseconds() ! {
+	before := time.utc().unix_nano()
+	response := reply('{"execute":"guest-get-time","id":17}', fixture_inventory)
+	after := time.utc().unix_nano()
+	stamp := json2.decode[i64](response.all_after('{"return":').all_before(','), strict: true)!
+	assert response == '{"return":${stamp},"id":17}\n'
+	assert stamp >= before && stamp <= after
+	assert reply('{"execute":"guest-get-time","arguments":{"time":1}}', fixture_inventory).contains('"class":"GenericError"')
+}
+
 fn test_guest_agent_rejects_mutations_malformed_framing_and_command_arguments() {
-	for command in ['guest-exec', 'guest-file-write', 'guest-shutdown', 'guest-fsfreeze-freeze'] {
+	for command in ['guest-exec', 'guest-file-write', 'guest-shutdown', 'guest-fsfreeze-freeze', 'guest-set-time'] {
 		response := reply('{"execute":"' + command + '","id":1}', fixture_inventory)
 		assert response.contains('"class":"CommandNotFound"') && response.ends_with(',"id":1}\n')
 	}

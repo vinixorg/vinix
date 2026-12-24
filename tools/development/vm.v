@@ -9,7 +9,7 @@ import vmcore
 fn dispatch() ! {
 	args := os.args[1..]
 	if args.len == 0 || args == ['--help'] {
-		println('Usage: vinix-vm init CONFIG.json FRESH-STATE | start|start-install|status|pause|resume|reset|shutdown|shutdown-wait|stop|snapshot-recover STATE | guest-ping|guest-info|guest-osinfo|guest-network STATE | snapshot-create|snapshot-restore|snapshot-delete STATE NAME | start-template|restart-template STATE BANK EXPECTED_SHA256')
+		println('Usage: vinix-vm init CONFIG.json FRESH-STATE | start|start-install|status|pause|resume|reset|shutdown|shutdown-wait|stop|snapshot-recover STATE | guest-ping|guest-info|guest-osinfo|guest-network|guest-time STATE | snapshot-create|snapshot-restore|snapshot-delete STATE NAME | start-template|restart-template STATE BANK EXPECTED_SHA256')
 		println('  vinix-vm trial-slot STATE FIRMWARE_FINGERPRINT CURRENT_ESP CANDIDATE_ESP PREVIOUS_BOOT_ID SECONDS [--slot-uuids DISK_UUID ROOT_PARTUUID]')
 		println('  vinix-vm live-snapshot-create|live-snapshot-restore|live-snapshot-delete STATE NAME | live-snapshot-recover STATE')
 		return

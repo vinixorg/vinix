@@ -51,7 +51,8 @@ fn guest_test_server(mut listener unix.StreamListener, mode string) ! {
 	guest_test_sync(mut connection, true)!
 	request := guest_object(guest_test_line(mut connection)!)!
 	command := wire_encode(request['execute']!)
-	assert command in ['"guest-ping"', '"guest-info"', '"guest-get-osinfo"', '"guest-network-get-interfaces"']
+	assert command in ['"guest-ping"', '"guest-info"', '"guest-get-osinfo"', '"guest-network-get-interfaces"',
+		'"guest-get-time"']
 	id := wire_encode(request['id']!)
 	if mode == 'timeout' {
 		time.sleep(200 * time.millisecond)
@@ -69,6 +70,10 @@ fn guest_test_server(mut listener unix.StreamListener, mode string) ! {
 	}
 	if mode == 'missing-id' { connection.write_string('{"return":{}}\n')!; return }
 	connection.write_string('{"event":"TEST"}\n{"return":17,"id":"previous-client"}\n')!
+	if command == '"guest-get-time"' {
+		connection.write_string('{"return":' + mode + ',"id":' + id + '}\n')!
+		return
+	}
 	connection.write_string('{"return":{"counter":18446744073709551615,"label":"guest\\nready"},"id":' + id + '}\r\n')!
 }
 
@@ -85,6 +90,28 @@ fn test_guest_queries_synchronize_dirty_streams_correlate_replies_and_preserve_i
 		server.wait()!
 		assert os.ls('/dev/fd')!.len == baseline
 		listener.close()!
+	}
+}
+
+fn test_guest_clock_preserves_signed_nanoseconds_and_rejects_invalid_replies() ! {
+	root := hosttest.work_dir('', 'qga-clock-')!
+	defer { hosttest.remove_work_dir(root) or {} }
+	for token in ['-9223372036854775808', '9223372036854775807', '9223372036854775808', '1.5',
+		'1e3', '"123"', 'null'] {
+		mut listener := unix.listen_stream(root + '/agent')!
+		server := spawn guest_test_server(mut listener, token)
+		result := guest_query(root + '/agent', 'guest-get-time',
+			time.sys_mono_now() + u64(3 * time.second), unsafe { nil }) or {
+			assert err.msg().contains('guest time'), err.msg()
+			''
+		}
+		server.wait()!
+		listener.close()!
+		if token in ['-9223372036854775808', '9223372036854775807'] {
+			assert result == token
+		} else {
+			assert result == '', token
+		}
 	}
 }
 

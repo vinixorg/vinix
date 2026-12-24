@@ -38,6 +38,7 @@ fn vm_guest_server(mut listener unix.StreamListener, delay time.Duration) ! {
 		'guest-ping' { '{}' }
 		'guest-info' { '{"version":"fixture-agent","supported_commands":[]}' }
 		'guest-get-osinfo' { '{"name":"fixture OS","version-id":"1"}' }
+		'guest-get-time' { '1798072725629772001' }
 		'guest-network-get-interfaces' { '[{"name":"fixture0","statistics":{"rx-bytes":18446744073709551615}}]' }
 		else { return error('unexpected guest mutation: ${query.execute}') }
 	}
@@ -69,6 +70,7 @@ fn test_vm_guest_queries_use_private_enabled_transport_and_leave_images_unchange
 		'guest-ping': '{}'
 		'guest-info': 'fixture-agent'
 		'guest-osinfo': 'fixture OS'
+		'guest-time': '1798072725629772001'
 		'guest-network': '18446744073709551615'
 	} {
 		server := spawn vm_guest_server(mut listener, 0)
@@ -83,8 +85,9 @@ fn test_vm_guest_queries_use_private_enabled_transport_and_leave_images_unchange
 	// Exercise the actual CLI, including a competing process holding the
 	// agent lease. A record lock held in this process cannot test that race.
 	cli := root + '/vinix-vm'
+	// Allow a cold build on a busy host without relaxing the query deadlines.
 	build := sourcecommand.capture([@VEXE, '-enable-globals', '-gc', 'none', '-cc', 'cc', '-o', cli,
-		os.dir(os.dir(@FILE)) + '/vm.v'], os.environ(), 120, 65536, unsafe { nil })!
+		os.dir(os.dir(@FILE)) + '/vm.v'], os.environ(), 600, 65536, unsafe { nil })!
 	assert build.status == 0, build.stderr
 	inode := os.stat(root + '/agent.lock')!.inode
 	mut querying := guest_lease(root)!
@@ -97,6 +100,11 @@ fn test_vm_guest_queries_use_private_enabled_transport_and_leave_images_unchange
 	assert response.status == 0, response.stderr
 	assert response.stdout.contains('18446744073709551615')
 	server.wait()!
+	clock_server := spawn vm_guest_server(mut listener, 0)
+	clock := sourcecommand.capture([cli, 'guest-time', root], os.environ(), 10, 4096, unsafe { nil })!
+	assert clock.status == 0, clock.stderr
+	assert clock.stdout == '1798072725629772001\n'
+	clock_server.wait()!
 }
 
 fn test_vm_guest_configurable_deadline_accepts_delayed_read_only_reply() ! {

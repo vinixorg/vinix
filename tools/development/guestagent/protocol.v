@@ -6,13 +6,14 @@ module main
 import encoding.utf8
 import json2
 import os
+import time
 import tools.accounts.networkinterfaces
 
 const max_request_bytes = 8192
 const max_reply_bytes = 256 * 1024
 const sentinel = u8(0xff)
 const agent_commands = ['guest-sync-delimited', 'guest-ping', 'guest-info', 'guest-get-osinfo',
-	'guest-network-get-interfaces']
+	'guest-network-get-interfaces', 'guest-get-time']
 
 struct Input {
 mut:
@@ -172,6 +173,7 @@ fn reply(text string, read_inventory fn () !networkinterfaces.Inventory) string 
 			json2.encode(AgentInfo{ supported_commands: agent_commands.map(CommandInfo{ name: it }) })
 		}
 		'guest-get-osinfo' { os_info() }
+		'guest-get-time' { time.utc().unix_nano().str() }
 		'guest-network-get-interfaces' {
 			inventory := read_inventory() or {
 				return command_error('GenericError', 'Cannot read network interfaces', request.id)

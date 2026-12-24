@@ -91,7 +91,7 @@ fn exercise(state string, architecture string) ! {
 	info := json2.decode[AgentInfo](vmcore.guest('guest-info', state)!)!
 	commands := info.supported_commands.map(it.name).sorted()
 	if info.version == '' || info.supported_commands.any(!it.enabled || !it.success_response)
-		|| commands != ['guest-get-osinfo', 'guest-info', 'guest-network-get-interfaces', 'guest-ping',
+		|| commands != ['guest-get-osinfo', 'guest-get-time', 'guest-info', 'guest-network-get-interfaces', 'guest-ping',
 			'guest-sync-delimited'] {
 		return error('unexpected supported guest agent commands: ${commands}')
 	}
@@ -99,6 +99,8 @@ fn exercise(state string, architecture string) ! {
 	if system.id != 'vinix' || system.name != 'Vinix' || system.machine != architecture {
 		return error('unexpected guest OS identity: ${system}')
 	}
+	stamp := json2.decode[i64](vmcore.guest('guest-time', state)!, strict: true)!
+	if stamp <= 0 { return error('expected a positive guest timestamp') }
 	interfaces := json2.decode[[]Interface](vmcore.guest('guest-network', state)!)!
 	if interfaces.len != 1 || interfaces[0].name != 'lo'
 		|| !interfaces[0].addresses.any(it.address == '127.0.0.1' && it.family == 'ipv4'
