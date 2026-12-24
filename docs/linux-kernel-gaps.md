@@ -40,8 +40,11 @@ AArch64 has a separate kernel image loader.
   [Array maps](../kernel/fs/bpf_array.v) support userspace creation, lookup,
   update, key iteration, freezing and descriptor metadata. Keys are 32-bit
   indices. Values may occupy up to 4096 bytes each and 16 MiB per map.
-  Entries start at zero and cannot be deleted. Only plain arrays with
-  zero creation flags are supported. Other map types, map helpers in device
+  Entries start at zero and cannot be deleted. Administrators can list live
+  maps with `BPF_MAP_GET_NEXT_ID` and reopen them with `BPF_MAP_GET_FD_BY_ID`.
+  Both creation and reopening accept `BPF_F_RDONLY` or `BPF_F_WRONLY` for
+  the new descriptor. Freezing affects all descriptors for that map.
+  Other map types, map helpers in device
   programs, pinning and batch operations remain unavailable.
 - [Mount operations](../kernel/syscall/table/linux_table_amd64.v) include
   `open_tree`, `move_mount` and `mount_setattr`. Programs creating a new

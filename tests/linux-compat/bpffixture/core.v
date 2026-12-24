@@ -94,6 +94,59 @@ fn check_array() {
 	}
 }
 
+fn check_map_ids() {
+	unsafe {
+		mut ids := [u32(0), u32(123), u32(0)]!
+		check(40, bpf(12, &ids[0], 12) == -C.ENOENT && ids[1] == 123)
+		mut create := [u32(2), u32(4), u32(8), u32(1), u32(8)]!
+		readonly := bpf(0, &create[0], sizeof(create))
+		create[4] = 0
+		middle := bpf(0, &create[0], sizeof(create))
+		create[4] = 16
+		writeonly := bpf(0, &create[0], sizeof(create))
+		check(41, readonly >= 0 && middle >= 0 && writeonly >= 0)
+		check(42, bpf(12, &ids[0], 8) == 0 && ids[1] > 0)
+		first := ids[1]
+		ids[0] = first
+		check(43, bpf(12, &ids[0], 8) == 0 && ids[1] > first)
+		deleted := ids[1]
+		check(44, C.close(middle) == 0 && bpf(12, &ids[0], 8) == 0 && ids[1] > deleted)
+		ids[0] = deleted
+		check(45, bpf(14, &ids[0], 4) == -C.ENOENT)
+		ids[0] = ids[1]
+		check(46, bpf(12, &ids[0], 12) == -C.ENOENT && ids[0] == ids[1])
+		mut key := u32(0)
+		mut value := u64(17)
+		mut elem := [u64(writeonly), u64(&key), u64(&value), u64(0)]!
+		check(47, bpf(1, &elem[0], 32) == -C.EPERM && bpf(4, &elem[0], 24) == -C.EPERM)
+		check(48, bpf(2, &elem[0], 32) == 0 && C.close(writeonly) == 0)
+		ids = [first, u32(0), u32(16)]!
+		writer := bpf(14, &ids[0], sizeof(ids))
+		ids[2] = 8
+		reader := bpf(14, &ids[0], sizeof(ids))
+		check(49, writer >= 0 && reader >= 0)
+		ids[2] = 24
+		check(50, bpf(14, &ids[0], sizeof(ids)) == -C.EINVAL)
+		elem[0] = u64(readonly)
+		check(51, bpf(2, &elem[0], 32) == -C.EPERM && bpf(22, &elem[0], 4) == -C.EPERM)
+		check(52, C.close(readonly) == 0)
+		elem[0] = u64(writer)
+		check(53, bpf(1, &elem[0], 32) == -C.EPERM && bpf(2, &elem[0], 32) == 0)
+		value = 0
+		elem[0] = u64(reader)
+		check(54, bpf(1, &elem[0], 32) == 0 && value == 17 && bpf(2, &elem[0], 32) == -C.EPERM)
+		rw := bpf(14, &ids[0], 4)
+		elem[0] = u64(rw)
+		check(55, rw >= 0 && bpf(22, &elem[0], 4) == 0 && C.close(rw) == 0)
+		elem[0] = u64(writer)
+		check(56, bpf(2, &elem[0], 32) == -C.EPERM)
+		check(57, C.close(reader) == 0 && C.close(writer) == 0)
+		check(58, bpf(14, &ids[0], 4) == -C.ENOENT)
+		ids[0] = 0
+		check(59, bpf(12, &ids[0], 8) == -C.ENOENT)
+	}
+}
+
 @[export: 'main']
 pub fn run() i32 {
 	unsafe {
@@ -132,6 +185,7 @@ pub fn run() i32 {
 		ids[2] = 1
 		check(16, bpf(11, &ids[0], sizeof(ids)) == -C.EINVAL)
 		check_array()
+		check_map_ids()
 		C.puts(c'LINUX BPF: PASS')
 		C.fflush(nil)
 		for { C.pause() }

@@ -32,10 +32,13 @@ mut:
 	frozen bool
 	charge kbudget.Charge
 	box &resource.Resource = unsafe { nil }
+	next &BpfArray = unsafe { nil }
 }
 
 __global (
 	bpf_array_next_id = u32(1)
+	bpf_arrays &BpfArray
+	bpf_arrays_lock klock.Lock
 )
 
 fn (mut a BpfArray) read(_ voidptr, _ voidptr, _ u64, _ u64) ?i64 {
@@ -60,12 +63,82 @@ fn (mut a BpfArray) grow(_ voidptr, _ u64) ? {}
 
 fn (mut a BpfArray) unref(_ voidptr) ? {
 	if katomic.dec(mut &a.refcount) { return }
+	bpf_arrays_lock.acquire()
+	mut slot := unsafe { &bpf_arrays }
+	for unsafe { *slot } != unsafe { nil } {
+		mut current := unsafe { *slot }
+		if voidptr(current) == voidptr(a) {
+			unsafe { *slot = a.next }
+			break
+		}
+		slot = unsafe { &current.next }
+	}
+	bpf_arrays_lock.release()
 	kbudget.release(a.charge)
 	memory.free(a.box)
 	memory.free(a)
 }
 
-pub fn create_bpf_array(width u32, entries u32) ?int {
+// Assign IDs under the insertion lock so the list stays in descending order.
+fn register_bpf_array(mut a BpfArray) bool {
+	bpf_arrays_lock.acquire()
+	defer { bpf_arrays_lock.release() }
+	if bpf_array_next_id >= 0x7fffffff { return false }
+	a.id = bpf_array_next_id
+	bpf_array_next_id++
+	a.next = bpf_arrays
+	bpf_arrays = unsafe { &a }
+	return true
+}
+
+pub fn next_bpf_array_id(start u32) u32 {
+	bpf_arrays_lock.acquire()
+	defer { bpf_arrays_lock.release() }
+	mut result := u32(0)
+	mut current := bpf_arrays
+	for current != unsafe { nil } && current.id > start {
+		if katomic.load(&current.refcount) != 0 { result = current.id }
+		current = current.next
+	}
+	return result
+}
+
+// The last unref may already be waiting to unlink the map. Never revive
+// a zero count. Descriptor creation consumes the pin after we drop the lock.
+fn pin_bpf_array(id u32) ?&BpfArray {
+	bpf_arrays_lock.acquire()
+	defer { bpf_arrays_lock.release() }
+	mut current := bpf_arrays
+	for current != unsafe { nil } && current.id > id { current = current.next }
+	if current != unsafe { nil } && current.id == id {
+		for {
+			refs := katomic.load(&current.refcount)
+			if refs == 0 { break }
+			if katomic.cas(mut &current.refcount, refs, refs + 1) { return current }
+		}
+	}
+	errno.set(errno.enoent)
+	return none
+}
+
+// BPF_F_RDONLY and BPF_F_WRONLY apply only to the new file description.
+fn bpf_array_access(flags u32) ?int {
+	return match flags {
+		0 { resource.o_rdwr }
+		8 { resource.o_rdonly }
+		16 { resource.o_wronly }
+		else { errno.set(errno.einval); return none }
+	}
+}
+
+pub fn bpf_array_from_id(id u32, flags u32) ?int {
+	access := bpf_array_access(flags)?
+	a := pin_bpf_array(id)?
+	return create_bpf_descriptor(a.box, access)
+}
+
+pub fn create_bpf_array(width u32, entries u32, flags u32) ?int {
+	access := bpf_array_access(flags)?
 	if width == 0 || entries == 0 { errno.set(errno.einval); return none }
 	bytes := u64(width) * entries
 	if width > 4096 || bytes > 16 * 1024 * 1024 {
@@ -88,25 +161,21 @@ pub fn create_bpf_array(width u32, entries u32) ?int {
 		errno.set(errno.enomem)
 		return none
 	}
-	mut id := katomic.load(&bpf_array_next_id)
-	for id < 0x7fffffff && !katomic.cas(mut &bpf_array_next_id, id, id + 1) {
-		id = katomic.load(&bpf_array_next_id)
+	mut a := unsafe { &BpfArray(data) }
+	unsafe {
+		*a = BpfArray{refcount: 1, width: width, entries: entries, charge: charge}
+		C.memset(voidptr(u64(data) + sizeof(BpfArray)), 0, bytes)
+		*(&voidptr(&a.box)) = box
+		*a.box = resource.Resource(a)
 	}
-	if id >= 0x7fffffff {
+	if !register_bpf_array(mut a) {
 		memory.free(box)
 		memory.free(data)
 		kbudget.release(charge)
 		errno.set(errno.enospc)
 		return none
 	}
-	mut a := unsafe { &BpfArray(data) }
-	unsafe {
-		*a = BpfArray{refcount: 1, id: id, width: width, entries: entries, charge: charge}
-		C.memset(voidptr(u64(data) + sizeof(BpfArray)), 0, bytes)
-		*(&voidptr(&a.box)) = box
-		*a.box = resource.Resource(a)
-	}
-	return create_bpf_descriptor(a.box, resource.o_rdwr)
+	return create_bpf_descriptor(a.box, access)
 }
 
 pub enum BpfArrayOp {
@@ -122,6 +191,12 @@ pub fn bpf_array_operation(fdnum int, op BpfArrayOp, key u64, value u64, flags u
 	defer { fd.unref() }
 	mut object := fd.handle.resource
 	if mut object is BpfArray {
+		access := fd.handle.flags & resource.o_accmode
+		if op == .lookup || op == .next_key {
+			if access == resource.o_wronly { return errno.err, errno.eperm }
+		} else if access == resource.o_rdonly {
+			return errno.err, errno.eperm
+		}
 		return object.operate(op, key, value, flags)
 	}
 	return errno.err, errno.einval

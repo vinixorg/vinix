@@ -18,7 +18,9 @@ const bpf_prog_load = 5
 const bpf_prog_attach = 8
 const bpf_prog_detach = 9
 const bpf_prog_get_next_id = 11
+const bpf_map_get_next_id = 12
 const bpf_prog_get_fd_by_id = 13
+const bpf_map_get_fd_by_id = 14
 const bpf_obj_get_info_by_fd = 15
 const bpf_prog_query = 16
 const bpf_map_freeze = 22
@@ -94,7 +96,8 @@ fn copy_bpf_attrs(address u64, size u32, minimum u64, buffer voidptr, known u64)
 fn syscall_linux_bpf(_ voidptr, cmd i32, address u64, size u32) (u64, u64) {
 	if cmd !in [bpf_map_create, bpf_map_lookup, bpf_map_update, bpf_map_delete, bpf_map_next_key,
 		bpf_map_freeze, bpf_prog_load, bpf_prog_attach, bpf_prog_detach, bpf_prog_query,
-		bpf_prog_get_next_id, bpf_prog_get_fd_by_id, bpf_obj_get_info_by_fd]! {
+		bpf_prog_get_next_id, bpf_prog_get_fd_by_id, bpf_map_get_next_id, bpf_map_get_fd_by_id,
+		bpf_obj_get_info_by_fd]! {
 		return errno.err, errno.enosys
 	}
 	if !proc.mac_trusted() || !proc.current_has_capability(proc.cap_sys_admin) {
@@ -107,8 +110,8 @@ fn syscall_linux_bpf(_ voidptr, cmd i32, address u64, size u32) (u64, u64) {
 				return errno.err, errno.get()
 			}
 			if fields[0] != 2 { return errno.err, errno.eopnotsupp }
-			if fields[1] != 4 || fields[4] != 0 { return errno.err, errno.einval }
-			fd := fs.create_bpf_array(fields[2], fields[3]) or { return errno.err, errno.get() }
+			if fields[1] != 4 { return errno.err, errno.einval }
+			fd := fs.create_bpf_array(fields[2], fields[3], fields[4]) or { return errno.err, errno.get() }
 			return u64(fd), 0
 		}
 		bpf_map_lookup, bpf_map_update, bpf_map_delete, bpf_map_next_key, bpf_map_freeze {
@@ -117,7 +120,7 @@ fn syscall_linux_bpf(_ voidptr, cmd i32, address u64, size u32) (u64, u64) {
 		bpf_prog_load { return load_bpf_program(address, size) }
 		bpf_prog_query { return query_bpf_programs(address, size) }
 		bpf_prog_attach, bpf_prog_detach { return change_bpf_attachment(cmd, address, size) }
-		bpf_prog_get_next_id {
+		bpf_prog_get_next_id, bpf_map_get_next_id {
 			// start_id and next_id share the lookup layout with open_flags,
 			// which must be zero for enumeration.
 			mut ids := [3]u32{}
@@ -125,12 +128,24 @@ fn syscall_linux_bpf(_ voidptr, cmd i32, address u64, size u32) (u64, u64) {
 				return errno.err, errno.get()
 			}
 			if ids[0] >= 0x7fffffff || ids[2] != 0 { return errno.err, errno.einval }
-			next := fs.next_cgroup_device_program_id(ids[0])
+			next := if cmd == bpf_map_get_next_id {
+				fs.next_bpf_array_id(ids[0])
+			} else {
+				fs.next_cgroup_device_program_id(ids[0])
+			}
 			if next == 0 { return errno.err, errno.enoent }
 			if !usercopy.copy_to_user(address + sizeof(u32), unsafe { &next }, sizeof(u32)) {
 				return errno.err, errno.efault
 			}
 			return 0, 0
+		}
+		bpf_map_get_fd_by_id {
+			mut ids := [3]u32{}
+			copy_bpf_attrs(address, size, sizeof(u32), unsafe { &ids[0] }, sizeof(ids)) or {
+				return errno.err, errno.get()
+			}
+			fd := fs.bpf_array_from_id(ids[0], ids[2]) or { return errno.err, errno.get() }
+			return u64(fd), 0
 		}
 		bpf_prog_get_fd_by_id {
 			mut id := u32(0)
