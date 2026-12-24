@@ -4,6 +4,10 @@ module image
 
 import os
 
+const request_start = [u64(0xf6b8f4b39de7d1ae), 0xfab91a6940fcb9cf, 0x785c6ed015d3e316,
+	0x181e920a7852b9d9]!
+const request_end = [u64(0xadc0e0531bb10d03), 0x9572709f31764c62]!
+
 fn put(mut data []u8, offset int, value u64, width int) {
 	for i in 0 .. width {
 		data[offset + i] = u8(value >> (i * 8))
@@ -124,6 +128,13 @@ fn test_optional_linked_kernel() {
 	mut staged := []u8{len: int(plan.image_size)}
 	result := stage_arm64(data, mut staged) or { panic('could not stage linked ARM64 kernel') }
 	assert plan == result
+	// Limine scans the entire loaded image, including text and rodata.
+	// The first aligned end marker must belong to the validated table.
+	for offset := 0; offset < int(plan.requests_end); offset += 8 {
+		if le(staged, offset, 8) == request_end[0] {
+			assert le(staged, offset + 8, 8) != request_end[1], 'early Limine end marker at ${offset}'
+		}
+	}
 	for segment in plan.segments {
 		assert staged[int(segment.image_offset)..int(segment.image_offset + segment.file_size)] ==
 			data[int(segment.file_offset)..int(segment.file_offset + segment.file_size)]

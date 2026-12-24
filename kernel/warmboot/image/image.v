@@ -10,9 +10,6 @@ pub const arm64_window = u64(1) << 30
 const page = u64(4096)
 const elf_header = 64
 const program_header = 56
-const request_start = [u64(0xf6b8f4b39de7d1ae), 0xfab91a6940fcb9cf, 0x785c6ed015d3e316,
-	0x181e920a7852b9d9]!
-const request_end = [u64(0xadc0e0531bb10d03), 0x9572709f31764c62]!
 
 pub struct Segment {
 pub:
@@ -72,16 +69,18 @@ fn request_range(data []u8, segment Segment) ?(u64, u64) {
 	for offset := u64(0); offset + 16 <= segment.file_size; offset += 8 {
 		index := int(segment.file_offset + offset)
 		first := le(data, index, 8)
-		if first == request_start[0] && offset + 32 <= segment.file_size
-			&& le(data, index + 8, 8) == request_start[1]
-			&& le(data, index + 16, 8) == request_start[2]
-			&& le(data, index + 24, 8) == request_start[3] {
+		// Compare individual words. A marker array in .rodata can terminate
+		// Limine's scan before it reaches the actual requests in .data.
+		if first == 0xf6b8f4b39de7d1ae && offset + 32 <= segment.file_size
+			&& le(data, index + 8, 8) == 0xfab91a6940fcb9cf
+			&& le(data, index + 16, 8) == 0x785c6ed015d3e316
+			&& le(data, index + 24, 8) == 0x181e920a7852b9d9 {
 			if start != 0 || end != 0 {
 				return none
 			}
 			start = offset + 32
 		}
-		if first == request_end[0] && le(data, index + 8, 8) == request_end[1] {
+		if first == 0xadc0e0531bb10d03 && le(data, index + 8, 8) == 0x9572709f31764c62 {
 			if start == 0 || end != 0 || offset < start + 48 {
 				return none
 			}
