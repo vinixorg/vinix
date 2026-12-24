@@ -389,8 +389,10 @@ pub fn init_syscall_table() {
 	syscall_table[95] = voidptr(fs.syscall_umask) // umask
 	syscall_table[132] = voidptr(syscall_linux_utime) // utime
 	syscall_table[133] = voidptr(syscall_linux_mknod) // mknod
+	syscall_table[136] = voidptr(fs.syscall_ustat) // ustat
 	syscall_table[137] = voidptr(fs.syscall_statfs) // statfs
 	syscall_table[138] = voidptr(fs.syscall_fstatfs) // fstatfs
+	syscall_table[139] = voidptr(fs.syscall_sysfs) // sysfs
 	syscall_table[162] = voidptr(fs.syscall_sync) // sync
 	syscall_table[169] = voidptr(syscall_linux_reboot) // reboot
 	syscall_table[188] = voidptr(fs.syscall_setxattr) // setxattr

@@ -30,8 +30,8 @@ a different baseline. A registered handler can implement only part of an API.
 
 Several calls depend on Linux configuration or hardware. For example,
 protection keys need architecture support. On x86-64, additional gaps include
-`iopl`, `ioperm`, `kexec_file_load`, `map_shadow_stack`, `uretprobe`,
-`ustat` and `sysfs`. AArch64 has a separate kernel image loader.
+`iopl`, `ioperm`, `kexec_file_load`, `map_shadow_stack` and `uretprobe`.
+AArch64 has a separate kernel image loader.
 
 ## Partial interfaces
 
@@ -40,6 +40,15 @@ protection keys need architecture support. On x86-64, additional gaps include
 - [Mount operations](../kernel/syscall/table/linux_table_amd64.v) include
   `open_tree`, `move_mount` and `mount_setattr`. Programs creating a new
   filesystem context still need the four configuration calls above.
+
+## Legacy filesystem queries on x86-64
+
+[`sysfs(2)` and `ustat(2)`](../kernel/fs/legacy_stat_amd64.v) use syscall
+numbers 139 and 136 respectively. The former translates between names and
+zero-based indices in `/proc/filesystems` order. The latter returns free
+block and inode counts for a device visible under the caller's root.
+The [guest fixture](../tests/linux-compat/legacyfsfixture/core.v) runs with
+`build-support/run-v-tool.sh tests/linux-compat/run-legacyfs.v x86_64 KERNEL-DIR FRESH-STATE-DIR`.
 
 ## Directory-relative extended attributes
 

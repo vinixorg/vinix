@@ -824,14 +824,7 @@ fn (this &ProcFSResource) contents() string {
 			if net_if_inet6_snapshot != unsafe { nil } { return net_if_inet6_snapshot() }
 			return ''
 		}
-		.filesystems {
-			// The `nodev` column matters: a container runtime skips those when
-			// choosing what to mount for a rootfs.
-			if btrfs_mount != unsafe { nil } {
-				return 'nodev\ttmpfs\nnodev\tproc\nnodev\tsysfs\nnodev\tdevtmpfs\nnodev\tcgroup2\nnodev\tdevpts\nnodev\toverlay\n\text2\n\text4\n\tbtrfs\n'
-			}
-			return 'nodev\ttmpfs\nnodev\tproc\nnodev\tsysfs\nnodev\tdevtmpfs\nnodev\tcgroup2\nnodev\tdevpts\nnodev\toverlay\n\text2\n\text4\n'
-		}
+		.filesystems { return filesystem_types_text() }
 		.self_mounts, .mounts {
 			pid := if this.kind == .self_mounts { proc.current_thread().process.pid } else { this.pid }
 			return mounts_text(pid)

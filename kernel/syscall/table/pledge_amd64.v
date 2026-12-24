@@ -47,7 +47,7 @@ fn pledge_needs(nr u64, a [6]u64) u64 {
 		73 { p_flock } // flock
 		74, 75, 77 { pledge_stdio } // fsync, fdatasync, ftruncate
 		76 { p_wpath } // truncate
-		78, 80, 81, 89, 137, 138, 217, 267 { p_rpath } // getdents, chdir, fchdir, readlink, statfs, fstatfs, getdents64, readlinkat
+		78, 80, 81, 89, 136, 137, 138, 139, 217, 267 { p_rpath } // getdents, chdir, fchdir, readlink, ustat, statfs, fstatfs, sysfs, getdents64, readlinkat
 		79 { p_rpath | p_wpath } // getcwd
 		// rename, mkdir, rmdir, link, symlink, mkdirat, renameat, linkat,
 		// symlinkat, renameat2.
