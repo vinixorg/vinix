@@ -1,0 +1,51 @@
+# Linux kernel interfaces missing from Vinix
+
+This comparison covers native 64-bit applications on x86-64 and AArch64.
+It uses the Linux 6.14 [x86-64 table](https://github.com/torvalds/linux/blob/v6.14/arch/x86/entry/syscalls/syscall_64.tbl)
+and [generic table](https://github.com/torvalds/linux/blob/v6.14/scripts/syscall.tbl)
+as a fixed baseline. Compare them with the registrations in
+[`kernel/syscall/table`](../kernel/syscall/table), including architecture-specific
+initializers. The [older dispatch matrix](linux-syscall-coverage.md) covers
+a different baseline. A registered handler can implement only part of an API.
+
+## Missing on both architectures
+
+| Feature | Linux calls unavailable to applications |
+| --- | --- |
+| Asynchronous I/O rings | `io_uring_setup`, `io_uring_enter`, `io_uring_register` |
+| Native asynchronous I/O | `io_setup`, `io_destroy`, `io_submit`, `io_cancel`, `io_getevents`, `io_pgetevents` |
+| File access monitoring and permission events | `fanotify_init`, `fanotify_mark` |
+| Persistent file handles | `name_to_handle_at`, `open_by_handle_at` |
+| Filesystem configuration contexts | `fsopen`, `fsconfig`, `fsmount`, `fspick` |
+| Disk quotas | `quotactl`, `quotactl_fd` |
+| Kernel keyrings | `add_key`, `request_key`, `keyctl` |
+| Landlock sandboxing | `landlock_create_ruleset`, `landlock_add_rule`, `landlock_restrict_self` |
+| Linux security module queries and attributes | `lsm_get_self_attr`, `lsm_set_self_attr`, `lsm_list_modules` |
+| Userspace fault handling and secret memory | `userfaultfd`, `memfd_secret` |
+| Memory protection keys | `pkey_alloc`, `pkey_free`, `pkey_mprotect` |
+| Page migration and memory reclamation | `migrate_pages`, `process_mrelease` |
+| Restartable sequences | `rseq` has an explicit ENOSYS handler on x86-64 and no AArch64 registration |
+| Kernel modules and image loading | `init_module`, `finit_module`, `delete_module`, `kexec_load` |
+| Terminal revocation and process accounting | `vhangup`, `acct` |
+
+Several calls depend on Linux configuration or hardware. For example,
+protection keys need architecture support. On x86-64, additional gaps include
+`iopl`, `ioperm`, `kexec_file_load`, `map_shadow_stack`, `uretprobe`,
+`ustat` and `sysfs`. AArch64 has a separate kernel image loader.
+
+## Partial interfaces
+
+- [BPF](../kernel/syscall/table/linux_bpf.v) supports selected cgroup device
+  operations. General map creation and lookup commands return ENOSYS.
+- [Mount operations](../kernel/syscall/table/linux_table_amd64.v) include
+  `open_tree`, `move_mount` and `mount_setattr`. Programs creating a new
+  filesystem context still need the four configuration calls above.
+
+## Directory-relative extended attributes
+
+[The four xattrat calls](../kernel/fs/xattr_at.v) occupy numbers 463 through
+466 on both architectures. They share the existing filesystem attribute
+backends. Use `AT_SYMLINK_NOFOLLOW` to select the final link or
+`AT_EMPTY_PATH` to select an open descriptor, including an `O_PATH` handle.
+The [guest fixture](../tests/linux-compat/xattratfixture/core.v) runs with
+`build-support/run-v-tool.sh tests/linux-compat/run-xattrat.v ARCH KERNEL-DIR FRESH-STATE-DIR`.
