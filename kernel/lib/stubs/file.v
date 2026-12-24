@@ -11,8 +11,15 @@ type FILE = C.__file
 @[markused]
 __global (
 	stdin  = &FILE(unsafe { nil })
-	stdout = &FILE(unsafe { nil })
 	stderr = &FILE(unsafe { nil })
+)
+
+// V's diagnostic runtime calls fflush(stdout) before writing to stderr.
+// Export the symbol declared by stdio.h even in unoptimized builds.
+@[export: 'stdout']
+@[markused]
+__global (
+	stdout = &FILE(unsafe { nil })
 )
 
 @[export: 'fflush']
