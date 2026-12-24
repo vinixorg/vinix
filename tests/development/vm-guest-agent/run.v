@@ -86,7 +86,7 @@ fn wait_for_access(mut owner hwhost.Child, serial string) ! {
 	return error('guest did not verify device access and agent credentials')
 }
 
-fn exercise(state string, architecture string) ! {
+fn exercise(state string, architecture string, manager string) ! {
 	if vmcore.guest('guest-ping', state)! != '{}' { return error('unexpected guest ping reply') }
 	info := json2.decode[AgentInfo](vmcore.guest('guest-info', state)!)!
 	commands := info.supported_commands.map(it.name).sorted()
@@ -109,6 +109,16 @@ fn exercise(state string, architecture string) ! {
 	}
 	if vmcore.guest('guest-ping', state)! != '{}' {
 		return error('guest ping failed after reconnecting to the agent channel')
+	}
+	// Read again from a separate CLI process after the intervening queries.
+	// Compare guest samples so this also works when host and guest clocks differ.
+	time.sleep(50 * time.millisecond)
+	output := os.join_path(os.dir(manager), 'guest-time.log')
+	hwhost.run_tool([manager, 'guest-time', state], {}, output, 30)!
+	text := os.read_file(output)!
+	later := json2.decode[i64](text, strict: true)!
+	if text != '${later}\n' || later <= stamp {
+		return error('expected an advancing integer guest clock, got ${stamp} then ${text.trim_space()}')
 	}
 }
 
@@ -141,7 +151,7 @@ fn native(arch string, kernel string, agent string, state string) ! {
 	mut owner := hwhost.start_child([manager, 'start-install', vm], {}, state + '/manager.log')!
 	defer { owner.stop() }
 	wait_for_access(mut owner, vm + '/serial.log')!
-	exercise(vm, arch)!
+	exercise(vm, arch, manager)!
 	vmcore.control('stop', vm)!
 	deadline := time.sys_mono_now() + u64(15 * time.second)
 	for !owner.poll() && time.sys_mono_now() < deadline && !hwhost.interrupted() {
@@ -173,7 +183,7 @@ fn run() ! {
 		return err
 	}
 	os.rmdir_all(state)!
-	println('PASS ${arch} Vinix guest agent permissions, read-only queries and reconnect')
+	println('PASS ${arch} Vinix guest agent permissions, read-only queries, reconnect and advancing CLI clock')
 }
 
 fn main() {
