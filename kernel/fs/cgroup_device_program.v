@@ -203,7 +203,7 @@ fn (mut program CGroupDeviceProgram) unref(_handle voidptr) ? {
 fn register_device_program(mut program CGroupDeviceProgram) bool {
 	cgroup_device_program_lock.acquire()
 	defer { cgroup_device_program_lock.release() }
-	if cgroup_device_next_id == 0 { return false }
+	if cgroup_device_next_id == 0x7fffffff { return false }
 	program.id = cgroup_device_next_id
 	cgroup_device_next_id++
 	program.next = cgroup_device_programs
@@ -279,6 +279,21 @@ fn create_device_program_descriptor(program &CGroupDeviceProgram) ?int {
 		return none
 	}
 	return fdnum
+}
+
+// Registration prepends monotonically increasing IDs. The last live entry
+// above start is the smallest successor, even when programs have been closed.
+pub fn next_cgroup_device_program_id(start u32) u32 {
+	cgroup_device_program_lock.acquire()
+	defer { cgroup_device_program_lock.release() }
+	mut candidate := u32(0)
+	mut current := cgroup_device_programs
+	for current != unsafe { nil } && current.id > start {
+		// The last unref can be waiting for this lock to unlink the entry.
+		if katomic.load(&current.refcount) != 0 { candidate = current.id }
+		current = current.next
+	}
+	return candidate
 }
 
 pub fn cgroup_device_program_from_id(id u32) ?int {

@@ -8,32 +8,68 @@ module bpffixture
 #include <sys/syscall.h>
 
 fn C.__errno_location() &i32
-fn C.syscall(isize, ...) isize
+fn C.syscall(i64, ...) i64
 fn C.printf(&char, ...) i32
 fn C.puts(&char) i32
 fn C.fflush(voidptr) i32
 fn C.pause() i32
 
+fn C.close(i32) i32
+fn C.getpagesize() i32
+
+fn bpf(cmd i32, attr voidptr, size u64) i32 {
+	result := C.syscall(i64(C.SYS_bpf), i64(cmd), attr, size)
+	return if result == -1 { unsafe { -*C.__errno_location() } } else { i32(result) }
+}
+
+fn check(step i32, ok bool) {
+	if ok { return }
+	C.printf(c'LINUX BPF FAIL case=%d errno=%d\n', step, unsafe { *C.__errno_location() })
+	unsafe { C.fflush(nil) }
+	for { C.pause() }
+}
+
+fn load_program() i32 {
+	// BPF_MOV64_IMM R0, 1 followed by BPF_EXIT.
+	unsafe {
+		insns := [u64(0x1000000b7), u64(0x95)]!
+		attr := [u64(15) | (u64(2) << 32), u64(&insns[0]), u64(c'GPL')]!
+		return bpf(5, &attr[0], sizeof(attr))
+	}
+}
+
 @[export: 'main']
 pub fn run() i32 {
 	unsafe {
-		errno_ptr := C.__errno_location()
-		mut attr := [64]u32{}
-		attr[6] = 0x12345678 // BPF_PROG_QUERY's output count must stay untouched.
-		for cmd in [5, 8, 9, 16, 0x7fffffff]! {
-			*errno_ptr = 0
-			result := C.syscall(isize(C.SYS_bpf), isize(cmd), &attr[0], isize(sizeof(attr)))
-			if result != -1 || *C.__errno_location() != C.ENOSYS || attr[6] != 0x12345678 {
-				C.printf(c'LINUX BPF FAIL: cmd=%d result=%ld errno=%d\n', cmd, result, *C.__errno_location())
-				return 1
-			}
-		}
-		*errno_ptr = 0
-		if C.syscall(isize(C.SYS_bpf), isize(16), voidptr(1), isize(64)) != -1
-			|| *C.__errno_location() != C.ENOSYS {
-			C.puts(c'LINUX BPF FAIL: absent implementation touched userspace')
-			return 1
-		}
+		mut ids := [u32(0), u32(123), u32(0)]!
+		check(1, bpf(0, &ids[0], sizeof(ids)) == -C.ENOSYS)
+		check(2, bpf(11, voidptr(1), u64(C.getpagesize())) == -C.EFAULT)
+		check(3, bpf(11, nil, u64(C.getpagesize()) + 1) == -C.E2BIG)
+		check(4, bpf(11, &ids[0], sizeof(ids)) == -C.ENOENT && ids[1] == 123)
+		first := load_program()
+		middle := load_program()
+		last := load_program()
+		check(5, first >= 0 && middle >= 0 && last >= 0)
+		check(6, bpf(11, &ids[0], sizeof(ids)) == 0 && ids[0] == 0 && ids[1] != 0)
+		ids[0] = ids[1]
+		check(7, bpf(11, &ids[0], 8) == 0 && ids[1] > ids[0])
+		deleted := ids[1]
+		check(8, C.close(middle) == 0)
+		check(9, bpf(11, &ids[0], 8) == 0 && ids[1] > deleted)
+		ids[0] = deleted
+		check(10, bpf(13, &ids[0], 4) == -C.ENOENT)
+		ids[0] = ids[1]
+		reopened := bpf(13, &ids[0], 4)
+		check(11, reopened >= 0 && C.close(last) == 0 && C.close(first) == 0)
+		check(12, bpf(11, &ids[0], 8) == -C.ENOENT && ids[1] == ids[0])
+		ids[0] = 0
+		check(13, bpf(11, &ids[0], 8) == 0 && ids[1] > deleted)
+		check(14, C.close(reopened) == 0 && bpf(11, &ids[0], 8) == -C.ENOENT)
+		ids[0] = 0x7fffffff
+		check(15, bpf(11, &ids[0], 8) == -C.EINVAL)
+		ids[0] = 0
+		ids[2] = 1
+		check(16, bpf(11, &ids[0], sizeof(ids)) == -C.EINVAL)
 		C.puts(c'LINUX BPF: PASS')
 		C.fflush(nil)
 		for { C.pause() }

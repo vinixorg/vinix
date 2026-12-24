@@ -34,8 +34,10 @@ AArch64 has a separate kernel image loader.
 
 ## Partial interfaces
 
-- [BPF](../kernel/syscall/table/linux_bpf.v) supports selected cgroup device
-  operations. General map creation and lookup commands return ENOSYS.
+- [BPF](../kernel/syscall/table/linux_bpf.v) supports cgroup device programs.
+  Trusted administrators can enumerate live program IDs in ascending order
+  with `BPF_PROG_GET_NEXT_ID` and reopen them with `BPF_PROG_GET_FD_BY_ID`.
+  General map creation and lookup commands return ENOSYS.
 - [Mount operations](../kernel/syscall/table/linux_table_amd64.v) include
   `open_tree`, `move_mount` and `mount_setattr`. Programs creating a new
   filesystem context still need the four configuration calls above.
