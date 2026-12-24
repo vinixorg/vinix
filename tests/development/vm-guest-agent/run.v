@@ -12,7 +12,7 @@ import vmcore
 
 const usage = "Usage: v -path '@vlib|@vmodules|tests/hardware-platform|tools|tools/development' run " +
 	'tests/development/vm-guest-agent/run.v aarch64|x86_64 KERNEL STATIC_GUEST_AGENT'
-const access_marker = 'HWTEST CASE guest agent device refuses UID/GID 1000'
+const access_marker = 'HWTEST CASE guest agent dropped privileges after access check'
 
 struct CommandInfo {
 	name             string
@@ -77,11 +77,13 @@ fn wait_for_access(mut owner hwhost.Child, serial string) ! {
 	deadline := time.sys_mono_now() + u64(180 * time.second)
 	for !owner.poll() && time.sys_mono_now() < deadline && !hwhost.interrupted() {
 		log := os.read_file(serial) or { '' }
-		if log.contains('HWTEST FAIL') || log.contains('KERNEL PANIC') { break }
+		for marker in hwhost.always_forbidden {
+			if log.contains(marker) { return error('guest startup failed with ${marker}') }
+		}
 		if log.contains(access_marker) { return }
 		time.sleep(100 * time.millisecond)
 	}
-	return error('guest did not verify access restrictions')
+	return error('guest did not verify device access and agent credentials')
 }
 
 fn exercise(state string, architecture string) ! {
@@ -160,7 +162,7 @@ fn run() ! {
 	os.mkdir(state, mode: 0o700)!
 	native(arch, kernel, agent, state) or {
 		for file in ['vm/serial.log', 'vm/qemu.log', 'manager.log'] {
-			tail := hwhost.log_tail(state + '/' + file, 30)
+			tail := hwhost.log_tail(state + '/' + file, 100)
 			if tail != '' {
 				eprintln(tail.split_into_lines().map(hwhost.clean_line(it)).join('\n'))
 			}

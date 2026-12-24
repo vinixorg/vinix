@@ -64,8 +64,29 @@ fn exercise() ! {
 	}
 	if os.uname().sysname != 'Vinix' { return error('expected a Vinix guest') }
 	verify_access()!
-	println('HWTEST CASE guest agent device refuses UID/GID 1000')
-	os.execvp('/sbin/vinix-guest-agent', [])!
+	child := C.fork()
+	if child < 0 { return os.error_posix() }
+	if child == 0 {
+		os.execvp('/sbin/vinix-guest-agent', []) or { C._exit(1) }
+		C._exit(2)
+	}
+	deadline := time.sys_mono_now() + u64(20 * time.second)
+	for time.sys_mono_now() < deadline {
+		status := os.read_file('/proc/${child}/status')!
+		if status.contains('Uid:\t65534\t65534\t65534\t65534\n')
+			&& status.contains('Gid:\t65534\t65534\t65534\t65534\n')
+			&& status.contains('NoNewPrivs:\t1\n')
+			&& ['CapInh', 'CapPrm', 'CapEff', 'CapAmb'].all(status.contains('\n${it}:\t0000000000000000\n')) {
+			println('HWTEST CASE guest agent dropped privileges after access check')
+			mut result := 0
+			for C.waitpid(child, &result, 0) < 0 {
+				if C.errno != C.EINTR { return os.error_posix() }
+			}
+			return error('agent exited with wait status ${result}')
+		}
+		time.sleep(50 * time.millisecond)
+	}
+	return error('guest agent did not drop privileges')
 }
 
 fn main() {

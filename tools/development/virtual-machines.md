@@ -344,8 +344,12 @@ Vinix guests can mount the export with the native 9p driver. The managed
 read-only qualification covers both architectures. [Vinix guest share check](#vinix-guest-share-check)
 The guest-agent option creates a private `agent.sock` endpoint connected to
 `org.qemu.guest_agent.0`; a Linux guest can run its packaged `qemu-ga` there.
-This command does not expose remote control, inject credentials, or install
-guest software. No guest-agent implementation for Vinix is claimed.
+In a Vinix guest with the [development tools](README.md) installed, start
+`/usr/bin/vinix-guest-agent` as root. It opens the root-only VirtIO serial
+device, switches to UID and GID 65534 with no supplementary groups, clears
+its capabilities and sets `no_new_privs` before reading requests. The agent
+keeps the descriptor across host reconnects. Enabling the transport alone
+does not install or start guest software.
 
 With that transport enabled and a running guest agent, query it from the host:
 

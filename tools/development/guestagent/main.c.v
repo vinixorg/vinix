@@ -129,8 +129,13 @@ fn run() ! {
 	}
 	fd := open_device()!
 	defer { C.close(fd) }
-	os.signal_ignore(.pipe)
-	serve(fd)!
+	$if linux {
+		drop_privileges()!
+		os.signal_ignore(.pipe)
+		serve(fd)!
+	} $else {
+		return error('the guest agent requires Vinix')
+	}
 }
 
 fn main() {
